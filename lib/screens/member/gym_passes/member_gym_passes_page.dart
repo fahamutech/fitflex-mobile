@@ -11,6 +11,9 @@ import '../../../shared/formatters.dart';
 import '../../../shared/friend_invites.dart' show shareFriendInvite;
 import '../../../shared/gym_passes/gym_pass.dart';
 import '../../../shared/i18n.dart';
+import '../../../shared/models.dart';
+import '../member_shell.dart';
+import '../widgets/mobile_money_pay.dart';
 
 /// Custom Gym Passes: the passes I bought and the passes I am covered by.
 /// Opening it also attaches me to passes waiting on a contact I verified
@@ -32,6 +35,9 @@ class _MemberGymPassesPageState extends State<MemberGymPassesPage> {
   /// Ids of buyer / person actions in flight: a second tap does nothing.
   final _busy = <String>{};
 
+  /// `GET /payments/options`, asked only when a pass is waiting for payment.
+  Map<String, dynamic>? _payOptions;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -46,10 +52,22 @@ class _MemberGymPassesPageState extends State<MemberGymPassesPage> {
       _error = null;
     });
     try {
-      final out = await AppScope.of(context).api.myGymPasses();
+      final api = AppScope.of(context).api;
+      final out = await api.myGymPasses();
       if (!mounted) return;
+      final mine = GymPassesMine.fromJson(out);
+      Map<String, dynamic>? options;
+      if (mine.purchased.any((p) => p.awaitsPayment)) {
+        try {
+          options = await api.paymentOptions();
+        } catch (_) {
+          // No "Pay now" this time; pulling to refresh asks again.
+        }
+        if (!mounted) return;
+      }
       setState(() {
-        _mine = GymPassesMine.fromJson(out);
+        _mine = mine;
+        _payOptions = options;
         _loading = false;
       });
     } catch (e) {
@@ -84,6 +102,48 @@ class _MemberGymPassesPageState extends State<MemberGymPassesPage> {
       _busy.remove(key);
       if (mounted) setState(() {});
     }
+  }
+
+  /// Whether "Pay now" can be offered: mobile money is on for gym plans, and
+  /// the member has not already reported paying this request by hand.
+  bool _canPay(GymPassPurchase p) {
+    final options = _payOptions;
+    if (!p.awaitsPayment || options == null) return false;
+    final member = context
+        .dependOnInheritedWidgetOfExactType<MemberDataScope>()
+        ?.notifier;
+    final paidByHand = (member?.me?.pendingPayments ?? const []).any(
+      (r) => r.id == p.paymentRequestId && r.memberReference != null,
+    );
+    return !paidByHand &&
+        momoOffers(options, MomoProduct.gymPlan, role: 'member');
+  }
+
+  Future<void> _pay(GymPassPurchase p) async {
+    await _run('pay:${p.id}', () async {
+      final api = AppScope.of(context).api;
+      final member = context
+          .getInheritedWidgetOfExactType<MemberDataScope>()
+          ?.notifier;
+      await offerMobileMoney(
+        context,
+        paymentRequestId: p.paymentRequestId,
+        amountTzs: p.amountDueTzs!,
+        productType: MomoProduct.gymPlan,
+        options: _payOptions,
+      );
+      if (member == null) return;
+      try {
+        final res = await api.me();
+        member.update(
+          (d) => d.me = MemberMeResponse.fromJson(
+            Map<String, dynamic>.from(res as Map),
+          ),
+        );
+      } catch (_) {
+        // The profile reloads on its next refresh.
+      }
+    });
   }
 
   Future<void> _addPerson(GymPassPurchase p) async {
@@ -238,6 +298,7 @@ class _MemberGymPassesPageState extends State<MemberGymPassesPage> {
                           onAdd: () => _addPerson(p),
                           onAction: (who, a) => _personAction(p, who, a),
                           onCancel: () => _cancelPurchase(p),
+                          onPay: _canPay(p) ? () => _pay(p) : null,
                         ),
                       ),
                   ],
@@ -287,6 +348,7 @@ class _PurchasedCard extends StatelessWidget {
     required this.onAdd,
     required this.onAction,
     required this.onCancel,
+    this.onPay,
   });
 
   final GymPassPurchase purchase;
@@ -294,6 +356,9 @@ class _PurchasedCard extends StatelessWidget {
   final VoidCallback onAdd;
   final void Function(GymPassPerson who, String action) onAction;
   final VoidCallback onCancel;
+
+  /// Null when this pass cannot be paid by mobile money here.
+  final VoidCallback? onPay;
 
   @override
   Widget build(BuildContext context) {
@@ -375,6 +440,18 @@ class _PurchasedCard extends StatelessWidget {
                 variant: FFButtonVariant.secondary,
                 loading: busy.contains('add:${p.id}'),
                 onPressed: busy.contains('add:${p.id}') ? null : onAdd,
+              ),
+            ),
+          ],
+          if (onPay != null) ...[
+            const SizedBox(height: 4),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: FFButton(
+                key: Key('gym-pass-pay-${p.id}'),
+                label: context.tr('momo.payNow'),
+                loading: busy.contains('pay:${p.id}'),
+                onPressed: busy.contains('pay:${p.id}') ? null : onPay,
               ),
             ),
           ],

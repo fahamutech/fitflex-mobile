@@ -6,6 +6,7 @@
 
 import '../api_client.dart';
 import '../i18n.dart';
+import 'gym_passes_flag.dart';
 
 /// The three kinds of custom pass an owner can publish.
 enum GymPassCategory {
@@ -178,9 +179,17 @@ class GymPassPurchase {
     this.expiresAt,
     this.startsAt,
     this.priceTzs,
+    this.paymentRequestId,
+    this.paymentStatus,
+    this.paymentAmountTzs,
   });
 
   final String id;
+
+  /// The one payment request of this sale, its status and the server's amount.
+  final String? paymentRequestId;
+  final String? paymentStatus;
+  final num? paymentAmountTzs;
 
   /// pending_payment | active | expired | cancelled.
   final String status;
@@ -199,6 +208,7 @@ class GymPassPurchase {
     final plan = json['plan'] is Map ? json['plan'] as Map : const {};
     final slots = json['slots'] is Map ? json['slots'] as Map : const {};
     final gym = json['gym'] is Map ? json['gym'] as Map : const {};
+    final payment = json['payment'] is Map ? json['payment'] as Map : const {};
     return GymPassPurchase(
       id: json['id'].toString(),
       status: json['status']?.toString() ?? '',
@@ -208,6 +218,9 @@ class GymPassPurchase {
       startsAt: json['startsAt']?.toString(),
       expiresAt: json['expiresAt']?.toString(),
       priceTzs: json['priceTzs'] as num?,
+      paymentRequestId: json['paymentRequestId']?.toString(),
+      paymentStatus: payment['status']?.toString(),
+      paymentAmountTzs: payment['amountTzs'] as num?,
       limit:
           (slots['limit'] as num?)?.toInt() ??
           (plan['beneficiaryLimit'] as num?)?.toInt() ??
@@ -222,6 +235,16 @@ class GymPassPurchase {
 
   bool get isActive => status == 'active';
   bool get isPendingPayment => status == 'pending_payment';
+
+  /// The amount still to pay: the server's, never worked out here.
+  num? get amountDueTzs => paymentAmountTzs ?? priceTzs;
+
+  /// Waiting for a payment that can still be made.
+  bool get awaitsPayment =>
+      isPendingPayment &&
+      (paymentRequestId ?? '').isNotEmpty &&
+      (paymentStatus == null || paymentStatus == 'pending') &&
+      amountDueTzs != null;
 
   /// People still on the pass (a removed person has left the list).
   List<GymPassPerson> get onPass => [
@@ -315,7 +338,13 @@ String directSubscriptionLabel(
 }) {
   if (passPurchaseId != null && passPurchaseId.isNotEmpty) {
     final name = passName?.trim() ?? '';
-    return name.isNotEmpty ? name : locale.t('gymPass.genericLabel');
+    if (name.isNotEmpty) return name;
+    // While the pass screens are off in this build, the feature's own strings
+    // (not yet reviewed in Swahili) stay unseen: the plain word for a gym
+    // membership is used instead.
+    return locale.t(
+      gymCustomPassesEnabled ? 'gymPass.genericLabel' : 'member.membership',
+    );
   }
   return locale.t('member.plan_${plan ?? 'monthly'}');
 }
