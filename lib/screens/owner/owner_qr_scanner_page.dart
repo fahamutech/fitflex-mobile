@@ -11,6 +11,7 @@ import '../../shared/components/components.dart';
 import '../../shared/design_tokens.dart';
 import '../../shared/events/event_ticket.dart';
 import '../../shared/formatters.dart';
+import '../../shared/gym_passes/gym_passes_flag.dart';
 import '../../shared/i18n.dart';
 import '../../shared/payment_labels.dart';
 
@@ -484,6 +485,7 @@ class _OwnerQrScannerPageState extends State<OwnerQrScannerPage> {
 /// GYM_CUSTOM_PASSES: the custom pass the scanned person is on, from the verify answer (name, category and dates only).
 /// Null for anyone else, or while the server flag is off (the key is absent).
 Map<String, dynamic>? ownerScanPass(Map<String, dynamic>? verifyResult) {
+  if (!gymCustomPassesEnabled) return null;
   final pass = verifyResult?['pass'];
   return pass is Map<String, dynamic> ? pass : null;
 }
