@@ -60,13 +60,17 @@ void main() {
     }
   });
 
-  test('changed Swahili prompts are marked for native review', () {
+  test('the changed Swahili prompt is marked for native review', () {
+    // The background-use prompt is an English placeholder (its old Swahili
+    // said nothing runs in the background). The While-Using one keeps its
+    // Swahili, which is still true.
     expect(
       'PLACEHOLDER (English) pending native Swahili review'
           .allMatches(sw)
           .length,
-      2,
+      1,
     );
+    expect(sw, contains('kukadiria eneo lako kwa ajili ya duka'));
   });
 
   test('only keys the app needs are declared', () {
