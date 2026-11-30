@@ -210,7 +210,7 @@ class _OwnerQrScannerPageState extends State<OwnerQrScannerPage> {
           child: MobileScanner(
             controller: _cameraCtrl,
             onDetect: _onDetect,
-            errorBuilder: (context, error, _) =>
+            errorBuilder: (context, error) =>
                 OwnerScanCameraError(code: error.errorCode, onRetry: _reset),
           ),
         ),
