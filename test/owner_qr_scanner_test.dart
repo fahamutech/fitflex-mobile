@@ -1,4 +1,5 @@
 import 'package:fitflexmobile/screens/owner/owner_qr_scanner_page.dart';
+import 'package:fitflexmobile/shared/gym_passes/gym_passes_flag.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -41,6 +42,9 @@ void main() {
   });
 
   group('custom pass at the door', () {
+    setUp(() => debugGymCustomPassesOverride = true);
+    tearDown(() => debugGymCustomPassesOverride = null);
+
     test(
       'the pass comes from the verify answer; absent, null or malformed means no pass',
       () {

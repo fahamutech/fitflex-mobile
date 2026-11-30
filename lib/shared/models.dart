@@ -647,6 +647,9 @@ class PaymentRequest {
   final String? gymId;
   final String? gymName;
 
+  /// Set when the request pays for a custom gym pass.
+  final String? passPurchaseId;
+
   /// An event-ticket request (EVENT_ORDER): the event's title and the
   /// order's reference, when the server sends them (events S4 §8 item 11).
   final String? eventTitle;
@@ -675,6 +678,7 @@ class PaymentRequest {
     this.plan,
     this.gymId,
     this.gymName,
+    this.passPurchaseId,
     this.eventTitle,
     this.eventOrderReference,
     required this.amountTzs,
@@ -699,6 +703,7 @@ class PaymentRequest {
     gymName: json['gym'] is Map
         ? (json['gym'] as Map)['name'] as String?
         : null,
+    passPurchaseId: json['passPurchaseId'] as String?,
     eventTitle: json['eventTitle'] as String?,
     eventOrderReference: json['eventOrderReference'] as String?,
     amountTzs: json['amountTzs'] as num? ?? 0,

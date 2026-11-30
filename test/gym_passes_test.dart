@@ -182,6 +182,8 @@ void main() {
   tearDown(() => debugGymCustomPassesOverride = null);
 
   group('label fix (plan ?? monthly)', () {
+    setUp(() => debugGymCustomPassesOverride = true);
+
     test('a legacy direct row reads exactly as before', () {
       final en = _en();
       expect(
