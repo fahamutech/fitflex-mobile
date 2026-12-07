@@ -67,9 +67,6 @@ jobs:
       # repository variable is true; the app ignores it unless PHOTO_HERO_UI
       # is on too, and shows nothing while the server's PARTNER_MEDIA is off.
       PARTNER_MEDIA_UI: ${{ vars.PARTNER_MEDIA_UI || 'false' }}
-      # Hosts the /storage photo addresses may redirect to (the backend's
-      # ZEBRA_BASE_URL host), comma-separated. Empty: only the API host.
-      HERO_IMAGES_ALLOWED_HOSTS: ${{ vars.HERO_IMAGES_ALLOWED_HOSTS || '' }}
       # Custom gym passes (GYM_CUSTOM_PASSES) and member event discovery
       # (EVENTS_DISCOVERY): off unless the repository variable is true. Both
       # are gated on the server as well (GYM_CUSTOM_PASSES; EVENTS_MODULE and
@@ -218,7 +215,7 @@ jobs:
           flutter build appbundle --release \
             --build-name="${{ steps.ver.outputs.name }}" \
             --build-number="${{ steps.ver.outputs.code }}" \
-            --dart-define=API_BASE="$API_BASE" --dart-define=SHOP_HOME_V2="$SHOP_HOME_V2" --dart-define=PHOTO_HERO_UI="$PHOTO_HERO_UI" --dart-define=PHOTO_FOOTER_UI="$PHOTO_FOOTER_UI" --dart-define=PARTNER_MEDIA_UI="$PARTNER_MEDIA_UI" --dart-define=HERO_IMAGES_ALLOWED_HOSTS="$HERO_IMAGES_ALLOWED_HOSTS" --dart-define=GYM_CUSTOM_PASSES="$GYM_CUSTOM_PASSES" --dart-define=EVENTS_DISCOVERY="$EVENTS_DISCOVERY"
+            --dart-define=API_BASE="$API_BASE" --dart-define=SHOP_HOME_V2="$SHOP_HOME_V2" --dart-define=PHOTO_HERO_UI="$PHOTO_HERO_UI" --dart-define=PHOTO_FOOTER_UI="$PHOTO_FOOTER_UI" --dart-define=PARTNER_MEDIA_UI="$PARTNER_MEDIA_UI" --dart-define=GYM_CUSTOM_PASSES="$GYM_CUSTOM_PASSES" --dart-define=EVENTS_DISCOVERY="$EVENTS_DISCOVERY"
 
       - name: Write release notes
         env:
