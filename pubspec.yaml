@@ -45,7 +45,7 @@ dependencies:
   # Pinned (S8 security review L3): the web build ships the ZXing version
   # this release expects (web/vendor/zxing-library-0.21.3, see
   # lib/shared/barcode_library.dart). Upgrade both together.
-  mobile_scanner: 6.0.11
+  mobile_scanner: 7.2.1
   flutter_map: ^7.0.2
   latlong2: ^0.9.1
   image_picker: ^1.1.2

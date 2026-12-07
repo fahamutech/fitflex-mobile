@@ -7335,6 +7335,11 @@ class FFLocale extends ChangeNotifier {
       'ownerScan.eventTicket.title': 'This is an event ticket',
       'ownerScan.eventTicket.body':
           'Event tickets are scanned at Kit collection in the organizer portal, not here.',
+      // Member gym scan: why the camera could not start.
+      'memberScan.camera.denied':
+          'Camera access is off. Allow the camera for FitFlex in your settings, then try again.',
+      'memberScan.camera.unsupported': "This device can't scan QR codes.",
+      'memberScan.camera.error': "The camera couldn't start. Try again.",
       'memberScan.eventTicket.title': 'This is an event ticket',
       'memberScan.eventTicket.body':
           'Show it at the kit desk; it cannot be used to check in at a gym.',
@@ -16035,6 +16040,12 @@ class FFLocale extends ChangeNotifier {
       'ownerScan.eventTicket.title': 'Hii ni tiketi ya tukio',
       'ownerScan.eventTicket.body':
           'Tiketi za matukio huskaniwa kwenye Uchukuaji wa vifaa kwenye portal ya mwandaaji, si hapa.',
+      // Member gym scan camera errors. TODO(sw-review): no new translation;
+      // these reuse the wording of the matching ownerScan.camera.* strings.
+      'memberScan.camera.denied':
+          'Ruhusa ya kamera imezimwa. Ruhusu kamera kwa FitFlex kwenye mipangilio, kisha ujaribu tena.',
+      'memberScan.camera.unsupported': 'Kifaa hiki hakiwezi kuskani QR.',
+      'memberScan.camera.error': 'Kamera imeshindwa kuwaka. Jaribu tena.',
       'memberScan.eventTicket.title': 'Hii ni tiketi ya tukio',
       'memberScan.eventTicket.body':
           'Ioneshe kwenye dawati la vifaa vya mbio; haiwezi kutumika kuingia gym.',
