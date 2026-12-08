@@ -235,8 +235,39 @@ Future<void> _add(
 }
 
 Future<void> _openDetail(WidgetTester tester, String name) async {
-  await tester.tap(find.text(name));
+  // Products are a grid of tall tiles: bring the one asked for on screen.
+  final f = find.text(name);
+  if (f.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      f,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+  }
+  await tester.ensureVisible(f.first);
   await tester.pumpAndSettle();
+  await tester.tap(f.first);
+  await tester.pumpAndSettle();
+}
+
+/// Scrolls the page until [f] is built and on screen.
+Future<void> _scrollTo(WidgetTester tester, Finder f, {double delta = 300}) =>
+    tester.scrollUntilVisible(
+      f,
+      delta,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+/// [texts] in reading order of the product grid: by row, then left to right.
+List<String> _gridOrder(WidgetTester tester, List<String> texts) {
+  final present = texts.where((t) => find.text(t).evaluate().isNotEmpty);
+  Offset at(String t) => tester.getTopLeft(find.text(t).first);
+  return present.toList()..sort((a, b) {
+    final dy = at(a).dy - at(b).dy;
+    // Tiles in one row start at the same top (within a few px of badges).
+    if (dy.abs() > 24) return dy.sign.toInt();
+    return at(a).dx.compareTo(at(b).dx);
+  });
 }
 
 Future<void> _openCheckout(WidgetTester tester) async {
@@ -411,25 +442,25 @@ void main() {
       }
 
       await sortBy('shop.priceLow');
-      expect(verticalOrder(tester, names), [
+      expect(_gridOrder(tester, names), [
         'Yoga Mat',
         'Kettlebell',
         'Whey Protein',
       ]);
       await sortBy('shop.priceHigh');
-      expect(verticalOrder(tester, names), [
+      expect(_gridOrder(tester, names), [
         'Whey Protein',
         'Kettlebell',
         'Yoga Mat',
       ]);
       await sortBy('shop.rating');
-      expect(verticalOrder(tester, names), [
+      expect(_gridOrder(tester, names), [
         'Kettlebell',
         'Whey Protein',
         'Yoga Mat',
       ]);
       await sortBy('shop.popularity');
-      expect(verticalOrder(tester, names), [
+      expect(_gridOrder(tester, names), [
         'Whey Protein',
         'Kettlebell',
         'Yoga Mat',
@@ -590,6 +621,7 @@ void main() {
       await tester.tap(_key('shop-product-close'));
       await tester.pumpAndSettle();
       expect(_key('shop-detail-add-p1'), findsNothing);
+      await _scrollTo(tester, _key('shop-checkout'));
       expect(
         find.text('${host.tr('shop.checkout')} · ${formatCurrency(2 * 85000)}'),
         findsOneWidget,
@@ -1229,6 +1261,7 @@ void main() {
       await _openMyOrders(tester, host);
       await tapVisible(tester, _key('shop-reorder-o1'));
       expect(api.only('POST', '/me/shop-orders/o1/reorder').body, isNull);
+      await _scrollTo(tester, _key('shop-checkout'));
       expect(
         find.text('${host.tr('shop.checkout')} · ${formatCurrency(170000)}'),
         findsOneWidget,
@@ -1712,7 +1745,8 @@ void main() {
               );
               await _add(tester, 'p1');
 
-              // Filters sheet.
+              // Filters sheet (back up past the product grid).
+              await _scrollTo(tester, _key('shop-more-filters'), delta: -300);
               await tester.tap(_key('shop-more-filters'));
               await tester.pumpAndSettle();
               expect(_key('shop-apply-filters'), findsOneWidget);

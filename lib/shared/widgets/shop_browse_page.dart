@@ -2028,36 +2028,36 @@ class _ShopBrowseBodyState extends State<ShopBrowseBody> {
       else if (_visible.isEmpty && featured.isEmpty)
         FFEmptyState(title: context.tr('shop.noProducts'))
       else
-        ..._visible.map(
-          (product) => Padding(
-            padding: const EdgeInsets.only(bottom: FFTokens.spacingSm),
-            child: _ProductTile(
-              key: Key('shop-product-${product.id}'),
-              product: product,
-              promotion: _promoTags[product.id],
-              placement: _placement,
-              qty: _cart.qtyOf(product.id),
-              saved: _saved.contains(product.id),
-              onOpen: () => _openProduct(product),
-              onSave: () => setState(() {
-                if (_saved.add(product.id)) {
-                  PromotionEvents.instance.recordForTouched(
-                    'save',
-                    'product',
-                    product.id,
-                  );
-                  _shopEvent('product_favorited', productId: product.id);
-                } else {
-                  _saved.remove(product.id);
-                }
-                _cart.remove(product.id);
-              }),
-              onAdd: product.inStock ? () => _addToCart(product) : null,
-              onRemove: _cart.qtyOf(product.id) > 0
-                  ? () => setState(() => _cart.removeOne(product.id))
-                  : null,
-            ),
-          ),
+        _ProductGrid(
+          children: [
+            for (final product in _visible)
+              _ProductTile(
+                key: Key('shop-product-${product.id}'),
+                product: product,
+                promotion: _promoTags[product.id],
+                placement: _placement,
+                qty: _cart.qtyOf(product.id),
+                saved: _saved.contains(product.id),
+                onOpen: () => _openProduct(product),
+                onSave: () => setState(() {
+                  if (_saved.add(product.id)) {
+                    PromotionEvents.instance.recordForTouched(
+                      'save',
+                      'product',
+                      product.id,
+                    );
+                    _shopEvent('product_favorited', productId: product.id);
+                  } else {
+                    _saved.remove(product.id);
+                  }
+                  _cart.remove(product.id);
+                }),
+                onAdd: product.inStock ? () => _addToCart(product) : null,
+                onRemove: _cart.qtyOf(product.id) > 0
+                    ? () => setState(() => _cart.removeOne(product.id))
+                    : null,
+              ),
+          ],
         ),
       if (_saved.isNotEmpty) ...[
         const SizedBox(height: FFTokens.spacingSm),
@@ -2517,6 +2517,53 @@ class _FeaturedProductCard extends StatelessWidget {
   }
 }
 
+/// The product list as a grid: 2 tiles a row on phones, 3 from 600 wide and
+/// 4 from 900. Tiles in a row share the tallest one's height, so the grid
+/// stays even at large text sizes (no fixed aspect ratio to clip).
+class _ProductGrid extends StatelessWidget {
+  const _ProductGrid({required this.children});
+
+  final List<Widget> children;
+
+  static const double _gap = FFTokens.spacingSm;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final width = constraints.maxWidth;
+      final columns = width >= 900
+          ? 4
+          : width >= 600
+          ? 3
+          : 2;
+      return Column(
+        key: const Key('shop-product-grid'),
+        children: [
+          for (var i = 0; i < children.length; i += columns)
+            Padding(
+              padding: const EdgeInsets.only(bottom: _gap),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var j = 0; j < columns; j++) ...[
+                      if (j > 0) const SizedBox(width: _gap),
+                      Expanded(
+                        child: i + j < children.length
+                            ? children[i + j]
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+        ],
+      );
+    },
+  );
+}
+
 class _ProductTile extends StatelessWidget {
   const _ProductTile({
     super.key,
@@ -2550,9 +2597,19 @@ class _ProductTile extends StatelessWidget {
   );
 
   Widget _card(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final dark = theme.brightness == Brightness.dark;
+    Widget gap(Widget child) =>
+        Padding(padding: const EdgeInsets.only(top: 4), child: child);
+    // A grid tile (2 across on phones): photo on top with the save button
+    // over its corner, then name, badges, price and stock, and the cart
+    // controls along the bottom.
     return FFCard(
+      margin: EdgeInsets.zero,
+      padding: const EdgeInsets.all(FFTokens.spacingSm),
       child: InkWell(
+        borderRadius: BorderRadius.circular(FFTokens.radiusMd),
         onTap: () {
           trackPromotionClick(
             'product',
@@ -2562,167 +2619,210 @@ class _ProductTile extends StatelessWidget {
           );
           onOpen();
         },
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Out of stock: the photo is dimmed (AC-14).
-            Opacity(
-              key: Key('shop-image-${product.id}'),
-              opacity: product.inStock ? 1 : 0.4,
-              child: Container(
-                width: 64,
-                height: 64,
-                clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(
-                  color: colors.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(FFTokens.radiusMd),
-                ),
-                child: product.images.isEmpty
-                    ? Icon(Icons.shopping_bag_outlined, color: colors.primary)
-                    : FFRemoteImage(
-                        src: product.images.first,
-                        width: 64,
-                        height: 64,
-                        fit: BoxFit.cover,
-                        fallback: Icon(
-                          Icons.shopping_bag_outlined,
-                          color: colors.primary,
-                        ),
-                      ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            AspectRatio(
+              aspectRatio: 1,
+              child: Stack(
                 children: [
-                  Text(
-                    product.name,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
+                  // Out of stock: the photo is dimmed (AC-14).
+                  Positioned.fill(
+                    child: Opacity(
+                      key: Key('shop-image-${product.id}'),
+                      opacity: product.inStock ? 1 : 0.4,
+                      child: Container(
+                        clipBehavior: Clip.antiAlias,
+                        decoration: BoxDecoration(
+                          // Product photos are shot on white: a white well,
+                          // as on the shop home cards.
+                          color: product.images.isEmpty
+                              ? colors.primary.withValues(alpha: 0.1)
+                              : Colors.white,
+                          borderRadius: BorderRadius.circular(
+                            FFTokens.radiusMd,
+                          ),
+                          border: dark && product.images.isNotEmpty
+                              ? Border.all(color: colors.outlineVariant)
+                              : null,
+                        ),
+                        child: product.images.isEmpty
+                            ? Icon(
+                                Icons.shopping_bag_outlined,
+                                size: 36,
+                                color: colors.primary,
+                              )
+                            : FFRemoteImage(
+                                src: product.images.first,
+                                fit: BoxFit.contain,
+                                fallback: Icon(
+                                  Icons.shopping_bag_outlined,
+                                  size: 36,
+                                  color: colors.primary,
+                                ),
+                              ),
+                      ),
                     ),
                   ),
-                  if (product.brand != null)
-                    Text(
-                      product.brand!,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  if (promotion != null)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 2),
-                      child: FFPromotionBadge(tag: promotion!),
-                    ),
-                  if (!product.inStock)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 2),
-                      child: ShopOutOfStockBadge(
-                        key: Key('shop-oos-${product.id}'),
-                        label: context.tr('shop.outOfStock'),
+                  Positioned(
+                    top: 0,
+                    right: 0,
+                    child: IconButton(
+                      key: Key('shop-save-${product.id}'),
+                      style: _tileButton,
+                      tooltip: context.tr('shop.saveForLater'),
+                      color: product.images.isEmpty
+                          ? colors.onSurface
+                          : Colors.black87,
+                      icon: Icon(
+                        saved ? Icons.bookmark : Icons.bookmark_border,
                       ),
+                      onPressed: onSave,
                     ),
-                  // S3 (QA #4): the seller delivers to the shopper's area.
-                  if (product.deliversToViewerArea)
-                    Padding(
-                      key: Key('shop-delivers-${product.id}'),
-                      padding: const EdgeInsets.symmetric(vertical: 2),
-                      child: const ShopDeliversBadge(),
-                    ),
-                  if (shopOnSale(product)) ...[
-                    // QA #7 (§8.1): the same "−N%" Fuel badge as the cards;
-                    // the % is already in the price's label.
-                    if (shopDiscountPercent(product) >= 1)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 2),
-                        child: ExcludeSemantics(
-                          child: FFBadge(
-                            key: Key('shop-discount-${product.id}'),
-                            label: '−${shopDiscountPercent(product)}%',
-                            tone: FFBadgeTone.fuel,
-                          ),
-                        ),
-                      ),
-                    // Sale price in Fuel, the original struck through below;
-                    // read once as "Sale price …, was …".
-                    Text(
-                      formatCurrency(shopSalePrice(product)),
-                      key: Key('shop-sale-${product.id}'),
-                      semanticsLabel: shopSalePriceLabel(context, product),
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: Theme.of(context).brightness == Brightness.dark
-                            ? FFTokens.fuelOnDark
-                            : FFTokens.fuel,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    ExcludeSemantics(
-                      child: Text(
-                        formatCurrency(shopWasPrice(product)),
-                        key: Key('shop-was-${product.id}'),
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: FFTokens.mutedText(context),
-                          decoration: TextDecoration.lineThrough,
-                        ),
-                      ),
-                    ),
-                  ] else
-                    // A regular price in text-strong (brand green is for
-                    // actions, not prices).
-                    Text(
-                      formatCurrency(product.effectivePrice),
-                      key: Key('shop-price-${product.id}'),
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: colors.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  // A rating only with real reviews: never "★ 0.0".
-                  Row(
-                    children: [
-                      if (product.reviewCount > 0 && product.rating > 0) ...[
-                        const Icon(Icons.star, size: 16),
-                        Flexible(
-                          child: Text(
-                            ' ${product.rating.toStringAsFixed(1)} (${product.reviewCount}) · ${_inStock(context, product)}',
-                          ),
-                        ),
-                      ] else
-                        Flexible(child: Text(_inStock(context, product))),
-                    ],
                   ),
                 ],
               ),
             ),
-            Column(
+            const SizedBox(height: FFTokens.spacingSm),
+            Text(
+              product.name,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            if (product.brand != null)
+              Text(
+                product.brand!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall,
+              ),
+            if (promotion != null)
+              gap(
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FFPromotionBadge(tag: promotion!),
+                ),
+              ),
+            if (!product.inStock)
+              gap(
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: ShopOutOfStockBadge(
+                    key: Key('shop-oos-${product.id}'),
+                    label: context.tr('shop.outOfStock'),
+                  ),
+                ),
+              ),
+            // S3 (QA #4): the seller delivers to the shopper's area.
+            if (product.deliversToViewerArea)
+              Padding(
+                key: Key('shop-delivers-${product.id}'),
+                padding: const EdgeInsets.only(top: 4),
+                child: const Align(
+                  alignment: Alignment.centerLeft,
+                  child: ShopDeliversBadge(),
+                ),
+              ),
+            const SizedBox(height: 4),
+            if (shopOnSale(product)) ...[
+              // QA #7 (§8.1): the same "−N%" Fuel badge as the cards;
+              // the % is already in the price's label.
+              if (shopDiscountPercent(product) >= 1)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: ExcludeSemantics(
+                    child: FFBadge(
+                      key: Key('shop-discount-${product.id}'),
+                      label: '−${shopDiscountPercent(product)}%',
+                      tone: FFBadgeTone.fuel,
+                    ),
+                  ),
+                ),
+              // Sale price in Fuel, the original struck through below;
+              // read once as "Sale price …, was …".
+              Text(
+                formatCurrency(shopSalePrice(product)),
+                key: Key('shop-sale-${product.id}'),
+                semanticsLabel: shopSalePriceLabel(context, product),
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: dark ? FFTokens.fuelOnDark : FFTokens.fuel,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              ExcludeSemantics(
+                child: Text(
+                  formatCurrency(shopWasPrice(product)),
+                  key: Key('shop-was-${product.id}'),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: FFTokens.mutedText(context),
+                    decoration: TextDecoration.lineThrough,
+                  ),
+                ),
+              ),
+            ] else
+              // A regular price in text-strong (brand green is for
+              // actions, not prices).
+              Text(
+                formatCurrency(product.effectivePrice),
+                key: Key('shop-price-${product.id}'),
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: colors.onSurface,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            // A rating only with real reviews: never "★ 0.0".
+            Row(
               children: [
-                IconButton(
-                  key: Key('shop-save-${product.id}'),
-                  style: _tileButton,
-                  tooltip: context.tr('shop.saveForLater'),
-                  icon: Icon(saved ? Icons.bookmark : Icons.bookmark_border),
-                  onPressed: onSave,
-                ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (qty > 0)
-                      IconButton(
-                        tooltip: context.tr('a11y.decrease'),
-                        style: _tileButton,
-                        key: Key('shop-remove-${product.id}'),
-                        icon: const Icon(Icons.remove_circle_outline),
-                        onPressed: onRemove,
-                      ),
-                    if (qty > 0) Text('$qty'),
-                    // No cart button for an out-of-stock product (AC-14).
-                    if (product.inStock)
-                      IconButton(
-                        tooltip: context.tr('a11y.increase'),
-                        style: _tileButton,
-                        key: Key('shop-add-${product.id}'),
-                        icon: const Icon(Icons.add_circle_outline),
-                        onPressed: onAdd,
-                      ),
-                  ],
-                ),
+                if (product.reviewCount > 0 && product.rating > 0) ...[
+                  const Icon(Icons.star, size: 14),
+                  Flexible(
+                    child: Text(
+                      ' ${product.rating.toStringAsFixed(1)} (${product.reviewCount}) · ${_inStock(context, product)}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ),
+                ] else
+                  Flexible(
+                    child: Text(
+                      _inStock(context, product),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ),
+              ],
+            ),
+            // Pushes the cart controls to the bottom so tiles in a row line up.
+            const Spacer(),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                if (qty > 0)
+                  IconButton(
+                    tooltip: context.tr('a11y.decrease'),
+                    style: _tileButton,
+                    key: Key('shop-remove-${product.id}'),
+                    icon: const Icon(Icons.remove_circle_outline),
+                    onPressed: onRemove,
+                  ),
+                if (qty > 0) Text('$qty'),
+                // No cart button for an out-of-stock product (AC-14).
+                if (product.inStock)
+                  IconButton(
+                    tooltip: context.tr('a11y.increase'),
+                    style: _tileButton,
+                    key: Key('shop-add-${product.id}'),
+                    icon: const Icon(Icons.add_circle_outline),
+                    onPressed: onAdd,
+                  )
+                else
+                  // Keeps the tile height steady without a cart button.
+                  const SizedBox(height: 48),
               ],
             ),
           ],
