@@ -62,16 +62,30 @@ String? rewardStateNote(
 };
 
 /// The reward's picture, or a gift icon.
+/// The reward's picture; else the gym's public photo; else a gift icon.
 class RewardPicture extends StatelessWidget {
-  const RewardPicture({super.key, required this.url, this.size = 56});
+  const RewardPicture({
+    super.key,
+    required this.url,
+    this.gymImage,
+    this.size = 56,
+  });
 
   final String? url;
+  final String? gymImage;
   final double size;
+
+  String? get _src => (url?.isNotEmpty ?? false)
+      ? url
+      : (gymImage?.isNotEmpty ?? false)
+      ? gymImage
+      : null;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final icon = ColoredBox(
+      key: const Key('reward-picture-gift'),
       color: cs.surfaceContainerHighest,
       child: Center(
         child: Icon(Icons.card_giftcard, color: cs.primary, size: size * 0.45),
@@ -82,10 +96,10 @@ class RewardPicture extends StatelessWidget {
         borderRadius: BorderRadius.circular(FFTokens.radiusLg),
         child: SizedBox.square(
           dimension: size,
-          child: url == null || url!.isEmpty
+          child: _src == null
               ? icon
               : FFRemoteImage(
-                  src: url!,
+                  src: _src!,
                   width: size,
                   height: size,
                   fit: BoxFit.cover,
@@ -195,7 +209,7 @@ class RewardStampCard extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            RewardPicture(url: card.rewardImageUrl),
+            RewardPicture(url: card.rewardImageUrl, gymImage: card.gymImage),
             const SizedBox(width: FFTokens.spacingSm),
             Expanded(
               child: Column(
@@ -322,7 +336,10 @@ class RewardCampaignCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                RewardPicture(url: c.terms.rewardImageUrl),
+                RewardPicture(
+                  url: c.terms.rewardImageUrl,
+                  gymImage: c.gymImage,
+                ),
                 const SizedBox(width: FFTokens.spacingSm),
                 Expanded(
                   child: Column(

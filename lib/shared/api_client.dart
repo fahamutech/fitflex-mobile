@@ -963,11 +963,16 @@ class ApiClient {
     body: {'acknowledged': true, 'enrolmentId': enrolmentId},
   );
 
-  /// Every stamp card I have or had.
-  Future<List<dynamic>> rewardCards() async {
-    final out = await _map('GET', '/me/loyalty/cards?all=true');
-    return (out['cards'] as List?) ?? const [];
-  }
+  /// Every stamp card I have or had, newest first: `{cards, next}`. Pass
+  /// [cursor] (the last page's `next`) for the page after it.
+  Future<Map<String, dynamic>> rewardCardsPage({String? cursor}) => _map(
+    'GET',
+    '/me/loyalty/cards?all=true${cursor == null ? '' : '&cursor=${_e(cursor)}'}',
+  );
+
+  /// The first page of [rewardCardsPage].
+  Future<List<dynamic>> rewardCards() async =>
+      ((await rewardCardsPage())['cards'] as List?) ?? const [];
 
   Future<List<dynamic>> rewardCardStamps(String enrolmentId) async {
     final out = await _map(
@@ -978,10 +983,10 @@ class ApiClient {
   }
 
   /// My recent check-ins at gyms where I have a card.
-  Future<List<dynamic>> rewardVisits() async {
-    final out = await _map('GET', '/me/loyalty/visits?limit=50');
-    return (out['visits'] as List?) ?? const [];
-  }
+  Future<Map<String, dynamic>> rewardVisitsPage({String? cursor}) => _map(
+    'GET',
+    '/me/loyalty/visits?limit=30${cursor == null ? '' : '&cursor=${_e(cursor)}'}',
+  );
 
   /// `{visit, card}`: what one check-in did for my cards.
   Future<Map<String, dynamic>> rewardVisit(String checkinId) =>

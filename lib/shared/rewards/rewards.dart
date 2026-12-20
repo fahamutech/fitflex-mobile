@@ -1,6 +1,6 @@
 import '../api_client.dart';
 import '../api_error_message.dart';
-import '../events/event_time.dart' show eventClock;
+import '../events/event_time.dart' show eventClock, eventTime;
 import '../formatters.dart';
 import '../i18n.dart';
 
@@ -38,6 +38,10 @@ const _eatMinutes = 180;
 /// [utc] as a date in East Africa Time, whatever the phone's zone.
 String rewardDate(DateTime utc, String language) =>
     formatDate(eventClock(utc, _eatMinutes), locale: language);
+
+/// A time of day in East Africa Time, e.g. "10:30" or "saa 4:30 asubuhi".
+String rewardTime(DateTime utc, String language) =>
+    eventTime(utc, _eatMinutes, '', locale: language);
 
 /// The last full day of a period whose end is the midnight after it.
 String rewardLastDay(DateTime end, String language) =>
@@ -86,6 +90,7 @@ class RewardCampaign {
     : id = '${j['id']}',
       gymId = '${j['gymId']}',
       gymName = j['gymName']?.toString() ?? '',
+      gymImage = j['gymImage']?.toString(),
       endsAt = _date(j['endsAt']),
       consentVersion = j['consentVersion']?.toString() ?? '',
       eligibility = j['eligibility']?.toString() ?? '';
@@ -103,6 +108,9 @@ class RewardCampaign {
   final String id;
   final String gymId;
   final String gymName;
+
+  /// The gym's public photo, when the server sends one.
+  final String? gymImage;
   final DateTime? endsAt;
   final String consentVersion;
 
@@ -160,6 +168,8 @@ class RewardCard {
       campaignId = '${j['campaignId']}',
       gymId = j['gymId']?.toString(),
       gymName = j['gymName']?.toString() ?? '',
+      gymImage = j['gymImage']?.toString(),
+      eligibility = j['eligibility']?.toString(),
       name = RewardText.from(j['name']),
       rewardName = RewardText.from(j['rewardName']),
       rewardDescription = RewardText.from(j['rewardDescription']),
@@ -191,6 +201,11 @@ class RewardCard {
   final String campaignId;
   final String? gymId;
   final String gymName;
+  final String? gymImage;
+
+  /// For a card in progress: what the member could do now (e.g.
+  /// `membership_expired`), as the server judged it.
+  final String? eligibility;
   final RewardText name;
   final RewardText rewardName;
   final RewardText rewardDescription;
@@ -216,6 +231,7 @@ class RewardCard {
   /// [eligibility]: the campaign's answer for me now, when known. It is the
   /// only sign that the membership behind this card has run out.
   RewardCardState state({String? eligibility}) {
+    eligibility ??= this.eligibility;
     switch (rewardStatus) {
       case 'issued':
         return RewardCardState.ready;
@@ -269,6 +285,7 @@ class RewardsOverview {
   final List<RewardCampaign> campaigns;
 
   String? eligibilityOf(RewardCard c) =>
+      c.eligibility ??
       campaigns.where((x) => x.id == c.campaignId).firstOrNull?.eligibility;
 
   RewardCardState stateOf(RewardCard c) =>
@@ -339,7 +356,13 @@ class RewardVisit {
       status = j['status']?.toString() ?? '',
       reason = j['reason']?.toString(),
       reference = j['reference']?.toString(),
-      canReport = j['canReport'] == true;
+      canReport = j['canReport'] == true,
+      reportableFrom = _date(j['reportableFrom']),
+      request = j['request'] is Map
+          ? RewardRequest.fromJson(
+              Map<String, dynamic>.from(j['request'] as Map),
+            )
+          : null;
 
   final String checkinId;
   final String gymName;
@@ -348,6 +371,12 @@ class RewardVisit {
   final String? reason;
   final String? reference;
   final bool canReport;
+
+  /// While pending: when it may be reported as missing.
+  final DateTime? reportableFrom;
+
+  /// The member's latest request about this visit.
+  final RewardRequest? request;
 
   String get statusKey =>
       const {
@@ -376,6 +405,31 @@ class RewardVisit {
         ? 'rewards.visitReason.$reason'
         : 'rewards.visitReason.other';
   }
+}
+
+/// A member's request to check a visit, and its answer.
+class RewardRequest {
+  RewardRequest.fromJson(Map<String, dynamic> j)
+    : reference = '${j['reference']}',
+      open = j['status'] == 'open',
+      outcome = j['outcome']?.toString();
+
+  final String reference;
+  final bool open;
+  final String? outcome;
+
+  String get messageKey => open
+      ? 'rewards.request.open'
+      : const {'stamp_added', 'claim_upheld', 'no_stamp'}.contains(outcome)
+      ? 'rewards.request.$outcome'
+      : 'rewards.request.closed';
+}
+
+/// One page of a list, and the cursor for the next (null at the end).
+class RewardPage<T> {
+  const RewardPage(this.items, this.next);
+  final List<T> items;
+  final String? next;
 }
 
 /// The server has Rewards off (or is too old to have it).

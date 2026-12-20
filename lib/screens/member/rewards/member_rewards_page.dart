@@ -28,6 +28,8 @@ class MemberRewardsPage extends StatefulWidget {
 
 class _MemberRewardsPageState extends State<MemberRewardsPage> {
   RewardsOverview? _data;
+  String? _next;
+  bool _more = false;
   Object? _error;
   bool _loading = true;
   bool _started = false;
@@ -44,8 +46,8 @@ class _MemberRewardsPageState extends State<MemberRewardsPage> {
     final api = AppScope.of(context).api;
     if (!_loading) setState(() => _loading = true);
     try {
-      final (cards, campaigns) = await (
-        api.rewardCards(),
+      final (page, campaigns) = await (
+        api.rewardCardsPage(),
         widget.historyOnly
             ? Future.value(const <dynamic>[])
             : api.rewardCampaigns(),
@@ -53,9 +55,10 @@ class _MemberRewardsPageState extends State<MemberRewardsPage> {
       if (!mounted) return;
       setState(() {
         _data = RewardsOverview(
-          cards: RewardCard.listFrom(cards),
+          cards: RewardCard.listFrom(page['cards']),
           campaigns: [for (final c in campaigns) ?RewardCampaign.fromJson(c)],
         );
+        _next = page['next']?.toString();
         _error = null;
         _loading = false;
       });
@@ -64,6 +67,34 @@ class _MemberRewardsPageState extends State<MemberRewardsPage> {
       _failed((errors.$1 ?? errors.$2)!.error);
     } catch (e) {
       _failed(e);
+    }
+  }
+
+  /// History: the next page of past cards.
+  Future<void> _loadMore() async {
+    final next = _next;
+    final data = _data;
+    if (next == null || data == null || _more) return;
+    setState(() => _more = true);
+    try {
+      final page = await AppScope.of(context).api.rewardCardsPage(cursor: next);
+      if (!mounted) return;
+      setState(() {
+        _data = RewardsOverview(
+          cards: [...data.cards, ...RewardCard.listFrom(page['cards'])],
+          campaigns: data.campaigns,
+        );
+        _next = page['next']?.toString();
+      });
+    } catch (e) {
+      if (mounted) {
+        FFSnack.error(
+          context,
+          rewardsErrorMessage(FFLocaleScope.of(context), e),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _more = false);
     }
   }
 
@@ -121,6 +152,14 @@ class _MemberRewardsPageState extends State<MemberRewardsPage> {
         body: context.tr('rewards.history.emptyBody'),
       ),
     for (final c in data.past) _card(c),
+    if (_next != null)
+      FFButton(
+        key: const Key('rewards-history-more'),
+        label: context.tr('rewards.more'),
+        variant: FFButtonVariant.secondary,
+        loading: _more,
+        onPressed: _more ? null : _loadMore,
+      ),
   ];
 
   List<Widget> _home(BuildContext context, RewardsOverview data) {

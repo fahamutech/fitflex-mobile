@@ -9,6 +9,7 @@ import 'dart:io';
 
 import 'package:fitflexmobile/router.dart';
 import 'package:fitflexmobile/screens/member/member_scan_gym_page.dart';
+import 'package:fitflexmobile/screens/member/member_shell.dart';
 import 'package:fitflexmobile/screens/member/rewards/member_reward_campaign_page.dart';
 import 'package:fitflexmobile/screens/member/rewards/member_reward_card_page.dart';
 import 'package:fitflexmobile/screens/member/rewards/member_reward_visits_page.dart';
@@ -79,11 +80,15 @@ Map<String, dynamic> _card({
   String? reward = 'reserved',
   String? rewardExpiresAt,
   String? endReason,
+  String? eligibility,
+  String? gymImage,
 }) => {
   'enrolmentId': id,
   'campaignId': campaignId,
   'gymId': 'gym_1',
   'gymName': 'Zanzibar Fitness Centre',
+  'gymImage': gymImage,
+  'eligibility': eligibility,
   'campaignStatus': campaignStatus,
   'campaignStartsAt': '2026-12-31T21:00:00.000Z',
   'campaignEndsAt': '2027-01-31T21:00:00.000Z',
@@ -643,7 +648,7 @@ void main() {
       t,
       api,
     ) async {
-      seed(api, _card(), eligibility: 'membership_expired');
+      seed(api, _card(eligibility: 'membership_expired'));
       await open(t, api);
       expect(find.text('Membership expired'), findsOneWidget);
       expect(find.textContaining('Your stamps are kept'), findsOneWidget);
@@ -1147,4 +1152,229 @@ void main() {
       });
     }
   }
+
+  group('refinements', () {
+    test('a card says what it can from its own eligibility', () {
+      final c = RewardCard.fromJson(_card(eligibility: 'membership_expired'))!;
+      expect(c.state(), RewardCardState.membershipExpired);
+      expect(
+        RewardsOverview(cards: [c], campaigns: const []).stateOf(c),
+        RewardCardState.membershipExpired,
+      );
+    });
+
+    apiTest('Home: an invitation when there is no card, the card otherwise', (
+      t,
+      api,
+    ) async {
+      await pumpPage(
+        t,
+        api,
+        HomeRewardsCard(
+          cards: const [],
+          offers: [
+            RewardCampaign.fromJson(_campaign())!,
+            RewardCampaign.fromJson(
+              _campaign(id: 'c9', eligibility: 'campaign_full'),
+            )!,
+          ],
+        ),
+        user: _member,
+      );
+      expect(find.byKey(const Key('home-rewards-offer')), findsOneWidget);
+      expect(find.textContaining('qualify you to join'), findsOneWidget);
+      await pumpPage(
+        t,
+        api,
+        HomeRewardsCard(
+          cards: RewardCard.listFrom([
+            _card(eligibility: 'membership_expired'),
+          ]),
+          offers: [RewardCampaign.fromJson(_campaign())!],
+        ),
+        user: _member,
+      );
+      expect(find.byKey(const Key('home-rewards-offer')), findsNothing);
+      expect(find.text('Membership expired'), findsOneWidget);
+      await pumpPage(
+        t,
+        api,
+        HomeRewardsCard(
+          cards: const [],
+          offers: [
+            RewardCampaign.fromJson(_campaign(eligibility: 'campaign_full'))!,
+          ],
+        ),
+        user: _member,
+      );
+      expect(find.byKey(const Key('home-rewards-card')), findsNothing);
+    });
+
+    apiTest('the gym photo stands in for a missing reward picture', (
+      t,
+      api,
+    ) async {
+      const photo =
+          'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+      await pumpPage(
+        t,
+        api,
+        const Column(
+          children: [
+            RewardPicture(key: Key('a'), url: null, gymImage: photo),
+            RewardPicture(key: Key('b'), url: null),
+          ],
+        ),
+        user: _member,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('a')),
+          matching: find.byKey(const Key('reward-picture-gift')),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('b')),
+          matching: find.byKey(const Key('reward-picture-gift')),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    apiTest(
+      'Activity: a visit links to the card at that gym, only when there is one',
+      (t, api) async {
+        final data = MemberData()..rewardCards = RewardCard.listFrom([_card()]);
+        await pumpPage(
+          t,
+          api,
+          MemberDataScope(
+            data: data,
+            child: const Column(
+              children: [
+                VisitRewardsLink(key: Key('here'), gymId: 'gym_1'),
+                VisitRewardsLink(key: Key('elsewhere'), gymId: 'gym_2'),
+              ],
+            ),
+          ),
+          user: _member,
+        );
+        expect(find.byKey(const Key('visit-rewards-e1')), findsOneWidget);
+        expect(find.text('See your stamp card at this gym'), findsOneWidget);
+      },
+    );
+
+    apiTest(
+      'visits: the wait is explained, requests are answered, more loads',
+      (t, api) async {
+        Map<String, dynamic> v(
+          String id,
+          String status, {
+          Map<String, dynamic>? request,
+          bool can = false,
+          String? from,
+        }) => {
+          'checkinId': id,
+          'gymName': 'Zanzibar Fitness Centre',
+          'businessDate': '2027-01-15',
+          'status': status,
+          'canReport': can,
+          'reportableFrom': from,
+          'request': request,
+        };
+        api.onCall(
+          'GET /me/loyalty/visits',
+          (r) => r.query.contains('cursor=p2')
+              ? {
+                  'visits': [v('old', 'stamped')],
+                  'next': null,
+                }
+              : {
+                  'visits': [
+                    v('w', 'pending', from: '2027-01-15T07:30:00.000Z'),
+                    v(
+                      'o',
+                      'under_review',
+                      request: {'reference': 'lri_1', 'status': 'open'},
+                    ),
+                    v(
+                      'a',
+                      'stamped',
+                      request: {
+                        'reference': 'lri_2',
+                        'status': 'answered',
+                        'outcome': 'stamp_added',
+                      },
+                    ),
+                    v(
+                      'n',
+                      'not_counted',
+                      request: {
+                        'reference': 'lri_3',
+                        'status': 'answered',
+                        'outcome': 'no_stamp',
+                      },
+                    ),
+                  ],
+                  'next': 'p2',
+                },
+        );
+        await pumpPage(
+          t,
+          api,
+          const MemberRewardVisitsPage(),
+          user: _member,
+          size: const Size(400, 3000),
+        );
+        expect(
+          find.textContaining('from 10:30'),
+          findsOneWidget,
+          reason: '07:30 UTC is 10:30 in East Africa',
+        );
+        expect(
+          find.text("You asked us to check this visit. We'll update it here."),
+          findsOneWidget,
+        );
+        expect(
+          find.text('We checked: your stamp has been added.'),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining("doesn't count towards a stamp"),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('reward-visit-old')), findsNothing);
+        await _tap(t, _button('reward-visits-more'));
+        expect(find.byKey(const Key('reward-visit-old')), findsOneWidget);
+        expect(_button('reward-visits-more'), findsNothing);
+      },
+    );
+
+    apiTest('history pages through past cards', (t, api) async {
+      api.onCall(
+        'GET /me/loyalty/cards',
+        (r) => r.query.contains('cursor=')
+            ? {
+                'cards': [_card(id: 'p2', status: 'left')],
+                'next': null,
+              }
+            : {
+                'cards': [_card(id: 'p1', status: 'left')],
+                'next': 'c2',
+              },
+      );
+      await pumpPage(
+        t,
+        api,
+        const MemberRewardsPage(historyOnly: true),
+        user: _member,
+        size: const Size(400, 3000),
+      );
+      expect(find.byKey(const Key('reward-card-p2')), findsNothing);
+      await _tap(t, _button('rewards-history-more'));
+      expect(find.byKey(const Key('reward-card-p2')), findsOneWidget);
+    });
+  });
 }

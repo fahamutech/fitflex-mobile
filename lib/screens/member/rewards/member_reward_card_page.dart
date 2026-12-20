@@ -41,23 +41,23 @@ class _MemberRewardCardPageState extends State<MemberRewardCardPage> {
     final api = AppScope.of(context).api;
     if (!_loading) setState(() => _loading = true);
     try {
-      final cards = RewardCard.listFrom(await api.rewardCards());
-      final card = cards
-          .where((c) => c.enrolmentId == widget.enrolmentId)
-          .firstOrNull;
+      // Newest first: almost always on the first page.
+      RewardCard? card;
+      String? cursor;
+      for (var i = 0; i < 5 && card == null; i++) {
+        final page = await api.rewardCardsPage(cursor: cursor);
+        card = RewardCard.listFrom(
+          page['cards'],
+        ).where((c) => c.enrolmentId == widget.enrolmentId).firstOrNull;
+        cursor = page['next']?.toString();
+        if (cursor == null) break;
+      }
       if (card == null) {
         throw ApiException(404, const {'error': 'card_not_found'});
       }
       final stamps = await api.rewardCardStamps(card.enrolmentId);
-      String? eligibility;
-      if (card.isActive) {
-        // Only says whether the membership behind the card has run out; the
-        // card shows without it.
-        try {
-          final out = await api.rewardCampaign(card.campaignId);
-          eligibility = (out['campaign'] as Map?)?['eligibility']?.toString();
-        } catch (_) {}
-      }
+      // The server sends what the member can do now with the card itself.
+      final eligibility = card.eligibility;
       if (!mounted) return;
       setState(() {
         _card = card;
