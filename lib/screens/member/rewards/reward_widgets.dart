@@ -1,0 +1,468 @@
+import 'package:flutter/material.dart';
+
+import '../../../shared/components/components.dart';
+import '../../../shared/design_tokens.dart';
+import '../../../shared/i18n.dart';
+import '../../../shared/rewards/rewards.dart';
+import '../../../shared/tone_theme.dart';
+
+String _lang(BuildContext context) =>
+    FFLocaleScope.of(context).locale.languageCode;
+
+/// `key.one` for 1, `key.many` with {n} otherwise.
+String rewardCount(BuildContext context, String key, int n) =>
+    context.tr(n == 1 ? '$key.one' : '$key.many').replaceFirst('{n}', '$n');
+
+String rewardProgressText(BuildContext context, RewardCard c) => context
+    .tr('rewards.progress')
+    .replaceFirst('{n}', '${c.stamps}')
+    .replaceFirst('{total}', '${c.stampsRequired}');
+
+/// Text in the member's language, from a partner's two languages.
+String rewardText(BuildContext context, RewardText t) => t.of(_lang(context));
+
+String rewardDay(BuildContext context, DateTime utc) =>
+    rewardDate(utc, _lang(context));
+
+String rewardEndDay(BuildContext context, DateTime end) =>
+    rewardLastDay(end, _lang(context));
+
+FFBadgeTone rewardStateTone(RewardCardState s) => switch (s) {
+  RewardCardState.collecting => FFBadgeTone.brand,
+  RewardCardState.completed || RewardCardState.ready => FFBadgeTone.success,
+  RewardCardState.membershipExpired ||
+  RewardCardState.notCounting ||
+  RewardCardState.paused ||
+  RewardCardState.underReview => FFBadgeTone.warning,
+  _ => FFBadgeTone.gray,
+};
+
+/// What the state means for the member, or null when nothing needs saying.
+String? rewardStateNote(
+  BuildContext context,
+  RewardCard c,
+  RewardCardState s,
+) => switch (s) {
+  RewardCardState.membershipExpired => context.tr(
+    'rewards.note.membershipExpired',
+  ),
+  RewardCardState.notCounting => context.tr('rewards.note.notCounting'),
+  RewardCardState.paused => context.tr('rewards.note.paused'),
+  RewardCardState.closing => context.tr('rewards.note.closing'),
+  RewardCardState.completed => context.tr('rewards.note.completed'),
+  RewardCardState.ready =>
+    c.rewardExpiresAt == null
+        ? context.tr('rewards.note.ready')
+        : context
+              .tr('rewards.note.readyUntil')
+              .replaceFirst('{date}', rewardDay(context, c.rewardExpiresAt!)),
+  RewardCardState.underReview => context.tr('rewards.note.underReview'),
+  RewardCardState.removed => context.tr('rewards.note.removed'),
+  _ => null,
+};
+
+/// The reward's picture, or a gift icon.
+class RewardPicture extends StatelessWidget {
+  const RewardPicture({super.key, required this.url, this.size = 56});
+
+  final String? url;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final icon = ColoredBox(
+      color: cs.surfaceContainerHighest,
+      child: Center(
+        child: Icon(Icons.card_giftcard, color: cs.primary, size: size * 0.45),
+      ),
+    );
+    return ExcludeSemantics(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(FFTokens.radiusLg),
+        child: SizedBox.square(
+          dimension: size,
+          child: url == null || url!.isEmpty
+              ? icon
+              : FFRemoteImage(
+                  src: url!,
+                  width: size,
+                  height: size,
+                  fit: BoxFit.cover,
+                  fallback: icon,
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Stamps as circles: a tick for each one collected, the number for each one
+/// still to come, so progress never depends on colour. Long cards (more than
+/// [maxCircles]) show a bar instead. Decorative: the text beside it says the
+/// same thing to screen readers.
+class RewardStampRow extends StatelessWidget {
+  const RewardStampRow({
+    super.key,
+    required this.collected,
+    required this.required,
+  });
+
+  static const maxCircles = 12;
+  static const _size = 36.0;
+
+  final int collected;
+  final int required;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tones = FFToneTheme.of(context);
+    final filled = collected.clamp(0, required);
+    if (required > maxCircles) {
+      return ExcludeSemantics(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(FFTokens.radiusFull),
+          child: LinearProgressIndicator(
+            key: const Key('reward-stamp-bar'),
+            value: required == 0 ? 0 : filled / required,
+            minHeight: 12,
+            backgroundColor: cs.surfaceContainerHighest,
+          ),
+        ),
+      );
+    }
+    return ExcludeSemantics(
+      child: Wrap(
+        spacing: FFTokens.spacingSm,
+        runSpacing: FFTokens.spacingSm,
+        children: [
+          for (var i = 1; i <= required; i++)
+            Container(
+              key: Key(i <= filled ? 'stamp-filled-$i' : 'stamp-open-$i'),
+              width: _size,
+              height: _size,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: i <= filled ? cs.primary : cs.surfaceContainerHighest,
+                border: Border.all(
+                  color: i <= filled ? cs.primary : tones.neutral.dot,
+                ),
+              ),
+              child: i <= filled
+                  ? Icon(Icons.check, size: 20, color: cs.onPrimary)
+                  : Text(
+                      '$i',
+                      textScaler: TextScaler.noScaling,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A digital stamp card. [onTap] opens it; the full page passes none.
+class RewardStampCard extends StatelessWidget {
+  const RewardStampCard({
+    super.key,
+    required this.card,
+    required this.state,
+    this.onTap,
+  });
+
+  final RewardCard card;
+  final RewardCardState state;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall;
+    final note = rewardStateNote(context, card, state);
+    final counting =
+        state == RewardCardState.collecting ||
+        state == RewardCardState.membershipExpired ||
+        state == RewardCardState.notCounting ||
+        state == RewardCardState.paused;
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            RewardPicture(url: card.rewardImageUrl),
+            const SizedBox(width: FFTokens.spacingSm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(card.gymName, style: theme.textTheme.labelMedium),
+                  const SizedBox(height: FFTokens.spacing2xs),
+                  Text(
+                    rewardText(context, card.rewardName),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: FFTokens.spacingXs),
+                  FFBadge(
+                    label: context.tr('rewards.state.${state.name}'),
+                    tone: rewardStateTone(state),
+                    dot: true,
+                    wrap: true,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: FFTokens.spacingMd),
+        Text(
+          rewardProgressText(context, card),
+          key: const Key('reward-progress'),
+          style: theme.textTheme.titleSmall,
+        ),
+        const SizedBox(height: FFTokens.spacingSm),
+        RewardStampRow(collected: card.stamps, required: card.stampsRequired),
+        if (counting && card.remaining > 0) ...[
+          const SizedBox(height: FFTokens.spacingSm),
+          Text(
+            rewardCount(context, 'rewards.remaining', card.remaining),
+            style: theme.textTheme.bodyMedium,
+          ),
+        ],
+        const SizedBox(height: FFTokens.spacingXs),
+        Text(
+          card.lastVisitAt == null
+              ? context.tr('rewards.noVisits')
+              : context
+                    .tr('rewards.lastVisit')
+                    .replaceFirst(
+                      '{date}',
+                      rewardDay(context, card.lastVisitAt!),
+                    ),
+          style: muted,
+        ),
+        if (counting && card.campaignEndsAt != null)
+          Text(
+            context
+                .tr('rewards.endsOn')
+                .replaceFirst(
+                  '{date}',
+                  rewardEndDay(context, card.campaignEndsAt!),
+                ),
+            style: muted,
+          ),
+        if (note != null) ...[
+          const SizedBox(height: FFTokens.spacingSm),
+          FFAlert(
+            message: note,
+            tone: switch (rewardStateTone(state)) {
+              FFBadgeTone.success => FFAlertTone.success,
+              FFBadgeTone.warning => FFAlertTone.warning,
+              _ => FFAlertTone.info,
+            },
+          ),
+        ],
+      ],
+    );
+    return FFCard(
+      padding: EdgeInsets.zero,
+      child: onTap == null
+          ? Padding(
+              padding: const EdgeInsets.all(FFTokens.spacingMd),
+              child: body,
+            )
+          : Semantics(
+              button: true,
+              child: InkWell(
+                onTap: onTap,
+                child: Padding(
+                  padding: const EdgeInsets.all(FFTokens.spacingMd),
+                  child: body,
+                ),
+              ),
+            ),
+    );
+  }
+}
+
+/// A campaign preview: the gym, the reward, what it takes and whether the
+/// member can join.
+class RewardCampaignCard extends StatelessWidget {
+  const RewardCampaignCard({
+    super.key,
+    required this.campaign,
+    required this.onTap,
+    this.showGym = true,
+  });
+
+  final RewardCampaign campaign;
+  final VoidCallback onTap;
+  final bool showGym;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final c = campaign;
+    final description = rewardText(context, c.terms.rewardDescription);
+    return FFCard(
+      padding: EdgeInsets.zero,
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(FFTokens.spacingMd),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                RewardPicture(url: c.terms.rewardImageUrl),
+                const SizedBox(width: FFTokens.spacingSm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (showGym)
+                        Text(c.gymName, style: theme.textTheme.labelMedium),
+                      Text(
+                        rewardText(context, c.terms.rewardName),
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      Text(
+                        rewardText(context, c.terms.name),
+                        style: theme.textTheme.bodySmall,
+                      ),
+                      if (description.isNotEmpty)
+                        Text(
+                          description,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      const SizedBox(height: FFTokens.spacingXs),
+                      Text(
+                        context
+                            .tr('rewards.campaign.visits')
+                            .replaceFirst('{n}', '${c.terms.stampsRequired}'),
+                        style: theme.textTheme.bodySmall,
+                      ),
+                      if (c.endsAt != null)
+                        Text(
+                          context
+                              .tr('rewards.endsOn')
+                              .replaceFirst(
+                                '{date}',
+                                rewardEndDay(context, c.endsAt!),
+                              ),
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      const SizedBox(height: FFTokens.spacingSm),
+                      FFBadge(
+                        label: context.tr(rewardEligibilityKey(c.eligibility)),
+                        tone: c.canJoin || c.eligibility == 'already_enrolled'
+                            ? FFBadgeTone.brand
+                            : FFBadgeTone.gray,
+                        wrap: true,
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The three ways a Rewards page can fail to show its content: loading, the
+/// server having Rewards off, and a request that failed.
+class RewardsPageBody extends StatelessWidget {
+  const RewardsPageBody({
+    super.key,
+    required this.loading,
+    required this.error,
+    required this.hasContent,
+    required this.onRefresh,
+    required this.children,
+  });
+
+  final bool loading;
+  final Object? error;
+
+  /// Something was loaded before: it stays on screen if a refresh fails.
+  final bool hasContent;
+  final Future<void> Function() onRefresh;
+  final List<Widget> Function(BuildContext context) children;
+
+  @override
+  Widget build(BuildContext context) {
+    final List<Widget> content;
+    if (hasContent) {
+      content = [
+        if (error != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: FFTokens.spacingSm),
+            child: FFAlert(
+              key: const Key('rewards-refresh-failed'),
+              tone: FFAlertTone.warning,
+              message: rewardsErrorMessage(FFLocaleScope.of(context), error!),
+            ),
+          ),
+        ...children(context),
+      ];
+    } else if (loading) {
+      content = [
+        FFSkeletonList(count: 3, semanticLabel: context.tr('common.loading')),
+      ];
+    } else if (error != null && isRewardsUnavailable(error!)) {
+      content = [
+        FFEmptyState(
+          key: const Key('rewards-unavailable'),
+          icon: Icons.card_giftcard,
+          title: context.tr('rewards.unavailable.title'),
+          body: context.tr('rewards.unavailable.body'),
+        ),
+      ];
+    } else {
+      content = [
+        FFErrorState(
+          key: const Key('rewards-error'),
+          message: error == null
+              ? null
+              : rewardsErrorMessage(FFLocaleScope.of(context), error!),
+          onRetry: onRefresh,
+        ),
+      ];
+    }
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(FFTokens.spacingLg),
+        children: [
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: content,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -18,6 +18,7 @@ import '../../shared/promotion_events.dart';
 import '../../shared/widgets/photo_gallery.dart';
 import 'widgets/gym_card.dart';
 import 'gym_passes/gym_pass_plans_section.dart';
+import 'rewards/reward_entry_points.dart';
 import 'widgets/gym_plans_sheet.dart';
 import 'widgets/trainer_card.dart';
 import 'widgets/gym_filters.dart';
@@ -211,6 +212,9 @@ class _MemberGymDetailPageState extends State<MemberGymDetailPage> {
 
           // 6b. Custom gym passes (GYM_CUSTOM_PASSES): nothing when off.
           GymPassPlansSection(gym: gym, onBought: _afterGymPassBought),
+
+          // 6c. FitFlex Rewards (LOYALTY_REWARDS): nothing when off.
+          GymRewardsSection(gymId: gym.id),
 
           // 7. Directions
           InkWell(

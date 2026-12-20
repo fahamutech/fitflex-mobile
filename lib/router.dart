@@ -36,6 +36,11 @@ import 'screens/member/member_record_run_page.dart';
 import 'screens/member/member_run_detail_page.dart';
 import 'screens/member/events/event_claim_page.dart';
 import 'screens/member/gym_passes/member_gym_passes_page.dart';
+import 'screens/member/rewards/member_reward_campaign_page.dart';
+import 'screens/member/rewards/member_reward_card_page.dart';
+import 'screens/member/rewards/member_reward_visits_page.dart';
+import 'screens/member/rewards/member_rewards_page.dart';
+import 'shared/rewards/rewards_flag.dart';
 import 'screens/member/events/event_team_page.dart';
 import 'screens/member/events/member_event_detail_page.dart';
 import 'screens/member/events/cancel/member_event_cancel_page.dart';
@@ -197,6 +202,15 @@ abstract class AppRoutes {
 
   /// Custom Gym Passes (GYM_CUSTOM_PASSES): passes I bought or am covered by.
   static const memberGymPasses = '/member/gym-passes';
+
+  /// FitFlex Rewards (LOYALTY_REWARDS): the routes exist only with the flag.
+  static const memberRewards = '/member/rewards';
+  static const memberRewardsHistory = '/member/rewards/history';
+  static const memberRewardVisits = '/member/rewards/visits';
+  static String memberRewardCampaign(String id) =>
+      '/member/rewards/campaigns/${Uri.encodeComponent(id)}';
+  static String memberRewardCard(String enrolmentId) =>
+      '/member/rewards/cards/${Uri.encodeComponent(enrolmentId)}';
   static const ownerCommunications = '/owner/communications';
   static const ownerCampaignNew = '/owner/communications/new';
   static const ownerCampaignDetail =
@@ -1416,6 +1430,39 @@ GoRouter buildRouter(AuthState auth) {
         name: 'memberBenefits',
         builder: (context, state) => const MemberBenefitsPage(),
       ),
+      if (loyaltyRewardsEnabled)
+        GoRoute(
+          path: AppRoutes.memberRewards,
+          name: 'memberRewards',
+          builder: (context, state) => const MemberRewardsPage(),
+          routes: [
+            GoRoute(
+              path: 'history',
+              name: 'memberRewardsHistory',
+              builder: (context, state) =>
+                  const MemberRewardsPage(historyOnly: true),
+            ),
+            GoRoute(
+              path: 'visits',
+              name: 'memberRewardVisits',
+              builder: (context, state) => const MemberRewardVisitsPage(),
+            ),
+            GoRoute(
+              path: 'campaigns/:campaignId',
+              name: 'memberRewardCampaign',
+              builder: (context, state) => MemberRewardCampaignPage(
+                campaignId: state.pathParameters['campaignId']!,
+              ),
+            ),
+            GoRoute(
+              path: 'cards/:enrolmentId',
+              name: 'memberRewardCard',
+              builder: (context, state) => MemberRewardCardPage(
+                enrolmentId: state.pathParameters['enrolmentId']!,
+              ),
+            ),
+          ],
+        ),
       GoRoute(
         path: AppRoutes.memberRequests,
         name: 'memberRequests',

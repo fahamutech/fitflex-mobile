@@ -1,0 +1,418 @@
+import '../api_client.dart';
+import '../api_error_message.dart';
+import '../events/event_time.dart' show eventClock;
+import '../formatters.dart';
+import '../i18n.dart';
+
+// FitFlex Rewards, as the member API answers it (fitflex-functions
+// docs/loyalty-m3-enrolment-stamps.md §3 and loyalty-m5-member-support.md).
+// Unknown codes fall back to a neutral state; server text is never shown.
+
+/// A partner's text in both languages. A Swahili line that is missing or
+/// still a translation placeholder reads in English.
+class RewardText {
+  const RewardText(this.en, this.sw);
+
+  factory RewardText.from(Object? json) {
+    if (json is! Map) return const RewardText('', '');
+    String clean(Object? v) {
+      final s = v?.toString().trim() ?? '';
+      return s.startsWith('[SW') ? '' : s;
+    }
+
+    return RewardText(clean(json['en']), clean(json['sw']));
+  }
+
+  final String en;
+  final String sw;
+
+  String of(String language) => language == 'sw' && sw.isNotEmpty ? sw : en;
+  bool get isEmpty => en.isEmpty && sw.isEmpty;
+}
+
+DateTime? _date(Object? v) => v == null ? null : DateTime.tryParse('$v');
+int _int(Object? v) => v is num ? v.toInt() : 0;
+
+const _eatMinutes = 180;
+
+/// [utc] as a date in East Africa Time, whatever the phone's zone.
+String rewardDate(DateTime utc, String language) =>
+    formatDate(eventClock(utc, _eatMinutes), locale: language);
+
+/// The last full day of a period whose end is the midnight after it.
+String rewardLastDay(DateTime end, String language) =>
+    rewardDate(end.subtract(const Duration(milliseconds: 1)), language);
+
+/// The terms a member joins under.
+class RewardTerms {
+  RewardTerms.fromJson(Map<String, dynamic> j)
+    : id = '${j['id']}',
+      name = RewardText.from(j['name']),
+      description = RewardText.from(j['description']),
+      rewardName = RewardText.from(j['rewardName']),
+      rewardDescription = RewardText.from(j['rewardDescription']),
+      rewardImageUrl = j['rewardImageUrl']?.toString(),
+      terms = RewardText.from(j['terms']),
+      stampsRequired = _int(j['stampsRequired']),
+      rewardValidityDays = _int(j['rewardValidityDays']),
+      maxStampsPerDay = _int(j['maxStampsPerDay']),
+      eligibleCategories = [
+        for (final c in (j['eligibleCategories'] as List?) ?? const []) '$c',
+      ];
+
+  final String id;
+  final RewardText name;
+  final RewardText description;
+  final RewardText rewardName;
+  final RewardText rewardDescription;
+  final String? rewardImageUrl;
+  final RewardText terms;
+  final int stampsRequired;
+  final int rewardValidityDays;
+  final int maxStampsPerDay;
+  final List<String> eligibleCategories;
+
+  bool get gymMembersOnly =>
+      eligibleCategories.length == 1 && eligibleCategories.first == 'direct';
+}
+
+/// The consent wording in `rewards.privacy.body`. Change both together, with
+/// the server's LOYALTY_CONSENT_VERSION.
+const rewardsConsentVersion = 'loyalty-consent-draft-1';
+
+/// A running campaign and whether I may join it.
+class RewardCampaign {
+  RewardCampaign._(Map<String, dynamic> j, this.terms)
+    : id = '${j['id']}',
+      gymId = '${j['gymId']}',
+      gymName = j['gymName']?.toString() ?? '',
+      endsAt = _date(j['endsAt']),
+      consentVersion = j['consentVersion']?.toString() ?? '',
+      eligibility = j['eligibility']?.toString() ?? '';
+
+  static RewardCampaign? fromJson(Object? json) {
+    if (json is! Map || json['id'] == null || json['terms'] is! Map) {
+      return null;
+    }
+    return RewardCampaign._(
+      Map<String, dynamic>.from(json),
+      RewardTerms.fromJson(Map<String, dynamic>.from(json['terms'] as Map)),
+    );
+  }
+
+  final String id;
+  final String gymId;
+  final String gymName;
+  final DateTime? endsAt;
+  final String consentVersion;
+
+  /// The server's answer: `eligible`, `already_enrolled`, `campaign_full`, …
+  final String eligibility;
+  final RewardTerms terms;
+
+  /// The server asks for consent wording this version of the app does not
+  /// have: the member must never accept something they were not shown.
+  bool get needsNewerApp => consentVersion != rewardsConsentVersion;
+
+  bool get canJoin => eligibility == 'eligible' && !needsNewerApp;
+}
+
+/// What the app knows how to say about [eligibility]; anything else is
+/// "not available right now".
+String rewardEligibilityKey(String eligibility) =>
+    const {
+      'eligible',
+      'already_enrolled',
+      'already_rewarded',
+      'campaign_full',
+      'campaign_paused',
+      'campaign_expired',
+      'membership_required',
+      'membership_expired',
+      'category_excluded',
+    }.contains(eligibility)
+    ? 'rewards.eligibility.$eligibility'
+    : 'rewards.eligibility.unavailable';
+
+/// Where a stamp card stands, worked out from the enrolment, the campaign
+/// and the reward. A completed card is not an issued reward.
+enum RewardCardState {
+  collecting,
+  membershipExpired,
+  notCounting,
+  paused,
+  closing,
+  completed,
+  ready,
+  underReview,
+  redeemed,
+  rewardExpired,
+  rewardCancelled,
+  campaignEnded,
+  campaignCancelled,
+  left,
+  removed,
+}
+
+class RewardCard {
+  RewardCard._(Map<String, dynamic> j)
+    : enrolmentId = '${j['enrolmentId']}',
+      campaignId = '${j['campaignId']}',
+      gymId = j['gymId']?.toString(),
+      gymName = j['gymName']?.toString() ?? '',
+      name = RewardText.from(j['name']),
+      rewardName = RewardText.from(j['rewardName']),
+      rewardDescription = RewardText.from(j['rewardDescription']),
+      rewardImageUrl = j['rewardImageUrl']?.toString(),
+      terms = RewardText.from(j['terms']),
+      campaignStatus = j['campaignStatus']?.toString() ?? '',
+      campaignEndsAt = _date(j['campaignEndsAt']),
+      status = j['status']?.toString() ?? '',
+      joinedAt = _date(j['joinedAt']),
+      endedAt = _date(j['endedAt']),
+      stamps = _int(j['stamps']),
+      stampsRequired = _int(j['stampsRequired']),
+      remaining = _int(j['remaining']),
+      completed = j['completed'] == true,
+      lastVisitAt = _date(j['lastQualifyingVisitAt']),
+      rewardStatus = (j['reward'] as Map?)?['status']?.toString(),
+      rewardExpiresAt = _date((j['reward'] as Map?)?['expiresAt']);
+
+  static RewardCard? fromJson(Object? json) {
+    if (json is! Map || json['enrolmentId'] == null) return null;
+    return RewardCard._(Map<String, dynamic>.from(json));
+  }
+
+  static List<RewardCard> listFrom(Object? json) => [
+    for (final c in (json is List ? json : const [])) ?RewardCard.fromJson(c),
+  ];
+
+  final String enrolmentId;
+  final String campaignId;
+  final String? gymId;
+  final String gymName;
+  final RewardText name;
+  final RewardText rewardName;
+  final RewardText rewardDescription;
+  final String? rewardImageUrl;
+  final RewardText terms;
+  final String campaignStatus;
+  final DateTime? campaignEndsAt;
+  final String status;
+  final DateTime? joinedAt;
+  final DateTime? endedAt;
+  final int stamps;
+  final int stampsRequired;
+  final int remaining;
+
+  /// The target was reached; the reward itself may not exist yet.
+  final bool completed;
+  final DateTime? lastVisitAt;
+  final String? rewardStatus;
+  final DateTime? rewardExpiresAt;
+
+  bool get isActive => status == 'active';
+
+  /// [eligibility]: the campaign's answer for me now, when known. It is the
+  /// only sign that the membership behind this card has run out.
+  RewardCardState state({String? eligibility}) {
+    switch (rewardStatus) {
+      case 'issued':
+        return RewardCardState.ready;
+      case 'under_review':
+        return RewardCardState.underReview;
+      case 'redeemed':
+        return RewardCardState.redeemed;
+      case 'expired':
+        return RewardCardState.rewardExpired;
+      case 'voided':
+        return RewardCardState.rewardCancelled;
+    }
+    if (status == 'left') return RewardCardState.left;
+    if (status == 'removed') return RewardCardState.removed;
+    if (completed) return RewardCardState.completed;
+    if (campaignStatus == 'cancelled') return RewardCardState.campaignCancelled;
+    if (status == 'ended' || campaignStatus == 'completed') {
+      return RewardCardState.campaignEnded;
+    }
+    if (campaignStatus == 'closing') return RewardCardState.closing;
+    if (campaignStatus == 'paused') return RewardCardState.paused;
+    return switch (eligibility) {
+      'membership_expired' => RewardCardState.membershipExpired,
+      // Its last day has passed; the server closes it shortly.
+      'campaign_expired' => RewardCardState.closing,
+      'campaign_paused' => RewardCardState.paused,
+      'programme_unavailable' ||
+      'gym_unavailable' ||
+      'category_excluded' => RewardCardState.notCounting,
+      _ => RewardCardState.collecting,
+    };
+  }
+}
+
+const _inProgress = {
+  RewardCardState.collecting,
+  RewardCardState.membershipExpired,
+  RewardCardState.notCounting,
+  RewardCardState.paused,
+  RewardCardState.closing,
+};
+
+/// How long before its last day a reward counts as "expiring soon".
+const rewardExpiringSoon = Duration(days: 7);
+
+/// Everything My Rewards shows, from the member's own cards and campaigns.
+class RewardsOverview {
+  RewardsOverview({required this.cards, required this.campaigns});
+
+  final List<RewardCard> cards;
+  final List<RewardCampaign> campaigns;
+
+  String? eligibilityOf(RewardCard c) =>
+      campaigns.where((x) => x.id == c.campaignId).firstOrNull?.eligibility;
+
+  RewardCardState stateOf(RewardCard c) =>
+      c.state(eligibility: eligibilityOf(c));
+
+  List<RewardCard> _where(bool Function(RewardCardState s) test) =>
+      cards.where((c) => test(stateOf(c))).toList();
+
+  List<RewardCard> get active => _where(_inProgress.contains);
+  List<RewardCard> get ready => _where(
+    (s) => s == RewardCardState.ready || s == RewardCardState.underReview,
+  );
+  List<RewardCard> get completed =>
+      _where((s) => s == RewardCardState.completed);
+  List<RewardCard> get past => cards
+      .where(
+        (c) =>
+            !active.contains(c) && !ready.contains(c) && !completed.contains(c),
+      )
+      .toList();
+
+  /// Issued and usable; a reward under review is not "ready".
+  int get readyCount => _where((s) => s == RewardCardState.ready).length;
+
+  int expiringSoon(DateTime now) =>
+      _where((s) => s == RewardCardState.ready).where((c) {
+        final at = c.rewardExpiresAt;
+        return at != null &&
+            at.isAfter(now) &&
+            at.difference(now) <= rewardExpiringSoon;
+      }).length;
+
+  /// Campaigns I am not already collecting for, the ones I can join first.
+  List<RewardCampaign> get discover {
+    final mine = {for (final c in active) c.campaignId};
+    final open = campaigns.where(
+      (c) => c.eligibility != 'already_enrolled' && !mine.contains(c.id),
+    );
+    return [...open.where((c) => c.canJoin), ...open.where((c) => !c.canJoin)];
+  }
+}
+
+/// One line of a card's stamp history.
+class RewardStamp {
+  RewardStamp.fromJson(Map<String, dynamic> j)
+    : type = j['type']?.toString() ?? '',
+      businessDate = DateTime.tryParse('${j['businessDate']}'),
+      recordedAt = _date(j['recordedAt']);
+
+  final String type;
+
+  /// The visit's day at the gym, as the server counted it (EAT).
+  final DateTime? businessDate;
+  final DateTime? recordedAt;
+
+  String get titleKey =>
+      const {'earn', 'reverse', 'restore', 'adjust'}.contains(type)
+      ? 'rewards.stamp.$type'
+      : 'rewards.stamp.adjust';
+}
+
+/// What one check-in did for my cards.
+class RewardVisit {
+  RewardVisit.fromJson(Map<String, dynamic> j)
+    : checkinId = '${j['checkinId']}',
+      gymName = j['gymName']?.toString() ?? '',
+      businessDate = DateTime.tryParse('${j['businessDate']}'),
+      status = j['status']?.toString() ?? '',
+      reason = j['reason']?.toString(),
+      reference = j['reference']?.toString(),
+      canReport = j['canReport'] == true;
+
+  final String checkinId;
+  final String gymName;
+  final DateTime? businessDate;
+  final String status;
+  final String? reason;
+  final String? reference;
+  final bool canReport;
+
+  String get statusKey =>
+      const {
+        'stamped',
+        'reversed',
+        'under_review',
+        'pending',
+        'not_counted',
+      }.contains(status)
+      ? 'rewards.visit.$status'
+      : 'rewards.visit.not_counted';
+
+  /// Why a visit did not count, or null.
+  String? get reasonKey {
+    if (status == 'reversed') return 'rewards.stamp.reverse.why';
+    if (status != 'not_counted') return null;
+    return const {
+          'day_already_counted',
+          'card_complete',
+          'not_joined_at_visit',
+          'campaign_not_running',
+          'programme_not_running',
+          'visit_type',
+          'visit_not_valid',
+        }.contains(reason)
+        ? 'rewards.visitReason.$reason'
+        : 'rewards.visitReason.other';
+  }
+}
+
+/// The server has Rewards off (or is too old to have it).
+bool isRewardsUnavailable(Object error) =>
+    error is ApiException &&
+    error.status == 404 &&
+    (error.code == 'feature_disabled' || error.code == null);
+
+/// A refused Rewards request in the member's words. Codes are never shown.
+String rewardsErrorMessage(FFLocale locale, Object error) {
+  if (error is ApiException) {
+    if (isRewardsUnavailable(error) || error.status == 503) {
+      return locale.t('rewards.unavailable.body');
+    }
+    final code = error.code ?? '';
+    final own = const {
+      'terms_changed',
+      'card_completed',
+      'not_enrolled',
+      'campaign_not_found',
+      'card_not_found',
+      'already_stamped',
+      'visit_not_eligible',
+      'visit_still_processing',
+      'rate_limited',
+    };
+    if (own.contains(code)) return locale.t('rewards.error.$code');
+    const other = {
+      'version_conflict',
+      'invalid_transition',
+      'idempotency_key_reused',
+    };
+    if (error.status == 409 && !other.contains(code)) {
+      return locale.t(rewardEligibilityKey(code));
+    }
+    if (error.status == 401) return locale.t('error.unauthorized');
+    return locale.t('rewards.error.generic');
+  }
+  return errorMessage(locale, error);
+}

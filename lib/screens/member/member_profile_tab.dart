@@ -372,6 +372,15 @@ class _MemberProfileTabState extends State<MemberProfileTab> {
         subtitle: context.tr('gymPass.mineTile'),
         onTap: () => context.push(AppRoutes.memberGymPasses),
       ),
+    // FitFlex Rewards: only while the server has it on.
+    if (MemberDataScope.of(context).rewardsAvailable)
+      FFActionTile(
+        key: const Key('profile-rewards'),
+        icon: Icons.card_giftcard,
+        title: context.tr('rewards.title'),
+        subtitle: context.tr('rewards.tile'),
+        onTap: () => context.push(AppRoutes.memberRewards),
+      ),
     FFActionTile(
       key: const Key('profile-sessions'),
       icon: Icons.event_repeat_outlined,

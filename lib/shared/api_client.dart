@@ -916,6 +916,81 @@ class ApiClient {
     body: {'type': 'direct_sub', 'homeGymId': gymId, 'plan': plan},
   );
 
+  // ── FitFlex Rewards (LOYALTY, LOYALTY_ENROLMENT on the server) ────────────
+  // Every route answers 404 `feature_disabled` while the server flags are off.
+
+  /// Running campaigns where I have a gym membership, or at [gymId].
+  Future<List<dynamic>> rewardCampaigns({String? gymId}) async {
+    final out = await _map(
+      'GET',
+      '/me/loyalty/campaigns${gymId == null ? '' : '?gymId=${_e(gymId)}'}',
+    );
+    return (out['campaigns'] as List?) ?? const [];
+  }
+
+  /// `{campaign, cards}`.
+  Future<Map<String, dynamic>> rewardCampaign(String campaignId) =>
+      _map('GET', '/me/loyalty/campaigns/${_e(campaignId)}');
+
+  /// Joins under the terms the member was shown. The same [idempotencyKey]
+  /// always gives the same enrolment, so a retry is safe.
+  Future<Map<String, dynamic>> joinRewardCampaign(
+    String campaignId, {
+    required String termsId,
+    required String consentVersion,
+    required String idempotencyKey,
+  }) => _map(
+    'POST',
+    '/me/loyalty/campaigns/${_e(campaignId)}/enrol',
+    body: {
+      'termsId': termsId,
+      'acceptTerms': true,
+      'consentVersion': consentVersion,
+      'idempotencyKey': idempotencyKey,
+    },
+  );
+
+  /// What leaving would do; nothing changes.
+  Future<Map<String, dynamic>> rewardWithdrawalPreview(String campaignId) =>
+      _map('GET', '/me/loyalty/campaigns/${_e(campaignId)}/withdrawal');
+
+  Future<Map<String, dynamic>> leaveRewardCampaign(
+    String campaignId, {
+    required String enrolmentId,
+  }) => _map(
+    'POST',
+    '/me/loyalty/campaigns/${_e(campaignId)}/withdraw',
+    body: {'acknowledged': true, 'enrolmentId': enrolmentId},
+  );
+
+  /// Every stamp card I have or had.
+  Future<List<dynamic>> rewardCards() async {
+    final out = await _map('GET', '/me/loyalty/cards?all=true');
+    return (out['cards'] as List?) ?? const [];
+  }
+
+  Future<List<dynamic>> rewardCardStamps(String enrolmentId) async {
+    final out = await _map(
+      'GET',
+      '/me/loyalty/cards/${_e(enrolmentId)}/stamps',
+    );
+    return (out['stamps'] as List?) ?? const [];
+  }
+
+  /// My recent check-ins at gyms where I have a card.
+  Future<List<dynamic>> rewardVisits() async {
+    final out = await _map('GET', '/me/loyalty/visits?limit=50');
+    return (out['visits'] as List?) ?? const [];
+  }
+
+  /// `{visit, card}`: what one check-in did for my cards.
+  Future<Map<String, dynamic>> rewardVisit(String checkinId) =>
+      _map('GET', '/me/loyalty/visits/${_e(checkinId)}');
+
+  /// Asks FitFlex to check a missing stamp → `{reference, status}`.
+  Future<Map<String, dynamic>> reportMissingStamp(String checkinId) =>
+      _map('POST', '/me/loyalty/visits/${_e(checkinId)}/report');
+
   // ── Custom gym passes (GYM_CUSTOM_PASSES; docs/custom-gym-passes-api.md) ──
   // Every route answers 404 `feature_disabled` while the server flag is off.
 

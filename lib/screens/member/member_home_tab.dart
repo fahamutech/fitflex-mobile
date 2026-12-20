@@ -8,6 +8,7 @@ import '../../shared/models.dart';
 import 'member_shell.dart';
 import 'events/home_events_card.dart';
 import 'home_feed.dart';
+import 'rewards/reward_entry_points.dart';
 import 'widgets/phone_steps_card.dart';
 import 'widgets/challenge_widgets.dart';
 import 'widgets/goal_widgets.dart';
@@ -52,6 +53,7 @@ class _MemberHomeTabState extends State<MemberHomeTab> {
     final shellState = context.findAncestorStateOfType<MemberShellState>();
     await shellState?.refreshQr();
     await shellState?.refreshMe();
+    await shellState?.refreshRewards();
   }
 
   Future<void> _fetchLocation() async {
@@ -114,6 +116,7 @@ class _MemberHomeTabState extends State<MemberHomeTab> {
             key: Key('home-card-${p.kind.name}'),
             child: _card(context, data, p, now, has),
           ),
+        HomeRewardsCard(cards: data.rewardCards),
       ],
     );
   }
@@ -143,6 +146,7 @@ class _MemberHomeTabState extends State<MemberHomeTab> {
               key: Key('home-card-${p.kind.name}'),
               child: _card(context, data, p, now, has),
             ),
+        HomeRewardsCard(cards: data.rewardCards),
       ],
     );
 
