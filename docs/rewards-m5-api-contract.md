@@ -19,7 +19,7 @@ Not used by the app: `GET …/eligibility` (the campaign already carries it).
 
 | Codes | Values | Unknown value |
 |---|---|---|
-| Eligibility | eligible, already_enrolled, already_rewarded, campaign_full, campaign_paused, campaign_expired, membership_required, membership_expired, category_excluded; campaign_unavailable, gym_unavailable, programme_unavailable, administrative_restriction | "Not available right now" (also used on purpose for the last four) |
+| Eligibility | visits_required (M5B), eligible, already_enrolled, already_rewarded, campaign_full, campaign_paused, campaign_expired, membership_required, membership_expired, category_excluded; campaign_unavailable, gym_unavailable, programme_unavailable, administrative_restriction | "Not available right now" (also used on purpose for the last four) |
 | Campaign status | active, paused, closing, completed, cancelled | collecting |
 | Enrolment status | active, left, removed, ended | collecting |
 | Completion | `completed` true/false | |
@@ -32,3 +32,5 @@ Not used by the app: `GET …/eligibility` (the campaign already carries it).
 - **Pagination:** none. Lists are capped (campaigns 50, cards 100, visits 50).
 - **Consent:** the app sends only the version whose wording it shows (`rewardsConsentVersion`). Change the wording, that constant and the server's version together.
 - **Flags:** the build flag `LOYALTY_REWARDS` only hides the feature. It can never override the server.
+
+**M5B:** campaign terms add `passVisitsRequired`, `passWindowDays` and `welcomeCredits`. `GET /me/loyalty/visits/:checkinId` may return `invitation { campaignId, gymName, rewardName }`.

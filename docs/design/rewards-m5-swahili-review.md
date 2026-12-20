@@ -171,3 +171,12 @@ Points to decide:
 | `rewards.request.claim_upheld` | We checked and agree with you. We'll contact you about the next step. | Tumekagua na tunakubaliana nawe. Tutawasiliana nawe kuhusu hatua inayofuata. |
 | `rewards.request.no_stamp` | We checked: this visit doesn't count towards a stamp. Contact us if you have questions. | Tumekagua: ziara hii haihesabiwi kwa muhuri. Wasiliana nasi ukiwa na maswali. |
 | `rewards.request.closed` | We've finished checking this visit. Contact us if you have questions. | Tumemaliza kukagua ziara hii. Wasiliana nasi ukiwa na maswali. |
+| `rewards.eligibility.visits_required` | Visit with your FitFlex Pass to join | Tembelea kwa FitFlex Pass yako ili ujiunge |
+| `rewards.rule.both` | Visits with your membership at this gym or with a FitFlex Pass count. Visits with a sponsor or a trainer don't. | Ziara kwa uanachama wako wa gym hii au kwa FitFlex Pass zinahesabiwa. Ziara kwa mdhamini au mkufunzi hazihesabiwi. |
+| `rewards.rule.pass` | Visits with a FitFlex Pass count. Visits with a sponsor or a trainer don't. | Ziara kwa FitFlex Pass zinahesabiwa. Ziara kwa mdhamini au mkufunzi hazihesabiwi. |
+| `rewards.rule.passJoin.one` | FitFlex Pass members can join after 1 visit to {gym} in the last {days} days. | Wenye FitFlex Pass wanaweza kujiunga baada ya ziara 1 katika {gym} ndani ya siku {days} zilizopita. |
+| `rewards.rule.passJoin.many` | FitFlex Pass members can join after {n} visits to {gym} in the last {days} days. | Wenye FitFlex Pass wanaweza kujiunga baada ya ziara {n} katika {gym} ndani ya siku {days} zilizopita. |
+| `rewards.rule.welcome` | The first time you join, up to {n} of your recent qualifying visits during this programme count towards your card. Rejoining later starts at zero. | Ukijiunga mara ya kwanza, hadi ziara {n} zako za karibuni zinazohesabiwa katika kipindi cha mpango huu zitahesabiwa kwenye kadi yako. Ukijiunga tena baadaye unaanza upya kutoka sifuri. |
+| `rewards.invite.title` | You can join this gym's rewards | Unaweza kujiunga na zawadi za gym hii |
+| `rewards.invite.body` | Your visit qualifies you to join {gym}'s rewards programme ({reward}). Join and earn rewards on future qualifying visits. | Ziara yako inakuwezesha kujiunga na mpango wa zawadi wa {gym} ({reward}). Jiunge upate zawadi kwa ziara zijazo zinazohesabiwa. |
+| `rewards.invite.action` | See the programme | Angalia mpango |

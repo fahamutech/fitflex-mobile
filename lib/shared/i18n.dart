@@ -8813,6 +8813,22 @@ class FFLocale extends ChangeNotifier {
           "We checked: this visit doesn't count towards a stamp. Contact us if you have questions.",
       'rewards.request.closed':
           "We've finished checking this visit. Contact us if you have questions.",
+      'rewards.eligibility.visits_required':
+          "Visit with your FitFlex Pass to join",
+      'rewards.rule.both':
+          "Visits with your membership at this gym or with a FitFlex Pass count. Visits with a sponsor or a trainer don't.",
+      'rewards.rule.pass':
+          "Visits with a FitFlex Pass count. Visits with a sponsor or a trainer don't.",
+      'rewards.rule.passJoin.one':
+          "FitFlex Pass members can join after 1 visit to {gym} in the last {days} days.",
+      'rewards.rule.passJoin.many':
+          "FitFlex Pass members can join after {n} visits to {gym} in the last {days} days.",
+      'rewards.rule.welcome':
+          "The first time you join, up to {n} of your recent qualifying visits during this programme count towards your card. Rejoining later starts at zero.",
+      'rewards.invite.title': "You can join this gym's rewards",
+      'rewards.invite.body':
+          "Your visit qualifies you to join {gym}'s rewards programme ({reward}). Join and earn rewards on future qualifying visits.",
+      'rewards.invite.action': "See the programme",
       'rewards.eligibility.eligible': "You can join",
       'rewards.eligibility.already_enrolled': "You're taking part",
       'rewards.eligibility.already_rewarded':
@@ -17926,6 +17942,23 @@ class FFLocale extends ChangeNotifier {
           "Tumekagua: ziara hii haihesabiwi kwa muhuri. Wasiliana nasi ukiwa na maswali.", // TODO(sw-review)
       'rewards.request.closed':
           "Tumemaliza kukagua ziara hii. Wasiliana nasi ukiwa na maswali.", // TODO(sw-review)
+      'rewards.eligibility.visits_required':
+          "Tembelea kwa FitFlex Pass yako ili ujiunge", // TODO(sw-review)
+      'rewards.rule.both':
+          "Ziara kwa uanachama wako wa gym hii au kwa FitFlex Pass zinahesabiwa. Ziara kwa mdhamini au mkufunzi hazihesabiwi.", // TODO(sw-review)
+      'rewards.rule.pass':
+          "Ziara kwa FitFlex Pass zinahesabiwa. Ziara kwa mdhamini au mkufunzi hazihesabiwi.", // TODO(sw-review)
+      'rewards.rule.passJoin.one':
+          "Wenye FitFlex Pass wanaweza kujiunga baada ya ziara 1 katika {gym} ndani ya siku {days} zilizopita.", // TODO(sw-review)
+      'rewards.rule.passJoin.many':
+          "Wenye FitFlex Pass wanaweza kujiunga baada ya ziara {n} katika {gym} ndani ya siku {days} zilizopita.", // TODO(sw-review)
+      'rewards.rule.welcome':
+          "Ukijiunga mara ya kwanza, hadi ziara {n} zako za karibuni zinazohesabiwa katika kipindi cha mpango huu zitahesabiwa kwenye kadi yako. Ukijiunga tena baadaye unaanza upya kutoka sifuri.", // TODO(sw-review)
+      'rewards.invite.title':
+          "Unaweza kujiunga na zawadi za gym hii", // TODO(sw-review)
+      'rewards.invite.body':
+          "Ziara yako inakuwezesha kujiunga na mpango wa zawadi wa {gym} ({reward}). Jiunge upate zawadi kwa ziara zijazo zinazohesabiwa.", // TODO(sw-review)
+      'rewards.invite.action': "Angalia mpango", // TODO(sw-review)
       'rewards.eligibility.eligible': "Unaweza kujiunga", // TODO(sw-review)
       'rewards.eligibility.already_enrolled': "Unashiriki", // TODO(sw-review)
       'rewards.eligibility.already_rewarded':

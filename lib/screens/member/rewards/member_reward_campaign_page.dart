@@ -195,6 +195,22 @@ class _MemberRewardCampaignPageState extends State<MemberRewardCampaignPage> {
         context.tr('rewards.rule.after'),
         context.tr('rewards.rule.scan'),
         if (t.gymMembersOnly) context.tr('rewards.rule.direct'),
+        if (t.passVisitors && t.gymMembers) context.tr('rewards.rule.both'),
+        if (t.passVisitors && !t.gymMembers) context.tr('rewards.rule.pass'),
+        if (t.passVisitors)
+          context
+              .tr(
+                t.passVisitsRequired == 1
+                    ? 'rewards.rule.passJoin.one'
+                    : 'rewards.rule.passJoin.many',
+              )
+              .replaceFirst('{n}', '${t.passVisitsRequired}')
+              .replaceFirst('{days}', '${t.passWindowDays}')
+              .replaceFirst('{gym}', c.gymName),
+        if (t.welcomeCredits > 0)
+          context
+              .tr('rewards.rule.welcome')
+              .replaceFirst('{n}', '${t.welcomeCredits}'),
         context
             .tr('rewards.rule.daily')
             .replaceFirst('{n}', '${t.maxStampsPerDay}'),
