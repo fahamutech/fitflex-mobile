@@ -9,6 +9,7 @@ import '../../shared/components/components.dart';
 import '../../shared/design_tokens.dart';
 import '../../shared/events/event_ticket.dart';
 import '../../shared/i18n.dart';
+import 'rewards/reward_entry_points.dart';
 
 /// Member-scans-gym check-in (Tech Brief §5): the member scans the static QR
 /// posted at the gym entrance. The backend runs the same BL-012 checks as a
@@ -143,6 +144,14 @@ class _MemberScanGymPageState extends State<MemberScanGymPage> {
                 if (visit != null)
                   context.tr('member.visitNumber').replaceAll('{n}', '$visit'),
               ].join(' · '),
+            ),
+          // Rewards (LOYALTY_REWARDS): a separate, later answer. The check-in
+          // above stands whatever it says.
+          if (((result?['checkin'] as Map?)?['id']) case final String id)
+            CheckinRewardFeedback(
+              key: ValueKey('reward-$id'),
+              checkinId: id,
+              repeated: result?['idempotent'] == true,
             ),
           if (_error != null)
             FFAlert(

@@ -8720,6 +8720,195 @@ class FFLocale extends ChangeNotifier {
       'gymPass.error.priceChangedGeneric':
           "The price changed. Check the new price and tap Buy again to confirm.",
       'gymPass.invite.sentByMessage': "The invitation was sent by message.",
+      // FitFlex Rewards (M5). Swahili review list: docs/design/rewards-m5-swahili-review.md.
+      'rewards.title': "My Rewards",
+      'rewards.tile': "Stamp cards and rewards from your gyms",
+      'rewards.unavailable.title': "Rewards aren't available right now",
+      'rewards.unavailable.body':
+          "Please try again later. Your stamps and rewards are safe.",
+      'rewards.empty.title': "No rewards yet",
+      'rewards.empty.body':
+          "When a gym where you're a member offers a reward, it shows here.",
+      'rewards.summary.active.one': "1 active stamp card",
+      'rewards.summary.active.many': "{n} active stamp cards",
+      'rewards.summary.completed.one': "1 completed card",
+      'rewards.summary.completed.many': "{n} completed cards",
+      'rewards.summary.ready.one': "1 reward ready",
+      'rewards.summary.ready.many': "{n} rewards ready",
+      'rewards.summary.expiring.one': "1 reward with less than a week left",
+      'rewards.summary.expiring.many': "{n} rewards with less than a week left",
+      'rewards.section.ready': "My rewards",
+      'rewards.section.active': "My stamp cards",
+      'rewards.section.completed': "Completed cards",
+      'rewards.section.discover': "Available rewards",
+      'rewards.section.gym': "Rewards at this gym",
+      'rewards.history': "Reward history",
+      'rewards.history.hint': "Cards that have ended and rewards you've had",
+      'rewards.history.empty': "Nothing here yet",
+      'rewards.history.emptyBody':
+          "Cards that end, and rewards you use, are kept here.",
+      'rewards.missing': "Missing stamp",
+      'rewards.missing.hint': "Check what each of your visits did",
+      'rewards.help.hint': "Ask FitFlex about your rewards",
+      'rewards.home.title': "My rewards",
+      'rewards.home.seeAll': "See all",
+      'rewards.progress': "{n} of {total} qualifying visits completed",
+      'rewards.remaining.one': "1 more qualifying visit to complete your card.",
+      'rewards.remaining.many':
+          "{n} more qualifying visits to complete your card.",
+      'rewards.lastVisit': "Last qualifying visit: {date}",
+      'rewards.noVisits': "No qualifying visits yet",
+      'rewards.endsOn': "Runs until {date}",
+      'rewards.joinedOn': "Joined {date}",
+      'rewards.view': "View progress",
+      'rewards.state.collecting': "Collecting stamps",
+      'rewards.state.membershipExpired': "Membership expired",
+      'rewards.state.paused': "Paused",
+      'rewards.state.closing': "Closing",
+      'rewards.state.completed': "Card completed",
+      'rewards.state.ready': "Reward ready",
+      'rewards.state.underReview': "Being checked",
+      'rewards.state.redeemed': "Used",
+      'rewards.state.rewardExpired': "Reward expired",
+      'rewards.state.rewardCancelled': "Reward cancelled",
+      'rewards.state.campaignEnded': "Ended",
+      'rewards.state.campaignCancelled': "Campaign cancelled",
+      'rewards.state.left': "You left",
+      'rewards.state.removed': "Removed by FitFlex",
+      'rewards.note.membershipExpired':
+          "Your stamps are kept. Renew your membership at this gym to keep collecting.",
+      'rewards.note.paused':
+          "This programme is paused. Your stamps are kept, but visits during the pause don't count.",
+      'rewards.note.closing':
+          "This programme has ended. We're checking the last visits.",
+      'rewards.note.completed':
+          "Well done! Your reward is being prepared. We'll show it here when it's ready.",
+      'rewards.note.ready':
+          "Your reward is ready. You'll be able to use it from this page soon.",
+      'rewards.note.readyUntil':
+          "Your reward is ready until {date}. You'll be able to use it from this page soon.",
+      'rewards.note.underReview':
+          "We're checking this reward. The time left to use it is protected while we do.",
+      'rewards.note.removed':
+          "You can't take part in this programme. Contact FitFlex if you have questions.",
+      'rewards.state.notCounting': "Not available right now",
+      'rewards.note.notCounting':
+          "New visits may not count at the moment. Your stamps are kept.",
+      'rewards.updateApp':
+          "The terms for joining have been updated. Please update your FitFlex app to join.",
+      'rewards.eligibility.eligible': "You can join",
+      'rewards.eligibility.already_enrolled': "You're taking part",
+      'rewards.eligibility.already_rewarded':
+          "You've already completed this one",
+      'rewards.eligibility.campaign_full': "All places are taken",
+      'rewards.eligibility.campaign_paused': "Paused by the gym",
+      'rewards.eligibility.campaign_expired': "This programme has ended",
+      'rewards.eligibility.membership_required': "For members of this gym",
+      'rewards.eligibility.membership_expired':
+          "Your membership at this gym has expired",
+      'rewards.eligibility.category_excluded':
+          "Not available with your membership type",
+      'rewards.eligibility.unavailable': "Not available right now",
+      'rewards.campaign.title': "Reward",
+      'rewards.campaign.from': "From {gym}",
+      'rewards.campaign.visits': "{n} qualifying visits",
+      'rewards.campaign.how': "How it works",
+      'rewards.rule.visits':
+          "Complete {n} qualifying visits at {gym} by {date}.",
+      'rewards.rule.scan':
+          "Check in with your QR code, or scan the gym's. Visits added by hand don't count.",
+      'rewards.rule.direct':
+          "Visits with your membership at this gym count. Visits with a FitFlex Pass, a sponsor or a trainer don't.",
+      'rewards.rule.daily':
+          "At most {n} stamp a day. Take rest days: there's no need to come every day.",
+      'rewards.rule.after': "Only visits after you join count.",
+      'rewards.rule.validity':
+          "Once your reward is ready, you have {n} days to use it.",
+      'rewards.rule.once': "One reward per member.",
+      'rewards.terms': "Terms and conditions",
+      'rewards.privacy.title': "How your information is used",
+      'rewards.privacy.body':
+          "FitFlex uses your check-ins at this gym to count your stamps. We keep a record of when you joined and the terms you accepted. The gym provides the reward.",
+      'rewards.accept': "I have read and accept the terms and conditions",
+      'rewards.join': "Join programme",
+      'rewards.joined':
+          "You've joined. Your next qualifying visit earns your first stamp.",
+      'rewards.termsChanged':
+          "The terms changed while you were reading. Please read the new terms and accept them to join.",
+      'rewards.seeGym': "See membership options",
+      'rewards.viewCard': "View my card",
+      'rewards.card.title': "Stamp card",
+      'rewards.stamps.title': "Stamp history",
+      'rewards.stamps.empty':
+          "Your stamps will show here after your first qualifying visit.",
+      'rewards.stamp.earn': "Stamp earned",
+      'rewards.stamp.reverse': "Stamp taken back",
+      'rewards.stamp.restore': "Stamp given back",
+      'rewards.stamp.adjust': "Stamp corrected",
+      'rewards.stamp.reverse.why':
+          "This visit is being checked or was cancelled.",
+      'rewards.stamp.restore.why': "The visit was checked and counts.",
+      'rewards.stamp.visitOn': "Visit on {date}",
+      'rewards.leave': "Leave programme",
+      'rewards.leave.title': "Leave this programme?",
+      'rewards.leave.progress':
+          "You have {n} of {total} stamps. They stay in your history, but they won't count if you join again.",
+      'rewards.leave.place':
+          "Your place, and the reward kept for you, is given up.",
+      'rewards.leave.rejoin':
+          "You can join again only if there are places left. You'd accept the terms again and start from 0.",
+      'rewards.leave.kept': "Rewards you've already earned stay yours.",
+      'rewards.leave.confirm': "Leave",
+      'rewards.leave.stay': "Stay",
+      'rewards.left': "You've left the programme.",
+      'rewards.checkin.earned': "You earned a stamp",
+      'rewards.checkin.completed': "You completed your card!",
+      'rewards.checkin.pending':
+          "Your visit is confirmed. Your rewards progress will update shortly.",
+      'rewards.visits.intro':
+          "Your latest check-ins (up to 50, from the last 90 days) at gyms where you have a stamp card.",
+      'rewards.visits.empty': "No visits to show",
+      'rewards.visits.emptyBody':
+          "Check-ins at gyms where you have a stamp card show here.",
+      'rewards.visit.stamped': "Stamp earned",
+      'rewards.visit.reversed': "Stamp taken back",
+      'rewards.visit.under_review': "Being checked",
+      'rewards.visit.pending': "Not processed yet",
+      'rewards.visit.not_counted': "Doesn't count",
+      'rewards.visitReason.day_already_counted':
+          "You already have a stamp for this day.",
+      'rewards.visitReason.card_complete': "Your card was already complete.",
+      'rewards.visitReason.not_joined_at_visit':
+          "You weren't taking part on this day.",
+      'rewards.visitReason.campaign_not_running':
+          "The programme wasn't running on this day.",
+      'rewards.visitReason.programme_not_running':
+          "Rewards wasn't available on this day.",
+      'rewards.visitReason.visit_type':
+          "This kind of visit doesn't count towards stamps.",
+      'rewards.visitReason.visit_not_valid':
+          "This check-in was cancelled or is being checked.",
+      'rewards.visitReason.other':
+          "This visit doesn't count towards this programme.",
+      'rewards.report': "Ask FitFlex to check",
+      'rewards.report.sent': "Thanks. We'll check this visit.",
+      'rewards.report.reference': "Reference: {ref}",
+      'rewards.error.generic': "Something went wrong. Please try again.",
+      'rewards.error.terms_changed':
+          "The terms changed. Please read them again.",
+      'rewards.error.card_completed':
+          "Your card is complete, so your reward is kept for you. You can't leave now.",
+      'rewards.error.not_enrolled': "You're not taking part in this programme.",
+      'rewards.error.campaign_not_found':
+          "This programme is no longer available.",
+      'rewards.error.card_not_found': "We couldn't find this card.",
+      'rewards.error.already_stamped': "This visit already has its stamp.",
+      'rewards.error.visit_not_eligible':
+          "This visit doesn't count towards stamps.",
+      'rewards.error.visit_still_processing':
+          "This visit is still being processed. Please check again in an hour.",
+      'rewards.error.rate_limited':
+          "That was a lot of tries. Please wait a minute.",
     },
     'sw': {
       // TODO(sw-review): Programmes P1 summary. [SW-PENDING] = English placeholder.
@@ -17610,6 +17799,226 @@ class FFLocale extends ChangeNotifier {
           "[SW pending review] The price changed. Check the new price and tap Buy again to confirm.", // TODO(sw-review)
       'gymPass.invite.sentByMessage':
           "[SW pending review] The invitation was sent by message.", // TODO(sw-review)
+      // FitFlex Rewards (M5). Swahili review list: docs/design/rewards-m5-swahili-review.md.
+      'rewards.title': "Zawadi Zangu", // TODO(sw-review)
+      'rewards.tile':
+          "Kadi za mihuri na zawadi kutoka kwenye gym zako", // TODO(sw-review)
+      'rewards.unavailable.title':
+          "Zawadi hazipatikani kwa sasa", // TODO(sw-review)
+      'rewards.unavailable.body':
+          "Tafadhali jaribu tena baadaye. Mihuri na zawadi zako ziko salama.", // TODO(sw-review)
+      'rewards.empty.title': "Bado hakuna zawadi", // TODO(sw-review)
+      'rewards.empty.body':
+          "Gym ambayo wewe ni mwanachama ikitoa zawadi, itaonekana hapa.", // TODO(sw-review)
+      'rewards.summary.active.one':
+          "Kadi 1 ya mihuri inaendelea", // TODO(sw-review)
+      'rewards.summary.active.many':
+          "Kadi {n} za mihuri zinaendelea", // TODO(sw-review)
+      'rewards.summary.completed.one': "Kadi 1 imekamilika", // TODO(sw-review)
+      'rewards.summary.completed.many':
+          "Kadi {n} zimekamilika", // TODO(sw-review)
+      'rewards.summary.ready.one': "Zawadi 1 iko tayari", // TODO(sw-review)
+      'rewards.summary.ready.many': "Zawadi {n} ziko tayari", // TODO(sw-review)
+      'rewards.summary.expiring.one':
+          "Zawadi 1 imebakiza chini ya wiki moja", // TODO(sw-review)
+      'rewards.summary.expiring.many':
+          "Zawadi {n} zimebakiza chini ya wiki moja", // TODO(sw-review)
+      'rewards.section.ready': "Zawadi zangu", // TODO(sw-review)
+      'rewards.section.active': "Kadi zangu za mihuri", // TODO(sw-review)
+      'rewards.section.completed': "Kadi zilizokamilika", // TODO(sw-review)
+      'rewards.section.discover': "Zawadi zinazopatikana", // TODO(sw-review)
+      'rewards.section.gym': "Zawadi katika gym hii", // TODO(sw-review)
+      'rewards.history': "Historia ya zawadi", // TODO(sw-review)
+      'rewards.history.hint':
+          "Kadi zilizoisha na zawadi ulizopata", // TODO(sw-review)
+      'rewards.history.empty': "Bado hakuna kitu hapa", // TODO(sw-review)
+      'rewards.history.emptyBody':
+          "Kadi zilizoisha, na zawadi ulizotumia, huhifadhiwa hapa.", // TODO(sw-review)
+      'rewards.missing': "Muhuri unaokosekana", // TODO(sw-review)
+      'rewards.missing.hint':
+          "Angalia kila ziara yako ilihesabiwaje", // TODO(sw-review)
+      'rewards.help.hint':
+          "Uliza FitFlex kuhusu zawadi zako", // TODO(sw-review)
+      'rewards.home.title': "Zawadi zangu", // TODO(sw-review)
+      'rewards.home.seeAll': "Ona zote", // TODO(sw-review)
+      'rewards.progress':
+          "Ziara {n} kati ya {total} zimekamilika", // TODO(sw-review)
+      'rewards.remaining.one':
+          "Bado ziara 1 ili kukamilisha kadi yako.", // TODO(sw-review)
+      'rewards.remaining.many':
+          "Bado ziara {n} ili kukamilisha kadi yako.", // TODO(sw-review)
+      'rewards.lastVisit':
+          "Ziara ya mwisho iliyohesabiwa: {date}", // TODO(sw-review)
+      'rewards.noVisits': "Bado hakuna ziara iliyohesabiwa", // TODO(sw-review)
+      'rewards.endsOn': "Inaendelea hadi {date}", // TODO(sw-review)
+      'rewards.joinedOn': "Ulijiunga {date}", // TODO(sw-review)
+      'rewards.view': "Angalia maendeleo", // TODO(sw-review)
+      'rewards.state.collecting': "Unakusanya mihuri", // TODO(sw-review)
+      'rewards.state.membershipExpired': "Uanachama umeisha", // TODO(sw-review)
+      'rewards.state.paused': "Imesitishwa kwa muda", // TODO(sw-review)
+      'rewards.state.closing': "Inafungwa", // TODO(sw-review)
+      'rewards.state.completed': "Kadi imekamilika", // TODO(sw-review)
+      'rewards.state.ready': "Zawadi iko tayari", // TODO(sw-review)
+      'rewards.state.underReview': "Inakaguliwa", // TODO(sw-review)
+      'rewards.state.redeemed': "Imetumika", // TODO(sw-review)
+      'rewards.state.rewardExpired':
+          "Muda wa zawadi umeisha", // TODO(sw-review)
+      'rewards.state.rewardCancelled': "Zawadi imefutwa", // TODO(sw-review)
+      'rewards.state.campaignEnded': "Imeisha", // TODO(sw-review)
+      'rewards.state.campaignCancelled': "Kampeni imefutwa", // TODO(sw-review)
+      'rewards.state.left': "Ulijiondoa", // TODO(sw-review)
+      'rewards.state.removed': "Umeondolewa na FitFlex", // TODO(sw-review)
+      'rewards.note.membershipExpired':
+          "Mihuri yako imehifadhiwa. Huisha uanachama wako katika gym hii ili uendelee kukusanya.", // TODO(sw-review)
+      'rewards.note.paused':
+          "Mpango huu umesitishwa kwa muda. Mihuri yako imehifadhiwa, lakini ziara za kipindi hiki hazihesabiwi.", // TODO(sw-review)
+      'rewards.note.closing':
+          "Mpango huu umeisha. Tunakagua ziara za mwisho.", // TODO(sw-review)
+      'rewards.note.completed':
+          "Hongera! Zawadi yako inaandaliwa. Tutaionyesha hapa ikiwa tayari.", // TODO(sw-review)
+      'rewards.note.ready':
+          "Zawadi yako iko tayari. Hivi karibuni utaweza kuitumia kutoka ukurasa huu.", // TODO(sw-review)
+      'rewards.note.readyUntil':
+          "Zawadi yako iko tayari hadi {date}. Hivi karibuni utaweza kuitumia kutoka ukurasa huu.", // TODO(sw-review)
+      'rewards.note.underReview':
+          "Tunakagua zawadi hii. Muda uliobaki wa kuitumia umelindwa wakati tunakagua.", // TODO(sw-review)
+      'rewards.note.removed':
+          "Huwezi kushiriki katika mpango huu. Wasiliana na FitFlex ukiwa na maswali.", // TODO(sw-review)
+      'rewards.state.notCounting': "Haipatikani kwa sasa", // TODO(sw-review)
+      'rewards.note.notCounting':
+          "Ziara mpya huenda zisihesabiwe kwa sasa. Mihuri yako imehifadhiwa.", // TODO(sw-review)
+      'rewards.updateApp':
+          "Masharti ya kujiunga yamesasishwa. Tafadhali sasisha app yako ya FitFlex ili kujiunga.", // TODO(sw-review)
+      'rewards.eligibility.eligible': "Unaweza kujiunga", // TODO(sw-review)
+      'rewards.eligibility.already_enrolled': "Unashiriki", // TODO(sw-review)
+      'rewards.eligibility.already_rewarded':
+          "Tayari umekamilisha mpango huu", // TODO(sw-review)
+      'rewards.eligibility.campaign_full':
+          "Nafasi zote zimejaa", // TODO(sw-review)
+      'rewards.eligibility.campaign_paused':
+          "Gym imesitisha kwa muda", // TODO(sw-review)
+      'rewards.eligibility.campaign_expired':
+          "Mpango huu umeisha", // TODO(sw-review)
+      'rewards.eligibility.membership_required':
+          "Kwa wanachama wa gym hii", // TODO(sw-review)
+      'rewards.eligibility.membership_expired':
+          "Uanachama wako katika gym hii umeisha", // TODO(sw-review)
+      'rewards.eligibility.category_excluded':
+          "Haipatikani kwa aina ya uanachama wako", // TODO(sw-review)
+      'rewards.eligibility.unavailable':
+          "Haipatikani kwa sasa", // TODO(sw-review)
+      'rewards.campaign.title': "Zawadi", // TODO(sw-review)
+      'rewards.campaign.from': "Kutoka {gym}", // TODO(sw-review)
+      'rewards.campaign.visits': "Ziara {n} zinazohesabiwa", // TODO(sw-review)
+      'rewards.campaign.how': "Jinsi inavyofanya kazi", // TODO(sw-review)
+      'rewards.rule.visits':
+          "Kamilisha ziara {n} zinazohesabiwa katika {gym} hadi {date}.", // TODO(sw-review)
+      'rewards.rule.scan':
+          "Ingia kwa kutumia QR code yako, au skani ya gym. Ziara zilizoandikwa kwa mkono hazihesabiwi.", // TODO(sw-review)
+      'rewards.rule.direct':
+          "Ziara kwa uanachama wako wa gym hii zinahesabiwa. Ziara kwa FitFlex Pass, mdhamini au mkufunzi hazihesabiwi.", // TODO(sw-review)
+      'rewards.rule.daily':
+          "Muhuri {n} tu kwa siku. Pumzika pia: si lazima uje kila siku.", // TODO(sw-review)
+      'rewards.rule.after':
+          "Ziara za baada ya kujiunga tu ndizo zinazohesabiwa.", // TODO(sw-review)
+      'rewards.rule.validity':
+          "Zawadi ikiwa tayari, una siku {n} za kuitumia.", // TODO(sw-review)
+      'rewards.rule.once':
+          "Zawadi moja kwa kila mwanachama.", // TODO(sw-review)
+      'rewards.terms': "Vigezo na masharti", // TODO(sw-review)
+      'rewards.privacy.title':
+          "Jinsi taarifa zako zinavyotumika", // TODO(sw-review)
+      'rewards.privacy.body':
+          "FitFlex hutumia kuingia kwako katika gym hii kuhesabu mihuri yako. Tunahifadhi kumbukumbu ya lini ulijiunga na masharti uliyokubali. Gym ndiyo inayotoa zawadi.", // TODO(sw-review)
+      'rewards.accept':
+          "Nimesoma na ninakubali vigezo na masharti", // TODO(sw-review)
+      'rewards.join': "Jiunge na mpango", // TODO(sw-review)
+      'rewards.joined':
+          "Umejiunga. Ziara yako ijayo inayohesabiwa itakupa muhuri wa kwanza.", // TODO(sw-review)
+      'rewards.termsChanged':
+          "Masharti yamebadilika ulipokuwa unasoma. Tafadhali soma masharti mapya na uyakubali ili kujiunga.", // TODO(sw-review)
+      'rewards.seeGym': "Angalia aina za uanachama", // TODO(sw-review)
+      'rewards.viewCard': "Angalia kadi yangu", // TODO(sw-review)
+      'rewards.card.title': "Kadi ya mihuri", // TODO(sw-review)
+      'rewards.stamps.title': "Historia ya mihuri", // TODO(sw-review)
+      'rewards.stamps.empty':
+          "Mihuri yako itaonekana hapa baada ya ziara ya kwanza inayohesabiwa.", // TODO(sw-review)
+      'rewards.stamp.earn': "Umepata muhuri", // TODO(sw-review)
+      'rewards.stamp.reverse': "Muhuri umeondolewa", // TODO(sw-review)
+      'rewards.stamp.restore': "Muhuri umerudishwa", // TODO(sw-review)
+      'rewards.stamp.adjust': "Muhuri umesahihishwa", // TODO(sw-review)
+      'rewards.stamp.reverse.why':
+          "Ziara hii inakaguliwa au ilifutwa.", // TODO(sw-review)
+      'rewards.stamp.restore.why':
+          "Ziara ilikaguliwa na inahesabiwa.", // TODO(sw-review)
+      'rewards.stamp.visitOn': "Ziara ya {date}", // TODO(sw-review)
+      'rewards.leave': "Jiondoe kwenye mpango", // TODO(sw-review)
+      'rewards.leave.title': "Ujiondoe kwenye mpango huu?", // TODO(sw-review)
+      'rewards.leave.progress':
+          "Una mihuri {n} kati ya {total}. Itabaki kwenye historia yako, lakini haitahesabiwa ukijiunga tena.", // TODO(sw-review)
+      'rewards.leave.place':
+          "Nafasi yako, na zawadi uliyohifadhiwa, itaachiliwa.", // TODO(sw-review)
+      'rewards.leave.rejoin':
+          "Unaweza kujiunga tena ikiwa tu nafasi zimebaki. Utakubali masharti tena na kuanza kutoka 0.", // TODO(sw-review)
+      'rewards.leave.kept':
+          "Zawadi ulizokwisha kupata zinabaki kuwa zako.", // TODO(sw-review)
+      'rewards.leave.confirm': "Jiondoe", // TODO(sw-review)
+      'rewards.leave.stay': "Baki", // TODO(sw-review)
+      'rewards.left': "Umejiondoa kwenye mpango.", // TODO(sw-review)
+      'rewards.checkin.earned': "Umepata muhuri", // TODO(sw-review)
+      'rewards.checkin.completed': "Umekamilisha kadi yako!", // TODO(sw-review)
+      'rewards.checkin.pending':
+          "Ziara yako imethibitishwa. Maendeleo ya zawadi zako yatasasishwa hivi punde.", // TODO(sw-review)
+      'rewards.visits.intro':
+          "Kuingia kwako kwa hivi karibuni (hadi 50, kwa siku 90 zilizopita) katika gym ambazo una kadi ya mihuri.", // TODO(sw-review)
+      'rewards.visits.empty': "Hakuna ziara za kuonyesha", // TODO(sw-review)
+      'rewards.visits.emptyBody':
+          "Kuingia kwenye gym ambazo una kadi ya mihuri kutaonekana hapa.", // TODO(sw-review)
+      'rewards.visit.stamped': "Umepata muhuri", // TODO(sw-review)
+      'rewards.visit.reversed': "Muhuri umeondolewa", // TODO(sw-review)
+      'rewards.visit.under_review': "Inakaguliwa", // TODO(sw-review)
+      'rewards.visit.pending': "Bado haijashughulikiwa", // TODO(sw-review)
+      'rewards.visit.not_counted': "Haihesabiwi", // TODO(sw-review)
+      'rewards.visitReason.day_already_counted':
+          "Tayari una muhuri wa siku hii.", // TODO(sw-review)
+      'rewards.visitReason.card_complete':
+          "Kadi yako ilikuwa imekamilika tayari.", // TODO(sw-review)
+      'rewards.visitReason.not_joined_at_visit':
+          "Hukuwa unashiriki siku hii.", // TODO(sw-review)
+      'rewards.visitReason.campaign_not_running':
+          "Mpango haukuwa unaendelea siku hii.", // TODO(sw-review)
+      'rewards.visitReason.programme_not_running':
+          "Zawadi hazikupatikana siku hii.", // TODO(sw-review)
+      'rewards.visitReason.visit_type':
+          "Aina hii ya ziara haihesabiwi kwa mihuri.", // TODO(sw-review)
+      'rewards.visitReason.visit_not_valid':
+          "Kuingia huku kulifutwa au kunakaguliwa.", // TODO(sw-review)
+      'rewards.visitReason.other':
+          "Ziara hii haihesabiwi katika mpango huu.", // TODO(sw-review)
+      'rewards.report': "Omba FitFlex wakague", // TODO(sw-review)
+      'rewards.report.sent': "Asante. Tutakagua ziara hii.", // TODO(sw-review)
+      'rewards.report.reference':
+          "Namba ya kumbukumbu: {ref}", // TODO(sw-review)
+      'rewards.error.generic':
+          "Kuna hitilafu. Tafadhali jaribu tena.", // TODO(sw-review)
+      'rewards.error.terms_changed':
+          "Masharti yamebadilika. Tafadhali yasome tena.", // TODO(sw-review)
+      'rewards.error.card_completed':
+          "Kadi yako imekamilika, hivyo zawadi yako imehifadhiwa. Huwezi kujiondoa sasa.", // TODO(sw-review)
+      'rewards.error.not_enrolled':
+          "Hushiriki katika mpango huu.", // TODO(sw-review)
+      'rewards.error.campaign_not_found':
+          "Mpango huu haupatikani tena.", // TODO(sw-review)
+      'rewards.error.card_not_found':
+          "Hatukuipata kadi hii.", // TODO(sw-review)
+      'rewards.error.already_stamped':
+          "Ziara hii tayari ina muhuri wake.", // TODO(sw-review)
+      'rewards.error.visit_not_eligible':
+          "Ziara hii haihesabiwi kwa mihuri.", // TODO(sw-review)
+      'rewards.error.visit_still_processing':
+          "Ziara hii bado inashughulikiwa. Tafadhali angalia tena baada ya saa moja.", // TODO(sw-review)
+      'rewards.error.rate_limited':
+          "Umejaribu mara nyingi. Tafadhali subiri dakika moja.", // TODO(sw-review)
     },
   };
 }
