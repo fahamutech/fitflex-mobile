@@ -1377,4 +1377,153 @@ void main() {
       expect(find.byKey(const Key('reward-card-p2')), findsOneWidget);
     });
   });
+
+  group('M5B', () {
+    Map<String, dynamic> passCampaign({
+      List<String> audience = const ['direct', 'platform_pass'],
+      String eligibility = 'eligible',
+      int credits = 0,
+    }) => {
+      ..._campaign(eligibility: eligibility),
+      'terms': {
+        ..._terms(),
+        'eligibleCategories': audience,
+        'passVisitsRequired': 2,
+        'passWindowDays': 14,
+        'welcomeCredits': credits,
+      },
+    };
+
+    apiTest('pass visitors see how to join, in plain words', (t, api) async {
+      api.on('GET /me/loyalty/campaigns/c1', {
+        'campaign': passCampaign(eligibility: 'visits_required', credits: 2),
+        'cards': [],
+      });
+      await pumpPage(
+        t,
+        api,
+        const MemberRewardCampaignPage(campaignId: 'c1'),
+        user: _member,
+        size: const Size(400, 2600),
+      );
+      expect(find.text('Visit with your FitFlex Pass to join'), findsOneWidget);
+      expect(
+        find.textContaining('or with a FitFlex Pass count'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(
+          'after 2 visits to Zanzibar Fitness Centre in the last 14 days',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('up to 2 of your earlier qualifying visits'),
+        findsOneWidget,
+      );
+      expect(_button('reward-join'), findsNothing);
+    });
+
+    apiTest('a pass-only campaign says so; a direct-only one is unchanged', (
+      t,
+      api,
+    ) async {
+      api.on('GET /me/loyalty/campaigns/c1', {
+        'campaign': passCampaign(audience: ['platform_pass']),
+        'cards': [],
+      });
+      await pumpPage(
+        t,
+        api,
+        const MemberRewardCampaignPage(campaignId: 'c1'),
+        user: _member,
+        size: const Size(400, 2600),
+      );
+      expect(
+        find.text(
+          "Visits with a FitFlex Pass count. Visits with a sponsor or a trainer don't.",
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Visits with your membership at this gym count'),
+        findsNothing,
+      );
+      expect(
+        find.textContaining('earlier qualifying visits'),
+        findsNothing,
+        reason: 'no credits, no line',
+      );
+    });
+
+    apiTest(
+      'after a visit with no card there, the member is invited, never joined',
+      (t, api) async {
+        api.on('GET /me/loyalty/visits/chk1', {
+          'visit': {
+            'checkinId': 'chk1',
+            'status': 'not_counted',
+            'reason': 'not_joined_at_visit',
+          },
+          'card': null,
+          'invitation': {
+            'campaignId': 'c1',
+            'gymName': 'Zanzibar Fitness Centre',
+            'rewardName': _bi('Complimentary smoothie'),
+          },
+        });
+        await pumpPage(
+          t,
+          api,
+          const CheckinRewardFeedback(
+            checkinId: 'chk1',
+            waits: [Duration(milliseconds: 10)],
+          ),
+          user: _member,
+          settle: false,
+          size: const Size(400, 1200),
+          extraRoutes: _routes([]),
+        );
+        for (var i = 0; i < 6; i++) {
+          await t.pump(const Duration(milliseconds: 20));
+        }
+        expect(
+          find.byKey(const Key('checkin-reward-invitation')),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining('Your visit qualifies you to join'),
+          findsOneWidget,
+        );
+        expect(
+          api.requests.where((r) => r.method == 'POST'),
+          isEmpty,
+          reason: 'nothing joins on its own',
+        );
+        await t.tap(_button('checkin-reward-invitation-open'));
+        await t.pumpAndSettle();
+        expect(find.text('ROUTE-CAMPAIGN'), findsOneWidget);
+      },
+    );
+
+    for (final lang in ['en', 'sw']) {
+      apiTest('M5B layout: $lang, 320 wide, 1.3x text', (t, api) async {
+        api.on('GET /me/loyalty/campaigns/c1', {
+          'campaign': passCampaign(eligibility: 'visits_required', credits: 3),
+          'cards': [],
+        });
+        await pumpPage(
+          t,
+          api,
+          const MemberRewardCampaignPage(campaignId: 'c1'),
+          user: _member,
+          lang: lang,
+          textScale: 1.3,
+          size: const Size(320, 5200),
+        );
+        expect(t.takeException(), isNull);
+        expect(find.textContaining('[SW'), findsNothing);
+      });
+    }
+  });
 }

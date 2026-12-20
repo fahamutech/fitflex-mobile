@@ -273,6 +273,7 @@ class CheckinRewardFeedback extends StatefulWidget {
 class _CheckinRewardFeedbackState extends State<CheckinRewardFeedback> {
   RewardVisit? _visit;
   RewardCard? _card;
+  RewardInvitation? _invitation;
   Timer? _timer;
   int _asked = 0;
 
@@ -304,6 +305,9 @@ class _CheckinRewardFeedbackState extends State<CheckinRewardFeedback> {
       setState(() {
         _visit = visit;
         _card = RewardCard.fromJson(out['card']);
+        _invitation = widget.repeated
+            ? null
+            : RewardInvitation.from(out['invitation']);
       });
       if (visit.status == 'pending') _next();
     } catch (e) {
@@ -324,6 +328,47 @@ class _CheckinRewardFeedbackState extends State<CheckinRewardFeedback> {
           child: FFAlert(
             key: const Key('checkin-reward-pending'),
             message: context.tr('rewards.checkin.pending'),
+          ),
+        ),
+      );
+    }
+    final invite = _invitation;
+    if (status == 'not_counted' && invite != null) {
+      return Padding(
+        padding: const EdgeInsets.only(top: FFTokens.spacingMd),
+        child: Semantics(
+          liveRegion: true,
+          container: true,
+          child: FFCard(
+            key: const Key('checkin-reward-invitation'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  context.tr('rewards.invite.title'),
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(height: FFTokens.spacingXs),
+                Text(
+                  context
+                      .tr('rewards.invite.body')
+                      .replaceFirst('{gym}', invite.gymName)
+                      .replaceFirst(
+                        '{reward}',
+                        rewardText(context, invite.rewardName),
+                      ),
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: FFTokens.spacingSm),
+                FFButton(
+                  key: const Key('checkin-reward-invitation-open'),
+                  label: context.tr('rewards.invite.action'),
+                  onPressed: () => context.push(
+                    AppRoutes.memberRewardCampaign(invite.campaignId),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       );

@@ -62,7 +62,14 @@ class RewardTerms {
       maxStampsPerDay = _int(j['maxStampsPerDay']),
       eligibleCategories = [
         for (final c in (j['eligibleCategories'] as List?) ?? const []) '$c',
-      ];
+      ],
+      passVisitsRequired = j['passVisitsRequired'] is num
+          ? (j['passVisitsRequired'] as num).toInt()
+          : 1,
+      passWindowDays = j['passWindowDays'] is num
+          ? (j['passWindowDays'] as num).toInt()
+          : 30,
+      welcomeCredits = _int(j['welcomeCredits']);
 
   final String id;
   final RewardText name;
@@ -76,8 +83,17 @@ class RewardTerms {
   final int maxStampsPerDay;
   final List<String> eligibleCategories;
 
+  /// M5B: FitFlex Pass visits needed at this gym, within this many days.
+  final int passVisitsRequired;
+  final int passWindowDays;
+
+  /// M5B: earlier visits credited when joining (0 = none).
+  final int welcomeCredits;
+
   bool get gymMembersOnly =>
       eligibleCategories.length == 1 && eligibleCategories.first == 'direct';
+  bool get passVisitors => eligibleCategories.contains('platform_pass');
+  bool get gymMembers => eligibleCategories.contains('direct');
 }
 
 /// The consent wording in `rewards.privacy.body`. Change both together, with
@@ -138,6 +154,7 @@ String rewardEligibilityKey(String eligibility) =>
       'membership_required',
       'membership_expired',
       'category_excluded',
+      'visits_required',
     }.contains(eligibility)
     ? 'rewards.eligibility.$eligibility'
     : 'rewards.eligibility.unavailable';
@@ -408,6 +425,23 @@ class RewardVisit {
 }
 
 /// A member's request to check a visit, and its answer.
+/// After a visit: a campaign at that gym the member could join now.
+class RewardInvitation {
+  RewardInvitation.fromJson(Map<String, dynamic> j)
+    : campaignId = '${j['campaignId']}',
+      gymName = j['gymName']?.toString() ?? '',
+      rewardName = RewardText.from(j['rewardName']);
+
+  static RewardInvitation? from(Object? json) =>
+      json is Map && json['campaignId'] != null
+      ? RewardInvitation.fromJson(Map<String, dynamic>.from(json))
+      : null;
+
+  final String campaignId;
+  final String gymName;
+  final RewardText rewardName;
+}
+
 class RewardRequest {
   RewardRequest.fromJson(Map<String, dynamic> j)
     : reference = '${j['reference']}',
