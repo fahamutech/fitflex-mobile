@@ -19,6 +19,8 @@ class MemberRewardVisitsPage extends StatefulWidget {
 
 class _MemberRewardVisitsPageState extends State<MemberRewardVisitsPage> {
   List<RewardVisit>? _visits;
+  String? _next;
+  bool _more = false;
   Object? _error;
   bool _loading = true;
   bool _started = false;
@@ -36,13 +38,11 @@ class _MemberRewardVisitsPageState extends State<MemberRewardVisitsPage> {
     final api = AppScope.of(context).api;
     if (!_loading) setState(() => _loading = true);
     try {
-      final out = await api.rewardVisits();
+      final page = _parse(await api.rewardVisitsPage());
       if (!mounted) return;
       setState(() {
-        _visits = [
-          for (final v in out)
-            if (v is Map) RewardVisit.fromJson(Map<String, dynamic>.from(v)),
-        ];
+        _visits = page.items;
+        _next = page.next;
         _error = null;
         _loading = false;
       });
@@ -52,6 +52,36 @@ class _MemberRewardVisitsPageState extends State<MemberRewardVisitsPage> {
         _error = e;
         _loading = false;
       });
+    }
+  }
+
+  RewardPage<RewardVisit> _parse(Map<String, dynamic> out) => RewardPage([
+    for (final v in (out['visits'] as List?) ?? const [])
+      if (v is Map) RewardVisit.fromJson(Map<String, dynamic>.from(v)),
+  ], out['next']?.toString());
+
+  Future<void> _loadMore() async {
+    final next = _next;
+    if (next == null || _more) return;
+    setState(() => _more = true);
+    try {
+      final page = _parse(
+        await AppScope.of(context).api.rewardVisitsPage(cursor: next),
+      );
+      if (!mounted) return;
+      setState(() {
+        _visits = [..._visits!, ...page.items];
+        _next = page.next;
+      });
+    } catch (e) {
+      if (mounted) {
+        FFSnack.error(
+          context,
+          rewardsErrorMessage(FFLocaleScope.of(context), e),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _more = false);
     }
   }
 
@@ -94,6 +124,14 @@ class _MemberRewardVisitsPageState extends State<MemberRewardVisitsPage> {
             body: context.tr('rewards.visits.emptyBody'),
           ),
         for (final v in _visits!) _visit(context, v),
+        if (_next != null)
+          FFButton(
+            key: const Key('reward-visits-more'),
+            label: context.tr('rewards.more'),
+            variant: FFButtonVariant.secondary,
+            loading: _more,
+            onPressed: _more ? null : _loadMore,
+          ),
       ],
     ),
   );
@@ -129,12 +167,36 @@ class _MemberRewardVisitsPageState extends State<MemberRewardVisitsPage> {
             const SizedBox(height: FFTokens.spacingXs),
             Text(context.tr(key), style: theme.textTheme.bodySmall),
           ],
-          if (v.reference != null) ...[
+          if (v.request case final r?) ...[
+            const SizedBox(height: FFTokens.spacingXs),
+            Text(
+              context.tr(r.messageKey),
+              key: Key('reward-request-${v.checkinId}'),
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+          if (v.request?.reference ?? v.reference case final ref?) ...[
             const SizedBox(height: FFTokens.spacingXs),
             SelectableText(
-              context
-                  .tr('rewards.report.reference')
-                  .replaceFirst('{ref}', v.reference!),
+              context.tr('rewards.report.reference').replaceFirst('{ref}', ref),
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+          if (v.status == 'pending' && !v.canReport && v.request == null) ...[
+            const SizedBox(height: FFTokens.spacingXs),
+            Text(
+              v.reportableFrom == null
+                  ? context.tr('rewards.report.wait')
+                  : context
+                        .tr('rewards.report.waitUntil')
+                        .replaceFirst(
+                          '{time}',
+                          rewardTime(
+                            v.reportableFrom!,
+                            FFLocaleScope.of(context).locale.languageCode,
+                          ),
+                        ),
+              key: Key('reward-wait-${v.checkinId}'),
               style: theme.textTheme.bodySmall,
             ),
           ],

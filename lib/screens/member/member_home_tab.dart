@@ -116,7 +116,7 @@ class _MemberHomeTabState extends State<MemberHomeTab> {
             key: Key('home-card-${p.kind.name}'),
             child: _card(context, data, p, now, has),
           ),
-        HomeRewardsCard(cards: data.rewardCards),
+        HomeRewardsCard(cards: data.rewardCards, offers: data.rewardOffers),
       ],
     );
   }
@@ -146,7 +146,7 @@ class _MemberHomeTabState extends State<MemberHomeTab> {
               key: Key('home-card-${p.kind.name}'),
               child: _card(context, data, p, now, has),
             ),
-        HomeRewardsCard(cards: data.rewardCards),
+        HomeRewardsCard(cards: data.rewardCards, offers: data.rewardOffers),
       ],
     );
 

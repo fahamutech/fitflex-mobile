@@ -142,7 +142,7 @@ class _MemberRewardCampaignPageState extends State<MemberRewardCampaignPage> {
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          RewardPicture(url: t.rewardImageUrl, size: 88),
+          RewardPicture(url: t.rewardImageUrl, gymImage: c.gymImage, size: 88),
           const SizedBox(width: FFTokens.spacingMd),
           Expanded(
             child: Column(

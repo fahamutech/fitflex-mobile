@@ -8796,6 +8796,23 @@ class FFLocale extends ChangeNotifier {
           "New visits may not count at the moment. Your stamps are kept.",
       'rewards.updateApp':
           "The terms for joining have been updated. Please update your FitFlex app to join.",
+      'rewards.home.offer':
+          "Your visits to {gym} qualify you to join its rewards programme. Join and earn rewards on future qualifying visits.",
+      'rewards.activity.link': "See your stamp card at this gym",
+      'rewards.more': "Show more",
+      'rewards.report.wait':
+          "Stamps usually appear within a few minutes. If it's still missing after an hour, you can ask us to check.",
+      'rewards.report.waitUntil':
+          "Stamps usually appear within a few minutes. If it's still missing, you can ask us to check from {time}.",
+      'rewards.request.open':
+          "You asked us to check this visit. We'll update it here.",
+      'rewards.request.stamp_added': "We checked: your stamp has been added.",
+      'rewards.request.claim_upheld':
+          "We checked and agree with you. We'll contact you about the next step.",
+      'rewards.request.no_stamp':
+          "We checked: this visit doesn't count towards a stamp. Contact us if you have questions.",
+      'rewards.request.closed':
+          "We've finished checking this visit. Contact us if you have questions.",
       'rewards.eligibility.eligible': "You can join",
       'rewards.eligibility.already_enrolled': "You're taking part",
       'rewards.eligibility.already_rewarded':
@@ -17811,18 +17828,18 @@ class FFLocale extends ChangeNotifier {
       'rewards.empty.body':
           "Gym ambayo wewe ni mwanachama ikitoa zawadi, itaonekana hapa.", // TODO(sw-review)
       'rewards.summary.active.one':
-          "Kadi 1 ya mihuri inaendelea", // TODO(sw-review)
+          "Kadi 1 ya mihuri inayoendelea", // TODO(sw-review)
       'rewards.summary.active.many':
-          "Kadi {n} za mihuri zinaendelea", // TODO(sw-review)
+          "Kadi {n} za mihuri zinazoendelea", // TODO(sw-review)
       'rewards.summary.completed.one': "Kadi 1 imekamilika", // TODO(sw-review)
       'rewards.summary.completed.many':
           "Kadi {n} zimekamilika", // TODO(sw-review)
       'rewards.summary.ready.one': "Zawadi 1 iko tayari", // TODO(sw-review)
       'rewards.summary.ready.many': "Zawadi {n} ziko tayari", // TODO(sw-review)
       'rewards.summary.expiring.one':
-          "Zawadi 1 imebakiza chini ya wiki moja", // TODO(sw-review)
+          "Zawadi 1 imebakiwa na chini ya wiki moja", // TODO(sw-review)
       'rewards.summary.expiring.many':
-          "Zawadi {n} zimebakiza chini ya wiki moja", // TODO(sw-review)
+          "Zawadi {n} zimebakiwa na chini ya wiki moja", // TODO(sw-review)
       'rewards.section.ready': "Zawadi zangu", // TODO(sw-review)
       'rewards.section.active': "Kadi zangu za mihuri", // TODO(sw-review)
       'rewards.section.completed': "Kadi zilizokamilika", // TODO(sw-review)
@@ -17842,11 +17859,11 @@ class FFLocale extends ChangeNotifier {
       'rewards.home.title': "Zawadi zangu", // TODO(sw-review)
       'rewards.home.seeAll': "Ona zote", // TODO(sw-review)
       'rewards.progress':
-          "Ziara {n} kati ya {total} zimekamilika", // TODO(sw-review)
+          "Ziara {n} kati ya {total} zinazohesabiwa zimekamilika", // TODO(sw-review)
       'rewards.remaining.one':
-          "Bado ziara 1 ili kukamilisha kadi yako.", // TODO(sw-review)
+          "Imebaki ziara 1 inayohesabiwa ili kukamilisha kadi yako.", // TODO(sw-review)
       'rewards.remaining.many':
-          "Bado ziara {n} ili kukamilisha kadi yako.", // TODO(sw-review)
+          "Zimebaki ziara {n} zinazohesabiwa ili kukamilisha kadi yako.", // TODO(sw-review)
       'rewards.lastVisit':
           "Ziara ya mwisho iliyohesabiwa: {date}", // TODO(sw-review)
       'rewards.noVisits': "Bado hakuna ziara iliyohesabiwa", // TODO(sw-review)
@@ -17854,13 +17871,14 @@ class FFLocale extends ChangeNotifier {
       'rewards.joinedOn': "Ulijiunga {date}", // TODO(sw-review)
       'rewards.view': "Angalia maendeleo", // TODO(sw-review)
       'rewards.state.collecting': "Unakusanya mihuri", // TODO(sw-review)
-      'rewards.state.membershipExpired': "Uanachama umeisha", // TODO(sw-review)
+      'rewards.state.membershipExpired':
+          "Uanachama umeisha muda", // TODO(sw-review)
       'rewards.state.paused': "Imesitishwa kwa muda", // TODO(sw-review)
       'rewards.state.closing': "Inafungwa", // TODO(sw-review)
       'rewards.state.completed': "Kadi imekamilika", // TODO(sw-review)
       'rewards.state.ready': "Zawadi iko tayari", // TODO(sw-review)
       'rewards.state.underReview': "Inakaguliwa", // TODO(sw-review)
-      'rewards.state.redeemed': "Imetumika", // TODO(sw-review)
+      'rewards.state.redeemed': "Imeshatumika", // TODO(sw-review)
       'rewards.state.rewardExpired':
           "Muda wa zawadi umeisha", // TODO(sw-review)
       'rewards.state.rewardCancelled': "Zawadi imefutwa", // TODO(sw-review)
@@ -17877,11 +17895,11 @@ class FFLocale extends ChangeNotifier {
       'rewards.note.completed':
           "Hongera! Zawadi yako inaandaliwa. Tutaionyesha hapa ikiwa tayari.", // TODO(sw-review)
       'rewards.note.ready':
-          "Zawadi yako iko tayari. Hivi karibuni utaweza kuitumia kutoka ukurasa huu.", // TODO(sw-review)
+          "Zawadi yako iko tayari. Hivi karibuni utaweza kuitumia kupitia ukurasa huu.", // TODO(sw-review)
       'rewards.note.readyUntil':
-          "Zawadi yako iko tayari hadi {date}. Hivi karibuni utaweza kuitumia kutoka ukurasa huu.", // TODO(sw-review)
+          "Zawadi yako iko tayari hadi {date}. Hivi karibuni utaweza kuitumia kupitia ukurasa huu.", // TODO(sw-review)
       'rewards.note.underReview':
-          "Tunakagua zawadi hii. Muda uliobaki wa kuitumia umelindwa wakati tunakagua.", // TODO(sw-review)
+          "Tunaikagua zawadi hii. Muda uliobaki wa kuitumia unalindwa wakati wa ukaguzi.", // TODO(sw-review)
       'rewards.note.removed':
           "Huwezi kushiriki katika mpango huu. Wasiliana na FitFlex ukiwa na maswali.", // TODO(sw-review)
       'rewards.state.notCounting': "Haipatikani kwa sasa", // TODO(sw-review)
@@ -17889,6 +17907,25 @@ class FFLocale extends ChangeNotifier {
           "Ziara mpya huenda zisihesabiwe kwa sasa. Mihuri yako imehifadhiwa.", // TODO(sw-review)
       'rewards.updateApp':
           "Masharti ya kujiunga yamesasishwa. Tafadhali sasisha app yako ya FitFlex ili kujiunga.", // TODO(sw-review)
+      'rewards.home.offer':
+          "Ziara zako katika {gym} zinakuwezesha kujiunga na mpango wake wa zawadi. Jiunge upate zawadi kwa ziara zijazo zinazohesabiwa.", // TODO(sw-review)
+      'rewards.activity.link':
+          "Angalia kadi yako ya mihuri ya gym hii", // TODO(sw-review)
+      'rewards.more': "Onyesha zaidi", // TODO(sw-review)
+      'rewards.report.wait':
+          "Kwa kawaida mihuri huonekana ndani ya dakika chache. Ikiwa bado haipo baada ya saa moja, unaweza kutuomba tukague.", // TODO(sw-review)
+      'rewards.report.waitUntil':
+          "Kwa kawaida mihuri huonekana ndani ya dakika chache. Ikiwa bado haipo, unaweza kutuomba tukague kuanzia saa {time}.", // TODO(sw-review)
+      'rewards.request.open':
+          "Uliomba tukague ziara hii. Tutaweka jibu hapa.", // TODO(sw-review)
+      'rewards.request.stamp_added':
+          "Tumekagua: muhuri wako umeongezwa.", // TODO(sw-review)
+      'rewards.request.claim_upheld':
+          "Tumekagua na tunakubaliana nawe. Tutawasiliana nawe kuhusu hatua inayofuata.", // TODO(sw-review)
+      'rewards.request.no_stamp':
+          "Tumekagua: ziara hii haihesabiwi kwa muhuri. Wasiliana nasi ukiwa na maswali.", // TODO(sw-review)
+      'rewards.request.closed':
+          "Tumemaliza kukagua ziara hii. Wasiliana nasi ukiwa na maswali.", // TODO(sw-review)
       'rewards.eligibility.eligible': "Unaweza kujiunga", // TODO(sw-review)
       'rewards.eligibility.already_enrolled': "Unashiriki", // TODO(sw-review)
       'rewards.eligibility.already_rewarded':
@@ -17902,7 +17939,7 @@ class FFLocale extends ChangeNotifier {
       'rewards.eligibility.membership_required':
           "Kwa wanachama wa gym hii", // TODO(sw-review)
       'rewards.eligibility.membership_expired':
-          "Uanachama wako katika gym hii umeisha", // TODO(sw-review)
+          "Uanachama wako katika gym hii umeisha muda", // TODO(sw-review)
       'rewards.eligibility.category_excluded':
           "Haipatikani kwa aina ya uanachama wako", // TODO(sw-review)
       'rewards.eligibility.unavailable':
@@ -17914,7 +17951,7 @@ class FFLocale extends ChangeNotifier {
       'rewards.rule.visits':
           "Kamilisha ziara {n} zinazohesabiwa katika {gym} hadi {date}.", // TODO(sw-review)
       'rewards.rule.scan':
-          "Ingia kwa kutumia QR code yako, au skani ya gym. Ziara zilizoandikwa kwa mkono hazihesabiwi.", // TODO(sw-review)
+          "Ingia kwa kuonyesha QR code yako au kwa kuskani QR code ya gym. Ziara zilizoandikwa kwa mkono hazihesabiwi.", // TODO(sw-review)
       'rewards.rule.direct':
           "Ziara kwa uanachama wako wa gym hii zinahesabiwa. Ziara kwa FitFlex Pass, mdhamini au mkufunzi hazihesabiwi.", // TODO(sw-review)
       'rewards.rule.daily':
@@ -17929,12 +17966,12 @@ class FFLocale extends ChangeNotifier {
       'rewards.privacy.title':
           "Jinsi taarifa zako zinavyotumika", // TODO(sw-review)
       'rewards.privacy.body':
-          "FitFlex hutumia kuingia kwako katika gym hii kuhesabu mihuri yako. Tunahifadhi kumbukumbu ya lini ulijiunga na masharti uliyokubali. Gym ndiyo inayotoa zawadi.", // TODO(sw-review)
+          "FitFlex hutumia rekodi zako za kuingia katika gym hii kuhesabu mihuri yako. Tunahifadhi kumbukumbu ya ulipojiunga na masharti uliyokubali. Gym ndiyo hutoa zawadi.", // TODO(sw-review)
       'rewards.accept':
           "Nimesoma na ninakubali vigezo na masharti", // TODO(sw-review)
       'rewards.join': "Jiunge na mpango", // TODO(sw-review)
       'rewards.joined':
-          "Umejiunga. Ziara yako ijayo inayohesabiwa itakupa muhuri wa kwanza.", // TODO(sw-review)
+          "Umejiunga. Ziara yako ijayo inayohesabiwa itakupa muhuri wako wa kwanza.", // TODO(sw-review)
       'rewards.termsChanged':
           "Masharti yamebadilika ulipokuwa unasoma. Tafadhali soma masharti mapya na uyakubali ili kujiunga.", // TODO(sw-review)
       'rewards.seeGym': "Angalia aina za uanachama", // TODO(sw-review)
@@ -17957,9 +17994,9 @@ class FFLocale extends ChangeNotifier {
       'rewards.leave.progress':
           "Una mihuri {n} kati ya {total}. Itabaki kwenye historia yako, lakini haitahesabiwa ukijiunga tena.", // TODO(sw-review)
       'rewards.leave.place':
-          "Nafasi yako, na zawadi uliyohifadhiwa, itaachiliwa.", // TODO(sw-review)
+          "Utaachilia nafasi yako na zawadi uliyowekewa.", // TODO(sw-review)
       'rewards.leave.rejoin':
-          "Unaweza kujiunga tena ikiwa tu nafasi zimebaki. Utakubali masharti tena na kuanza kutoka 0.", // TODO(sw-review)
+          "Unaweza kujiunga tena ikiwa tu bado kuna nafasi. Utakubali masharti upya na kuanza kutoka 0.", // TODO(sw-review)
       'rewards.leave.kept':
           "Zawadi ulizokwisha kupata zinabaki kuwa zako.", // TODO(sw-review)
       'rewards.leave.confirm': "Jiondoe", // TODO(sw-review)
@@ -17968,9 +18005,9 @@ class FFLocale extends ChangeNotifier {
       'rewards.checkin.earned': "Umepata muhuri", // TODO(sw-review)
       'rewards.checkin.completed': "Umekamilisha kadi yako!", // TODO(sw-review)
       'rewards.checkin.pending':
-          "Ziara yako imethibitishwa. Maendeleo ya zawadi zako yatasasishwa hivi punde.", // TODO(sw-review)
+          "Ziara yako imethibitishwa. Maendeleo ya zawadi zako yatasasishwa baada ya muda mfupi.", // TODO(sw-review)
       'rewards.visits.intro':
-          "Kuingia kwako kwa hivi karibuni (hadi 50, kwa siku 90 zilizopita) katika gym ambazo una kadi ya mihuri.", // TODO(sw-review)
+          "Kuingia kwako kwa hivi karibuni (hadi 50, ndani ya siku 90 zilizopita) katika gym ambazo una kadi ya mihuri.", // TODO(sw-review)
       'rewards.visits.empty': "Hakuna ziara za kuonyesha", // TODO(sw-review)
       'rewards.visits.emptyBody':
           "Kuingia kwenye gym ambazo una kadi ya mihuri kutaonekana hapa.", // TODO(sw-review)
@@ -17988,7 +18025,7 @@ class FFLocale extends ChangeNotifier {
       'rewards.visitReason.campaign_not_running':
           "Mpango haukuwa unaendelea siku hii.", // TODO(sw-review)
       'rewards.visitReason.programme_not_running':
-          "Zawadi hazikupatikana siku hii.", // TODO(sw-review)
+          "Mpango wa Zawadi haukuwa ukifanya kazi siku hii.", // TODO(sw-review)
       'rewards.visitReason.visit_type':
           "Aina hii ya ziara haihesabiwi kwa mihuri.", // TODO(sw-review)
       'rewards.visitReason.visit_not_valid':
@@ -18018,7 +18055,7 @@ class FFLocale extends ChangeNotifier {
       'rewards.error.visit_still_processing':
           "Ziara hii bado inashughulikiwa. Tafadhali angalia tena baada ya saa moja.", // TODO(sw-review)
       'rewards.error.rate_limited':
-          "Umejaribu mara nyingi. Tafadhali subiri dakika moja.", // TODO(sw-review)
+          "Umejaribu mara nyingi sana. Tafadhali subiri dakika moja.", // TODO(sw-review)
     },
   };
 }

@@ -154,6 +154,9 @@ class MemberData extends ChangeNotifier {
   /// False until it answers, and always with the build flag off.
   List<RewardCard> rewardCards = const [];
   bool rewardsAvailable = false;
+
+  /// Campaigns this member could join, asked only while they have no card.
+  List<RewardCampaign> rewardOffers = const [];
   bool get needsOnboarding => me?.needsOnboarding == true;
   Subscription? get subscription => me?.subscription;
   PaymentRequest? get pendingPayment => me?.pendingPayment;
@@ -782,9 +785,23 @@ class MemberShellState extends State<MemberShell> with WidgetsBindingObserver {
     try {
       final out = await AppScope.of(context).api.rewardCards();
       if (!mounted) return;
+      final cards = RewardCard.listFrom(out);
+      var offers = const <RewardCampaign>[];
+      if (!cards.any((c) => c.isActive || c.completed)) {
+        try {
+          offers = [
+            for (final c in await AppScope.of(context).api.rewardCampaigns())
+              ?RewardCampaign.fromJson(c),
+          ];
+        } catch (_) {
+          // The invitation is an extra; the cards stand.
+        }
+      }
+      if (!mounted) return;
       _data.update(
         (d) => d
-          ..rewardCards = RewardCard.listFrom(out)
+          ..rewardCards = cards
+          ..rewardOffers = offers
           ..rewardsAvailable = true,
       );
     } catch (e) {

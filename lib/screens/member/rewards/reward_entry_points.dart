@@ -10,23 +10,67 @@ import '../../../shared/design_tokens.dart';
 import '../../../shared/i18n.dart';
 import '../../../shared/rewards/rewards.dart';
 import '../../../shared/rewards/rewards_flag.dart';
+import '../member_shell.dart';
 import 'reward_widgets.dart';
 
 /// Home: the member's nearest card, only while they have one in progress,
 /// completed or ready. [cards] is empty with Rewards off.
 class HomeRewardsCard extends StatelessWidget {
-  const HomeRewardsCard({super.key, required this.cards});
+  const HomeRewardsCard({
+    super.key,
+    required this.cards,
+    this.offers = const [],
+  });
 
   final List<RewardCard> cards;
+
+  /// Campaigns the member can join (asked only when they have no card).
+  final List<RewardCampaign> offers;
 
   @override
   Widget build(BuildContext context) {
     final data = RewardsOverview(cards: cards, campaigns: const []);
     final shown = [...data.ready, ...data.completed, ...data.active];
-    if (shown.isEmpty) return const SizedBox.shrink();
-    final c = shown.first;
-    final state = data.stateOf(c);
+    final offer = offers.where((c) => c.canJoin).firstOrNull;
+    if (shown.isEmpty && offer == null) return const SizedBox.shrink();
     final tt = Theme.of(context).textTheme;
+    final Widget row;
+    if (shown.isNotEmpty) {
+      final c = shown.first;
+      final state = data.stateOf(c);
+      row = _row(
+        context,
+        key: const Key('home-rewards-open'),
+        picture: RewardPicture(
+          url: c.rewardImageUrl,
+          gymImage: c.gymImage,
+          size: 48,
+        ),
+        title: rewardText(context, c.rewardName),
+        lines: [
+          c.gymName,
+          state == RewardCardState.collecting
+              ? rewardProgressText(context, c)
+              : context.tr('rewards.state.${state.name}'),
+        ],
+        onTap: () => context.push(AppRoutes.memberRewardCard(c.enrolmentId)),
+      );
+    } else {
+      row = _row(
+        context,
+        key: const Key('home-rewards-offer'),
+        picture: RewardPicture(
+          url: offer!.terms.rewardImageUrl,
+          gymImage: offer.gymImage,
+          size: 48,
+        ),
+        title: rewardText(context, offer.terms.rewardName),
+        lines: [
+          context.tr('rewards.home.offer').replaceFirst('{gym}', offer.gymName),
+        ],
+        onTap: () => context.push(AppRoutes.memberRewardCampaign(offer.id)),
+      );
+    }
     return FFCard(
       key: const Key('home-rewards-card'),
       child: Column(
@@ -54,44 +98,83 @@ class HomeRewardsCard extends StatelessWidget {
               ),
             ],
           ),
-          Semantics(
-            button: true,
-            child: InkWell(
-              key: const Key('home-rewards-open'),
-              onTap: () =>
-                  context.push(AppRoutes.memberRewardCard(c.enrolmentId)),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: FFTokens.spacingXs,
-                ),
-                child: Row(
+          row,
+        ],
+      ),
+    );
+  }
+
+  Widget _row(
+    BuildContext context, {
+    required Key key,
+    required Widget picture,
+    required String title,
+    required List<String> lines,
+    required VoidCallback onTap,
+  }) {
+    final tt = Theme.of(context).textTheme;
+    return Semantics(
+      button: true,
+      child: InkWell(
+        key: key,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: FFTokens.spacingXs),
+          child: Row(
+            children: [
+              picture,
+              const SizedBox(width: FFTokens.spacingSm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    RewardPicture(url: c.rewardImageUrl, size: 48),
-                    const SizedBox(width: FFTokens.spacingSm),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            rewardText(context, c.rewardName),
-                            style: tt.titleSmall,
-                          ),
-                          Text(c.gymName, style: tt.bodySmall),
-                          Text(
-                            state == RewardCardState.collecting
-                                ? rewardProgressText(context, c)
-                                : context.tr('rewards.state.${state.name}'),
-                            style: tt.bodySmall,
-                          ),
-                        ],
-                      ),
-                    ),
+                    Text(title, style: tt.titleSmall),
+                    for (final l in lines) Text(l, style: tt.bodySmall),
                   ],
                 ),
               ),
-            ),
+              Icon(
+                Icons.chevron_right,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ],
           ),
-        ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Activity: from a gym visit to the stamp card at that gym, when there is
+/// one. Nothing is fetched: the shell already has the member's cards.
+class VisitRewardsLink extends StatelessWidget {
+  const VisitRewardsLink({super.key, required this.gymId});
+
+  final String? gymId;
+
+  @override
+  Widget build(BuildContext context) {
+    final data = context
+        .dependOnInheritedWidgetOfExactType<MemberDataScope>()
+        ?.notifier;
+    if (!loyaltyRewardsEnabled || data == null || gymId == null) {
+      return const SizedBox.shrink();
+    }
+    final mine = data.rewardCards
+        .where((c) => c.gymId == gymId && (c.isActive || c.completed))
+        .firstOrNull;
+    if (mine == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: FFTokens.spacingSm),
+      child: FFButton(
+        key: Key('visit-rewards-${mine.enrolmentId}'),
+        label: context.tr('rewards.activity.link'),
+        icon: Icons.card_giftcard,
+        variant: FFButtonVariant.ghost,
+        size: FFButtonSize.sm,
+        maxLines: 2,
+        onPressed: () =>
+            context.push(AppRoutes.memberRewardCard(mine.enrolmentId)),
       ),
     );
   }
