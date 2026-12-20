@@ -1,0 +1,99 @@
+name: UAT Rewards APK (manual, isolated backend)
+
+# PROPOSAL (D-UAT-1 option A, D-UAT-2). Manual only: never runs on push, PR or tag, and never deploys or distributes.
+# Builds a debug APK with FitFlex Rewards switched on in the app (LOYALTY_REWARDS) that talks to an ISOLATED UAT
+# backend, using a SEPARATE Firebase UAT client config. It refuses to build when:
+#   - secret GOOGLE_SERVICES_JSON_UAT is missing (the owner creates the Firebase UAT app and this secret);
+#   - the UAT config belongs to the same Firebase project as production (GOOGLE_SERVICES_JSON);
+#   - uat_api_base is empty, the live server, the repository's API_BASE variable, or not http(s).
+# The APK is kept 7 days as a workflow artifact for the owner to sideload on test phones. Nothing else changes:
+# build-flutter.yml, distribute-android.yml, deploy-web.yml and the release workflows are untouched.
+on:
+  workflow_dispatch:
+    inputs:
+      uat_api_base:
+        description: 'UAT backend base URL (isolated database only; never the live server)'
+        type: string
+        required: true
+      uat_rewards:
+        description: 'Switch FitFlex Rewards on in the app (LOYALTY_REWARDS)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  uat-apk:
+    name: UAT Rewards APK
+    runs-on: ubuntu-latest
+    env:
+      UAT_API_BASE: ${{ inputs.uat_api_base }}
+      LIVE_API_BASE: https://fitflex-faas.bfast.smartstock.co.tz
+      REPO_API_BASE: ${{ vars.API_BASE }}
+      LOYALTY_REWARDS: ${{ inputs.uat_rewards && 'true' || 'false' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Refuse anything that is not an isolated UAT target
+        env:
+          GOOGLE_SERVICES_JSON_UAT: ${{ secrets.GOOGLE_SERVICES_JSON_UAT }}
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          set -euo pipefail
+          base="${UAT_API_BASE%/}"
+          case "$base" in http://*|https://*) ;; *) echo "::error::uat_api_base must start with http:// or https://"; exit 1 ;; esac
+          if [ "$base" = "${LIVE_API_BASE%/}" ] || { [ -n "$REPO_API_BASE" ] && [ "$base" = "${REPO_API_BASE%/}" ]; }; then
+            echo "::error::uat_api_base is the live server; UAT builds only talk to an isolated backend."; exit 1
+          fi
+          if [ -z "$GOOGLE_SERVICES_JSON_UAT" ]; then
+            echo "::error::Secret GOOGLE_SERVICES_JSON_UAT is not set (the Firebase UAT app's google-services.json; owner action)."; exit 1
+          fi
+          uat_project=$(printf '%s' "$GOOGLE_SERVICES_JSON_UAT" | jq -r '.project_info.project_id // empty')
+          prod_json="${GOOGLE_SERVICES_JSON:-}"
+          [ -n "$prod_json" ] || prod_json='{}'
+          prod_project=$(printf '%s' "$prod_json" | jq -r '.project_info.project_id // empty')
+          if [ -z "$uat_project" ]; then echo "::error::GOOGLE_SERVICES_JSON_UAT is not a google-services.json"; exit 1; fi
+          if [ -n "$prod_project" ] && [ "$uat_project" = "$prod_project" ]; then
+            echo "::error::GOOGLE_SERVICES_JSON_UAT points at the production Firebase project; use the separate UAT project."; exit 1
+          fi
+          echo "UAT target accepted (Firebase project names are not printed)."
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.2'
+          channel: stable
+          cache: true
+
+      - name: Prepare build (UAT config, Gradle memory)
+        env:
+          GOOGLE_SERVICES_JSON_UAT: ${{ secrets.GOOGLE_SERVICES_JSON_UAT }}
+        run: |
+          echo "API_BASE=$UAT_API_BASE" > .env
+          printf '%s' "$GOOGLE_SERVICES_JSON_UAT" > android/app/google-services.json
+          mkdir -p ~/.gradle
+          echo "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError" >> ~/.gradle/gradle.properties
+          flutter pub get
+
+      - name: Analyze and test
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Build UAT debug APK
+        run: flutter build apk --debug --dart-define=API_BASE="$UAT_API_BASE" --dart-define=LOYALTY_REWARDS="$LOYALTY_REWARDS"
+
+      - name: Keep UAT APK (7 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: fitflex-uat-rewards-apk-${{ github.run_number }}
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 7
