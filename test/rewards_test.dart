@@ -1418,7 +1418,9 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.textContaining('up to 2 of your earlier qualifying visits'),
+        find.textContaining(
+          'The first time you join, up to 2 of your recent qualifying visits',
+        ),
         findsOneWidget,
       );
       expect(_button('reward-join'), findsNothing);
@@ -1450,7 +1452,7 @@ void main() {
         findsNothing,
       );
       expect(
-        find.textContaining('earlier qualifying visits'),
+        find.textContaining('recent qualifying visits'),
         findsNothing,
         reason: 'no credits, no line',
       );

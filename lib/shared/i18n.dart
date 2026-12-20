@@ -8824,7 +8824,7 @@ class FFLocale extends ChangeNotifier {
       'rewards.rule.passJoin.many':
           "FitFlex Pass members can join after {n} visits to {gym} in the last {days} days.",
       'rewards.rule.welcome':
-          "When you join, up to {n} of your earlier qualifying visits during this programme count towards your card.",
+          "The first time you join, up to {n} of your recent qualifying visits during this programme count towards your card. Rejoining later starts at zero.",
       'rewards.invite.title': "You can join this gym's rewards",
       'rewards.invite.body':
           "Your visit qualifies you to join {gym}'s rewards programme ({reward}). Join and earn rewards on future qualifying visits.",
@@ -17953,7 +17953,7 @@ class FFLocale extends ChangeNotifier {
       'rewards.rule.passJoin.many':
           "Wenye FitFlex Pass wanaweza kujiunga baada ya ziara {n} katika {gym} ndani ya siku {days} zilizopita.", // TODO(sw-review)
       'rewards.rule.welcome':
-          "Ukijiunga, hadi ziara {n} zako za awali zinazohesabiwa katika kipindi cha mpango huu zitahesabiwa kwenye kadi yako.", // TODO(sw-review)
+          "Ukijiunga mara ya kwanza, hadi ziara {n} zako za karibuni zinazohesabiwa katika kipindi cha mpango huu zitahesabiwa kwenye kadi yako. Ukijiunga tena baadaye unaanza upya kutoka sifuri.", // TODO(sw-review)
       'rewards.invite.title':
           "Unaweza kujiunga na zawadi za gym hii", // TODO(sw-review)
       'rewards.invite.body':
