@@ -67,8 +67,21 @@ class _MemberRewardCodePageState extends State<MemberRewardCodePage>
   /// Why the code stopped: a server code (e.g. reward_expired) or a state.
   String? _refusal;
   bool _making = false;
-  bool _checking = false;
   bool _offline = false;
+
+  /// Which code the screen is on. Every new code (and leaving the page or
+  /// the account) starts a new generation; answers and timers from an
+  /// earlier generation are ignored, so a late reply about an old code can
+  /// never stop or overwrite the current one.
+  int _gen = 0;
+
+  /// The generation of the one status request in flight, if any.
+  int? _inFlight;
+
+  /// Current wait between status checks: the base while answers arrive,
+  /// doubling (to [_maxPoll]) while the connection is down.
+  late Duration _pollDelay = widget.pollEvery;
+  static const _maxPoll = Duration(seconds: 15);
   bool _hidden = false;
   bool _started = false;
   Timer? _tick;
@@ -99,6 +112,7 @@ class _MemberRewardCodePageState extends State<MemberRewardCodePage>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _auth?.cancel();
+    _gen++;
     _stopTimers();
     _credential = null;
     super.dispose();
@@ -115,6 +129,7 @@ class _MemberRewardCodePageState extends State<MemberRewardCodePage>
   void _onAuthChanged(String? userId, bool signedIn) {
     if (!mounted) return;
     if (!signedIn || userId != _userId) {
+      _gen++;
       _stopTimers();
       setState(() {
         _credential = null;
@@ -131,8 +146,13 @@ class _MemberRewardCodePageState extends State<MemberRewardCodePage>
       setState(() => _hidden = false);
       // The gym may have confirmed while the app was away.
       if (_stage == RewardCodeStage.showing) {
-        _check();
-        _startTimers();
+        final c = _credential;
+        if (c != null && c.expired(_now)) {
+          _expire();
+        } else {
+          _check();
+          _startTimers();
+        }
       } else if (_stage == RewardCodeStage.codeExpired) {
         _check();
       }
@@ -142,6 +162,7 @@ class _MemberRewardCodePageState extends State<MemberRewardCodePage>
       // Not on screen: hide the code from the app switcher and stop asking.
       setState(() => _hidden = true);
       _poll?.cancel();
+      _poll = null;
     }
   }
 
@@ -149,6 +170,7 @@ class _MemberRewardCodePageState extends State<MemberRewardCodePage>
   /// on the server; a second tap while asking does nothing.
   Future<void> _make() async {
     if (_making) return;
+    final gen = ++_gen;
     setState(() {
       _making = true;
       _stage = RewardCodeStage.making;
@@ -161,16 +183,17 @@ class _MemberRewardCodePageState extends State<MemberRewardCodePage>
     final api = AppScope.of(context).api;
     try {
       final out = await api.makeRewardCode(widget.rewardId);
-      if (!mounted) return;
+      if (!mounted || gen != _gen) return;
       final c = RewardCredential.fromJson(out, _now);
       if (c == null) throw ApiException(502, const {'error': 'bad_answer'});
       setState(() {
         _credential = c;
         _stage = RewardCodeStage.showing;
       });
+      _pollDelay = widget.pollEvery;
       _startTimers();
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || gen != _gen) return;
       final code = e is ApiException ? e.code : null;
       if (code == 'already_redeemed') {
         // An earlier code was confirmed: show what the server recorded.
@@ -189,34 +212,58 @@ class _MemberRewardCodePageState extends State<MemberRewardCodePage>
   }
 
   void _startTimers() {
-    _tick ??= Timer.periodic(const Duration(seconds: 1), (_) => _onTick());
-    _poll?.cancel();
-    _poll = Timer.periodic(widget.pollEvery, (_) => _check());
+    final gen = _gen;
+    _tick ??= Timer.periodic(const Duration(seconds: 1), (_) => _onTick(gen));
+    _schedulePoll();
   }
 
-  void _onTick() {
-    if (!mounted) return;
+  /// One timer at a time; each check schedules the next, so requests never
+  /// overlap and the wait can grow while offline.
+  void _schedulePoll() {
+    _poll?.cancel();
+    if (_hidden || _stage != RewardCodeStage.showing) {
+      _poll = null;
+      return;
+    }
+    final gen = _gen;
+    _poll = Timer(_pollDelay, () async {
+      if (!mounted || gen != _gen) return;
+      await _check();
+      if (mounted && gen == _gen) _schedulePoll();
+    });
+  }
+
+  void _onTick(int gen) {
+    if (!mounted || gen != _gen) return;
     final c = _credential;
     if (_stage == RewardCodeStage.showing && c != null && c.expired(_now)) {
-      // The countdown ending is not a result: check once more, then stop.
-      setState(() {
-        _stage = RewardCodeStage.codeExpired;
-        _credential = null;
-      });
-      _check().whenComplete(_stopTimers);
+      _expire();
       return;
     }
     setState(() {});
   }
 
+  /// The countdown ending is not a result. Stop now; ask once more unless
+  /// the app is in the background (then it asks when it comes back).
+  void _expire() {
+    _stopTimers();
+    setState(() {
+      _stage = RewardCodeStage.codeExpired;
+      _credential = null;
+    });
+    if (!_hidden) _check();
+  }
+
   /// Bounded polling: only while a code is live (plus one last check after
   /// it runs out). Success is the server saying the reward was redeemed.
   Future<void> _check() async {
-    if (_checking || !mounted) return;
-    _checking = true;
+    final gen = _gen;
+    if (!mounted || _inFlight == gen) return;
+    _inFlight = gen;
     try {
       final out = await AppScope.of(context).api.memberReward(widget.rewardId);
-      if (!mounted) return;
+      if (!mounted || gen != _gen) return;
+      _pollDelay = widget.pollEvery;
       final r = MemberReward.fromJson(out['reward']);
       if (r == null) return;
       final s = r.state(_now);
@@ -240,10 +287,14 @@ class _MemberRewardCodePageState extends State<MemberRewardCodePage>
         _stopTimers();
       }
     } catch (e) {
-      // No answer is not a result: keep the code and say we cannot check.
-      if (mounted) setState(() => _offline = true);
+      // No answer is not a result: keep the code, say we cannot check, and
+      // wait longer before the next try (bounded).
+      if (!mounted || gen != _gen) return;
+      final next = _pollDelay * 2;
+      _pollDelay = next > _maxPoll ? _maxPoll : next;
+      setState(() => _offline = true);
     } finally {
-      _checking = false;
+      if (_inFlight == gen) _inFlight = null;
     }
   }
 
@@ -431,7 +482,7 @@ class _MemberRewardCodePageState extends State<MemberRewardCodePage>
       label: context.tr('rewards.code.check'),
       variant: FFButtonVariant.ghost,
       fullWidth: true,
-      onPressed: _checking ? null : _check,
+      onPressed: _inFlight == _gen ? null : _check,
     ),
   ];
 
