@@ -522,13 +522,16 @@ class _PartnerRewardCasePageState extends State<PartnerRewardCasePage> {
             Text(c.infoMessage!),
           ],
           const SizedBox(height: FFTokens.spacingSm),
-          FFTextField(
-            key: const Key('prewards-case-reply'),
-            controller: _reply,
-            label: context.tr('prewards.case.reply'),
-            maxLines: 5,
-            minLines: 3,
-            maxLength: 2000,
+          Semantics(
+            container: true,
+            child: FFTextField(
+              key: const Key('prewards-case-reply'),
+              controller: _reply,
+              label: context.tr('prewards.case.reply'),
+              maxLines: 5,
+              minLines: 3,
+              maxLength: 2000,
+            ),
           ),
           if (_sendError != null) ...[
             FFAlert(tone: FFAlertTone.error, message: _sendError!),
@@ -564,13 +567,16 @@ class _PartnerRewardCasePageState extends State<PartnerRewardCasePage> {
           onPressed: () => setState(() => _appealOpen = true),
         )
       else ...[
-        FFTextField(
-          key: const Key('prewards-case-appeal-text'),
-          controller: _appeal,
-          label: context.tr('prewards.case.appealWhy'),
-          maxLines: 5,
-          minLines: 3,
-          maxLength: 2000,
+        Semantics(
+          container: true,
+          child: FFTextField(
+            key: const Key('prewards-case-appeal-text'),
+            controller: _appeal,
+            label: context.tr('prewards.case.appealWhy'),
+            maxLines: 5,
+            minLines: 3,
+            maxLength: 2000,
+          ),
         ),
         if (_sendError != null) ...[
           FFAlert(tone: FFAlertTone.error, message: _sendError!),

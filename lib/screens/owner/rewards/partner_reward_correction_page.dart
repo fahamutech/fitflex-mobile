@@ -196,13 +196,16 @@ class _PartnerRewardCorrectionPageState
         const SizedBox(height: FFTokens.spacingXs),
       ],
       const SizedBox(height: FFTokens.spacingSm),
-      FFTextField(
-        key: const Key('prewards-corr-text'),
-        controller: _text,
-        label: context.tr('prewards.corr.explain'),
-        maxLines: 5,
-        minLines: 3,
-        maxLength: 2000,
+      Semantics(
+        container: true,
+        child: FFTextField(
+          key: const Key('prewards-corr-text'),
+          controller: _text,
+          label: context.tr('prewards.corr.explain'),
+          maxLines: 5,
+          minLines: 3,
+          maxLength: 2000,
+        ),
       ),
       CheckboxListTile(
         key: const Key('prewards-corr-confirm'),

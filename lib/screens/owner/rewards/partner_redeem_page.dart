@@ -623,8 +623,7 @@ class _PartnerRedeemPageState extends State<PartnerRedeemPage> {
 
   List<Widget> _manualEntry(BuildContext context) => [
     Semantics(
-      textField: true,
-      label: context.tr('prewards.redeem.codeLabel'),
+      container: true,
       child: FFTextField(
         key: const Key('prewards-code'),
         controller: _code,
@@ -866,13 +865,16 @@ class _PartnerRedeemPageState extends State<PartnerRedeemPage> {
       const SizedBox(height: FFTokens.spacingXs),
     ],
     const SizedBox(height: FFTokens.spacingSm),
-    FFTextField(
-      key: const Key('prewards-note'),
-      controller: _note,
-      label: context.tr('prewards.unav.note'),
-      maxLines: 3,
-      maxLength: 500,
-      errorText: _noteError,
+    Semantics(
+      container: true,
+      child: FFTextField(
+        key: const Key('prewards-note'),
+        controller: _note,
+        label: context.tr('prewards.unav.note'),
+        maxLines: 3,
+        maxLength: 500,
+        errorText: _noteError,
+      ),
     ),
     if (_actionError != null) ...[
       const SizedBox(height: FFTokens.spacingSm),
