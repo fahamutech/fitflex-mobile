@@ -1060,6 +1060,119 @@ class ApiClient {
     body: {'explanation': explanation, 'idempotencyKey': idempotencyKey},
   );
 
+  // ── FitFlex Rewards M6d: giving rewards at the gym (partner) ──────────────
+  // Every call names the gym on screen (D-R64). Tokens and codes are sent once
+  // and never logged or stored.
+  String _pr(String gymId) => '/owner/loyalty/gyms/${_e(gymId)}';
+
+  /// Checks a member's reward QR token or 6-digit code; uses nothing:
+  /// `{validation}`.
+  Future<Map<String, dynamic>> partnerValidateReward(
+    String gymId, {
+    String? token,
+    String? code,
+  }) => _map(
+    'POST',
+    '${_pr(gymId)}/redemptions/validate',
+    body: {'token': ?token, 'code': ?code},
+  );
+
+  /// Confirms a validation: `{redemption}`. The same [idempotencyKey] gives
+  /// the same answer (`idempotent: true`), so a retry never redeems twice.
+  Future<Map<String, dynamic>> partnerConfirmReward(
+    String gymId, {
+    required String validationId,
+    required String idempotencyKey,
+  }) => _map(
+    'POST',
+    '${_pr(gymId)}/redemptions/confirm',
+    body: {'validationId': validationId, 'idempotencyKey': idempotencyKey},
+  );
+
+  /// Ends a validation without giving the reward (D-R62).
+  Future<Map<String, dynamic>> partnerCancelValidation(
+    String gymId,
+    String validationId,
+  ) => _map(
+    'POST',
+    '${_pr(gymId)}/redemptions/validations/${_e(validationId)}/cancel',
+  );
+
+  /// Records that the reward is not physically available (D-R62): ends the
+  /// validation; the member keeps the reward.
+  Future<Map<String, dynamic>> partnerRewardUnavailable(
+    String gymId,
+    String validationId, {
+    required String reason,
+    String? note,
+  }) => _map(
+    'POST',
+    '${_pr(gymId)}/redemptions/validations/${_e(validationId)}/unavailable',
+    body: {'reason': reason, 'note': ?note},
+  );
+
+  /// Rewards given at this gym, newest first: `{redemptions, nextBefore}`.
+  Future<Map<String, dynamic>> partnerRedemptions(
+    String gymId, {
+    int limit = 20,
+    String? before,
+    String? status,
+  }) => _map(
+    'GET',
+    '${_pr(gymId)}/redemptions?limit=$limit'
+        '${before == null ? '' : '&before=${Uri.encodeQueryComponent(before)}'}'
+        '${status == null ? '' : '&status=${Uri.encodeQueryComponent(status)}'}',
+  );
+
+  /// Asks FitFlex to correct a redemption of this gym: `{case}`.
+  Future<Map<String, dynamic>> partnerCorrectionRequest(
+    String gymId,
+    String reference, {
+    required String reason,
+    required String explanation,
+    required String idempotencyKey,
+  }) => _map(
+    'POST',
+    '${_pr(gymId)}/redemptions/${_e(reference)}/correction-request',
+    body: {
+      'reason': reason,
+      'explanation': explanation,
+      'idempotencyKey': idempotencyKey,
+    },
+  );
+
+  /// This gym's reward cases: `{cases}`.
+  Future<Map<String, dynamic>> partnerRewardCases(String gymId) =>
+      _map('GET', '${_pr(gymId)}/redemption-cases?limit=100');
+
+  /// One case: `{case}`.
+  Future<Map<String, dynamic>> partnerRewardCase(String gymId, String caseId) =>
+      _map('GET', '${_pr(gymId)}/redemption-cases/${_e(caseId)}');
+
+  /// Answers FitFlex's request for more information: `{case}`.
+  Future<Map<String, dynamic>> partnerAnswerRewardCase(
+    String gymId,
+    String caseId, {
+    required String explanation,
+    required String idempotencyKey,
+  }) => _map(
+    'POST',
+    '${_pr(gymId)}/redemption-cases/${_e(caseId)}/information',
+    body: {'explanation': explanation, 'idempotencyKey': idempotencyKey},
+  );
+
+  /// Appeals a decided case once: `{case}` (the appeal).
+  Future<Map<String, dynamic>> partnerAppealRewardCase(
+    String gymId,
+    String caseId, {
+    required String explanation,
+    required String idempotencyKey,
+  }) => _map(
+    'POST',
+    '${_pr(gymId)}/redemption-cases/${_e(caseId)}/appeal',
+    body: {'explanation': explanation, 'idempotencyKey': idempotencyKey},
+  );
+
   // ── Custom gym passes (GYM_CUSTOM_PASSES; docs/custom-gym-passes-api.md) ──
   // Every route answers 404 `feature_disabled` while the server flag is off.
 

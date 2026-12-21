@@ -36,3 +36,26 @@ bool get loyaltyRedemptionEnabled =>
 /// the build-time value.
 @visibleForTesting
 set debugLoyaltyRedemptionOverride(bool? value) => _redemptionOverride = value;
+
+/// M6d build switch for giving rewards at the gym (partner app: scan, confirm,
+/// history, correction requests and cases;
+/// docs/design/rewards-m6d-partner-redemption.md). Off by default:
+/// `--dart-define=LOYALTY_PARTNER_REDEMPTION=true` turns it on, and only
+/// together with [kLoyaltyRewards]. Independent of the member switch
+/// ([kLoyaltyRedemption]). The server keeps its own switches and its own
+/// permission checks; this one can never override them.
+const bool kLoyaltyPartnerRedemption = bool.fromEnvironment(
+  'LOYALTY_PARTNER_REDEMPTION',
+);
+
+bool? _partnerOverride;
+
+/// Whether the M6d partner screens are on in this build.
+bool get loyaltyPartnerRedemptionEnabled =>
+    loyaltyRewardsEnabled && (_partnerOverride ?? kLoyaltyPartnerRedemption);
+
+/// Lets widget tests render both sides of the flag. Pass null to go back to
+/// the build-time value.
+@visibleForTesting
+set debugLoyaltyPartnerRedemptionOverride(bool? value) =>
+    _partnerOverride = value;

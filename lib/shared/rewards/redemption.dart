@@ -240,6 +240,7 @@ class RewardCase {
       rewardName = (j['reward'] as Map?)?['name'],
       redeemedAt = _date((j['reward'] as Map?)?['redeemedAt']),
       gymName = (j['gym'] as Map?)?['name']?.toString() ?? '',
+      memberName = (j['member'] as Map?)?['displayName']?.toString() ?? '',
       submissions = [
         for (final s in (j['submissions'] as List?) ?? const [])
           if (s is Map) RewardCaseSubmission._(Map<String, dynamic>.from(s)),
@@ -290,6 +291,10 @@ class RewardCase {
   final Object? rewardName;
   final DateTime? redeemedAt;
   final String gymName;
+
+  /// The member as the partner sees them (first name + initial); empty in the
+  /// member's own view.
+  final String memberName;
   final List<RewardCaseSubmission> submissions;
   final bool infoRequested;
   final DateTime? infoRequestedAt;
