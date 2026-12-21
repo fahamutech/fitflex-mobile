@@ -44,6 +44,11 @@ import 'screens/member/rewards/member_reward_item_page.dart';
 import 'screens/member/rewards/member_reward_problem_page.dart';
 import 'screens/member/rewards/member_reward_visits_page.dart';
 import 'screens/member/rewards/member_rewards_page.dart';
+import 'screens/owner/rewards/partner_redeem_page.dart';
+import 'screens/owner/rewards/partner_reward_cases_page.dart';
+import 'screens/owner/rewards/partner_reward_correction_page.dart';
+import 'screens/owner/rewards/partner_reward_history_page.dart';
+import 'screens/owner/rewards/partner_rewards_hub_page.dart';
 import 'shared/rewards/rewards_flag.dart';
 import 'screens/member/events/event_team_page.dart';
 import 'screens/member/events/member_event_detail_page.dart';
@@ -244,6 +249,26 @@ abstract class AppRoutes {
   static const ownerTrainers = '/owner/trainers';
   static const ownerProfile = '/owner/profile';
   static const ownerQrScanner = '/owner/scan';
+
+  /// FitFlex Rewards M6d (LOYALTY_PARTNER_REDEMPTION): giving rewards at the
+  /// gym. The routes exist only with the flag.
+  static const partnerRewards = '/owner/rewards';
+  static String partnerRewardsFor(String? gymId) => gymId == null
+      ? partnerRewards
+      : '$partnerRewards?gym=${Uri.encodeQueryComponent(gymId)}';
+  static String partnerRewardRedeem(String gymId) =>
+      '/owner/rewards/${Uri.encodeComponent(gymId)}/redeem';
+  static String partnerRewardHistory(
+    String gymId, {
+    bool pickMistake = false,
+  }) =>
+      '/owner/rewards/${Uri.encodeComponent(gymId)}/history${pickMistake ? '?mistake=1' : ''}';
+  static String partnerRewardCorrection(String gymId, String reference) =>
+      '/owner/rewards/${Uri.encodeComponent(gymId)}/history/${Uri.encodeComponent(reference)}/correction';
+  static String partnerRewardCases(String gymId, {bool requestsOnly = false}) =>
+      '/owner/rewards/${Uri.encodeComponent(gymId)}/cases${requestsOnly ? '?requests=1' : ''}';
+  static String partnerRewardCase(String gymId, String caseId) =>
+      '/owner/rewards/${Uri.encodeComponent(gymId)}/cases/${Uri.encodeComponent(caseId)}';
   static const ownerEarnings = '/owner/earnings';
   static const ownerShop = '/owner/shop';
   static const ownerStaff = '/owner/staff';
@@ -1343,6 +1368,65 @@ GoRouter buildRouter(AuthState auth) {
         name: 'ownerQrScanner',
         builder: (context, state) => const OwnerQrScannerPage(),
       ),
+      if (loyaltyPartnerRedemptionEnabled)
+        GoRoute(
+          path: AppRoutes.partnerRewards,
+          name: 'partnerRewards',
+          builder: (context, state) => PartnerRewardsHubPage(
+            key: ValueKey('hub-${state.uri}'),
+            gymId: state.uri.queryParameters['gym'],
+          ),
+          routes: [
+            GoRoute(
+              path: ':gymId/redeem',
+              name: 'partnerRewardRedeem',
+              builder: (context, state) => PartnerRedeemPage(
+                key: ValueKey('redeem-${state.uri}'),
+                gymId: state.pathParameters['gymId']!,
+              ),
+            ),
+            GoRoute(
+              path: ':gymId/history',
+              name: 'partnerRewardHistory',
+              builder: (context, state) => PartnerRewardHistoryPage(
+                key: ValueKey('history-${state.uri}'),
+                gymId: state.pathParameters['gymId']!,
+                pickMistake: state.uri.queryParameters['mistake'] == '1',
+              ),
+              routes: [
+                GoRoute(
+                  path: ':reference/correction',
+                  name: 'partnerRewardCorrection',
+                  builder: (context, state) => PartnerRewardCorrectionPage(
+                    key: ValueKey('correction-${state.uri}'),
+                    gymId: state.pathParameters['gymId']!,
+                    reference: state.pathParameters['reference']!,
+                  ),
+                ),
+              ],
+            ),
+            GoRoute(
+              path: ':gymId/cases',
+              name: 'partnerRewardCases',
+              builder: (context, state) => PartnerRewardCasesPage(
+                key: ValueKey('cases-${state.uri}'),
+                gymId: state.pathParameters['gymId']!,
+                requestsOnly: state.uri.queryParameters['requests'] == '1',
+              ),
+              routes: [
+                GoRoute(
+                  path: ':caseId',
+                  name: 'partnerRewardCase',
+                  builder: (context, state) => PartnerRewardCasePage(
+                    key: ValueKey('case-${state.uri}'),
+                    gymId: state.pathParameters['gymId']!,
+                    caseId: state.pathParameters['caseId']!,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       GoRoute(
         path: AppRoutes.ownerEarnings,
         name: 'ownerEarnings',

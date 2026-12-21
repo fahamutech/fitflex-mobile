@@ -518,7 +518,7 @@ class _MemberRewardCodePageState extends State<MemberRewardCodePage>
             if (at != null)
               RewardFact(
                 label: context.tr('rewards.item.redeemedAt'),
-                value: '${rewardDate(at, lang)} · ${rewardTime(at, lang)} EAT',
+                value: rewardStamp(at, lang),
               ),
           ],
         ),

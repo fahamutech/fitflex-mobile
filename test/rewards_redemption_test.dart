@@ -323,6 +323,152 @@ void main() {
     });
   });
 
+  group('D-R70 transactional time', () {
+    test('24-hour EAT in both languages, whatever the phone zone', () {
+      final at = DateTime.utc(2026, 12, 21, 21, 28);
+      expect(rewardStamp(at, 'en'), '22 Dec 2026, 00:28 EAT');
+      expect(rewardStamp(at, 'sw'), '22 Des 2026, 00:28 EAT');
+      expect(rewardClock(DateTime.utc(2027, 1, 15, 12, 5)), '15:05 EAT');
+    });
+  });
+
+  group('D-R62/D-R67/D-R68 the gym could not hand it over', () {
+    Map<String, dynamic> unavailable({
+      bool reported = false,
+      bool review = false,
+    }) => {
+      ..._reward(expiresAt: '2027-01-22T07:00:00.000Z'),
+      'fulfilmentIssue': {
+        'at': '2027-01-15T06:00:00.000Z',
+        'reason': 'out_of_stock',
+        'gym': {'id': 'gym_1', 'name': 'Zanzibar Fitness Centre'},
+        'protectedUntil': '2027-01-22T06:00:00.000Z',
+        'underReview': review,
+        'memberReportedAt': reported ? '2027-01-15T06:30:00.000Z' : null,
+      },
+      'fulfilmentHistory': [
+        {
+          'at': '2027-01-15T06:00:00.000Z',
+          'reason': 'out_of_stock',
+          'gym': {'id': 'gym_1', 'name': 'Zanzibar Fitness Centre'},
+          'resolved': false,
+          'resolution': null,
+          'note': 'Blender broken (internal)',
+        },
+      ],
+      'expiryAdjustment': {
+        'reason': 'reward_unavailable_at_gym',
+        'originalExpiresAt': '2027-01-17T07:00:00.000Z',
+      },
+      'canReportUnavailable': true,
+    };
+
+    for (final lang in ['en', 'sw']) {
+      apiTest('$lang: notice, protected date, original date, guidance, '
+          'history; never the staff note', (t, api) async {
+        api.on('GET /me/loyalty/rewards/lrw_1', {'reward': unavailable()});
+        await pumpPage(
+          t,
+          api,
+          MemberRewardItemPage(rewardId: 'lrw_1', now: _now),
+          user: _member,
+          lang: lang,
+          size: const Size(400, 2000),
+        );
+        expect(_k('reward-unav-notice'), findsOneWidget);
+        final until = t.widget<Text>(_k('reward-unav-until')).data!;
+        expect(until, contains('22 Jan 2027, 09:00 EAT'));
+        expect(_k('reward-item-extended'), findsOneWidget);
+        expect(
+          t.widget<Text>(_k('reward-item-extended')).data,
+          contains('17 Jan 2027, 10:00 EAT'),
+        );
+        expect(_k('reward-unav-report'), findsOneWidget);
+        expect(find.textContaining('Blender'), findsNothing);
+        // The reward can still be used: the show-code button stays.
+        expect(_k('reward-item-show'), findsOneWidget);
+        expect(
+          find.text(FFLocale.textOf(lang, 'rewards.unav.history')!),
+          findsOneWidget,
+        );
+      });
+    }
+
+    apiTest('tell FitFlex: one report, then it says it was sent', (
+      t,
+      api,
+    ) async {
+      var told = false;
+      api.on('GET /me/loyalty/rewards/lrw_1', {'reward': unavailable()});
+      api.on('POST /me/loyalty/rewards/lrw_1/fulfilment-report', {
+        'report': {
+          'rewardId': 'lrw_1',
+          'reportedAt': '2027-01-15T06:30:00.000Z',
+        },
+      });
+      await pumpPage(
+        t,
+        api,
+        MemberRewardItemPage(rewardId: 'lrw_1', now: _now),
+        user: _member,
+        size: const Size(400, 2000),
+      );
+      api.on('GET /me/loyalty/rewards/lrw_1', {
+        'reward': unavailable(reported: true),
+      });
+      await _tap(t, _k('reward-unav-report'));
+      await t.pumpAndSettle();
+      told = api.sent('POST', '/me/loyalty/rewards/lrw_1/fulfilment-report');
+      expect(told, isTrue);
+      expect(_k('reward-unav-report'), findsNothing);
+      expect(_k('reward-unav-reported'), findsOneWidget);
+      expect(
+        t.widget<Text>(_k('reward-unav-report-message')).data,
+        FFLocale.textOf('en', 'rewards.unav.report.sent')!,
+      );
+    });
+
+    apiTest('under review: the reward will not expire while FitFlex checks', (
+      t,
+      api,
+    ) async {
+      api.on('GET /me/loyalty/rewards/lrw_1', {
+        'reward': unavailable(review: true),
+      });
+      await pumpPage(
+        t,
+        api,
+        MemberRewardItemPage(rewardId: 'lrw_1', now: _now),
+        user: _member,
+        size: const Size(400, 2000),
+      );
+      expect(
+        t.widget<Text>(_k('reward-unav-until')).data,
+        FFLocale.textOf('en', 'rewards.unav.review')!,
+      );
+    });
+
+    apiTest('after the notice window: no notice; history kept; still '
+        'reportable while the incident is open', (t, api) async {
+      api.on('GET /me/loyalty/rewards/lrw_1', {
+        'reward': {...unavailable(), 'fulfilmentIssue': null},
+      });
+      await pumpPage(
+        t,
+        api,
+        MemberRewardItemPage(rewardId: 'lrw_1', now: _now),
+        user: _member,
+        size: const Size(400, 2000),
+      );
+      expect(_k('reward-unav-notice'), findsNothing);
+      expect(_k('reward-unav-report'), findsOneWidget);
+      expect(
+        find.text(FFLocale.textOf('en', 'rewards.unav.history')!),
+        findsOneWidget,
+      );
+    });
+  });
+
   group('M6C.1 reward details', () {
     apiTest('ready: facts in EAT and the show-code button', (t, api) async {
       api.on('GET /me/loyalty/rewards/lrw_1', {'reward': _reward()});

@@ -43,6 +43,18 @@ String rewardDate(DateTime utc, String language) =>
 String rewardTime(DateTime utc, String language) =>
     eventTime(utc, _eatMinutes, '', locale: language);
 
+/// D-R70: a transactional Rewards timestamp, 24-hour East Africa Time in
+/// both languages, e.g. "22 Dec 2026, 00:28 EAT" / "22 Des 2026, 00:28 EAT".
+String rewardStamp(DateTime utc, String language) =>
+    '${rewardDate(utc, language)}, ${rewardClock(utc)}';
+
+/// D-R70: a 24-hour East Africa Time clock, e.g. "00:28 EAT".
+String rewardClock(DateTime utc) {
+  final e = utc.toUtc().add(const Duration(minutes: _eatMinutes));
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${two(e.hour)}:${two(e.minute)} EAT';
+}
+
 /// The last full day of a period whose end is the midnight after it.
 String rewardLastDay(DateTime end, String language) =>
     rewardDate(end.subtract(const Duration(milliseconds: 1)), language);
