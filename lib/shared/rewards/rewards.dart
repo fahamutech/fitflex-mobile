@@ -164,6 +164,10 @@ String rewardEligibilityKey(String eligibility) =>
 enum RewardCardState {
   collecting,
   membershipExpired,
+
+  /// O-1: the member's FitFlex Pass has ended and nothing active counts here.
+  /// Stamps are kept; new visits need an active Pass or membership.
+  passEnded,
   notCounting,
   paused,
   closing,
@@ -187,6 +191,8 @@ class RewardCard {
       gymName = j['gymName']?.toString() ?? '',
       gymImage = j['gymImage']?.toString(),
       eligibility = j['eligibility']?.toString(),
+      membershipNotice = j['membershipNotice']?.toString(),
+      heldRewards = _int(j['heldRewards']),
       name = RewardText.from(j['name']),
       rewardName = RewardText.from(j['rewardName']),
       rewardDescription = RewardText.from(j['rewardDescription']),
@@ -223,6 +229,16 @@ class RewardCard {
   /// For a card in progress: what the member could do now (e.g.
   /// `membership_expired`), as the server judged it.
   final String? eligibility;
+
+  /// O-1/A3: the server's ended-Pass situation, information only:
+  /// `pass_ended_pass_only` (only Pass visits count), `pass_ended` (a Pass or a
+  /// membership here counts; neither is active), `pass_ended_membership_counts`
+  /// (the membership here keeps counting), `pass_ended_reward_kept` (a
+  /// completed card's issued reward stays valid).
+  final String? membershipNotice;
+
+  /// A3: issued, unexpired rewards the member holds at this gym (sent with a notice).
+  final int heldRewards;
   final RewardText name;
   final RewardText rewardName;
   final RewardText rewardDescription;
@@ -270,7 +286,7 @@ class RewardCard {
     }
     if (campaignStatus == 'closing') return RewardCardState.closing;
     if (campaignStatus == 'paused') return RewardCardState.paused;
-    return switch (eligibility) {
+    final byEligibility = switch (eligibility) {
       'membership_expired' => RewardCardState.membershipExpired,
       // Its last day has passed; the server closes it shortly.
       'campaign_expired' => RewardCardState.closing,
@@ -280,12 +296,18 @@ class RewardCard {
       'category_excluded' => RewardCardState.notCounting,
       _ => RewardCardState.collecting,
     };
+    return byEligibility == RewardCardState.collecting &&
+            (membershipNotice == 'pass_ended' ||
+                membershipNotice == 'pass_ended_pass_only')
+        ? RewardCardState.passEnded
+        : byEligibility;
   }
 }
 
 const _inProgress = {
   RewardCardState.collecting,
   RewardCardState.membershipExpired,
+  RewardCardState.passEnded,
   RewardCardState.notCounting,
   RewardCardState.paused,
   RewardCardState.closing,
