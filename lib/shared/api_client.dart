@@ -996,6 +996,70 @@ class ApiClient {
   Future<Map<String, dynamic>> reportMissingStamp(String checkinId) =>
       _map('POST', '/me/loyalty/visits/${_e(checkinId)}/report');
 
+  // ── FitFlex Rewards M6c: using a reward, and problems with a redemption ───
+  // Codes need LOYALTY_REDEEM on the server; cases need
+  // LOYALTY_REDEMPTION_CORRECTIONS. Both answer 404 feature_disabled when off.
+
+  /// My issued, used, expired and cancelled rewards: `{rewards}`.
+  Future<Map<String, dynamic>> memberRewards() =>
+      _map('GET', '/me/loyalty/rewards');
+
+  /// One of my rewards: `{reward}`.
+  Future<Map<String, dynamic>> memberReward(String rewardId) =>
+      _map('GET', '/me/loyalty/rewards/${_e(rewardId)}');
+
+  /// A new one-time code for the reward: `{credential}`. The previous code
+  /// stops working at once. The answer is never logged or stored.
+  Future<Map<String, dynamic>> makeRewardCode(String rewardId) =>
+      _map('POST', '/me/loyalty/rewards/${_e(rewardId)}/code');
+
+  /// Reports a problem with one redemption: `{case}`. The same
+  /// [idempotencyKey] gives the same answer, so a retry is safe.
+  Future<Map<String, dynamic>> reportRewardProblem(
+    String reference, {
+    required String reason,
+    required String explanation,
+    required String idempotencyKey,
+  }) => _map(
+    'POST',
+    '/me/loyalty/redemptions/${_e(reference)}/dispute',
+    body: {
+      'reason': reason,
+      'explanation': explanation,
+      'idempotencyKey': idempotencyKey,
+    },
+  );
+
+  /// My reward cases, newest first: `{cases}`.
+  Future<Map<String, dynamic>> rewardCases() =>
+      _map('GET', '/me/loyalty/redemption-cases');
+
+  /// One of my reward cases: `{case}`.
+  Future<Map<String, dynamic>> rewardCase(String caseId) =>
+      _map('GET', '/me/loyalty/redemption-cases/${_e(caseId)}');
+
+  /// Answers FitFlex's request for more information: `{case}`.
+  Future<Map<String, dynamic>> answerRewardCase(
+    String caseId, {
+    required String explanation,
+    required String idempotencyKey,
+  }) => _map(
+    'POST',
+    '/me/loyalty/redemption-cases/${_e(caseId)}/information',
+    body: {'explanation': explanation, 'idempotencyKey': idempotencyKey},
+  );
+
+  /// Appeals a decided case: `{case}` (the appeal).
+  Future<Map<String, dynamic>> appealRewardCase(
+    String caseId, {
+    required String explanation,
+    required String idempotencyKey,
+  }) => _map(
+    'POST',
+    '/me/loyalty/redemption-cases/${_e(caseId)}/appeal',
+    body: {'explanation': explanation, 'idempotencyKey': idempotencyKey},
+  );
+
   // ── Custom gym passes (GYM_CUSTOM_PASSES; docs/custom-gym-passes-api.md) ──
   // Every route answers 404 `feature_disabled` while the server flag is off.
 

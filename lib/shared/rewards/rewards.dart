@@ -209,6 +209,7 @@ class RewardCard {
       completed = j['completed'] == true,
       lastVisitAt = _date(j['lastQualifyingVisitAt']),
       rewardStatus = (j['reward'] as Map?)?['status']?.toString(),
+      rewardIssuedAt = _date((j['reward'] as Map?)?['issuedAt']),
       rewardExpiresAt = _date((j['reward'] as Map?)?['expiresAt']);
 
   static RewardCard? fromJson(Object? json) {
@@ -257,6 +258,7 @@ class RewardCard {
   final bool completed;
   final DateTime? lastVisitAt;
   final String? rewardStatus;
+  final DateTime? rewardIssuedAt;
   final DateTime? rewardExpiresAt;
 
   bool get isActive => status == 'active';

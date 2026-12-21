@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../shared/components/components.dart';
 import '../../../shared/design_tokens.dart';
 import '../../../shared/i18n.dart';
+import '../../../shared/rewards/redemption.dart';
 import '../../../shared/rewards/rewards.dart';
+import '../../../shared/rewards/rewards_flag.dart';
 import '../../../shared/tone_theme.dart';
 
 String _lang(BuildContext context) =>
@@ -76,9 +78,17 @@ String? _stateNote(BuildContext context, RewardCard c, RewardCardState s) =>
       RewardCardState.completed => context.tr('rewards.note.completed'),
       RewardCardState.ready =>
         c.rewardExpiresAt == null
-            ? context.tr('rewards.note.ready')
+            ? context.tr(
+                loyaltyRedemptionEnabled
+                    ? 'rewards.note.readyRedeem'
+                    : 'rewards.note.ready',
+              )
             : context
-                  .tr('rewards.note.readyUntil')
+                  .tr(
+                    loyaltyRedemptionEnabled
+                        ? 'rewards.note.readyUntilRedeem'
+                        : 'rewards.note.readyUntil',
+                  )
                   .replaceFirst(
                     '{date}',
                     rewardDay(context, c.rewardExpiresAt!),
@@ -507,6 +517,191 @@ class RewardsPageBody extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// ── M6c: redemption and cases ───────────────────────────────────────────────
+
+/// A label and its value on one line, readable as one phrase.
+class RewardFact extends StatelessWidget {
+  const RewardFact({
+    super.key,
+    required this.label,
+    required this.value,
+    this.valueKey,
+  });
+
+  final String label;
+  final String value;
+  final Key? valueKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: FFTokens.spacingXs / 2),
+      child: MergeSemantics(
+        child: Wrap(
+          spacing: FFTokens.spacingXs,
+          children: [
+            Text('$label:', style: theme.textTheme.bodySmall),
+            Text(value, key: valueKey, style: theme.textTheme.bodyMedium),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+FFBadgeTone rewardItemTone(RewardItemState s) => switch (s) {
+  RewardItemState.ready || RewardItemState.restored => FFBadgeTone.success,
+  RewardItemState.nearExpiry ||
+  RewardItemState.temporarilyUnavailable ||
+  RewardItemState.underReview => FFBadgeTone.warning,
+  _ => FFBadgeTone.gray,
+};
+
+/// One redemption in a reward's history: the original stays listed after a
+/// correction, marked as corrected.
+class RewardHistoryLine extends StatelessWidget {
+  const RewardHistoryLine({super.key, required this.entry, this.onReport});
+
+  final RewardRedemptionEntry entry;
+  final VoidCallback? onReport;
+
+  @override
+  Widget build(BuildContext context) {
+    final lang = FFLocaleScope.of(context).locale.languageCode;
+    final theme = Theme.of(context);
+    final at = entry.confirmedAt;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: FFTokens.spacingSm),
+      child: FFCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    entry.reference,
+                    style: theme.textTheme.titleSmall,
+                  ),
+                ),
+                FFBadge(
+                  label: context.tr(
+                    entry.corrected
+                        ? 'rewards.history.corrected'
+                        : 'rewards.history.stands',
+                  ),
+                  tone: entry.corrected
+                      ? FFBadgeTone.gray
+                      : FFBadgeTone.success,
+                ),
+              ],
+            ),
+            if (at != null)
+              Text(
+                context
+                    .tr('rewards.history.redeemedOn')
+                    .replaceFirst('{date}', rewardDate(at, lang))
+                    .replaceFirst('{time}', rewardTime(at, lang)),
+                style: theme.textTheme.bodySmall,
+              ),
+            if (entry.corrected && entry.correctedAt != null)
+              Text(
+                context
+                    .tr('rewards.history.correctedOn')
+                    .replaceFirst(
+                      '{date}',
+                      rewardDate(entry.correctedAt!, lang),
+                    ),
+                style: theme.textTheme.bodySmall,
+              ),
+            if (onReport != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: FFButton(
+                  key: Key('reward-history-report-${entry.reference}'),
+                  label: context.tr('rewards.problem.open'),
+                  variant: FFButtonVariant.ghost,
+                  size: FFButtonSize.sm,
+                  onPressed: onReport,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The member's case status as a label key.
+String rewardCaseStatusKey(RewardCase c) => switch (c.status) {
+  'received' => 'rewards.cases.status.received',
+  'in_review' => 'rewards.cases.status.in_review',
+  'information_needed' => 'rewards.cases.status.information_needed',
+  'resolved' =>
+    c.restored
+        ? 'rewards.cases.status.restored'
+        : 'rewards.cases.status.stands',
+  _ => 'rewards.cases.status.in_review',
+};
+
+/// What the status means now, in one sentence.
+String rewardCaseExplainKey(RewardCase c) => switch (c.status) {
+  'received' => 'rewards.cases.explain.received',
+  'information_needed' => 'rewards.cases.explain.information_needed',
+  'resolved' =>
+    c.restored
+        ? 'rewards.cases.explain.restored'
+        : 'rewards.cases.explain.stands',
+  _ => 'rewards.cases.explain.in_review',
+};
+
+FFBadgeTone rewardCaseTone(RewardCase c) => switch (c.status) {
+  'information_needed' => FFBadgeTone.warning,
+  'resolved' => c.restored ? FFBadgeTone.success : FFBadgeTone.gray,
+  _ => FFBadgeTone.brand,
+};
+
+/// The case number support asks for.
+String rewardCaseNumber(String id) => id;
+
+/// One dated line of a case's timeline.
+class RewardTimelineLine extends StatelessWidget {
+  const RewardTimelineLine({super.key, required this.text, required this.at});
+  final String text;
+  final DateTime at;
+
+  @override
+  Widget build(BuildContext context) {
+    final lang = FFLocaleScope.of(context).locale.languageCode;
+    final theme = Theme.of(context);
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: FFTokens.spacingSm),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.circle, size: 10, color: theme.colorScheme.primary),
+            const SizedBox(width: FFTokens.spacingSm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(text, style: theme.textTheme.bodyMedium),
+                  Text(
+                    '${rewardDate(at, lang)} · ${rewardTime(at, lang)} EAT',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

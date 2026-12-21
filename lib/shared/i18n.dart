@@ -8953,6 +8953,239 @@ class FFLocale extends ChangeNotifier {
           "This visit is still being processed. Please check again in an hour.",
       'rewards.error.rate_limited':
           "That was a lot of tries. Please wait a minute.",
+      // M6c: using a reward, its one-time code, and problems with a redemption.
+      'rewards.note.readyRedeem':
+          "Your reward is ready. Open it and show your code at the gym.",
+      'rewards.note.readyUntilRedeem':
+          "Your reward is ready until {date}. Open it and show your code at the gym.",
+      'rewards.item.title': "Your reward",
+      'rewards.item.reference': "Reference",
+      'rewards.item.reward': "Reward",
+      'rewards.item.gym': "Gym",
+      'rewards.item.redeemedAt': "Used",
+      'rewards.item.earned': "Earned",
+      'rewards.item.validUntil': "Use by",
+      'rewards.item.validUntil.value': "{date}, {time} EAT",
+      'rewards.item.expiryProtected':
+          "We added time because rewards couldn't be used for a while.",
+      'rewards.item.availability': "Can I use it now?",
+      'rewards.item.availability.ready': "Yes, at this gym",
+      'rewards.item.availability.nearExpiry': "Yes, at this gym. Use it soon",
+      'rewards.item.availability.temporarilyUnavailable':
+          "Not right now. Please try again later",
+      'rewards.item.availability.underReview': "Not while we check it",
+      'rewards.item.availability.redeemed': "No, it has been used",
+      'rewards.item.availability.expired': "No, its time has ended",
+      'rewards.item.availability.restored': "Yes, at this gym",
+      'rewards.item.availability.cancelled': "No, it was cancelled",
+      'rewards.item.state.ready': "Ready to use",
+      'rewards.item.state.nearExpiry': "Ending soon",
+      'rewards.item.state.temporarilyUnavailable': "Temporarily unavailable",
+      'rewards.item.state.underReview': "Being checked",
+      'rewards.item.state.redeemed': "Used",
+      'rewards.item.state.expired': "Expired",
+      'rewards.item.state.restored': "Given back to you",
+      'rewards.item.state.cancelled': "Cancelled",
+      'rewards.item.note.ready':
+          "Show your code to the gym staff. They will confirm it on their side.",
+      'rewards.item.note.nearExpiry':
+          "This reward ends soon. Use it at the gym before the date below.",
+      'rewards.item.note.temporarilyUnavailable':
+          "Rewards can't be used right now. Your reward is safe, and the time left to use it does not run out while this lasts.",
+      'rewards.item.note.underReview':
+          "We're checking this reward, so it can't be used yet. The time left to use it is protected while we do.",
+      'rewards.item.note.redeemed':
+          "This reward was used at the gym. If something went wrong, you can report a problem below.",
+      'rewards.item.note.expired':
+          "The time to use this reward has ended. It can no longer be used.",
+      'rewards.item.note.restored':
+          "FitFlex corrected an earlier use of this reward, so you can use it again. The earlier use is still listed below.",
+      'rewards.item.note.cancelled':
+          "This reward was cancelled and can't be used. Contact FitFlex if you think this is wrong.",
+      'rewards.item.show': "Show my reward code",
+      'rewards.item.showHint':
+          "Only open the code when you're at the gym counter. It works for a few minutes.",
+      'rewards.item.history': "When it was used",
+      'rewards.item.viewHistory': "See this reward",
+      'rewards.item.support': "Problems you've reported and their progress",
+      'rewards.history.stands': "Used",
+      'rewards.history.corrected': "Corrected",
+      'rewards.history.redeemedOn': "Used on {date} at {time} EAT",
+      'rewards.history.correctedOn': "Corrected by FitFlex on {date}",
+      'rewards.code.title': "Your reward code",
+      'rewards.code.making': "Getting your code…",
+      'rewards.code.instructions':
+          "Let the gym staff scan this code, or read them the number below.",
+      'rewards.code.qrLabel': "Reward QR code for the gym to scan",
+      'rewards.code.orType': "Or tell them this number:",
+      'rewards.code.digitsLabel': "Reward number {code}",
+      'rewards.code.left': "Code works for {time}",
+      'rewards.code.leftSpoken': "Code works for {m} minutes {s} seconds",
+      'rewards.code.hidden':
+          "Your code is hidden while the app is in the background.",
+      'rewards.code.waiting':
+          "Waiting for the gym to confirm. This page updates when they do.",
+      'rewards.code.offline':
+          "No connection. We can't check with FitFlex right now. Your reward has not been marked as used.",
+      'rewards.code.separate':
+          "This code is only for a few minutes. Your reward keeps its own end date.",
+      'rewards.code.new': "Get a new code",
+      'rewards.code.check': "Check again",
+      'rewards.code.backToReward': "Back to my reward",
+      'rewards.code.expired.title': "This code has ended",
+      'rewards.code.expired.body':
+          "The code is no longer valid, but your reward still is. Get a new code when you're at the counter.",
+      'rewards.code.confirmed.title': "Reward confirmed",
+      'rewards.code.confirmed.body':
+          "The gym confirmed your reward with FitFlex.",
+      'rewards.code.confirmed.collect':
+          "Collect your reward from the gym staff. Keep the reference in case you need help later.",
+      'rewards.code.no.offline.title': "You're offline",
+      'rewards.code.no.offline.body':
+          "We couldn't reach FitFlex, so no code was made. Check your connection and try again.",
+      'rewards.code.no.expired.title': "This reward has ended",
+      'rewards.code.no.expired.body': "The time to use this reward is over.",
+      'rewards.code.no.review.title': "This reward is being checked",
+      'rewards.code.no.review.body':
+          "It can't be used until we finish. The time left to use it is protected.",
+      'rewards.code.no.unavailable.title': "Rewards are paused for now",
+      'rewards.code.no.unavailable.body':
+          "Rewards can't be used at the moment. Your reward is safe. Please try again later.",
+      'rewards.code.no.rateLimited.title': "Too many codes",
+      'rewards.code.no.rateLimited.body':
+          "You've asked for many codes in a short time. Please wait a while and try again.",
+      'rewards.code.no.redeemed.title': "Already used",
+      'rewards.code.no.redeemed.body':
+          "This reward has already been used at the gym.",
+      'rewards.code.no.notAvailable.title': "This reward can't be used",
+      'rewards.code.no.notAvailable.body':
+          "It is no longer available. Contact FitFlex if you think this is wrong.",
+      'rewards.code.no.generic.title': "We couldn't make a code",
+      'rewards.code.no.generic.body': "Something went wrong. Please try again.",
+      'rewards.problem.open': "Report a problem",
+      'rewards.problem.title': "Report a problem",
+      'rewards.problem.window':
+          "Tell us what went wrong. Reporting doesn't change your reward until FitFlex has looked into it.",
+      'rewards.problem.late':
+          "More than 30 days have passed since this reward was used. You can still report it, and FitFlex will review it as an exception.",
+      'rewards.problem.reason': "What went wrong?",
+      'rewards.problem.reason.reward_not_received': "I didn't get my reward",
+      'rewards.problem.reason.incorrect_reward': "I got a different reward",
+      'rewards.problem.reason.partial_fulfilment':
+          "I got only part of my reward",
+      'rewards.problem.reason.unrecognised_redemption':
+          "I didn't use this reward",
+      'rewards.problem.reason.partner_refusal_after_confirmation':
+          "The gym confirmed it but then refused to give it",
+      'rewards.problem.reason.other_fulfilment_problem': "Something else",
+      'rewards.problem.explain': "What happened?",
+      'rewards.problem.explainHint':
+          "For example the day, the time and who you spoke to.",
+      'rewards.problem.noUploads':
+          "Please don't include card numbers or passwords. Photos and files can't be added here.",
+      'rewards.problem.pickReason': "Choose what went wrong.",
+      'rewards.problem.tooShort': "Tell us a little more about what happened.",
+      'rewards.problem.send': "Send report",
+      'rewards.problem.sent.title': "We've received your report",
+      'rewards.problem.sent.body':
+          "FitFlex will look into it and update you here. Keep the case number if you contact us.",
+      'rewards.problem.sent.late':
+          "FitFlex will review it as an exception and update you here. Keep the case number if you contact us.",
+      'rewards.problem.sent.nothingYet':
+          "Nothing about your reward changes until FitFlex decides.",
+      'rewards.cases.title': "My reward cases",
+      'rewards.cases.one': "Reward case",
+      'rewards.cases.open': "See my case",
+      'rewards.cases.caseNumber': "Case number",
+      'rewards.cases.empty': "No cases",
+      'rewards.cases.emptyBody':
+          "If something goes wrong when you use a reward, report it from the reward and follow it here.",
+      'rewards.cases.kind.report': "Report",
+      'rewards.cases.kind.appeal': "Appeal",
+      'rewards.cases.status.received': "Received",
+      'rewards.cases.status.in_review': "Being reviewed",
+      'rewards.cases.status.information_needed': "Your reply needed",
+      'rewards.cases.status.restored': "Reward given back",
+      'rewards.cases.status.stands': "Decided",
+      'rewards.cases.explain.received':
+          "We've received your report. FitFlex will review it soon.",
+      'rewards.cases.explain.in_review': "FitFlex is reviewing your case.",
+      'rewards.cases.explain.information_needed':
+          "FitFlex needs more information from you. Please reply below.",
+      'rewards.cases.explain.restored':
+          "FitFlex agreed with you and gave your reward back.",
+      'rewards.cases.explain.stands':
+          "FitFlex reviewed your case. The use of the reward stands.",
+      'rewards.cases.late':
+          "This was reported more than 30 days after the reward was used, so FitFlex is reviewing it as an exception.",
+      'rewards.cases.info.title': "FitFlex needs more information",
+      'rewards.cases.info.generic': "Please tell us more about what happened.",
+      'rewards.cases.info.answer': "Your reply",
+      'rewards.cases.info.send': "Send reply",
+      'rewards.cases.decision': "Decision",
+      'rewards.cases.outcome.restored':
+          "Your reward has been given back. You can use it again.",
+      'rewards.cases.outcome.stands':
+          "The use of the reward stands, so it hasn't been given back.",
+      'rewards.cases.fromFitFlex': "Message from FitFlex",
+      'rewards.cases.openReward': "Open my reward",
+      'rewards.cases.appeal.title': "Appeal",
+      'rewards.cases.appeal.allowed':
+          "If you disagree, you can appeal once, until {date}. Someone who didn't make this decision will review it.",
+      'rewards.cases.appeal.start': "Appeal this decision",
+      'rewards.cases.appeal.explain': "Why should FitFlex look again?",
+      'rewards.cases.appeal.hint':
+          "Add anything new, for example a receipt number or what the staff told you.",
+      'rewards.cases.appeal.send': "Send appeal",
+      'rewards.cases.appeal.view': "See the appeal",
+      'rewards.cases.appeal.no.already_restored':
+          "Your reward has already been given back, so there is nothing to appeal.",
+      'rewards.cases.appeal.no.already_appealed':
+          "You've already appealed this decision.",
+      'rewards.cases.appeal.no.appeal_window_closed':
+          "The time to appeal this decision has ended.",
+      'rewards.cases.appeal.no.not_a_party':
+          "This decision can't be appealed from your account.",
+      'rewards.cases.appeal.no.not_decided':
+          "You can appeal once FitFlex has decided.",
+      'rewards.cases.timeline': "Progress",
+      'rewards.cases.event.opened': "Case opened",
+      'rewards.cases.event.information_requested':
+          "FitFlex asked you for more information",
+      'rewards.cases.event.information': "You sent more information",
+      'rewards.cases.event.decided': "FitFlex decided",
+      'rewards.cases.yours': "What you sent",
+      'rewards.cases.sub.dispute': "Your report",
+      'rewards.cases.sub.information': "Your reply",
+      'rewards.cases.sub.appeal': "Your appeal",
+      'rewards.cases.sent': "Sent",
+      'rewards.cases.tooShort': "Please write at least {n} characters.",
+      'rewards.cases.hint': "Problems you've reported with a used reward",
+      'rewards.caseError.duplicate_submission':
+          "You've already reported this. You can follow it in My reward cases.",
+      'rewards.caseError.already_corrected':
+          "FitFlex has already corrected this use of the reward.",
+      'rewards.caseError.already_decided':
+          "FitFlex has already decided about this use of the reward. See My reward cases.",
+      'rewards.caseError.redemption_not_found':
+          "We couldn't find this use of the reward.",
+      'rewards.caseError.case_not_found': "We couldn't find this case.",
+      'rewards.caseError.information_not_requested':
+          "FitFlex isn't waiting for a reply on this case any more.",
+      'rewards.caseError.appeal_exists':
+          "You've already appealed this decision.",
+      'rewards.caseError.appeal_window_closed':
+          "The time to appeal this decision has ended.",
+      'rewards.caseError.appeal_not_allowed':
+          "This decision can't be appealed.",
+      'rewards.caseError.case_open':
+          "There is already an open case about this reward.",
+      'rewards.caseError.validation_failed':
+          "Please check what you wrote and try again.",
+      'rewards.caseError.offline':
+          "Not sent: no connection. What you wrote is kept here. Please try again.",
+      'rewards.caseError.generic':
+          "Not sent. What you wrote is kept here. Please try again.",
     },
     'sw': {
       // TODO(sw-review): Programmes P1 summary. [SW-PENDING] = English placeholder.
@@ -18111,6 +18344,281 @@ class FFLocale extends ChangeNotifier {
           "Ziara hii bado inashughulikiwa. Tafadhali angalia tena baada ya saa moja.", // TODO(sw-review)
       'rewards.error.rate_limited':
           "Umejaribu mara nyingi sana. Tafadhali subiri dakika moja.", // TODO(sw-review)
+      // M6c: kutumia zawadi, msimbo wake wa mara moja, na matatizo ya matumizi.
+      // Rasimu kamili; mapitio ya mzungumzaji asilia yanafuatiliwa katika
+      // docs/i18n/rewards-swahili-native-review.md (fitflex).
+      'rewards.note.readyRedeem':
+          "Zawadi yako iko tayari. Ifungue na uonyeshe msimbo wako gym.", // TODO(sw-review)
+      'rewards.note.readyUntilRedeem':
+          "Zawadi yako iko tayari hadi {date}. Ifungue na uonyeshe msimbo wako gym.", // TODO(sw-review)
+      'rewards.item.title': "Zawadi yako", // TODO(sw-review)
+      'rewards.item.reference': "Namba ya kumbukumbu", // TODO(sw-review)
+      'rewards.item.reward': "Zawadi", // TODO(sw-review)
+      'rewards.item.gym': "Gym", // TODO(sw-review)
+      'rewards.item.redeemedAt': "Ilitumika", // TODO(sw-review)
+      'rewards.item.earned': "Uliipata", // TODO(sw-review)
+      'rewards.item.validUntil': "Itumie kabla ya", // TODO(sw-review)
+      'rewards.item.validUntil.value':
+          "{date}, {time} (saa za Afrika Mashariki)", // TODO(sw-review)
+      'rewards.item.expiryProtected':
+          "Tumeongeza muda kwa sababu zawadi hazikuweza kutumika kwa muda fulani.", // TODO(sw-review)
+      'rewards.item.availability': "Naweza kuitumia sasa?", // TODO(sw-review)
+      'rewards.item.availability.ready':
+          "Ndiyo, katika gym hii", // TODO(sw-review)
+      'rewards.item.availability.nearExpiry':
+          "Ndiyo, katika gym hii. Itumie mapema", // TODO(sw-review)
+      'rewards.item.availability.temporarilyUnavailable':
+          "Si kwa sasa. Tafadhali jaribu tena baadaye", // TODO(sw-review)
+      'rewards.item.availability.underReview':
+          "Hapana, wakati tunaikagua", // TODO(sw-review)
+      'rewards.item.availability.redeemed':
+          "Hapana, imeshatumika", // TODO(sw-review)
+      'rewards.item.availability.expired':
+          "Hapana, muda wake umekwisha", // TODO(sw-review)
+      'rewards.item.availability.restored':
+          "Ndiyo, katika gym hii", // TODO(sw-review)
+      'rewards.item.availability.cancelled':
+          "Hapana, ilifutwa", // TODO(sw-review)
+      'rewards.item.state.ready': "Iko tayari kutumika", // TODO(sw-review)
+      'rewards.item.state.nearExpiry':
+          "Inaisha hivi karibuni", // TODO(sw-review)
+      'rewards.item.state.temporarilyUnavailable':
+          "Haipatikani kwa muda", // TODO(sw-review)
+      'rewards.item.state.underReview': "Inakaguliwa", // TODO(sw-review)
+      'rewards.item.state.redeemed': "Imetumika", // TODO(sw-review)
+      'rewards.item.state.expired': "Muda umekwisha", // TODO(sw-review)
+      'rewards.item.state.restored': "Umerudishiwa", // TODO(sw-review)
+      'rewards.item.state.cancelled': "Imefutwa", // TODO(sw-review)
+      'rewards.item.note.ready':
+          "Onyesha msimbo wako kwa wafanyakazi wa gym. Wao watauthibitisha upande wao.", // TODO(sw-review)
+      'rewards.item.note.nearExpiry':
+          "Zawadi hii inaisha hivi karibuni. Itumie gym kabla ya tarehe iliyo hapa chini.", // TODO(sw-review)
+      'rewards.item.note.temporarilyUnavailable':
+          "Zawadi haziwezi kutumika kwa sasa. Zawadi yako iko salama, na muda wa kuitumia hauishi wakati hali hii inaendelea.", // TODO(sw-review)
+      'rewards.item.note.underReview':
+          "Tunaikagua zawadi hii, kwa hiyo bado haiwezi kutumika. Muda uliobaki wa kuitumia unalindwa wakati wa ukaguzi.", // TODO(sw-review)
+      'rewards.item.note.redeemed':
+          "Zawadi hii ilitumika gym. Kama kuna kitu kilienda vibaya, unaweza kuripoti tatizo hapa chini.", // TODO(sw-review)
+      'rewards.item.note.expired':
+          "Muda wa kutumia zawadi hii umekwisha. Haiwezi kutumika tena.", // TODO(sw-review)
+      'rewards.item.note.restored':
+          "FitFlex ilirekebisha matumizi ya awali ya zawadi hii, kwa hiyo unaweza kuitumia tena. Matumizi ya awali bado yanaonekana hapa chini.", // TODO(sw-review)
+      'rewards.item.note.cancelled':
+          "Zawadi hii ilifutwa na haiwezi kutumika. Wasiliana na FitFlex kama unaona si sahihi.", // TODO(sw-review)
+      'rewards.item.show': "Onyesha msimbo wa zawadi yangu", // TODO(sw-review)
+      'rewards.item.showHint':
+          "Fungua msimbo ukiwa tu kwenye kaunta ya gym. Unafanya kazi kwa dakika chache.", // TODO(sw-review)
+      'rewards.item.history': "Ilipotumika", // TODO(sw-review)
+      'rewards.item.viewHistory': "Angalia zawadi hii", // TODO(sw-review)
+      'rewards.item.support':
+          "Matatizo uliyoripoti na hatua zake", // TODO(sw-review)
+      'rewards.history.stands': "Imetumika", // TODO(sw-review)
+      'rewards.history.corrected': "Imerekebishwa", // TODO(sw-review)
+      'rewards.history.redeemedOn':
+          "Ilitumika {date} saa {time} (saa za Afrika Mashariki)", // TODO(sw-review)
+      'rewards.history.correctedOn':
+          "Ilirekebishwa na FitFlex {date}", // TODO(sw-review)
+      'rewards.code.title': "Msimbo wa zawadi yako", // TODO(sw-review)
+      'rewards.code.making': "Tunapata msimbo wako…", // TODO(sw-review)
+      'rewards.code.instructions':
+          "Waache wafanyakazi wa gym waskani msimbo huu, au wasomee namba iliyo hapa chini.", // TODO(sw-review)
+      'rewards.code.qrLabel':
+          "Msimbo wa QR wa zawadi, wa kuskaniwa na gym", // TODO(sw-review)
+      'rewards.code.orType': "Au wataje namba hii:", // TODO(sw-review)
+      'rewards.code.digitsLabel': "Namba ya zawadi {code}", // TODO(sw-review)
+      'rewards.code.left': "Msimbo unafanya kazi kwa {time}", // TODO(sw-review)
+      'rewards.code.leftSpoken':
+          "Msimbo unafanya kazi kwa dakika {m} na sekunde {s}", // TODO(sw-review)
+      'rewards.code.hidden':
+          "Msimbo wako umefichwa wakati programu iko nyuma.", // TODO(sw-review)
+      'rewards.code.waiting':
+          "Tunasubiri gym ithibitishe. Ukurasa huu utabadilika watakapothibitisha.", // TODO(sw-review)
+      'rewards.code.offline':
+          "Hakuna mtandao. Hatuwezi kuwasiliana na FitFlex kwa sasa. Zawadi yako haijawekwa kama imetumika.", // TODO(sw-review)
+      'rewards.code.separate':
+          "Msimbo huu ni wa dakika chache tu. Zawadi yako ina tarehe yake ya mwisho.", // TODO(sw-review)
+      'rewards.code.new': "Pata msimbo mpya", // TODO(sw-review)
+      'rewards.code.check': "Angalia tena", // TODO(sw-review)
+      'rewards.code.backToReward':
+          "Rudi kwenye zawadi yangu", // TODO(sw-review)
+      'rewards.code.expired.title': "Msimbo huu umekwisha", // TODO(sw-review)
+      'rewards.code.expired.body':
+          "Msimbo hautumiki tena, lakini zawadi yako bado ni halali. Pata msimbo mpya ukiwa kwenye kaunta.", // TODO(sw-review)
+      'rewards.code.confirmed.title':
+          "Zawadi imethibitishwa", // TODO(sw-review)
+      'rewards.code.confirmed.body':
+          "Gym imethibitisha zawadi yako kwa FitFlex.", // TODO(sw-review)
+      'rewards.code.confirmed.collect':
+          "Chukua zawadi yako kwa wafanyakazi wa gym. Hifadhi namba ya kumbukumbu iwapo utahitaji msaada baadaye.", // TODO(sw-review)
+      'rewards.code.no.offline.title': "Huna mtandao", // TODO(sw-review)
+      'rewards.code.no.offline.body':
+          "Hatukuweza kuwasiliana na FitFlex, kwa hiyo hakuna msimbo uliotengenezwa. Angalia mtandao wako kisha ujaribu tena.", // TODO(sw-review)
+      'rewards.code.no.expired.title':
+          "Zawadi hii imekwisha", // TODO(sw-review)
+      'rewards.code.no.expired.body':
+          "Muda wa kutumia zawadi hii umekwisha.", // TODO(sw-review)
+      'rewards.code.no.review.title':
+          "Zawadi hii inakaguliwa", // TODO(sw-review)
+      'rewards.code.no.review.body':
+          "Haiwezi kutumika hadi tumalize. Muda uliobaki wa kuitumia unalindwa.", // TODO(sw-review)
+      'rewards.code.no.unavailable.title':
+          "Zawadi zimesitishwa kwa sasa", // TODO(sw-review)
+      'rewards.code.no.unavailable.body':
+          "Zawadi haziwezi kutumika kwa sasa. Zawadi yako iko salama. Tafadhali jaribu tena baadaye.", // TODO(sw-review)
+      'rewards.code.no.rateLimited.title':
+          "Misimbo mingi mno", // TODO(sw-review)
+      'rewards.code.no.rateLimited.body':
+          "Umeomba misimbo mingi kwa muda mfupi. Tafadhali subiri kidogo kisha ujaribu tena.", // TODO(sw-review)
+      'rewards.code.no.redeemed.title': "Imeshatumika", // TODO(sw-review)
+      'rewards.code.no.redeemed.body':
+          "Zawadi hii imeshatumika gym.", // TODO(sw-review)
+      'rewards.code.no.notAvailable.title':
+          "Zawadi hii haiwezi kutumika", // TODO(sw-review)
+      'rewards.code.no.notAvailable.body':
+          "Haipatikani tena. Wasiliana na FitFlex kama unaona si sahihi.", // TODO(sw-review)
+      'rewards.code.no.generic.title':
+          "Hatukuweza kutengeneza msimbo", // TODO(sw-review)
+      'rewards.code.no.generic.body':
+          "Kuna hitilafu imetokea. Tafadhali jaribu tena.", // TODO(sw-review)
+      'rewards.problem.open': "Ripoti tatizo", // TODO(sw-review)
+      'rewards.problem.title': "Ripoti tatizo", // TODO(sw-review)
+      'rewards.problem.window':
+          "Tueleze kilichoenda vibaya. Kuripoti hakubadilishi zawadi yako hadi FitFlex itakapolichunguza.", // TODO(sw-review)
+      'rewards.problem.late':
+          "Zimepita zaidi ya siku 30 tangu zawadi hii ilipotumika. Bado unaweza kuripoti, na FitFlex italikagua kama suala la kipekee.", // TODO(sw-review)
+      'rewards.problem.reason': "Nini kilienda vibaya?", // TODO(sw-review)
+      'rewards.problem.reason.reward_not_received':
+          "Sikupata zawadi yangu", // TODO(sw-review)
+      'rewards.problem.reason.incorrect_reward':
+          "Nilipata zawadi tofauti", // TODO(sw-review)
+      'rewards.problem.reason.partial_fulfilment':
+          "Nilipata sehemu tu ya zawadi yangu", // TODO(sw-review)
+      'rewards.problem.reason.unrecognised_redemption':
+          "Sikutumia zawadi hii", // TODO(sw-review)
+      'rewards.problem.reason.partner_refusal_after_confirmation':
+          "Gym ilithibitisha kisha ikakataa kunipa", // TODO(sw-review)
+      'rewards.problem.reason.other_fulfilment_problem':
+          "Jambo lingine", // TODO(sw-review)
+      'rewards.problem.explain': "Nini kilitokea?", // TODO(sw-review)
+      'rewards.problem.explainHint':
+          "Kwa mfano siku, saa na uliyezungumza naye.", // TODO(sw-review)
+      'rewards.problem.noUploads':
+          "Tafadhali usiweke namba za kadi wala nywila. Picha na faili haziwezi kuongezwa hapa.", // TODO(sw-review)
+      'rewards.problem.pickReason':
+          "Chagua kilichoenda vibaya.", // TODO(sw-review)
+      'rewards.problem.tooShort':
+          "Tueleze kidogo zaidi kuhusu kilichotokea.", // TODO(sw-review)
+      'rewards.problem.send': "Tuma ripoti", // TODO(sw-review)
+      'rewards.problem.sent.title': "Tumepokea ripoti yako", // TODO(sw-review)
+      'rewards.problem.sent.body':
+          "FitFlex italichunguza na kukujulisha hapa. Hifadhi namba ya kesi ukiwasiliana nasi.", // TODO(sw-review)
+      'rewards.problem.sent.late':
+          "FitFlex italikagua kama suala la kipekee na kukujulisha hapa. Hifadhi namba ya kesi ukiwasiliana nasi.", // TODO(sw-review)
+      'rewards.problem.sent.nothingYet':
+          "Hakuna kinachobadilika kwenye zawadi yako hadi FitFlex iamue.", // TODO(sw-review)
+      'rewards.cases.title': "Kesi zangu za zawadi", // TODO(sw-review)
+      'rewards.cases.one': "Kesi ya zawadi", // TODO(sw-review)
+      'rewards.cases.open': "Angalia kesi yangu", // TODO(sw-review)
+      'rewards.cases.caseNumber': "Namba ya kesi", // TODO(sw-review)
+      'rewards.cases.empty': "Hakuna kesi", // TODO(sw-review)
+      'rewards.cases.emptyBody':
+          "Kitu kikienda vibaya unapotumia zawadi, kiripoti kupitia zawadi hiyo na ufuatilie hapa.", // TODO(sw-review)
+      'rewards.cases.kind.report': "Ripoti", // TODO(sw-review)
+      'rewards.cases.kind.appeal': "Rufaa", // TODO(sw-review)
+      'rewards.cases.status.received': "Imepokelewa", // TODO(sw-review)
+      'rewards.cases.status.in_review': "Inakaguliwa", // TODO(sw-review)
+      'rewards.cases.status.information_needed':
+          "Jibu lako linahitajika", // TODO(sw-review)
+      'rewards.cases.status.restored': "Zawadi imerudishwa", // TODO(sw-review)
+      'rewards.cases.status.stands': "Imeamuliwa", // TODO(sw-review)
+      'rewards.cases.explain.received':
+          "Tumepokea ripoti yako. FitFlex italikagua hivi karibuni.", // TODO(sw-review)
+      'rewards.cases.explain.in_review':
+          "FitFlex inakagua kesi yako.", // TODO(sw-review)
+      'rewards.cases.explain.information_needed':
+          "FitFlex inahitaji maelezo zaidi kutoka kwako. Tafadhali jibu hapa chini.", // TODO(sw-review)
+      'rewards.cases.explain.restored':
+          "FitFlex imekubaliana nawe na imekurudishia zawadi yako.", // TODO(sw-review)
+      'rewards.cases.explain.stands':
+          "FitFlex imekagua kesi yako. Matumizi ya zawadi yanabaki kama yalivyo.", // TODO(sw-review)
+      'rewards.cases.late':
+          "Hili liliripotiwa zaidi ya siku 30 baada ya zawadi kutumika, kwa hiyo FitFlex inalikagua kama suala la kipekee.", // TODO(sw-review)
+      'rewards.cases.info.title':
+          "FitFlex inahitaji maelezo zaidi", // TODO(sw-review)
+      'rewards.cases.info.generic':
+          "Tafadhali tueleze zaidi kuhusu kilichotokea.", // TODO(sw-review)
+      'rewards.cases.info.answer': "Jibu lako", // TODO(sw-review)
+      'rewards.cases.info.send': "Tuma jibu", // TODO(sw-review)
+      'rewards.cases.decision': "Uamuzi", // TODO(sw-review)
+      'rewards.cases.outcome.restored':
+          "Zawadi yako imerudishwa. Unaweza kuitumia tena.", // TODO(sw-review)
+      'rewards.cases.outcome.stands':
+          "Matumizi ya zawadi yanabaki kama yalivyo, kwa hiyo haijarudishwa.", // TODO(sw-review)
+      'rewards.cases.fromFitFlex': "Ujumbe kutoka FitFlex", // TODO(sw-review)
+      'rewards.cases.openReward': "Fungua zawadi yangu", // TODO(sw-review)
+      'rewards.cases.appeal.title': "Rufaa", // TODO(sw-review)
+      'rewards.cases.appeal.allowed':
+          "Kama hukubaliani, unaweza kukata rufaa mara moja, hadi {date}. Mtu ambaye hakufanya uamuzi huu ataikagua.", // TODO(sw-review)
+      'rewards.cases.appeal.start':
+          "Kata rufaa dhidi ya uamuzi huu", // TODO(sw-review)
+      'rewards.cases.appeal.explain':
+          "Kwa nini FitFlex iangalie upya?", // TODO(sw-review)
+      'rewards.cases.appeal.hint':
+          "Ongeza jambo lolote jipya, kwa mfano namba ya risiti au walichokuambia wafanyakazi.", // TODO(sw-review)
+      'rewards.cases.appeal.send': "Tuma rufaa", // TODO(sw-review)
+      'rewards.cases.appeal.view': "Angalia rufaa", // TODO(sw-review)
+      'rewards.cases.appeal.no.already_restored':
+          "Zawadi yako imeshakurudishiwa, kwa hiyo hakuna cha kukatia rufaa.", // TODO(sw-review)
+      'rewards.cases.appeal.no.already_appealed':
+          "Umeshakata rufaa dhidi ya uamuzi huu.", // TODO(sw-review)
+      'rewards.cases.appeal.no.appeal_window_closed':
+          "Muda wa kukata rufaa dhidi ya uamuzi huu umekwisha.", // TODO(sw-review)
+      'rewards.cases.appeal.no.not_a_party':
+          "Uamuzi huu hauwezi kukatiwa rufaa kupitia akaunti yako.", // TODO(sw-review)
+      'rewards.cases.appeal.no.not_decided':
+          "Utaweza kukata rufaa baada ya FitFlex kuamua.", // TODO(sw-review)
+      'rewards.cases.timeline': "Hatua zilizofikiwa", // TODO(sw-review)
+      'rewards.cases.event.opened': "Kesi imefunguliwa", // TODO(sw-review)
+      'rewards.cases.event.information_requested':
+          "FitFlex ilikuomba maelezo zaidi", // TODO(sw-review)
+      'rewards.cases.event.information':
+          "Ulituma maelezo zaidi", // TODO(sw-review)
+      'rewards.cases.event.decided': "FitFlex iliamua", // TODO(sw-review)
+      'rewards.cases.yours': "Ulichotuma", // TODO(sw-review)
+      'rewards.cases.sub.dispute': "Ripoti yako", // TODO(sw-review)
+      'rewards.cases.sub.information': "Jibu lako", // TODO(sw-review)
+      'rewards.cases.sub.appeal': "Rufaa yako", // TODO(sw-review)
+      'rewards.cases.sent': "Imetumwa", // TODO(sw-review)
+      'rewards.cases.tooShort':
+          "Tafadhali andika angalau herufi {n}.", // TODO(sw-review)
+      'rewards.cases.hint':
+          "Matatizo uliyoripoti kuhusu zawadi iliyotumika", // TODO(sw-review)
+      'rewards.caseError.duplicate_submission':
+          "Umeshaliripoti hili. Unaweza kulifuatilia katika Kesi zangu za zawadi.", // TODO(sw-review)
+      'rewards.caseError.already_corrected':
+          "FitFlex imeshayarekebisha matumizi haya ya zawadi.", // TODO(sw-review)
+      'rewards.caseError.already_decided':
+          "FitFlex imeshaamua kuhusu matumizi haya ya zawadi. Angalia Kesi zangu za zawadi.", // TODO(sw-review)
+      'rewards.caseError.redemption_not_found':
+          "Hatukuweza kupata matumizi haya ya zawadi.", // TODO(sw-review)
+      'rewards.caseError.case_not_found':
+          "Hatukuweza kupata kesi hii.", // TODO(sw-review)
+      'rewards.caseError.information_not_requested':
+          "FitFlex haisubiri tena jibu kuhusu kesi hii.", // TODO(sw-review)
+      'rewards.caseError.appeal_exists':
+          "Umeshakata rufaa dhidi ya uamuzi huu.", // TODO(sw-review)
+      'rewards.caseError.appeal_window_closed':
+          "Muda wa kukata rufaa dhidi ya uamuzi huu umekwisha.", // TODO(sw-review)
+      'rewards.caseError.appeal_not_allowed':
+          "Uamuzi huu hauwezi kukatiwa rufaa.", // TODO(sw-review)
+      'rewards.caseError.case_open':
+          "Tayari kuna kesi iliyo wazi kuhusu zawadi hii.", // TODO(sw-review)
+      'rewards.caseError.validation_failed':
+          "Tafadhali angalia ulichoandika kisha ujaribu tena.", // TODO(sw-review)
+      'rewards.caseError.offline':
+          "Haijatumwa: hakuna mtandao. Ulichoandika kimehifadhiwa hapa. Tafadhali jaribu tena.", // TODO(sw-review)
+      'rewards.caseError.generic':
+          "Haijatumwa. Ulichoandika kimehifadhiwa hapa. Tafadhali jaribu tena.", // TODO(sw-review)
     },
   };
 }
