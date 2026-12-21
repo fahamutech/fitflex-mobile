@@ -17,3 +17,22 @@ bool get loyaltyRewardsEnabled => _debugOverride ?? kLoyaltyRewards;
 /// the build-time value.
 @visibleForTesting
 set debugLoyaltyRewardsOverride(bool? value) => _debugOverride = value;
+
+/// M6c build switch for using rewards in the app (codes, confirmation,
+/// problems and appeals; docs/design/rewards-m6c-member-redemption.md). Off
+/// by default: `--dart-define=LOYALTY_REDEMPTION=true` turns it on, and only
+/// together with [kLoyaltyRewards]. The server keeps its own switches
+/// (`LOYALTY_REDEEM`, `LOYALTY_REDEMPTION_CORRECTIONS`); this one can never
+/// override them.
+const bool kLoyaltyRedemption = bool.fromEnvironment('LOYALTY_REDEMPTION');
+
+bool? _redemptionOverride;
+
+/// Whether the M6c screens are on in this build.
+bool get loyaltyRedemptionEnabled =>
+    loyaltyRewardsEnabled && (_redemptionOverride ?? kLoyaltyRedemption);
+
+/// Lets widget tests render both sides of the flag. Pass null to go back to
+/// the build-time value.
+@visibleForTesting
+set debugLoyaltyRedemptionOverride(bool? value) => _redemptionOverride = value;

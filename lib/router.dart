@@ -38,6 +38,10 @@ import 'screens/member/events/event_claim_page.dart';
 import 'screens/member/gym_passes/member_gym_passes_page.dart';
 import 'screens/member/rewards/member_reward_campaign_page.dart';
 import 'screens/member/rewards/member_reward_card_page.dart';
+import 'screens/member/rewards/member_reward_cases_page.dart';
+import 'screens/member/rewards/member_reward_code_page.dart';
+import 'screens/member/rewards/member_reward_item_page.dart';
+import 'screens/member/rewards/member_reward_problem_page.dart';
 import 'screens/member/rewards/member_reward_visits_page.dart';
 import 'screens/member/rewards/member_rewards_page.dart';
 import 'shared/rewards/rewards_flag.dart';
@@ -211,6 +215,16 @@ abstract class AppRoutes {
       '/member/rewards/campaigns/${Uri.encodeComponent(id)}';
   static String memberRewardCard(String enrolmentId) =>
       '/member/rewards/cards/${Uri.encodeComponent(enrolmentId)}';
+  // M6c (LOYALTY_REDEMPTION): one reward, its code, a problem, and cases.
+  static String memberRewardItem(String rewardId) =>
+      '/member/rewards/items/${Uri.encodeComponent(rewardId)}';
+  static String memberRewardCode(String rewardId) =>
+      '/member/rewards/items/${Uri.encodeComponent(rewardId)}/code';
+  static String memberRewardProblem(String rewardId, String reference) =>
+      '/member/rewards/items/${Uri.encodeComponent(rewardId)}/problem/${Uri.encodeComponent(reference)}';
+  static const memberRewardCases = '/member/rewards/cases';
+  static String memberRewardCase(String caseId) =>
+      '/member/rewards/cases/${Uri.encodeComponent(caseId)}';
   static const ownerCommunications = '/owner/communications';
   static const ownerCampaignNew = '/owner/communications/new';
   static const ownerCampaignDetail =
@@ -1461,6 +1475,46 @@ GoRouter buildRouter(AuthState auth) {
                 enrolmentId: state.pathParameters['enrolmentId']!,
               ),
             ),
+            if (loyaltyRedemptionEnabled) ...[
+              GoRoute(
+                path: 'items/:rewardId',
+                name: 'memberRewardItem',
+                builder: (context, state) => MemberRewardItemPage(
+                  rewardId: state.pathParameters['rewardId']!,
+                ),
+                routes: [
+                  GoRoute(
+                    path: 'code',
+                    name: 'memberRewardCode',
+                    builder: (context, state) => MemberRewardCodePage(
+                      rewardId: state.pathParameters['rewardId']!,
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'problem/:reference',
+                    name: 'memberRewardProblem',
+                    builder: (context, state) => MemberRewardProblemPage(
+                      rewardId: state.pathParameters['rewardId']!,
+                      reference: state.pathParameters['reference']!,
+                    ),
+                  ),
+                ],
+              ),
+              GoRoute(
+                path: 'cases',
+                name: 'memberRewardCases',
+                builder: (context, state) => const MemberRewardCasesPage(),
+                routes: [
+                  GoRoute(
+                    path: ':caseId',
+                    name: 'memberRewardCase',
+                    builder: (context, state) => MemberRewardCasePage(
+                      caseId: state.pathParameters['caseId']!,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
       GoRoute(
