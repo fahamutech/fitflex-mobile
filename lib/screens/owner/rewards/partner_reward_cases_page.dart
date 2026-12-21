@@ -416,7 +416,7 @@ class _PartnerRewardCasePageState extends State<PartnerRewardCasePage> {
                       const SizedBox(height: FFTokens.spacingSm),
                       if (c.rewardNameIn(lang).isNotEmpty)
                         PartnerFact(
-                          label: context.tr('prewards.title'),
+                          label: context.tr('rewards.item.reward'),
                           value: c.rewardNameIn(lang),
                         ),
                       if (c.memberName.isNotEmpty)

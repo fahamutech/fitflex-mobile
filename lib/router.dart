@@ -1372,19 +1372,24 @@ GoRouter buildRouter(AuthState auth) {
         GoRoute(
           path: AppRoutes.partnerRewards,
           name: 'partnerRewards',
-          builder: (context, state) =>
-              PartnerRewardsHubPage(gymId: state.uri.queryParameters['gym']),
+          builder: (context, state) => PartnerRewardsHubPage(
+            key: ValueKey('hub-${state.uri}'),
+            gymId: state.uri.queryParameters['gym'],
+          ),
           routes: [
             GoRoute(
               path: ':gymId/redeem',
               name: 'partnerRewardRedeem',
-              builder: (context, state) =>
-                  PartnerRedeemPage(gymId: state.pathParameters['gymId']!),
+              builder: (context, state) => PartnerRedeemPage(
+                key: ValueKey('redeem-${state.uri}'),
+                gymId: state.pathParameters['gymId']!,
+              ),
             ),
             GoRoute(
               path: ':gymId/history',
               name: 'partnerRewardHistory',
               builder: (context, state) => PartnerRewardHistoryPage(
+                key: ValueKey('history-${state.uri}'),
                 gymId: state.pathParameters['gymId']!,
                 pickMistake: state.uri.queryParameters['mistake'] == '1',
               ),
@@ -1393,6 +1398,7 @@ GoRouter buildRouter(AuthState auth) {
                   path: ':reference/correction',
                   name: 'partnerRewardCorrection',
                   builder: (context, state) => PartnerRewardCorrectionPage(
+                    key: ValueKey('correction-${state.uri}'),
                     gymId: state.pathParameters['gymId']!,
                     reference: state.pathParameters['reference']!,
                   ),
@@ -1403,6 +1409,7 @@ GoRouter buildRouter(AuthState auth) {
               path: ':gymId/cases',
               name: 'partnerRewardCases',
               builder: (context, state) => PartnerRewardCasesPage(
+                key: ValueKey('cases-${state.uri}'),
                 gymId: state.pathParameters['gymId']!,
                 requestsOnly: state.uri.queryParameters['requests'] == '1',
               ),
@@ -1411,6 +1418,7 @@ GoRouter buildRouter(AuthState auth) {
                   path: ':caseId',
                   name: 'partnerRewardCase',
                   builder: (context, state) => PartnerRewardCasePage(
+                    key: ValueKey('case-${state.uri}'),
                     gymId: state.pathParameters['gymId']!,
                     caseId: state.pathParameters['caseId']!,
                   ),
