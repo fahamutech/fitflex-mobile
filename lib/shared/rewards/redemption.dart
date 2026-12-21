@@ -56,6 +56,49 @@ class RewardRedemptionEntry {
   bool get corrected => status == 'corrected';
 }
 
+/// D-R62/D-R68: a time the gym could not hand the reward over. Only the
+/// member-safe parts: when, where and the structured reason (never a note).
+class RewardFulfilmentIncident {
+  RewardFulfilmentIncident._(Map<String, dynamic> j)
+    : at = _date(j['at']),
+      reason = j['reason']?.toString() ?? 'other',
+      gymName = (j['gym'] as Map?)?['name']?.toString() ?? '',
+      resolved = j['resolved'] == true,
+      resolution = j['resolution']?.toString();
+
+  final DateTime? at;
+  final String reason;
+  final String gymName;
+  final bool resolved;
+
+  /// redeemed | admin_resolved | admin_dismissed.
+  final String? resolution;
+}
+
+/// The prominent notice the member sees for 24 hours after an incident.
+class RewardFulfilmentNotice {
+  RewardFulfilmentNotice._(Map<String, dynamic> j)
+    : at = _date(j['at']),
+      reason = j['reason']?.toString() ?? 'other',
+      gymName = (j['gym'] as Map?)?['name']?.toString() ?? '',
+      protectedUntil = _date(j['protectedUntil']),
+      underReview = j['underReview'] == true,
+      memberReportedAt = _date(j['memberReportedAt']);
+
+  static RewardFulfilmentNotice? fromJson(Object? json) => json is Map
+      ? RewardFulfilmentNotice._(Map<String, dynamic>.from(json))
+      : null;
+
+  final DateTime? at;
+  final String reason;
+  final String gymName;
+  final DateTime? protectedUntil;
+
+  /// FitFlex is reviewing it (the automatic extensions are used up).
+  final bool underReview;
+  final DateTime? memberReportedAt;
+}
+
 /// An issued reward (`GET /me/loyalty/rewards`).
 class MemberReward {
   MemberReward._(Map<String, dynamic> j)
@@ -77,6 +120,16 @@ class MemberReward {
         for (final h in (j['history'] as List?) ?? const [])
           if (h is Map) RewardRedemptionEntry._(Map<String, dynamic>.from(h)),
       ],
+      fulfilmentNotice = RewardFulfilmentNotice.fromJson(j['fulfilmentIssue']),
+      fulfilmentHistory = [
+        for (final x in (j['fulfilmentHistory'] as List?) ?? const [])
+          if (x is Map)
+            RewardFulfilmentIncident._(Map<String, dynamic>.from(x)),
+      ],
+      originalExpiresAt = _date(
+        (j['expiryAdjustment'] as Map?)?['originalExpiresAt'],
+      ),
+      canReportUnavailable = j['canReportUnavailable'] == true,
       canRedeem = (j['redemption'] as Map?)?['available'] == true,
       unavailableReason = (j['redemption'] as Map?)?['unavailableReason']
           ?.toString();
@@ -115,6 +168,18 @@ class MemberReward {
 
   /// Every redemption, oldest first, including corrected ones.
   final List<RewardRedemptionEntry> history;
+
+  /// D-R62: shown for 24 hours after the gym could not hand it over.
+  final RewardFulfilmentNotice? fulfilmentNotice;
+
+  /// D-R68: every time the gym could not hand it over, newest first.
+  final List<RewardFulfilmentIncident> fulfilmentHistory;
+
+  /// D-R67: set when the expiry was moved later because of an incident.
+  final DateTime? originalExpiresAt;
+
+  /// The latest incident is still open: the member can tell FitFlex.
+  final bool canReportUnavailable;
 
   /// The server says a code can be made now. Nothing else shows the button.
   final bool canRedeem;

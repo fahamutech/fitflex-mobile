@@ -9010,8 +9010,31 @@ class FFLocale extends ChangeNotifier {
       'rewards.item.support': "Problems you've reported and their progress",
       'rewards.history.stands': "Used",
       'rewards.history.corrected': "Corrected",
-      'rewards.history.redeemedOn': "Used on {date} at {time} EAT",
+      'rewards.history.redeemedOn': "Used on {when}",
       'rewards.history.correctedOn': "Corrected by FitFlex on {date}",
+    'rewards.unav.title': "{gym} couldn't hand over this reward on {when}.",
+    'rewards.unav.reason.out_of_stock': "The reward was out of stock.",
+    'rewards.unav.reason.item_damaged': "The reward was damaged.",
+    'rewards.unav.reason.service_unavailable': "The service wasn't running.",
+    'rewards.unav.reason.staff_unavailable': "No one was available to provide it.",
+    'rewards.unav.reason.other': "The gym couldn't provide it at the time.",
+    'rewards.unav.safe': "Your reward is safe. Nothing was used and you can still claim it.",
+    'rewards.unav.until': "You can still use it until {date}.",
+    'rewards.unav.review': "FitFlex is checking this with the gym. Your reward won't expire while we check.",
+    'rewards.unav.guidance': "Try again on your next visit, or call the gym first to check it's available.",
+    'rewards.unav.report': "Tell FitFlex it's still not sorted",
+    'rewards.unav.report.sent': "Thanks. FitFlex will look into it.",
+    'rewards.unav.report.already': "You've already told FitFlex about this.",
+    'rewards.unav.report.failed': "We couldn't send that. Check your connection and try again.",
+    'rewards.unav.report.done': "You told FitFlex on {when}. We'll look into it.",
+    'rewards.unav.extended': "Extended because the gym couldn't hand it over. It was due to end {date}.",
+    'rewards.unav.history': "When the gym couldn't hand it over",
+    'rewards.unav.open': "Not sorted yet",
+    'rewards.unav.resolved': "Sorted",
+    'rewards.unav.resolution.redeemed': "Handed over later",
+    'rewards.unav.resolution.admin_resolved': "Sorted by FitFlex",
+    'rewards.unav.resolution.admin_dismissed': "Closed by FitFlex",
+    'prewards.success.icon': "Success",
       'rewards.code.title': "Your reward code",
       'rewards.code.making': "Getting your code…",
       'rewards.code.instructions':
@@ -18624,9 +18647,32 @@ class FFLocale extends ChangeNotifier {
       'rewards.history.stands': "Imetumika", // TODO(sw-review)
       'rewards.history.corrected': "Imerekebishwa", // TODO(sw-review)
       'rewards.history.redeemedOn':
-          "Ilitumika {date} saa {time} (saa za Afrika Mashariki)", // TODO(sw-review)
+          "Ilitumika {when}", // TODO(sw-review)
       'rewards.history.correctedOn':
           "Ilirekebishwa na FitFlex {date}", // TODO(sw-review)
+    'rewards.unav.title': "{gym} haikuweza kukupa zawadi hii {when}.", // TODO(sw-review)
+    'rewards.unav.reason.out_of_stock': "Zawadi ilikuwa imekwisha.", // TODO(sw-review)
+    'rewards.unav.reason.item_damaged': "Zawadi ilikuwa imeharibika.", // TODO(sw-review)
+    'rewards.unav.reason.service_unavailable': "Huduma haikuwa ikitolewa.", // TODO(sw-review)
+    'rewards.unav.reason.staff_unavailable': "Hakukuwa na mhudumu wa kuitoa.", // TODO(sw-review)
+    'rewards.unav.reason.other': "Gym haikuweza kuitoa wakati huo.", // TODO(sw-review)
+    'rewards.unav.safe': "Zawadi yako iko salama. Hakuna kilichotumika na bado unaweza kuidai.", // TODO(sw-review)
+    'rewards.unav.until': "Bado unaweza kuitumia hadi {date}.", // TODO(sw-review)
+    'rewards.unav.review': "FitFlex inafuatilia suala hili na gym. Zawadi yako haitaisha muda wakati tunafuatilia.", // TODO(sw-review)
+    'rewards.unav.guidance': "Jaribu tena utakapotembelea gym, au piga simu kwanza kuhakikisha ipo.", // TODO(sw-review)
+    'rewards.unav.report': "Waambie FitFlex bado halijatatuliwa", // TODO(sw-review)
+    'rewards.unav.report.sent': "Asante. FitFlex italifuatilia.", // TODO(sw-review)
+    'rewards.unav.report.already': "Tayari umeiarifu FitFlex kuhusu hili.", // TODO(sw-review)
+    'rewards.unav.report.failed': "Hatukuweza kutuma. Angalia mtandao wako kisha ujaribu tena.", // TODO(sw-review)
+    'rewards.unav.report.done': "Uliiarifu FitFlex {when}. Tutalifuatilia.", // TODO(sw-review)
+    'rewards.unav.extended': "Muda umeongezwa kwa sababu gym haikuweza kuitoa. Ilitakiwa kuisha {date}.", // TODO(sw-review)
+    'rewards.unav.history': "Gym iliposhindwa kuitoa", // TODO(sw-review)
+    'rewards.unav.open': "Bado halijatatuliwa", // TODO(sw-review)
+    'rewards.unav.resolved': "Limetatuliwa", // TODO(sw-review)
+    'rewards.unav.resolution.redeemed': "Ilitolewa baadaye", // TODO(sw-review)
+    'rewards.unav.resolution.admin_resolved': "Limetatuliwa na FitFlex", // TODO(sw-review)
+    'rewards.unav.resolution.admin_dismissed': "Limefungwa na FitFlex", // TODO(sw-review)
+    'prewards.success.icon': "Imefanikiwa", // TODO(sw-review)
       'rewards.code.title': "Msimbo wa zawadi yako", // TODO(sw-review)
       'rewards.code.making': "Tunapata msimbo wako…", // TODO(sw-review)
       'rewards.code.instructions':
@@ -18906,7 +18952,7 @@ class FFLocale extends ChangeNotifier {
       'prewards.success.title':
           "Utoaji wa zawadi umefanikiwa", // TODO(sw-review)
       'prewards.success.handover':
-          "Utoaji wa zawadi umefanikiwa. Tafadhali mkabidhi mwanachama zawadi.", // TODO(sw-review)
+          "Utoaji wa zawadi umefanikiwa. Tafadhali mkabidhi mwanachama zawadi yake.", // TODO(sw-review)
       'prewards.success.reference': "Namba ya kumbukumbu", // TODO(sw-review)
       'prewards.success.when': "Tarehe na saa", // TODO(sw-review)
       'prewards.success.done': "Maliza", // TODO(sw-review)

@@ -212,10 +212,7 @@ class _PartnerRewardHistoryPageState extends State<PartnerRewardHistoryPage> {
           const SizedBox(height: FFTokens.spacingXs),
           Text('${r.reference} · ${r.memberName}'),
           if (at != null)
-            Text(
-              '${rewardDate(at, lang)} · ${rewardTime(at, lang)}',
-              style: theme.textTheme.bodySmall,
-            ),
+            Text(rewardStamp(at, lang), style: theme.textTheme.bodySmall),
           if (r.confirmedBy != null && r.confirmedBy!.isNotEmpty)
             Text(
               context
@@ -227,7 +224,7 @@ class _PartnerRewardHistoryPageState extends State<PartnerRewardHistoryPage> {
             Text(
               context
                   .tr('prewards.history.correctedOn')
-                  .replaceFirst('{date}', rewardDate(r.correctedAt!, lang)),
+                  .replaceFirst('{date}', rewardStamp(r.correctedAt!, lang)),
               style: theme.textTheme.bodySmall,
             ),
           if (canCorrect) ...[
@@ -237,7 +234,7 @@ class _PartnerRewardHistoryPageState extends State<PartnerRewardHistoryPage> {
                   .tr('prewards.history.canCorrect')
                   .replaceFirst(
                     '{time}',
-                    rewardTime(r.correctionWindowEndsAt!, lang),
+                    rewardClock(r.correctionWindowEndsAt!),
                   ),
               style: theme.textTheme.bodySmall,
             ),

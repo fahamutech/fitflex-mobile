@@ -131,7 +131,7 @@ class RewardCaseTile extends StatelessWidget {
                         : 'rewards.cases.kind.report',
                   ),
                   c.reference,
-                  if (c.openedAt != null) rewardDate(c.openedAt!, lang),
+                  if (c.openedAt != null) rewardStamp(c.openedAt!, lang),
                 ].join(' · '),
                 style: theme.textTheme.bodySmall,
               ),
@@ -348,8 +348,7 @@ class _MemberRewardCasePageState extends State<MemberRewardCasePage> {
             if (c.redeemedAt != null)
               RewardFact(
                 label: context.tr('rewards.item.redeemedAt'),
-                value:
-                    '${rewardDate(c.redeemedAt!, lang)} · ${rewardTime(c.redeemedAt!, lang)} EAT',
+                value: rewardStamp(c.redeemedAt!, lang),
               ),
             const SizedBox(height: FFTokens.spacingXs),
             Text(
@@ -438,7 +437,7 @@ class _MemberRewardCasePageState extends State<MemberRewardCasePage> {
                   '{date}',
                   c.appealDeadline == null
                       ? ''
-                      : '${rewardDate(c.appealDeadline!, lang)} · ${rewardTime(c.appealDeadline!, lang)} EAT',
+                      : rewardStamp(c.appealDeadline!, lang),
                 ),
             key: const Key('reward-case-appeal-allowed'),
           ),
@@ -513,7 +512,7 @@ class _MemberRewardCasePageState extends State<MemberRewardCasePage> {
                     context.tr('rewards.cases.sub.${s.kind}'),
                     if (s.reason != null)
                       context.tr('rewards.problem.reason.${s.reason}'),
-                    if (s.at != null) rewardDate(s.at!, lang),
+                    if (s.at != null) rewardStamp(s.at!, lang),
                   ].join(' · '),
                   style: theme.textTheme.labelMedium,
                 ),

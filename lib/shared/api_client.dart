@@ -1013,6 +1013,17 @@ class ApiClient {
   Future<Map<String, dynamic>> makeRewardCode(String rewardId) =>
       _map('POST', '/me/loyalty/rewards/${_e(rewardId)}/code');
 
+  /// D-R67/D-R68: tells FitFlex a reward the gym could not hand over is
+  /// still not sorted: `{report}` (`alreadyReported` on a repeat).
+  Future<Map<String, dynamic>> reportRewardStillUnavailable(
+    String rewardId, {
+    String? note,
+  }) => _map(
+    'POST',
+    '/me/loyalty/rewards/${_e(rewardId)}/fulfilment-report',
+    body: {if (note != null && note.trim().isNotEmpty) 'note': note.trim()},
+  );
+
   /// Reports a problem with one redemption: `{case}`. The same
   /// [idempotencyKey] gives the same answer, so a retry is safe.
   Future<Map<String, dynamic>> reportRewardProblem(

@@ -14,6 +14,15 @@ import 'reward_widgets.dart';
 /// used, its state, its redemption history (original and corrected), its
 /// terms, and the button that makes a code: shown only when the server says
 /// the reward can be redeemed now.
+/// The D-R62 reasons in member words; never the staff note.
+const rewardUnavailableReasons = [
+  'out_of_stock',
+  'item_damaged',
+  'service_unavailable',
+  'staff_unavailable',
+  'other',
+];
+
 class MemberRewardItemPage extends StatefulWidget {
   const MemberRewardItemPage({super.key, required this.rewardId, this.now});
 
@@ -32,6 +41,8 @@ class _MemberRewardItemPageState extends State<MemberRewardItemPage> {
   Object? _error;
   bool _loading = true;
   bool _started = false;
+  bool _reporting = false;
+  String? _reportMessage;
 
   @override
   void didChangeDependencies() {
@@ -73,6 +84,31 @@ class _MemberRewardItemPageState extends State<MemberRewardItemPage> {
         _loading = false;
       });
     }
+  }
+
+  /// D-R67/D-R68: the member says the reward is still not available.
+  Future<void> _reportStillUnavailable() async {
+    if (_reporting) return;
+    setState(() {
+      _reporting = true;
+      _reportMessage = null;
+    });
+    final api = AppScope.of(context).api;
+    String key;
+    try {
+      final out = await api.reportRewardStillUnavailable(widget.rewardId);
+      key = out['alreadyReported'] == true
+          ? 'rewards.unav.report.already'
+          : 'rewards.unav.report.sent';
+    } catch (_) {
+      key = 'rewards.unav.report.failed';
+    }
+    if (!mounted) return;
+    setState(() {
+      _reporting = false;
+      _reportMessage = key;
+    });
+    await _load();
   }
 
   Future<void> _showCode() async {
@@ -141,6 +177,13 @@ class _MemberRewardItemPageState extends State<MemberRewardItemPage> {
           ],
         ),
       ),
+      if (r.fulfilmentNotice != null) ...[
+        const SizedBox(height: FFTokens.spacingSm),
+        _unavailableNotice(context, r, r.fulfilmentNotice!, lang),
+      ] else if (r.canReportUnavailable) ...[
+        const SizedBox(height: FFTokens.spacingSm),
+        _reportButton(context, r),
+      ],
       if (description.isNotEmpty) ...[
         const SizedBox(height: FFTokens.spacingSm),
         Text(description, style: theme.textTheme.bodyMedium),
@@ -158,11 +201,22 @@ class _MemberRewardItemPageState extends State<MemberRewardItemPage> {
             if (r.expiresAt != null)
               RewardFact(
                 label: context.tr('rewards.item.validUntil'),
-                value: context
-                    .tr('rewards.item.validUntil.value')
-                    .replaceFirst('{date}', rewardDate(r.expiresAt!, lang))
-                    .replaceFirst('{time}', rewardTime(r.expiresAt!, lang)),
+                value: rewardStamp(r.expiresAt!, lang),
                 valueKey: const Key('reward-item-expiry'),
+              ),
+            // D-R67: say why it moved and keep the original date visible.
+            if (r.originalExpiresAt != null &&
+                r.expiresAt != null &&
+                r.expiresAt!.isAfter(r.originalExpiresAt!))
+              Text(
+                context
+                    .tr('rewards.unav.extended')
+                    .replaceFirst(
+                      '{date}',
+                      rewardStamp(r.originalExpiresAt!, lang),
+                    ),
+                key: const Key('reward-item-extended'),
+                style: theme.textTheme.bodySmall,
               ),
             if (r.expiryProtected)
               Text(
@@ -210,6 +264,35 @@ class _MemberRewardItemPageState extends State<MemberRewardItemPage> {
                   ),
           ),
       ],
+      // D-R68: incidents stay in the reward's history after the notice ends.
+      if (r.fulfilmentHistory.isNotEmpty) ...[
+        FFSectionTitle(context.tr('rewards.unav.history')),
+        for (final x in r.fulfilmentHistory)
+          ListTile(
+            key: Key('reward-unav-${x.at?.millisecondsSinceEpoch}'),
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(
+              x.resolved
+                  ? Icons.check_circle_outline
+                  : Icons.inventory_2_outlined,
+              semanticLabel: context.tr(
+                x.resolved ? 'rewards.unav.resolved' : 'rewards.unav.open',
+              ),
+            ),
+            title: Text(context.tr('rewards.unav.reason.${x.reason}')),
+            subtitle: Text(
+              [
+                if (x.at != null) rewardStamp(x.at!, lang),
+                if (x.gymName.isNotEmpty) x.gymName,
+                context.tr(
+                  x.resolved
+                      ? 'rewards.unav.resolution.${x.resolution ?? 'admin_resolved'}'
+                      : 'rewards.unav.open',
+                ),
+              ].join(' · '),
+            ),
+          ),
+      ],
       if (terms.isNotEmpty) ...[
         const SizedBox(height: FFTokens.spacingSm),
         FFCard(
@@ -235,5 +318,113 @@ class _MemberRewardItemPageState extends State<MemberRewardItemPage> {
         onTap: () => context.push(AppRoutes.memberRewardCases),
       ),
     ];
+  }
+
+  Widget _unavailableNotice(
+    BuildContext context,
+    MemberReward r,
+    RewardFulfilmentNotice n,
+    String lang,
+  ) {
+    final theme = Theme.of(context);
+    final when = n.at == null ? '' : rewardStamp(n.at!, lang);
+    final until = n.protectedUntil ?? r.expiresAt;
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: FFCard(
+        key: const Key('reward-unav-notice'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FFAlert(
+              tone: FFAlertTone.warning,
+              message: context
+                  .tr('rewards.unav.title')
+                  .replaceFirst(
+                    '{gym}',
+                    n.gymName.isEmpty ? r.gymName : n.gymName,
+                  )
+                  .replaceFirst('{when}', when),
+            ),
+            const SizedBox(height: FFTokens.spacingSm),
+            Text(
+              context.tr('rewards.unav.reason.${n.reason}'),
+              style: theme.textTheme.bodyMedium,
+            ),
+            const SizedBox(height: FFTokens.spacingXs),
+            Text(
+              context.tr('rewards.unav.safe'),
+              style: theme.textTheme.bodyMedium,
+            ),
+            if (until != null) ...[
+              const SizedBox(height: FFTokens.spacingXs),
+              Text(
+                context
+                    .tr(
+                      n.underReview
+                          ? 'rewards.unav.review'
+                          : 'rewards.unav.until',
+                    )
+                    .replaceFirst('{date}', rewardStamp(until, lang)),
+                key: const Key('reward-unav-until'),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+            const SizedBox(height: FFTokens.spacingXs),
+            Text(
+              context.tr('rewards.unav.guidance'),
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: FFTokens.spacingSm),
+            _reportButton(context, r, reported: n.memberReportedAt),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _reportButton(
+    BuildContext context,
+    MemberReward r, {
+    DateTime? reported,
+  }) {
+    final lang = FFLocaleScope.of(context).locale.languageCode;
+    final msg = _reportMessage;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (reported != null)
+          Text(
+            context
+                .tr('rewards.unav.report.done')
+                .replaceFirst('{when}', rewardStamp(reported, lang)),
+            key: const Key('reward-unav-reported'),
+            style: Theme.of(context).textTheme.bodySmall,
+          )
+        else if (r.canReportUnavailable)
+          FFButton(
+            key: const Key('reward-unav-report'),
+            label: context.tr('rewards.unav.report'),
+            variant: FFButtonVariant.secondary,
+            fullWidth: true,
+            loading: _reporting,
+            onPressed: _reporting ? null : _reportStillUnavailable,
+          ),
+        if (msg != null) ...[
+          const SizedBox(height: FFTokens.spacingXs),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              context.tr(msg),
+              key: const Key('reward-unav-report-message'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+        ],
+      ],
+    );
   }
 }

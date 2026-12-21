@@ -748,14 +748,30 @@ class _PartnerRedeemPageState extends State<PartnerRedeemPage> {
     final window = DateTime.tryParse('${r['correctionWindowEndsAt']}')?.toUtc();
     final canCorrect = window != null && _now.isBefore(window);
     return [
+      // D-R71: one success message, no duplicate heading. The live region
+      // announces the handover instruction once the server has confirmed.
       Semantics(
         liveRegion: true,
         container: true,
-        child: FFEmptyState(
+        child: Column(
           key: const Key('prewards-success'),
-          icon: Icons.check_circle_outline,
-          title: context.tr('prewards.success.title'),
-          body: context.tr('prewards.success.handover'),
+          children: [
+            Icon(
+              Icons.check_circle_outline,
+              size: 56,
+              color: Theme.of(context).colorScheme.primary,
+              semanticLabel: context.tr('prewards.success.icon'),
+            ),
+            const SizedBox(height: FFTokens.spacingSm),
+            Text(
+              context.tr('prewards.success.handover'),
+              key: const Key('prewards-handover'),
+              textAlign: TextAlign.center,
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+            ),
+          ],
         ),
       ),
       const SizedBox(height: FFTokens.spacingMd),
@@ -774,7 +790,7 @@ class _PartnerRedeemPageState extends State<PartnerRedeemPage> {
             if (at != null)
               PartnerFact(
                 label: context.tr('prewards.success.when'),
-                value: '${rewardDate(at, lang)} · ${rewardTime(at, lang)}',
+                value: rewardStamp(at, lang),
               ),
             PartnerFact(
               label: context.tr('prewards.gym.label'),
@@ -791,7 +807,7 @@ class _PartnerRedeemPageState extends State<PartnerRedeemPage> {
                   label: '',
                   value: context
                       .tr('prewards.history.canCorrect')
-                      .replaceFirst('{time}', rewardTime(window, lang)),
+                      .replaceFirst('{time}', rewardClock(window)),
                 ),
             ],
           ],

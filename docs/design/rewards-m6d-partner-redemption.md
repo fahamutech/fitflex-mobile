@@ -117,3 +117,10 @@ The app adds no measurement of its own. The server already records validation an
 - Background and resume during a confirm.
 
 Browser UAT uses a fake camera feed.
+
+## M6d closure (22 Dec 2026): founder decisions D-R67 to D-R71
+
+- **Member notice (D-R62, D-R68):** the reward page shows a warning card for 24 hours after the gym could not hand the reward over. It says who, when and why (structured reason only, never the staff note), that the reward is safe, the protected date, and what to do next. "Tell FitFlex it's still not sorted" can be used once per open incident (`POST /me/loyalty/rewards/:rewardId/fulfilment-report`). After 24 hours the card goes, but the incident stays under "When the gym couldn't hand it over", marked sorted or not sorted.
+- **Protected expiry (D-R67):** "Valid until" shows the server's protected date. A line underneath gives the original end date when it moved. If FitFlex is reviewing the reward, the card says it won't expire while FitFlex checks.
+- **Time (D-R70):** every transactional Rewards time is 24-hour East Africa Time in both languages: "22 Dec 2026, 00:28 EAT" / "22 Des 2026, 00:28 EAT" (`rewardStamp`, `rewardClock`). Other app times are unchanged.
+- **Success (D-R71):** the success heading is gone. A success icon with a screen-reader label sits above the one instruction, "Redemption successful. Please hand over the reward to the member.", inside a live region.

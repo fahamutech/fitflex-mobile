@@ -163,7 +163,7 @@ class _MemberRewardProblemPageState extends State<MemberRewardProblemPage> {
             if (at != null)
               RewardFact(
                 label: context.tr('rewards.item.redeemedAt'),
-                value: '${rewardDate(at, lang)} · ${rewardTime(at, lang)} EAT',
+                value: rewardStamp(at, lang),
               ),
           ],
         ),

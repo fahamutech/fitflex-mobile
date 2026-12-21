@@ -427,8 +427,7 @@ class _PartnerRewardCasePageState extends State<PartnerRewardCasePage> {
                       if (c.redeemedAt != null)
                         PartnerFact(
                           label: context.tr('prewards.success.when'),
-                          value:
-                              '${rewardDate(c.redeemedAt!, lang)} · ${rewardTime(c.redeemedAt!, lang)}',
+                          value: rewardStamp(c.redeemedAt!, lang),
                         ),
                     ],
                   ),
@@ -493,9 +492,7 @@ class _PartnerRewardCasePageState extends State<PartnerRewardCasePage> {
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.circle, size: 10),
                       title: Text(context.tr('prewards.case.event.$kind')),
-                      subtitle: Text(
-                        '${rewardDate(at, lang)} · ${rewardTime(at, lang)}',
-                      ),
+                      subtitle: Text(rewardStamp(at, lang)),
                     ),
                   ),
               ],
@@ -556,7 +553,7 @@ class _PartnerRewardCasePageState extends State<PartnerRewardCasePage> {
         Text(
           context
               .tr('prewards.case.appealUntil')
-              .replaceFirst('{date}', rewardDate(c.appealDeadline!, lang)),
+              .replaceFirst('{date}', rewardStamp(c.appealDeadline!, lang)),
         ),
       const SizedBox(height: FFTokens.spacingSm),
       if (!_appealOpen)

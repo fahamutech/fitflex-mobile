@@ -606,8 +606,7 @@ class RewardHistoryLine extends StatelessWidget {
               Text(
                 context
                     .tr('rewards.history.redeemedOn')
-                    .replaceFirst('{date}', rewardDate(at, lang))
-                    .replaceFirst('{time}', rewardTime(at, lang)),
+                    .replaceFirst('{when}', rewardStamp(at, lang)),
                 style: theme.textTheme.bodySmall,
               ),
             if (entry.corrected && entry.correctedAt != null)
@@ -616,7 +615,7 @@ class RewardHistoryLine extends StatelessWidget {
                     .tr('rewards.history.correctedOn')
                     .replaceFirst(
                       '{date}',
-                      rewardDate(entry.correctedAt!, lang),
+                      rewardStamp(entry.correctedAt!, lang),
                     ),
                 style: theme.textTheme.bodySmall,
               ),
@@ -693,10 +692,7 @@ class RewardTimelineLine extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(text, style: theme.textTheme.bodyMedium),
-                  Text(
-                    '${rewardDate(at, lang)} · ${rewardTime(at, lang)} EAT',
-                    style: theme.textTheme.bodySmall,
-                  ),
+                  Text(rewardStamp(at, lang), style: theme.textTheme.bodySmall),
                 ],
               ),
             ),

@@ -444,6 +444,18 @@ void main() {
         findsOneWidget,
       );
       expect(t.widget<Text>(_k('prewards-reference')).data, 'FFR-7K2Q9M');
+      // D-R71: one success message (no duplicate heading); success icon
+      // labelled for screen readers; D-R70 timestamp in 24-hour EAT.
+      expect(find.text('Redemption successful'), findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is Icon &&
+              w.semanticLabel == FFLocale().t('prewards.success.icon'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining(RegExp(r'\d{2}:\d{2} EAT')), findsWidgets);
       expect(_k('prewards-done'), findsOneWidget);
       expect(_k('prewards-another'), findsOneWidget);
       expect(_k('prewards-details'), findsOneWidget);
