@@ -31,6 +31,7 @@ FFBadgeTone rewardStateTone(RewardCardState s) => switch (s) {
   RewardCardState.collecting => FFBadgeTone.brand,
   RewardCardState.completed || RewardCardState.ready => FFBadgeTone.success,
   RewardCardState.membershipExpired ||
+  RewardCardState.passEnded ||
   RewardCardState.notCounting ||
   RewardCardState.paused ||
   RewardCardState.underReview => FFBadgeTone.warning,
@@ -46,6 +47,7 @@ String? rewardStateNote(
   RewardCardState.membershipExpired => context.tr(
     'rewards.note.membershipExpired',
   ),
+  RewardCardState.passEnded => context.tr('rewards.note.passEnded'),
   RewardCardState.notCounting => context.tr('rewards.note.notCounting'),
   RewardCardState.paused => context.tr('rewards.note.paused'),
   RewardCardState.closing => context.tr('rewards.note.closing'),
@@ -201,6 +203,7 @@ class RewardStampCard extends StatelessWidget {
     final counting =
         state == RewardCardState.collecting ||
         state == RewardCardState.membershipExpired ||
+        state == RewardCardState.passEnded ||
         state == RewardCardState.notCounting ||
         state == RewardCardState.paused;
     final body = Column(

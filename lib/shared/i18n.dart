@@ -8763,6 +8763,7 @@ class FFLocale extends ChangeNotifier {
       'rewards.view': "View progress",
       'rewards.state.collecting': "Collecting stamps",
       'rewards.state.membershipExpired': "Membership expired",
+      'rewards.state.passEnded': "FitFlex Pass ended",
       'rewards.state.paused': "Paused",
       'rewards.state.closing': "Closing",
       'rewards.state.completed': "Card completed",
@@ -8777,6 +8778,8 @@ class FFLocale extends ChangeNotifier {
       'rewards.state.removed': "Removed by FitFlex",
       'rewards.note.membershipExpired':
           "Your stamps are kept. Renew your membership at this gym to keep collecting.",
+      'rewards.note.passEnded':
+          "Your FitFlex Pass has ended. Your stamps and any rewards you've earned are kept. Visits count again once you have an active Pass or a membership at this gym.",
       'rewards.note.paused':
           "This programme is paused. Your stamps are kept, but visits during the pause don't count.",
       'rewards.note.closing':
@@ -17889,6 +17892,8 @@ class FFLocale extends ChangeNotifier {
       'rewards.state.collecting': "Unakusanya mihuri", // TODO(sw-review)
       'rewards.state.membershipExpired':
           "Uanachama umeisha muda", // TODO(sw-review)
+      'rewards.state.passEnded':
+          "[SW pending review] FitFlex Pass ended", // TODO(sw-review)
       'rewards.state.paused': "Imesitishwa kwa muda", // TODO(sw-review)
       'rewards.state.closing': "Inafungwa", // TODO(sw-review)
       'rewards.state.completed': "Kadi imekamilika", // TODO(sw-review)
@@ -17904,6 +17909,8 @@ class FFLocale extends ChangeNotifier {
       'rewards.state.removed': "Umeondolewa na FitFlex", // TODO(sw-review)
       'rewards.note.membershipExpired':
           "Mihuri yako imehifadhiwa. Huisha uanachama wako katika gym hii ili uendelee kukusanya.", // TODO(sw-review)
+      'rewards.note.passEnded':
+          "[SW pending review] Your FitFlex Pass has ended. Your stamps and any rewards you've earned are kept. Visits count again once you have an active Pass or a membership at this gym.", // TODO(sw-review)
       'rewards.note.paused':
           "Mpango huu umesitishwa kwa muda. Mihuri yako imehifadhiwa, lakini ziara za kipindi hiki hazihesabiwi.", // TODO(sw-review)
       'rewards.note.closing':

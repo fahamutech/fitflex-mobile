@@ -69,6 +69,9 @@ Map<String, dynamic> _campaign({
   'eligibility': eligibility,
 };
 
+/// Swahili placeholders awaiting native review (O-1, 2026-12-21).
+const _swPendingReview = {'rewards.state.passEnded', 'rewards.note.passEnded'};
+
 Map<String, dynamic> _card({
   String id = 'e1',
   String campaignId = 'c1',
@@ -82,6 +85,7 @@ Map<String, dynamic> _card({
   String? endReason,
   String? eligibility,
   String? gymImage,
+  String? membershipNotice,
 }) => {
   'enrolmentId': id,
   'campaignId': campaignId,
@@ -89,6 +93,7 @@ Map<String, dynamic> _card({
   'gymName': 'Zanzibar Fitness Centre',
   'gymImage': gymImage,
   'eligibility': eligibility,
+  'membershipNotice': membershipNotice,
   'campaignStatus': campaignStatus,
   'campaignStartsAt': '2026-12-31T21:00:00.000Z',
   'campaignEndsAt': '2027-01-31T21:00:00.000Z',
@@ -186,6 +191,28 @@ void main() {
       );
       expect(s(_card(campaignStatus: 'paused')), RewardCardState.paused);
       expect(s(_card(), 'campaign_expired'), RewardCardState.closing);
+      // O-1: an ended Pass shows only on a card still collecting; it never
+      // hides a completed card or a ready reward (redemption is not blocked).
+      final ended = _card(membershipNotice: 'pass_ended');
+      expect(s(ended), RewardCardState.passEnded);
+      expect(s(ended, 'already_enrolled'), RewardCardState.passEnded);
+      expect(s(ended, 'campaign_expired'), RewardCardState.closing);
+      expect(
+        s(_card(membershipNotice: 'pass_ended', campaignStatus: 'paused')),
+        RewardCardState.paused,
+      );
+      expect(
+        s(_card(membershipNotice: 'pass_ended', stamps: 10, completed: true)),
+        RewardCardState.completed,
+      );
+      expect(
+        s(_card(membershipNotice: 'pass_ended', reward: 'issued')),
+        RewardCardState.ready,
+      );
+      expect(
+        s(_card(membershipNotice: 'something_new')),
+        RewardCardState.collecting,
+      );
       for (final e in [
         'programme_unavailable',
         'gym_unavailable',
@@ -228,7 +255,13 @@ void main() {
       for (final k in unique) {
         final en = l.tIn('en', k);
         final sw = l.tIn('sw', k);
-        expect(sw, isNot(contains('[SW')), reason: k);
+        // O-1 keys wait for native Swahili review (no new translations are
+        // generated); every other key must already have Swahili.
+        if (!_swPendingReview.contains(k)) {
+          expect(sw, isNot(contains('[SW')), reason: k);
+        } else {
+          expect(sw, startsWith('[SW pending review] '), reason: k);
+        }
         expect(sw, isNot(k));
         final holes = RegExp(r'\{\w+\}');
         expect(
@@ -652,6 +685,23 @@ void main() {
       await open(t, api);
       expect(find.text('Membership expired'), findsOneWidget);
       expect(find.textContaining('Your stamps are kept'), findsOneWidget);
+      expect(find.text('8 of 10 qualifying visits completed'), findsOneWidget);
+    });
+
+    apiTest('O-1: an ended FitFlex Pass keeps the stamps and says so', (
+      t,
+      api,
+    ) async {
+      seed(
+        api,
+        _card(eligibility: 'already_enrolled', membershipNotice: 'pass_ended'),
+      );
+      await open(t, api);
+      expect(find.text('FitFlex Pass ended'), findsOneWidget);
+      expect(
+        find.textContaining("any rewards you've earned are kept"),
+        findsOneWidget,
+      );
       expect(find.text('8 of 10 qualifying visits completed'), findsOneWidget);
     });
 
