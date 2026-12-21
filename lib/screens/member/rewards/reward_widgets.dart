@@ -39,29 +39,54 @@ FFBadgeTone rewardStateTone(RewardCardState s) => switch (s) {
 };
 
 /// What the state means for the member, or null when nothing needs saying.
-String? rewardStateNote(
-  BuildContext context,
-  RewardCard c,
-  RewardCardState s,
-) => switch (s) {
-  RewardCardState.membershipExpired => context.tr(
-    'rewards.note.membershipExpired',
-  ),
-  RewardCardState.passEnded => context.tr('rewards.note.passEnded'),
-  RewardCardState.notCounting => context.tr('rewards.note.notCounting'),
-  RewardCardState.paused => context.tr('rewards.note.paused'),
-  RewardCardState.closing => context.tr('rewards.note.closing'),
-  RewardCardState.completed => context.tr('rewards.note.completed'),
-  RewardCardState.ready =>
-    c.rewardExpiresAt == null
-        ? context.tr('rewards.note.ready')
-        : context
-              .tr('rewards.note.readyUntil')
-              .replaceFirst('{date}', rewardDay(context, c.rewardExpiresAt!)),
-  RewardCardState.underReview => context.tr('rewards.note.underReview'),
-  RewardCardState.removed => context.tr('rewards.note.removed'),
-  _ => null,
-};
+/// A3: an ended FitFlex Pass is worded for the member's situation and never
+/// implies a membership counts where only Pass visits do, or that earned
+/// rewards are affected.
+String? rewardStateNote(BuildContext context, RewardCard c, RewardCardState s) {
+  final base = _stateNote(context, c, s);
+  final extra = <String>[
+    if (c.membershipNotice == 'pass_ended_reward_kept' &&
+        s == RewardCardState.ready)
+      context.tr('rewards.note.passEndedRewardKept'),
+    if (c.membershipNotice == 'pass_ended_membership_counts' &&
+        s == RewardCardState.collecting)
+      context.tr('rewards.note.passEndedMembershipCounts'),
+    if (c.heldRewards > 0 &&
+        (s == RewardCardState.passEnded ||
+            c.membershipNotice == 'pass_ended_membership_counts'))
+      context.tr('rewards.note.heldRewardsKept'),
+  ];
+  if (base == null && extra.isEmpty) return null;
+  return [?base, ...extra].join(' ');
+}
+
+String? _stateNote(BuildContext context, RewardCard c, RewardCardState s) =>
+    switch (s) {
+      RewardCardState.membershipExpired => context.tr(
+        'rewards.note.membershipExpired',
+      ),
+      RewardCardState.passEnded => context.tr(
+        c.membershipNotice == 'pass_ended_pass_only'
+            ? 'rewards.note.passEndedPassOnly'
+            : 'rewards.note.passEnded',
+      ),
+      RewardCardState.notCounting => context.tr('rewards.note.notCounting'),
+      RewardCardState.paused => context.tr('rewards.note.paused'),
+      RewardCardState.closing => context.tr('rewards.note.closing'),
+      RewardCardState.completed => context.tr('rewards.note.completed'),
+      RewardCardState.ready =>
+        c.rewardExpiresAt == null
+            ? context.tr('rewards.note.ready')
+            : context
+                  .tr('rewards.note.readyUntil')
+                  .replaceFirst(
+                    '{date}',
+                    rewardDay(context, c.rewardExpiresAt!),
+                  ),
+      RewardCardState.underReview => context.tr('rewards.note.underReview'),
+      RewardCardState.removed => context.tr('rewards.note.removed'),
+      _ => null,
+    };
 
 /// The reward's picture, or a gift icon.
 /// The reward's picture; else the gym's public photo; else a gift icon.

@@ -69,9 +69,6 @@ Map<String, dynamic> _campaign({
   'eligibility': eligibility,
 };
 
-/// Swahili placeholders awaiting native review (O-1, 2026-12-21).
-const _swPendingReview = {'rewards.state.passEnded', 'rewards.note.passEnded'};
-
 Map<String, dynamic> _card({
   String id = 'e1',
   String campaignId = 'c1',
@@ -86,6 +83,7 @@ Map<String, dynamic> _card({
   String? eligibility,
   String? gymImage,
   String? membershipNotice,
+  int heldRewards = 0,
 }) => {
   'enrolmentId': id,
   'campaignId': campaignId,
@@ -94,6 +92,7 @@ Map<String, dynamic> _card({
   'gymImage': gymImage,
   'eligibility': eligibility,
   'membershipNotice': membershipNotice,
+  'heldRewards': heldRewards,
   'campaignStatus': campaignStatus,
   'campaignStartsAt': '2026-12-31T21:00:00.000Z',
   'campaignEndsAt': '2027-01-31T21:00:00.000Z',
@@ -255,14 +254,15 @@ void main() {
       for (final k in unique) {
         final en = l.tIn('en', k);
         final sw = l.tIn('sw', k);
-        // O-1 keys wait for native Swahili review (no new translations are
-        // generated); every other key must already have Swahili.
-        if (!_swPendingReview.contains(k)) {
-          expect(sw, isNot(contains('[SW')), reason: k);
-        } else {
-          expect(sw, startsWith('[SW pending review] '), reason: k);
+        // A3: every Rewards key has a Swahili draft: no placeholder, no
+        // missing key, no English fallback (native review tracked in docs).
+        expect(sw, isNot(contains('[SW')), reason: k);
+        expect(sw, isNot(contains('pending review')), reason: k);
+        expect(sw.trim(), isNotEmpty, reason: k);
+        expect(sw, isNot(k), reason: 'missing key $k');
+        if (en.split(' ').length > 3) {
+          expect(sw, isNot(en), reason: 'English fallback in Swahili: $k');
         }
-        expect(sw, isNot(k));
         final holes = RegExp(r'\{\w+\}');
         expect(
           holes.allMatches(sw).map((m) => m.group(0)).toSet(),
@@ -688,22 +688,84 @@ void main() {
       expect(find.text('8 of 10 qualifying visits completed'), findsOneWidget);
     });
 
-    apiTest('O-1: an ended FitFlex Pass keeps the stamps and says so', (
-      t,
-      api,
-    ) async {
-      seed(
-        api,
-        _card(eligibility: 'already_enrolled', membershipNotice: 'pass_ended'),
-      );
-      await open(t, api);
-      expect(find.text('FitFlex Pass ended'), findsOneWidget);
-      expect(
-        find.textContaining("any rewards you've earned are kept"),
-        findsOneWidget,
-      );
-      expect(find.text('8 of 10 qualifying visits completed'), findsOneWidget);
-    });
+    // A3: four ended-Pass situations, each in English and Swahili.
+    final passCases =
+        <String, (Map<String, dynamic>, String, String, List<String>)>{
+          'pass only': (
+            _card(
+              eligibility: 'already_enrolled',
+              membershipNotice: 'pass_ended_pass_only',
+            ),
+            'Only visits with an active FitFlex Pass count',
+            'zenye FitFlex Pass inayotumika pekee',
+            ['membership at this gym', 'uanachama katika gym hii'],
+          ),
+          'combined': (
+            _card(
+              eligibility: 'already_enrolled',
+              membershipNotice: 'pass_ended',
+            ),
+            'or a membership at this gym',
+            'au uanachama katika gym hii',
+            ['Only visits', 'pekee'],
+          ),
+          'membership counts': (
+            _card(
+              eligibility: 'already_enrolled',
+              membershipNotice: 'pass_ended_membership_counts',
+              heldRewards: 1,
+            ),
+            'your membership at this gym still counts',
+            'bado unahesabiwa',
+            ['renew your Pass', 'huisha Pass'],
+          ),
+          'reward kept': (
+            _card(
+              completed: true,
+              stamps: 10,
+              reward: 'issued',
+              rewardExpiresAt: '2027-02-10T21:00:00.000Z',
+              membershipNotice: 'pass_ended_reward_kept',
+            ),
+            'this reward stays valid until its own expiry date',
+            'zawadi hii bado ni halali',
+            ['renew', 'huisha'],
+          ),
+        };
+    for (final MapEntry(key: name, value: (card, en, sw, never))
+        in passCases.entries) {
+      for (final lang in ['en', 'sw']) {
+        apiTest('A3: ended Pass, $name ($lang)', (t, api) async {
+          seed(api, card);
+          await open(t, api, lang: lang);
+          expect(find.textContaining(lang == 'en' ? en : sw), findsOneWidget);
+          for (final n in never) {
+            expect(find.textContaining(n), findsNothing, reason: n);
+          }
+          expect(find.textContaining('[SW'), findsNothing);
+          if (name == 'membership counts') {
+            expect(
+              find.textContaining(
+                lang == 'en'
+                    ? "Rewards you've already earned at this gym stay valid"
+                    : 'Zawadi ulizokwisha kupata',
+              ),
+              findsOneWidget,
+            );
+          }
+          if (name != 'reward kept' && name != 'membership counts') {
+            expect(
+              find.text(
+                lang == 'en'
+                    ? 'FitFlex Pass ended'
+                    : 'FitFlex Pass imeisha muda',
+              ),
+              findsOneWidget,
+            );
+          }
+        });
+      }
+    }
 
     apiTest('leaving: what it does first, then one confirmed request', (
       t,

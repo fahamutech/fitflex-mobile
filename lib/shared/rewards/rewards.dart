@@ -192,6 +192,7 @@ class RewardCard {
       gymImage = j['gymImage']?.toString(),
       eligibility = j['eligibility']?.toString(),
       membershipNotice = j['membershipNotice']?.toString(),
+      heldRewards = _int(j['heldRewards']),
       name = RewardText.from(j['name']),
       rewardName = RewardText.from(j['rewardName']),
       rewardDescription = RewardText.from(j['rewardDescription']),
@@ -229,9 +230,15 @@ class RewardCard {
   /// `membership_expired`), as the server judged it.
   final String? eligibility;
 
-  /// O-1: `pass_ended` when the server says the FitFlex Pass has ended and no
-  /// other membership counts for this card. Information only.
+  /// O-1/A3: the server's ended-Pass situation, information only:
+  /// `pass_ended_pass_only` (only Pass visits count), `pass_ended` (a Pass or a
+  /// membership here counts; neither is active), `pass_ended_membership_counts`
+  /// (the membership here keeps counting), `pass_ended_reward_kept` (a
+  /// completed card's issued reward stays valid).
   final String? membershipNotice;
+
+  /// A3: issued, unexpired rewards the member holds at this gym (sent with a notice).
+  final int heldRewards;
   final RewardText name;
   final RewardText rewardName;
   final RewardText rewardDescription;
@@ -290,7 +297,8 @@ class RewardCard {
       _ => RewardCardState.collecting,
     };
     return byEligibility == RewardCardState.collecting &&
-            membershipNotice == 'pass_ended'
+            (membershipNotice == 'pass_ended' ||
+                membershipNotice == 'pass_ended_pass_only')
         ? RewardCardState.passEnded
         : byEligibility;
   }
