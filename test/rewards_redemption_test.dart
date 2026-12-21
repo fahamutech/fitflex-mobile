@@ -683,6 +683,168 @@ void main() {
       expect(_k('reward-code-qr'), findsNothing);
     });
 
+    apiTest('A3 race: a late answer about the old code never stops or '
+        'replaces the new one', (t, api) async {
+      var now = DateTime.utc(2030, 1, 1);
+      var ttl = 5;
+      var gets = 0;
+      api.onCall(
+        'POST /me/loyalty/rewards/lrw_1/code',
+        (_) => _credential(ttl: ttl),
+      );
+      api.onCall('GET /me/loyalty/rewards/lrw_1', (_) {
+        gets++;
+        // The first (held) answer is about the old code and would end it.
+        return {
+          'reward': gets == 1
+              ? _reward(
+                  state: 'being_checked',
+                  available: false,
+                  unavailableReason: 'reward_held',
+                )
+              : _reward(),
+        };
+      });
+      final hold = api.hold('GET /me/loyalty/rewards/lrw_1');
+      await pumpCode(t, api, clock: () => now);
+      // The code runs out; the final check is still in flight.
+      now = now.add(const Duration(seconds: 6));
+      await t.pump(const Duration(seconds: 1));
+      await t.pump(const Duration(milliseconds: 50));
+      expect(_k('reward-code-expired'), findsOneWidget);
+      expect(api.where('GET', '/me/loyalty/rewards/lrw_1'), hasLength(1));
+      // The member makes a new code.
+      ttl = 300;
+      await _tap(t, _k('reward-code-again'));
+      await t.pump(const Duration(milliseconds: 50));
+      expect(_k('reward-code-qr'), findsOneWidget);
+      // Now the old request finishes.
+      hold.complete();
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 50));
+      expect(
+        _k('reward-code-qr'),
+        findsOneWidget,
+        reason: 'stale answer ignored',
+      );
+      expect(
+        find.text(FFLocale().t('rewards.code.no.review.title')),
+        findsNothing,
+      );
+      expect(_k('reward-code-offline'), findsNothing);
+      // The new countdown and polling keep going.
+      final before = t.widget<Text>(_k('reward-code-countdown')).data;
+      now = now.add(const Duration(seconds: 3));
+      await t.pump(const Duration(seconds: 3));
+      await t.pump(const Duration(milliseconds: 50));
+      expect(t.widget<Text>(_k('reward-code-countdown')).data, isNot(before));
+      expect(api.where('GET', '/me/loyalty/rewards/lrw_1'), hasLength(2));
+      expect(_k('reward-code-qr'), findsOneWidget);
+    });
+
+    apiTest('A3: a late failure about the old code does not mark the new one '
+        'offline', (t, api) async {
+      var now = DateTime.utc(2030, 1, 1);
+      var ttl = 5;
+      var gets = 0;
+      api.onCall(
+        'POST /me/loyalty/rewards/lrw_1/code',
+        (_) => _credential(ttl: ttl),
+      );
+      api.onCall('GET /me/loyalty/rewards/lrw_1', (_) {
+        gets++;
+        if (gets == 1) throw Exception('network');
+        return {'reward': _reward()};
+      });
+      final hold = api.hold('GET /me/loyalty/rewards/lrw_1');
+      await pumpCode(t, api, clock: () => now);
+      now = now.add(const Duration(seconds: 6));
+      await t.pump(const Duration(seconds: 1));
+      await t.pump(const Duration(milliseconds: 50));
+      ttl = 300;
+      await _tap(t, _k('reward-code-again'));
+      hold.complete();
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 50));
+      expect(_k('reward-code-qr'), findsOneWidget);
+      expect(_k('reward-code-offline'), findsNothing);
+    });
+
+    apiTest('A3: one status request at a time, never overlapping', (
+      t,
+      api,
+    ) async {
+      api.on('POST /me/loyalty/rewards/lrw_1/code', _credential());
+      api.on('GET /me/loyalty/rewards/lrw_1', {'reward': _reward()});
+      final hold = api.hold('GET /me/loyalty/rewards/lrw_1');
+      await pumpCode(t, api);
+      // Within the 12 s request timeout: the first check is still waiting.
+      for (var i = 0; i < 3; i++) {
+        await t.pump(const Duration(seconds: 3));
+      }
+      // Resuming from the background while one is in flight adds none.
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pump();
+      expect(api.where('GET', '/me/loyalty/rewards/lrw_1'), hasLength(1));
+      hold.complete();
+      await t.pump();
+      await t.pump(const Duration(seconds: 3));
+      await t.pump(const Duration(milliseconds: 50));
+      expect(api.where('GET', '/me/loyalty/rewards/lrw_1'), hasLength(2));
+    });
+
+    apiTest('A3: offline checks back off (bounded) and return to every 3 s '
+        'once answers arrive', (t, api) async {
+      var down = true;
+      api.on('POST /me/loyalty/rewards/lrw_1/code', _credential());
+      api.onCall('GET /me/loyalty/rewards/lrw_1', (_) {
+        if (down) throw Exception('network');
+        return {'reward': _reward()};
+      });
+      await pumpCode(t, api);
+      for (var i = 0; i < 30; i++) {
+        await t.pump(const Duration(seconds: 1));
+      }
+      // 3 s, then 6, 12, (15 max): at most 3 requests in 30 s instead of 10.
+      final offline = api.where('GET', '/me/loyalty/rewards/lrw_1').length;
+      expect(offline, inInclusiveRange(2, 3));
+      expect(_k('reward-code-offline'), findsOneWidget);
+      down = false;
+      for (var i = 0; i < 15; i++) {
+        await t.pump(const Duration(seconds: 1));
+      }
+      expect(_k('reward-code-offline'), findsNothing);
+      final back = api.where('GET', '/me/loyalty/rewards/lrw_1').length;
+      for (var i = 0; i < 9; i++) {
+        await t.pump(const Duration(seconds: 1));
+      }
+      expect(api.where('GET', '/me/loyalty/rewards/lrw_1').length - back, 3);
+    });
+
+    apiTest('A3: the code runs out in the background; on return it ends and '
+        'checks once, no polling', (t, api) async {
+      var now = DateTime.utc(2030, 1, 1);
+      api.on('POST /me/loyalty/rewards/lrw_1/code', _credential(ttl: 5));
+      api.on('GET /me/loyalty/rewards/lrw_1', {'reward': _reward()});
+      await pumpCode(t, api, clock: () => now);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await t.pump();
+      api.clear();
+      now = now.add(const Duration(seconds: 20));
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 50));
+      expect(_k('reward-code-expired'), findsOneWidget);
+      expect(api.where('GET', '/me/loyalty/rewards/lrw_1'), hasLength(1));
+      await t.pump(const Duration(seconds: 12));
+      expect(api.where('GET', '/me/loyalty/rewards/lrw_1'), hasLength(1));
+    });
+
     apiTest('Swahili code screen: digits read one by one', (t, api) async {
       final semantics = t.ensureSemantics();
       api.on('POST /me/loyalty/rewards/lrw_1/code', _credential());
