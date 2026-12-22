@@ -1,0 +1,107 @@
+// D-R76: the UAT device build is isolated or it does not start; production
+// builds are unchanged.
+import 'package:fitflexmobile/firebase_options.dart';
+import 'package:fitflexmobile/shared/api_client.dart';
+import 'package:fitflexmobile/shared/uat/uat_build.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+void main() {
+  test('production defaults are unchanged (no defines set)', () {
+    expect(kUatBuild, isFalse);
+    expect(
+      DefaultFirebaseOptions.android.projectId,
+      kProductionFirebaseProject,
+    );
+    expect(
+      DefaultFirebaseOptions.android.appId,
+      '1:318978253903:android:be3d05f90368b60545f63a',
+    );
+    expect(DefaultFirebaseOptions.android.messagingSenderId, '318978253903');
+  });
+
+  test('a non-UAT build is never stopped', () {
+    expect(
+      uatIsolationProblem(
+        uatBuild: false,
+        apiBase: kLiveApiBase,
+        firebaseProject: kProductionFirebaseProject,
+        liveApiBase: kLiveApiBase,
+      ),
+      isNull,
+    );
+  });
+
+  for (final (api, project, want) in [
+    (kLiveApiBase, 'fitflex-uat', 'api'),
+    ('$kLiveApiBase/', 'fitflex-uat', 'api'),
+    (kLiveApiBase.toUpperCase(), 'fitflex-uat', 'api'),
+    ('', 'fitflex-uat', 'api'),
+    ('https://uat.example.test', kProductionFirebaseProject, 'firebase'),
+    ('https://uat.example.test', '', 'firebase'),
+    ('https://uat.example.test', 'fitflex-uat', null),
+  ]) {
+    test('UAT build: api "$api", firebase "$project" → ${want ?? 'runs'}', () {
+      expect(
+        uatIsolationProblem(
+          uatBuild: true,
+          apiBase: api,
+          firebaseProject: project,
+          liveApiBase: kLiveApiBase,
+        ),
+        want,
+      );
+    });
+  }
+
+  testWidgets('no UAT mark on a normal build', (t) async {
+    await t.pumpWidget(const MaterialApp(home: UatMark(child: Text('app'))));
+    expect(find.byKey(const Key('uat-mark')), findsNothing);
+    expect(find.text('app'), findsOneWidget);
+  });
+
+  testWidgets('the stop screen says why, in English and Swahili', (t) async {
+    await t.pumpWidget(const UatRefusedApp(problem: 'firebase'));
+    final text = t.widget<Text>(find.byKey(const Key('uat-refused'))).data!;
+    expect(text, contains('not isolated'));
+    expect(text, contains('haijatenganishwa'));
+  });
+
+  for (final (status, body, want) in [
+    (200, '{"status":"ok","environment":"uat"}', true),
+    (
+      200,
+      '{"status":"ok","service":"fitflex-functions","version":"1.0"}',
+      false,
+    ),
+    (200, '{"status":"ok","environment":"production"}', false),
+    (200, 'not json', false),
+    (503, '{"environment":"uat"}', false),
+  ]) {
+    test(
+      'backend /health $status $body → ${want ? 'UAT' : 'refused'}',
+      () async {
+        Uri? asked;
+        final c = MockClient((r) async {
+          asked = r.url;
+          return http.Response(body, status);
+        });
+        expect(
+          await uatBackendDeclaresUat('https://uat.example.test/', client: c),
+          want,
+        );
+        expect(asked.toString(), 'https://uat.example.test/health');
+      },
+    );
+  }
+
+  test('no answer from the backend → refused', () async {
+    final c = MockClient((_) async => throw Exception('offline'));
+    expect(
+      await uatBackendDeclaresUat('http://192.168.1.20:4460', client: c),
+      isFalse,
+    );
+  });
+}
