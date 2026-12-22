@@ -1,0 +1,72 @@
+name: Deploy RC web to Firebase preview channel
+
+# release-candidate web build for review (owner, 2026-12-22). Deploys to the
+# Firebase Hosting preview channel "rc", never to the live channel, which
+# only deploy-web.yml (main) publishes. Flags under review are switched on
+# here and nowhere else.
+on:
+  push:
+    branches: [release-candidate]
+  workflow_dispatch:
+
+concurrency:
+  group: flutter-web-rc-preview
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-deploy:
+    name: Build RC web and deploy preview
+    runs-on: ubuntu-latest
+
+    env:
+      # RC_API_BASE points the preview at another backend; without it the
+      # preview uses the same server as the live web app.
+      API_BASE: ${{ vars.RC_API_BASE || vars.API_BASE || 'https://fitflex-faas.bfast.smartstock.co.tz' }}
+      SHOP_HOME_V2: ${{ vars.SHOP_HOME_V2 || 'false' }}
+      PHOTO_HERO_UI: ${{ vars.PHOTO_HERO_UI || 'false' }}
+      PHOTO_FOOTER_UI: ${{ vars.PHOTO_FOOTER_UI || 'false' }}
+      EVENTS_DISCOVERY: ${{ vars.EVENTS_DISCOVERY || 'false' }}
+      # Feature tour: on in the RC preview only (owner, 2026-12-22).
+      FEATURE_TOUR: 'true'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.2'
+          channel: stable
+          cache: true
+
+      # .env is a bundled asset (pubspec.yaml) and gitignored.
+      - name: Write runtime .env
+        run: echo "API_BASE=$API_BASE" > .env
+
+      - name: Get Flutter dependencies
+        run: flutter pub get
+
+      - name: Photo hero release guard
+        if: env.PHOTO_HERO_UI == 'true'
+        run: flutter test test/photo_hero_release_guard_test.dart --dart-define=PHOTO_HERO_UI=true --dart-define=PHOTO_HERO_RELEASE=true
+
+      - name: Build web release
+        run: flutter build web --release --dart-define=API_BASE="$API_BASE" --dart-define=SHOP_HOME_V2="$SHOP_HOME_V2" --dart-define=PHOTO_HERO_UI="$PHOTO_HERO_UI" --dart-define=PHOTO_FOOTER_UI="$PHOTO_FOOTER_UI" --dart-define=EVENTS_DISCOVERY="$EVENTS_DISCOVERY" --dart-define=FEATURE_TOUR="$FEATURE_TOUR"
+
+      - name: Deploy to Firebase Hosting (preview channel rc)
+        id: deploy
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FITFLEX_AF_PILOT }}
+          projectId: fitflex-af-pilot
+          target: app
+          channelId: rc
+          expires: 30d
+
+      - name: Preview URL
+        run: echo "RC preview → ${{ steps.deploy.outputs.details_url }}" >> "$GITHUB_STEP_SUMMARY"
