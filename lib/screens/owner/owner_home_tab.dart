@@ -12,6 +12,9 @@ import '../../shared/partner_media/partner_hero_builder.dart';
 import '../../shared/partner_media/partner_media_flag.dart';
 import '../../shared/partner_media/partner_media_models.dart';
 import '../../shared/partner_media/partner_media_store.dart';
+import '../../router.dart';
+import '../../shared/rewards/partner_redemption.dart';
+import '../../shared/rewards/rewards_flag.dart';
 import 'owner_shell.dart';
 import '../../shared/widgets/challenge_manager_page.dart';
 import '../../shared/widgets/partner_details_widgets.dart';
@@ -399,6 +402,24 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
                   title: context.tr('owner.members'),
                   onTap: () => context.go('/owner/members'),
                 ),
+                // FitFlex Rewards M6d: only for people who may redeem (owners,
+                // staff with loyalty_redeem); the server checks again.
+                if (loyaltyPartnerRedemptionEnabled &&
+                    canRedeemRewards(
+                      (data.me?['user'] as Map?)?.cast<String, dynamic>() ??
+                          AppScope.of(context).auth.user,
+                    )) ...[
+                  _buildActionDivider(context),
+                  _buildQuickAction(
+                    context,
+                    key: const Key('owner-rewards-action'),
+                    icon: Icons.redeem_outlined,
+                    title: context.tr('prewards.home.action'),
+                    onTap: () => context.push(
+                      AppRoutes.partnerRewardsFor(data.activeGymId),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -663,6 +684,7 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
 
   Widget _buildQuickAction(
     BuildContext context, {
+    Key? key,
     required IconData icon,
     required String title,
     required VoidCallback onTap,
@@ -670,6 +692,7 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
     final theme = Theme.of(context);
     return Expanded(
       child: InkWell(
+        key: key,
         onTap: onTap,
         borderRadius: BorderRadius.circular(FFTokens.radiusMd),
         child: Column(

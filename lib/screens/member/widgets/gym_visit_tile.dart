@@ -11,6 +11,7 @@ import '../../../shared/i18n.dart';
 import '../../../shared/models.dart';
 import '../member_log_activity_page.dart' show openLogActivity;
 import 'activity_widgets.dart';
+import '../rewards/reward_entry_points.dart' show VisitRewardsLink;
 import '../../../shared/formatters.dart';
 
 /// One row of Recent activity: an activity on its own, or a gym visit with
@@ -280,6 +281,8 @@ class _GymVisitTileState extends State<GymVisitTile> {
                   children: [
                     for (final a in e.activities)
                       ActivityTimelineTile(activity: a, compact: true),
+                    // FitFlex Rewards: the stamp card at this gym, if any.
+                    VisitRewardsLink(gymId: c.gymId),
                     if (!canLog)
                       Text(
                         context.tr('visit.tooOld'),

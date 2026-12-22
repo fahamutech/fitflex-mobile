@@ -9,6 +9,7 @@ import 'events/event_claim_link.dart';
 import 'events/event_ticket.dart' show EventTicketCache;
 import 'events/events_cache.dart' show EventsCache;
 import 'partner_details.dart';
+import 'rewards/partner_redemption.dart';
 import 'pending_friend_invite.dart';
 import 'pending_org_invite.dart';
 import 'push_service.dart';
@@ -630,6 +631,9 @@ class AuthState extends ChangeNotifier {
     // counts are not the next person's (security review L1/L2).
     PartnerDetailsSession.clear();
     if (_token != null) await PartnerDobPromptStore.clearAll();
+    // Rewards D-R73/D-R74: an unanswered reward confirmation is never
+    // inherited by the next person to sign in on this device.
+    await PartnerPendingStore.clear();
     // While the session token is still set, so the backend accepts the call.
     await push?.unregister();
     _token = null;

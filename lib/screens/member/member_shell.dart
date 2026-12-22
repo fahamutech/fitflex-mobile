@@ -25,6 +25,8 @@ import '../../shared/events/events_options.dart';
 import '../../shared/events_flag.dart';
 import '../../shared/gym_passes/gym_pass.dart';
 import '../../shared/gym_passes/gym_passes_flag.dart';
+import '../../shared/rewards/rewards.dart';
+import '../../shared/rewards/rewards_flag.dart';
 import '../../shared/i18n.dart';
 import '../../shared/models.dart';
 import '../../shared/root_back_navigation.dart';
@@ -147,6 +149,14 @@ class MemberData extends ChangeNotifier {
   /// Custom gym pass names by purchase id, from `GET /me/gym-passes`. Empty
   /// with the flag off. Labels pass visits in the visit history.
   Map<String, String> gymPassNames = {};
+
+  /// FitFlex Rewards: my stamp cards, and whether the server has Rewards on.
+  /// False until it answers, and always with the build flag off.
+  List<RewardCard> rewardCards = const [];
+  bool rewardsAvailable = false;
+
+  /// Campaigns this member could join, asked only while they have no card.
+  List<RewardCampaign> rewardOffers = const [];
   bool get needsOnboarding => me?.needsOnboarding == true;
   Subscription? get subscription => me?.subscription;
   PaymentRequest? get pendingPayment => me?.pendingPayment;
@@ -308,6 +318,8 @@ class MemberShellState extends State<MemberShell> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       syncPhoneSteps();
       unawaited(_claimGymPasses());
+      // A gym may have scanned this member while the app was in the back.
+      unawaited(refreshRewards());
     }
   }
 
@@ -342,6 +354,7 @@ class MemberShellState extends State<MemberShell> with WidgetsBindingObserver {
         _refreshChallenges(),
         _refreshBenefits(),
         _refreshEvents(),
+        refreshRewards(),
       ]);
       // After the profile loaded: a pass it attaches may need a reload.
       await _claimGymPasses();
@@ -764,6 +777,42 @@ class MemberShellState extends State<MemberShell> with WidgetsBindingObserver {
   }
 
   Future<void> refreshEvents() => _refreshEvents();
+
+  /// FitFlex Rewards: quiet. Off here or on the server (404) hides it; any
+  /// other failure keeps what was loaded before.
+  Future<void> refreshRewards() async {
+    if (!loyaltyRewardsEnabled || _auth?.token == null) return;
+    try {
+      final out = await AppScope.of(context).api.rewardCards();
+      if (!mounted) return;
+      final cards = RewardCard.listFrom(out);
+      var offers = const <RewardCampaign>[];
+      if (!cards.any((c) => c.isActive || c.completed)) {
+        try {
+          offers = [
+            for (final c in await AppScope.of(context).api.rewardCampaigns())
+              ?RewardCampaign.fromJson(c),
+          ];
+        } catch (_) {
+          // The invitation is an extra; the cards stand.
+        }
+      }
+      if (!mounted) return;
+      _data.update(
+        (d) => d
+          ..rewardCards = cards
+          ..rewardOffers = offers
+          ..rewardsAvailable = true,
+      );
+    } catch (e) {
+      if (!mounted || !isRewardsUnavailable(e)) return;
+      _data.update(
+        (d) => d
+          ..rewardCards = const []
+          ..rewardsAvailable = false,
+      );
+    }
+  }
 
   Future<void> refreshMe() async {
     await _refreshMe();
