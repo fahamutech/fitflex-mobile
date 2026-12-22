@@ -9572,7 +9572,7 @@ class FFLocale extends ChangeNotifier {
       'tour.orders': 'Fungua Oda kuona oda mpya. Gusa oda kuona bidhaa na hali ya oda hiyo.',
       'tour.messages': 'Gusa kengele kusoma taarifa za akaunti yako. Fungua ujumbe kuona maelezo zaidi.',
       'tour.getStarted': 'Anza',
-      'tour.take': 'Take a tour',
+      'tour.take': 'Peruzi',
       'common.cancel': 'Ghairi',
       'common.confirm': 'Thibitisha',
       'common.close': 'Funga',
