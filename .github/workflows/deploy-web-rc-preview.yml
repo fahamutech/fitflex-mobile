@@ -31,6 +31,10 @@ jobs:
       EVENTS_DISCOVERY: ${{ vars.EVENTS_DISCOVERY || 'false' }}
       # Feature tour: on in the RC preview only (owner, 2026-12-22).
       FEATURE_TOUR: 'true'
+      # One-click role sign-in (dev panel, /auth/dev/login) and no Firebase,
+      # but ONLY while the preview points at a backend on this machine
+      # (owner, 2026-12-22). Any other RC_API_BASE builds without it.
+      MOCK_AUTH: ${{ (startsWith(vars.RC_API_BASE, 'http://localhost:') || startsWith(vars.RC_API_BASE, 'http://127.0.0.1:')) && 'true' || 'false' }}
 
     steps:
       - name: Checkout repository
@@ -55,7 +59,7 @@ jobs:
         run: flutter test test/photo_hero_release_guard_test.dart --dart-define=PHOTO_HERO_UI=true --dart-define=PHOTO_HERO_RELEASE=true
 
       - name: Build web release
-        run: flutter build web --release --dart-define=API_BASE="$API_BASE" --dart-define=SHOP_HOME_V2="$SHOP_HOME_V2" --dart-define=PHOTO_HERO_UI="$PHOTO_HERO_UI" --dart-define=PHOTO_FOOTER_UI="$PHOTO_FOOTER_UI" --dart-define=EVENTS_DISCOVERY="$EVENTS_DISCOVERY" --dart-define=FEATURE_TOUR="$FEATURE_TOUR"
+        run: flutter build web --release --dart-define=API_BASE="$API_BASE" --dart-define=SHOP_HOME_V2="$SHOP_HOME_V2" --dart-define=PHOTO_HERO_UI="$PHOTO_HERO_UI" --dart-define=PHOTO_FOOTER_UI="$PHOTO_FOOTER_UI" --dart-define=EVENTS_DISCOVERY="$EVENTS_DISCOVERY" --dart-define=FEATURE_TOUR="$FEATURE_TOUR" --dart-define=MOCK_AUTH="$MOCK_AUTH"
 
       - name: Deploy to Firebase Hosting (preview channel rc)
         id: deploy
