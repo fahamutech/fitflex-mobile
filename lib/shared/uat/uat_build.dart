@@ -34,9 +34,15 @@ String? uatIsolationProblem({
   return null;
 }
 
-/// D-R76: the backend must declare itself UAT (`GET /health` →
-/// `"environment": "uat"`). Anything else — no answer, another label, no label
-/// — means isolation cannot be established, and the UAT build does not start.
+/// D-R76 (amended 2026-12-22): the backend must PROVE it is an isolated UAT
+/// backend. A label alone is not enough: `GET /health` must say
+/// `"environment": "uat"` AND `uat` = { database: fitflex_uat_*,
+/// databaseVerified: true, integrations: "none", data: "synthetic" }, which a
+/// fitflex-functions backend reports only after its UAT database guard has
+/// verified the local database and account, found no production integration
+/// (payments, SMS, push, e-mail, WhatsApp) and only reserved test e-mail
+/// addresses. Anything else — no answer, a label without that proof, a
+/// `uatProblem` — and the UAT build does not start.
 Future<bool> uatBackendDeclaresUat(
   String apiBase, {
   http.Client? client,
@@ -48,12 +54,42 @@ Future<bool> uatBackendDeclaresUat(
     final res = await c.get(Uri.parse('$base/health')).timeout(timeout);
     if (res.statusCode != 200) return false;
     final body = jsonDecode(res.body);
-    return body is Map && body['environment'] == 'uat';
+    return uatHealthProvesIsolation(body);
   } catch (_) {
     return false;
   } finally {
     if (client == null) c.close();
   }
+}
+
+/// The /health body proves an isolated UAT backend (see [uatBackendDeclaresUat]).
+bool uatHealthProvesIsolation(Object? body) {
+  if (body is! Map ||
+      body['environment'] != 'uat' ||
+      body['uatProblem'] != null) {
+    return false;
+  }
+  final uat = body['uat'];
+  if (uat is! Map) return false;
+  final db = uat['database'];
+  return db is String &&
+      RegExp(r'^fitflex_uat_[a-z0-9_]+$').hasMatch(db) &&
+      uat['databaseVerified'] == true &&
+      uat['integrations'] == 'none' &&
+      uat['data'] == 'synthetic';
+}
+
+/// F-UAT-5: the Android UAT app is installed as its own app,
+/// com.fitflexafrica.mobile.uat ("FitFlex UAT"), beside the Play app. A UAT
+/// build running under the production package is refused ('package').
+const String kUatAndroidPackage = 'com.fitflexafrica.mobile.uat';
+String? uatPackageProblem({
+  required bool uatBuild,
+  required bool android,
+  required String packageName,
+}) {
+  if (!uatBuild || !android) return null;
+  return packageName == kUatAndroidPackage ? null : 'package';
 }
 
 /// A corner ribbon on every screen of a UAT build (not translated: "UAT" is a

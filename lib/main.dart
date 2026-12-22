@@ -1,3 +1,4 @@
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -99,6 +100,13 @@ Future<void> main() async {
         : DefaultFirebaseOptions.android.projectId,
     liveApiBase: kLiveApiBase,
   );
+  if (kUatBuild && uatProblem == null && !kIsWeb) {
+    uatProblem = uatPackageProblem(
+      uatBuild: kUatBuild,
+      android: defaultTargetPlatform == TargetPlatform.android,
+      packageName: (await PackageInfo.fromPlatform()).packageName,
+    );
+  }
   if (kUatBuild &&
       uatProblem == null &&
       !await uatBackendDeclaresUat(ApiClient.defaultBaseUrl())) {

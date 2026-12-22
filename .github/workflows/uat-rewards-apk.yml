@@ -11,21 +11,22 @@ name: UAT Rewards APK (manual, isolated backend)
 # from repository variables). Once the file reaches main through a normal promotion, the manual button works too.
 #
 # It refuses to build (fails safe) unless ALL of these hold:
-#   1. the UAT API is https (or http to a private LAN address only), is not the live server or the repository's API_BASE, and its host is listed in the
+#   1. the UAT API is https to a private LAN address or .local name only (never public), is not the live server or the repository's API_BASE, and its host is listed in the
 #      owner-set variable UAT_API_ALLOWED_HOSTS (approved destination policy, not just "not production");
 #   2. (in the app, at start-up) the UAT backend answers GET /health with "environment":"uat" — checked on the phone
 #      because a private LAN backend is out of reach of GitHub's build machines; no answer or another label = the app
 #      stops (needs the backend to report it: fitflex-functions, FITFLEX_ENVIRONMENT_LABEL);
 #   3. secret GOOGLE_SERVICES_JSON_UAT is set, its project equals the owner-set variable UAT_FIREBASE_PROJECT_ID,
 #      and that project (id and number) differs from production (the project compiled into the app and the
-#      GOOGLE_SERVICES_JSON secret); its Android client matches this app's package;
+#      GOOGLE_SERVICES_JSON secret); it has an Android app for the UAT package com.fitflexafrica.mobile.uat
+#      (F-UAT-5: separate install identity "FitFlex UAT" with its own icon, so it sits beside the Play app);
 #   4. the app itself refuses to start if it would reach the live API or the production Firebase project.
 # Nothing secret is printed: the Firebase API key is masked; the manifest shows hosts, project id and switches only.
 on:
   workflow_dispatch:
     inputs:
       uat_api_base:
-        description: 'UAT backend base URL (host in UAT_API_ALLOWED_HOSTS; http only for a private LAN address; never live)'
+        description: 'UAT backend base URL (https, private LAN address or .local, host in UAT_API_ALLOWED_HOSTS; never live)'
         type: string
         required: true
   push:
@@ -49,7 +50,7 @@ jobs:
       UAT_FIREBASE_PROJECT_ID: ${{ vars.UAT_FIREBASE_PROJECT_ID }}
       LIVE_API_BASE: https://fitflex-faas.bfast.smartstock.co.tz
       REPO_API_BASE: ${{ vars.API_BASE }}
-      APP_PACKAGE: com.fitflexafrica.mobile
+      APP_PACKAGE: com.fitflexafrica.mobile.uat
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -58,17 +59,17 @@ jobs:
         run: |
           set -euo pipefail
           base="${UAT_API_BASE%/}"
-          case "$base" in https://*|http://*) ;; *) echo "::error::Set input uat_api_base or variable UAT_API_BASE to an http(s) URL."; exit 1 ;; esac
+          # HTTPS only: the approved local UAT setup (owner 2026-12-16, B2) is the Mac's HTTPS gateway with a private test CA;
+          # the UAT APK refuses plain HTTP (android/app/src/uat/res/xml/uat_network_security.xml).
+          case "$base" in https://*) ;; *) echo "::error::Set input uat_api_base or variable UAT_API_BASE to an https URL (the Mac's UAT gateway)."; exit 1 ;; esac
           lc() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
           if [ "$(lc "$base")" = "$(lc "${LIVE_API_BASE%/}")" ] || { [ -n "$REPO_API_BASE" ] && [ "$(lc "$base")" = "$(lc "${REPO_API_BASE%/}")" ]; }; then
             echo "::error::The UAT API is the live server; UAT builds only talk to an isolated backend."; exit 1
           fi
           host=$(lc "$(printf '%s' "$base" | sed -E 's#^https?://([^/:]+).*#\1#')")
-          # Plain http only for a private address on the testers' own network (D-UAT-2 option A).
-          case "$base" in http://*)
-            case "$host" in 10.*|192.168.*|172.1[6-9].*|172.2[0-9].*|172.3[01].*|*.local) ;;
-              *) echo "::error::Plain http is allowed only for a private LAN address or .local name."; exit 1 ;; esac ;;
-          esac
+          # Never public: only a private address on the testers' own Wi-Fi or the Mac's .local name (no tunnel, no hosting).
+          case "$host" in 10.*|192.168.*|172.1[6-9].*|172.2[0-9].*|172.3[01].*|*.local) ;;
+            *) echo "::error::The UAT API must be a private LAN address or a .local name (the backend is never exposed publicly)."; exit 1 ;; esac
           if [ -z "$UAT_API_ALLOWED_HOSTS" ]; then
             echo "::error::Variable UAT_API_ALLOWED_HOSTS is not set (owner action: list the approved UAT backend hosts)."; exit 1
           fi
@@ -143,7 +144,17 @@ jobs:
           flutter test
 
       - name: Build UAT debug APK
-        run: flutter build apk --debug --dart-define-from-file="$RUNNER_TEMP/uat-defines.json"
+        run: flutter build apk --debug --android-project-arg=fitflexUat=true --dart-define-from-file="$RUNNER_TEMP/uat-defines.json"
+
+      - name: Check the APK is the UAT app (package, name, debug)
+        run: |
+          set -euo pipefail
+          aapt2=$(find "$ANDROID_HOME/build-tools" -name aapt2 -type f | sort -V | tail -1)
+          badging=$("$aapt2" dump badging build/app/outputs/flutter-apk/app-debug.apk)
+          printf '%s\n' "$badging" | grep -q "package: name='$APP_PACKAGE'" || { echo "::error::The APK is not $APP_PACKAGE."; exit 1; }
+          printf '%s\n' "$badging" | grep -q "application-label:'FitFlex UAT'" || { echo "::error::The APK is not labelled FitFlex UAT."; exit 1; }
+          printf '%s\n' "$badging" | grep -q "application-debuggable" || { echo "::error::The UAT APK must be a debug build."; exit 1; }
+          echo "APK identity: $APP_PACKAGE, FitFlex UAT, debug"
 
       - name: 3. Configuration manifest (sanitised)
         run: |

@@ -69,8 +69,35 @@ void main() {
     expect(text, contains('haijatenganishwa'));
   });
 
+  const proof =
+      '"uat":{"database":"fitflex_uat_rewards","databaseVerified":true,"integrations":"none","data":"synthetic"}';
   for (final (status, body, want) in [
-    (200, '{"status":"ok","environment":"uat"}', true),
+    (200, '{"status":"ok","environment":"uat",$proof}', true),
+    // A label alone is not proof (D-R76 as amended 2026-12-22).
+    (200, '{"status":"ok","environment":"uat"}', false),
+    (200, '{"status":"ok","uatProblem":"non_synthetic_accounts"}', false),
+    (200, '{"status":"ok","environment":"uat","uatProblem":"x",$proof}', false),
+    (
+      200,
+      '{"status":"ok","environment":"uat","uat":{"database":"fitflex","databaseVerified":true,"integrations":"none","data":"synthetic"}}',
+      false,
+    ),
+    (
+      200,
+      '{"status":"ok","environment":"uat","uat":{"database":"fitflex_uat_rewards","databaseVerified":false,"integrations":"none","data":"synthetic"}}',
+      false,
+    ),
+    (
+      200,
+      '{"status":"ok","environment":"uat","uat":{"database":"fitflex_uat_rewards","databaseVerified":true,"integrations":"azampay","data":"synthetic"}}',
+      false,
+    ),
+    (
+      200,
+      '{"status":"ok","environment":"uat","uat":{"database":"fitflex_uat_rewards","databaseVerified":true,"integrations":"none","data":"live"}}',
+      false,
+    ),
+    (503, '{"status":"ok","environment":"uat",$proof}', false),
     (
       200,
       '{"status":"ok","service":"fitflex-functions","version":"1.0"}',
@@ -104,4 +131,42 @@ void main() {
       isFalse,
     );
   });
+
+  test(
+    'F-UAT-5: on Android a UAT build runs only as com.fitflexafrica.mobile.uat',
+    () {
+      expect(
+        uatPackageProblem(
+          uatBuild: true,
+          android: true,
+          packageName: 'com.fitflexafrica.mobile.uat',
+        ),
+        isNull,
+      );
+      expect(
+        uatPackageProblem(
+          uatBuild: true,
+          android: true,
+          packageName: 'com.fitflexafrica.mobile',
+        ),
+        'package',
+      );
+      expect(
+        uatPackageProblem(
+          uatBuild: true,
+          android: false,
+          packageName: 'com.fitflexafrica.mobile',
+        ),
+        isNull,
+      );
+      expect(
+        uatPackageProblem(
+          uatBuild: false,
+          android: true,
+          packageName: 'com.fitflexafrica.mobile',
+        ),
+        isNull,
+      );
+    },
+  );
 }

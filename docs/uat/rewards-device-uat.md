@@ -1,6 +1,6 @@
 # FitFlex Rewards — device UAT build (proposal, D-UAT-1 / D-UAT-2)
 
-Status: **proposal for review; not merged; nothing external created.** Revised 2026-12-22 (D-R76). Owner decisions of 2026-12-21: prepare a separate
+Status: **proposal for review; not merged; nothing external created.** Revised 2026-12-22 (D-R76), and again 2026-12-22 for F-UAT-5 (approved) and the D-R76 isolation-proof amendment. Owner decisions of 2026-12-21: prepare a separate
 Firebase UAT configuration and a workflow proposal (D-UAT-1); prefer the existing private local UAT approach, with a
 restricted HTTPS alternative where needed (D-UAT-2). No production secret is read, changed or moved by this proposal.
 
@@ -12,13 +12,14 @@ restricted HTTPS alternative where needed (D-UAT-2). No production secret is rea
   other workflow. No other Rewards switch is needed in the app; server flags are set on the UAT backend only.
 - **Isolation, checked three times, fail-safe:**
   1. *Destination policy (workflow):* the UAT API host must be in the owner-set variable `UAT_API_ALLOWED_HOSTS`; it may
-     not be the live server or the repository `API_BASE`; plain `http` is allowed only for a private LAN address or a
-     `.local` name.
+     not be the live server or the repository `API_BASE`; it must be **https** to a **private LAN address or a `.local`
+     name** (the Mac's UAT gateway; never public).
   2. *Firebase (workflow):* `GOOGLE_SERVICES_JSON_UAT` must name the project the owner declared separately in variable
      `UAT_FIREBASE_PROJECT_ID`, and its project id **and number** must differ from production (taken from the app code
-     and from `GOOGLE_SERVICES_JSON`). Its Android app must match `com.fitflexafrica.mobile`.
+     and from `GOOGLE_SERVICES_JSON`). It must contain an Android app for `com.fitflexafrica.mobile.uat` (F-UAT-5).
   3. *In the app, at start-up:* a UAT build stops (bilingual stop screen) if its API is the live server, its Firebase
-     project is production's, or its backend does not answer `GET /health` with `"environment":"uat"`.
+     project is production's, it runs under a package other than `com.fitflexafrica.mobile.uat`, or its backend does
+     not **prove** isolation on `GET /health` (see below).
 - **Defect found and fixed in this revision:** the app passed hard-coded production Firebase options to
   `Firebase.initializeApp` on Android, so replacing `google-services.json` alone would **not** have moved sign-in to the
   UAT project. Android options can now be overridden at build time (`FIREBASE_ANDROID_*` dart-defines, written by the
@@ -29,11 +30,34 @@ restricted HTTPS alternative where needed (D-UAT-2). No production secret is rea
 - No existing workflow changes (`build-flutter.yml`, `distribute-android.yml`, `ios-testflight.yml`, `deploy-web.yml`,
   `release-play-store.yml` untouched).
 
-### Backend identity (needs fitflex-functions#477)
+### Backend identity: proof, not a label (D-R76 amendment, 2026-12-22)
 
-The UAT backend declares itself by running with `FITFLEX_ENVIRONMENT_LABEL=uat`; `/health` then adds
-`"environment":"uat"`. Production leaves it unset and its `/health` answer is unchanged. Until #477 is reviewed and
-merged into the backend the UAT build uses, every UAT APK stops at start-up — by design.
+`FITFLEX_ENVIRONMENT_LABEL=uat` (fitflex-functions#477) is **withdrawn**: a label alone is not proof of isolation. The
+backend now reuses its existing UAT database guard (`src/infra/uat-database-guard.mjs`, owner-approved 2026-12-16).
+A backend started with `FITFLEX_ENV=uat` answers `GET /health` with
+
+```json
+{ "status": "ok", "service": "fitflex-functions", "version": "1.0", "environment": "uat",
+  "uat": { "database": "fitflex_uat_…", "databaseVerified": true, "integrations": "none", "data": "synthetic" } }
+```
+
+only when **all** of these hold at that moment:
+1. the start-up check of the real connection passed: the expected local `fitflex_uat_*` database, through a
+   `fitflex_uat_*` account that owns it and has no superuser, create-database, create-role, replication or row-security
+   bypass rights;
+2. a live connection still passes that check now;
+3. the settings still pass the guard: local host only, not `NODE_ENV=production`, no CI switch, a UAT-only signing
+   secret, and **no production integration** (Firebase service account, SMS/Beem, e-mail, AzamPay/Selcom, WhatsApp/Meta,
+   alerts). So no live payment, settlement, SMS, e-mail or push can be processed;
+4. **synthetic data:** every account e-mail is empty or at a reserved test domain (`.test`, `.invalid`, `.example`,
+   `.localhost`, `example.com/.net/.org`).
+
+Otherwise the answer has no `environment`, only `uatProblem: <code>`, and the UAT app shows its stop screen. Production
+(`FITFLEX_ENV` unset) answers exactly as before. Automated evidence: `specs/health-uat-declaration.specs.mjs` (17
+refusal cases plus a real throwaway database whose answer flips to refused when a real-looking e-mail is added).
+
+The app accepts the backend only with that full proof (`uatHealthProvesIsolation`, 13 cases in
+`test/uat_build_test.dart`).
 
 ### How the workflow can start without touching `main` (D-R76 branch prerequisite)
 
@@ -43,55 +67,121 @@ GitHub only offers **Run workflow** for workflows that exist on the default bran
 word) pushes the reviewed `release-candidate` commit to that branch; nothing else runs from it. Once the file reaches
 `main` through a normal promotion, the button works too.
 
-### Install identity (assessed, not changed)
+### Install identity (F-UAT-5, approved 2026-12-22)
 
-The UAT APK has the production package `com.fitflexafrica.mobile` and the debug signature. On a phone that has the Play
-version it **will not install over it** (signature mismatch); uninstalling the Play app first would lose that phone's
-real sign-in. Recommendation: a separate install identity `com.fitflexafrica.mobile.uat` (Gradle
-`applicationIdSuffix` for this build only, plus a matching Android app in the UAT Firebase project). That is a build
-configuration change, so it is **proposed, not made** (founder decision F-UAT-5). Until then use phones without the
-Play app.
+| | Production (unchanged) | UAT |
+|---|---|---|
+| Package | `com.fitflexafrica.mobile` | `com.fitflexafrica.mobile.uat` |
+| Name on the phone | FitFlex Af | **FitFlex UAT** |
+| Icon | FitFlex icon | FitFlex icon with an amber `#B54708` (design token `warning700`) frame and a "UAT" band |
+| In the app | — | "UAT" ribbon on every screen; stop screen if not isolated; refuses to run under the production package |
+| Build | release, upload key, Play | **debug only** (Gradle refuses `fitflexUat=true` for release, profile or bundle builds) |
+| Network | as before | **HTTPS only**; trusts the private UAT test certificate the owner installs (UAT network policy, UAT build only) |
+| Firebase | production project, unchanged | the UAT project's Android app for `com.fitflexafrica.mobile.uat` |
 
-## 2. Firebase UAT configuration (owner actions, in order — needs Firebase and GitHub admin)
+How: `flutter build apk --debug --android-project-arg=fitflexUat=true …`. Without the property nothing changes, and
+none of `android/app/src/uat/` is packaged. Both apps install side by side. The workflow checks the built APK's
+package, label and debug flag (`aapt2 dump badging`) before uploading it.
 
-1. In the Firebase console, create a **separate project** (e.g. "FitFlex UAT"); never add the UAT app to the production project.
-2. Add an Android app with package **`com.fitflexafrica.mobile`** (or `com.fitflexafrica.mobile.uat` if F-UAT-5 is
-   approved). Enable the same sign-in providers the test plan needs. Download its `google-services.json`.
-3. GitHub → fitflex-mobile → Settings → Secrets and variables → Actions:
-   - secret **`GOOGLE_SERVICES_JSON_UAT`** = that file's contents;
-   - variable **`UAT_FIREBASE_PROJECT_ID`** = the UAT project id (typed separately, as an independent check);
-   - variable **`UAT_API_ALLOWED_HOSTS`** = comma-separated approved UAT hosts (e.g. the Mac's LAN IP or `.local` name);
-   - variable **`UAT_API_BASE`** = the UAT backend URL used by the `uat/rewards-apk` push.
-4. (iOS, later) a separate proposal: TestFlight shares the production bundle and App Store Connect record, and iOS
-   Firebase options are still compiled in (the app stops an iOS UAT build rather than reach production).
-5. The UAT backend keeps Firebase sign-in out of the loop: `VERIFICATION_EMAIL_PROVIDER=fake`, `IDENTITY_V2`,
-   `V2_PIN_LOGIN`, seeded PIN accounts only, plus `FITFLEX_ENVIRONMENT_LABEL=uat`.
+## 2. Owner instructions (exact steps; nothing here has been done for you)
 
-## 3. Reaching the UAT backend from a phone (D-UAT-2)
+### 1. Create the Firebase UAT project (Firebase console, owner)
+1. https://console.firebase.google.com → **Add project** → name **FitFlex UAT** (project id e.g. `fitflex-uat`; it must
+   **not** be `fitflex-af-pilot`). Google Analytics: off. Plan: Spark (free). **Never add the UAT app to the production
+   project.**
+2. Note the **project id** exactly (Project settings → General).
 
-| Option | Android | iPhone | External resource | Recommendation |
-|---|---|---|---|---|
-| **A. Private local (existing approach)**: backend on the Mac, isolated `fitflex_ci_*`/`fitflex_uat_*` DB, phone on the same Wi-Fi, `http://<mac-lan-ip>:4460` | works: the app manifest already permits cleartext | blocked by App Transport Security for a LAN IP unless the build allows local networking | none | **use for Android** |
-| **B. Restricted HTTPS, local CA**: a local TLS proxy on the Mac (`https://<mac-name>.local:4461`) with a private CA certificate installed and trusted only on the test phones | needs a debug network-security config trusting user CAs (small, debug-only change; not in this PR) | works once the CA profile is installed and trusted | none (a local tool on the Mac; needs your OK as a new tool) | **use for iPhone** |
-| C. Private tailnet HTTPS (e.g. Tailscale Serve, tailnet-only, never Funnel) | works | works | an account and an app on each phone | only if A/B are not workable |
+### 2. Register `com.fitflexafrica.mobile.uat` (same console)
+1. In the UAT project: **Add app → Android**. Package name **`com.fitflexafrica.mobile.uat`**, nickname "FitFlex UAT".
+   No SHA certificate is needed for this test (PIN sign-in on the UAT backend; Firebase is not used to sign in).
+2. **Download `google-services.json`**. Keep it off shared drives, chats and repositories.
 
-In every option the backend runs against an isolated database with seeded accounts, and the Rewards switches are set only in
-that process. Camera scanning, push, background behaviour and real network conditions still need the physical devices;
-browser runs (Flutter web with a fake camera) are **not** device testing.
+### 3. Secret `GOOGLE_SERVICES_JSON_UAT` (GitHub, owner)
+github.com/fahamutech/fitflex-mobile → Settings → Secrets and variables → Actions → **New repository secret**: name
+`GOOGLE_SERVICES_JSON_UAT`, value = the whole file's contents. Then delete the downloaded file.
 
-## 4. Running it (after the owner has done §2 and #477 is in the UAT backend)
+### 4. Variable `UAT_FIREBASE_PROJECT_ID` (same page, Variables tab)
+**New repository variable**: `UAT_FIREBASE_PROJECT_ID` = the project id from step 1, typed by hand (independent check:
+the workflow refuses if the secret names another project or production's id or number).
 
-1. Start the isolated UAT backend reachable from the phones (option A or B) with `FITFLEX_ENVIRONMENT_LABEL=uat`,
-   Rewards server flags on, seeded with `scripts/uat/rewards-demo.mjs`.
-2. Push the reviewed `release-candidate` commit to `uat/rewards-apk` (or, once on `main`, Actions → Run workflow).
-3. Download the artifact; check `uat-build-manifest.json` (host, Firebase project, switches) before installing.
-4. Sideload on dedicated test Android phones; the app must show the **UAT** ribbon. If it shows the stop screen, it
-   is not isolated — do not work around it.
-5. Run the M6f device plan (parent repo `docs/plans/rewards-m6f-device-uat-plan-2026-12-22.md`).
+### 5. Variable `UAT_API_ALLOWED_HOSTS`
+The Mac's private Wi-Fi address and/or `.local` name, comma-separated, e.g. `10.132.216.184,owners-mac.local` (from
+`node scripts/uat/uat.mjs start`, which prints them). Only private addresses (10.x, 192.168.x, 172.16–31.x) or `.local`
+names are accepted; anything public is refused.
+
+### 6. Variable `UAT_API_BASE`
+`https://<one of those hosts>:4310` (the Mac's HTTPS UAT gateway), e.g. `https://10.132.216.184:4310`. HTTPS only.
+If the Mac's address changes, update both 5 and 6 and rebuild.
+
+### 7. Start the isolated backend (on the Mac; existing approved local UAT, option B2)
+In a `fitflex-functions` **release-candidate** checkout that includes the isolation-proof PR:
+1. First time only: `node scripts/uat/uat.mjs setup --portal-repo=<fitflex-portal RC checkout>` (creates
+   `~/.fitflex-uat`, the test CA, the `fitflex_uat_app` account and the made-up data).
+2. Turn Rewards UAT on (once): add to `~/.fitflex-uat/uat.env`:
+   ```
+   UAT_REWARDS=true
+   UAT_LOYALTY_CODE_HMAC_KEYS=uat1:<output of: openssl rand -hex 32>
+   ```
+3. `node scripts/uat/uat.mjs reset --yes`, then load the Rewards scenario data from `scripts/uat/README-rewards-demo.md`
+   (made-up accounts only).
+4. `node scripts/uat/uat.mjs start`. Every check must pass, including **"Backend proves it is an isolated UAT backend
+   (/health)"** and **"Rewards UAT switches on in the backend"**. The backend listens on 127.0.0.1 only; phones reach
+   it through the HTTPS gateway on the Wi-Fi. Nothing is exposed to the internet: no tunnel, no port forwarding.
+5. On each test phone, install and trust the test certificate (parent repo `docs/gym-directory/47-uat-device-connection.md`
+   §3 Android, §2 iPhone) and compare the fingerprint.
+
+### 8. Build and install the APK
+1. After this proposal is reviewed and steps 1–7 are done, and **only on your word**, the reviewed
+   `release-candidate` commit (with #357) is pushed to branch `uat/rewards-apk`; the workflow builds a debug APK.
+2. Actions → the run → **Artifacts** → download. Open `uat-build-manifest.json`: package
+   `com.fitflexafrica.mobile.uat`, your API host, your UAT Firebase project, the three Rewards switches.
+3. On a dedicated test phone: allow installing from that source, install `app-debug.apk`. "FitFlex UAT" appears beside
+   FitFlex Af (if installed); nothing about the Play app changes.
+
+### 9. Confirm the correct UAT environment (before any test)
+- The icon is amber-framed "UAT"; the app shows the **UAT** ribbon on every screen.
+- It opens past the start screen, which means the backend proved isolation. A **stop screen** ("UAT build stopped…") means
+  stop: record its code, do not work around it.
+- Sign in with a seeded test account only. Rewards screens are visible.
+- On the Mac, `node scripts/uat/uat.mjs health` is all green.
+
+### 10. Shutdown and cleanup
+1. `node scripts/uat/uat.mjs revoke --all` (ends UAT sessions), then `node scripts/uat/uat.mjs stop`.
+2. Uninstall **FitFlex UAT** from each phone; remove the test certificate (doc 47 §3/§2 "Remove").
+3. Optional, when UAT is finished: delete the GitHub secret and variables (steps 3–6), and the Firebase UAT project; delete
+   the `uat/rewards-apk` branch; `rm -rf ~/.fitflex-uat` on the Mac (destroys the test CA; phones then need nothing more).
+
+## 3. iPhone
+
+**Safari (now, no new resources):** the member and partner flows run in iPhone Safari against the same Mac gateway:
+- **now:** the UAT portal at `https://<Mac IP>:4311/` (partner redemption, history and status on the portal);
+- **proposed, not built:** the member app as a Flutter web UAT build served by the same gateway (a small addition to
+  `uat.mjs`, like `build-portal`; needs your OK).
+
+The test certificate must be installed and trusted (doc 47 §2). Camera access in Safari needs HTTPS, which the gateway
+gives. This is evidence class **"iPhone Safari web"**, never native iOS (D-R79).
+
+**Native iOS (proposal only; needs founder decisions and owner actions):** today the iOS Firebase options are compiled
+into the app, TestFlight shares the production bundle id `com.fitflexafrica.app` and App Store Connect record, and the
+app refuses to start a UAT build on iOS. A safe native path:
+
+| Step | What | Who |
+|---|---|---|
+| i1 | Decide the route: (a) **development build installed from Xcode** to registered test iPhones (no App Store Connect change; needs the iPhones' UDIDs on the Apple developer team), or (b) a separate App Store Connect app `com.fitflexafrica.app.uat` on TestFlight (internal testers only) | founder |
+| i2 | Register bundle id `com.fitflexafrica.app.uat` in the Apple developer account (team UT3M2LB58H) | owner (Apple admin) |
+| i3 | In the Firebase **UAT** project add an iOS app for `com.fitflexafrica.app.uat`; download `GoogleService-Info.plist` (kept as a secret, never committed) | owner |
+| i4 | Code (proposed, not made): iOS Firebase options overridable by `FIREBASE_IOS_*` defines as on Android; a UAT Xcode configuration with the `.uat` bundle id, "FitFlex UAT" display name, UAT icon, and App Transport Security allowing the Mac's private address over HTTPS with the test CA | me, after approval |
+| i5 | Route (b) only: a separate workflow uploading to the UAT app's TestFlight (internal group) | me + owner secrets |
+
+Production Firebase is never used for iOS UAT. Until i1–i5 exist, iPhone evidence is Safari only.
+
+## 4. Evidence classes and what stays pending
+Native Android (UAT app), iPhone Safari web, Android browser, desktop and tablet portal, real webcam, real USB scanner
+and simulated browser are reported separately (D-R79). **Physical-device testing stays pending until real device
+evidence exists.** Camera, push, background behaviour, app kill and real networks need real devices.
 
 ## 5. What this PR does not do
-
-- Create the Firebase UAT project, app, secret or variables (owner).
-- Change the app's install identity (proposed, F-UAT-5).
-- Change any production secret, variable, workflow, store listing or Firebase project.
+- Create the Firebase UAT project, apps, secret or variables, or push to `uat/rewards-apk` (owner, after review).
+- Change any production secret, variable, workflow, signing, package, store listing or Firebase project.
+- Expose the backend publicly.
 - Merge: it is a reviewable proposal.

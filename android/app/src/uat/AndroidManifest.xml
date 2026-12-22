@@ -1,0 +1,10 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- UAT build ONLY: used as the debug manifest overlay when -P fitflexUat=true (android/app/build.gradle.kts).
+         Same as src/debug/AndroidManifest.xml, plus the UAT network policy (HTTPS only; trusts the private test CA). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <application
+        android:networkSecurityConfig="@xml/uat_network_security"
+        android:usesCleartextTraffic="false"
+        tools:replace="android:usesCleartextTraffic" />
+</manifest>
