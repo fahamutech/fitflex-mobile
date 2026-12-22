@@ -3495,6 +3495,12 @@ class FFLocale extends ChangeNotifier {
       'staff.staffAdded': 'Staff account created',
       'staff.staffUpdated': 'Staff account updated',
       'staff.staffRemoved': 'Staff account removed',
+      // FBS-1.0b: a released staff member added back, and refusals that used to show the generic error.
+      'staff.reinstated':
+          "This person was added back on the FitFlex account they already had. They keep signing in with their own PIN, so the PIN you typed was not used.",
+      'staff.errSharedWithOtherOwner':
+          "This staff member also works at a gym owned by someone else. Their permissions and account status apply at both gyms, so you can't change them here. You can still change their name and which of your gyms they work at.",
+      'owner.errTrainerNotAtYourGym': "This trainer no longer works at any of your gyms.",
       'staff.noStaffTitle': 'No staff yet',
       'staff.noStaffBody':
           'Add receptionists or other staff and choose exactly what they can access.',
@@ -12933,6 +12939,13 @@ class FFLocale extends ChangeNotifier {
       'staff.staffAdded': 'Akaunti ya mfanyakazi imefunguliwa',
       'staff.staffUpdated': 'Akaunti ya mfanyakazi imesasishwa',
       'staff.staffRemoved': 'Akaunti ya mfanyakazi imeondolewa',
+      // TODO(sw-review): FBS-1.0b. [SW-PENDING] = English placeholder, no Swahili written (Engineering Rule 11).
+      'staff.reinstated':
+          "[SW-PENDING] This person was added back on the FitFlex account they already had. They keep signing in with their own PIN, so the PIN you typed was not used.",
+      'staff.errSharedWithOtherOwner':
+          "[SW-PENDING] This staff member also works at a gym owned by someone else. Their permissions and account status apply at both gyms, so you can't change them here. You can still change their name and which of your gyms they work at.",
+      'owner.errTrainerNotAtYourGym':
+          "[SW-PENDING] This trainer no longer works at any of your gyms.",
       'staff.noStaffTitle': 'Bado hakuna wafanyakazi',
       'staff.noStaffBody':
           'Ongeza wahudumu wa mapokezi au wafanyakazi wengine, kisha chagua wanachoweza kutumia.',
