@@ -1,4 +1,5 @@
 // FitFlex Rewards M6d — partner redemption in the app (synthetic data only).
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:fitflexmobile/screens/owner/rewards/partner_redeem_page.dart';
@@ -7,6 +8,7 @@ import 'package:fitflexmobile/screens/owner/rewards/partner_reward_correction_pa
 import 'package:fitflexmobile/screens/owner/rewards/partner_reward_history_page.dart';
 import 'package:fitflexmobile/screens/owner/rewards/partner_rewards_hub_page.dart';
 import 'package:fitflexmobile/shared/api_client.dart';
+import 'package:fitflexmobile/shared/auth_state.dart';
 import 'package:fitflexmobile/shared/i18n.dart';
 import 'package:fitflexmobile/shared/rest_log.dart';
 import 'package:fitflexmobile/shared/rewards/partner_redemption.dart';
@@ -14,6 +16,7 @@ import 'package:fitflexmobile/shared/rewards/rewards_flag.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/recording_api.dart';
 
@@ -477,34 +480,299 @@ void main() {
       expect(_k('prewards-success'), findsOneWidget);
     });
 
-    apiTest('M6D.5 no answer → pending (never "hand over"); retry reuses the '
-        'key and shows the original reference', (t, api) async {
-      var calls = 0;
+    // ── M6e closure: D-R73/D-R74/D-R75 ──────────────────────────────────
+    Map<String, dynamic> status(String outcome, {String? reason}) => {
+      'outcome': outcome,
+      'reason': ?reason,
+      'checkedAt': '2027-01-15T07:03:00.000Z',
+      if (outcome == 'confirmed') ..._confirmed(),
+    };
+    const statusPath = '$_p1/redemptions/validations/lrv_1/status';
+    Future<String?> stored() async => (await SharedPreferences.getInstance())
+        .getString(PartnerPendingStore.prefsKey);
+    Future<void> lostAnswer(WidgetTester t, RecordingApi api) async {
       api.on('POST $_p1/redemptions/validate', _validation());
-      api.onCall('POST $_p1/redemptions/confirm', (_) {
-        calls++;
-        if (calls == 1) {
-          return const RawResponse(502, '{"error":"upstream"}');
-        }
-        return _confirmed(idempotent: true);
-      });
-      await pumpRedeem(t, api);
+      api.fail('POST $_p1/redemptions/confirm', 502, {'error': 'upstream'});
       await typeCode(t, '482913');
       await _tap(t, _k('prewards-confirm'));
+      await t.pump(const Duration(milliseconds: 50));
+    }
+
+    apiTest('D-R75 server committed, answer lost: "Check what happened" is '
+        'read-only and shows the original reference', (t, api) async {
+      api.on('GET $statusPath', status('confirmed'));
+      await pumpRedeem(t, api);
+      await lostAnswer(t, api);
       expect(_k('prewards-pending'), findsOneWidget);
       expect(
         find.text(FFLocale().t('prewards.success.handover')),
         findsNothing,
       );
-      await _tap(t, _k('prewards-retry'));
+      expect(
+        _k('prewards-pending-confirm'),
+        findsNothing,
+        reason: 'no second confirmation before asking',
+      );
+      await _tap(t, _k('prewards-pending-check'));
+      await t.pump(const Duration(milliseconds: 50));
+      expect(
+        api.where('POST', '$_p1/redemptions/confirm'),
+        hasLength(1),
+        reason: 'the enquiry confirms nothing',
+      );
+      expect(api.where('GET', statusPath), hasLength(1));
+      expect(t.widget<Text>(_k('prewards-reference')).data, 'FFR-7K2Q9M');
+      expect(await stored(), isNull);
+    });
+
+    apiTest('D-R75 first request never arrived: not recorded; repeated checks '
+        'send no confirmation; "Confirm redemption now" reuses the key', (
+      t,
+      api,
+    ) async {
+      api.on('GET $statusPath', status('not_recorded'));
+      await pumpRedeem(t, api);
+      await lostAnswer(t, api);
+      for (var i = 0; i < 3; i++) {
+        await _tap(t, _k('prewards-pending-check'));
+        await t.pump(const Duration(milliseconds: 50));
+      }
+      expect(api.where('GET', statusPath), hasLength(3));
+      expect(api.where('POST', '$_p1/redemptions/confirm'), hasLength(1));
+      expect(
+        find.text(FFLocale().t('prewards.status.notRecorded')),
+        findsOneWidget,
+      );
+      api.heal('POST $_p1/redemptions/confirm');
+      api.on('POST $_p1/redemptions/confirm', _confirmed());
+      await _tap(t, _k('prewards-pending-confirm'));
+      await t.pump(const Duration(milliseconds: 50));
       final sent = api.where('POST', '$_p1/redemptions/confirm');
       expect(sent, hasLength(2));
+      expect(sent[1].b['idempotencyKey'], sent[0].b['idempotencyKey']);
+      expect(_k('prewards-success'), findsOneWidget);
+    });
+
+    for (final (outcome, reason, text) in [
+      ('processing', null, 'prewards.status.processing'),
+      ('validation_expired', null, 'prewards.status.expired'),
+      ('refused', 'already_redeemed', 'prewards.error.already_redeemed'),
+      ('refused', 'validation_ended', 'prewards.error.validation_ended'),
+    ]) {
+      apiTest('D-R75 $outcome ${reason ?? ''}: never "hand over"', (
+        t,
+        api,
+      ) async {
+        api.on('GET $statusPath', status(outcome, reason: reason));
+        await pumpRedeem(t, api);
+        await lostAnswer(t, api);
+        await _tap(t, _k('prewards-pending-check'));
+        await t.pump(const Duration(milliseconds: 50));
+        expect(find.textContaining(FFLocale().t(text)), findsOneWidget);
+        expect(
+          find.text(FFLocale().t('prewards.success.handover')),
+          findsNothing,
+        );
+        expect(await stored(), outcome == 'processing' ? isNotNull : isNull);
+      });
+    }
+
+    apiTest('D-R75 unable to establish status: keep the record, say so; a '
+        'removed permission ends recovery', (t, api) async {
+      api.fail('GET $statusPath', 503, {'error': 'loyalty_unavailable'});
+      await pumpRedeem(t, api, user: _staff);
+      await lostAnswer(t, api);
+      await _tap(t, _k('prewards-pending-check'));
+      await t.pump(const Duration(milliseconds: 50));
+      expect(find.text(FFLocale().t('prewards.status.unable')), findsOneWidget);
+      expect(await stored(), isNotNull);
+      api.heal('GET $statusPath');
+      api.fail('GET $statusPath', 403, {'error': 'not_allowed'});
+      await _tap(t, _k('prewards-pending-check'));
+      await t.pump(const Duration(milliseconds: 50));
+      expect(_k('prewards-no-handover'), findsOneWidget);
+      expect(find.text(FFLocale().t('prewards.permChanged')), findsOneWidget);
+      expect(await stored(), isNull);
+    });
+
+    apiTest('D-R74 the app is closed while confirming: on reopening the same '
+        'person sees it first; the record holds no code or member', (
+      t,
+      api,
+    ) async {
+      api.on('GET $statusPath', status('confirmed'));
+      await pumpRedeem(t, api, user: _staff);
+      await lostAnswer(t, api);
+      final raw = await stored();
+      expect(raw, isNotNull);
+      expect(raw, isNot(contains('482913')));
+      expect(raw, isNot(contains('Esther')));
+      expect(raw, isNot(contains('smoothie')));
+      final rec = PartnerPendingConfirm.tryParse(jsonDecode(raw!));
+      expect(rec?.userId, 'usr_stf');
+      expect(rec?.gymId, _g1);
+      expect(rec?.validationId, 'lrv_1');
+      // Process ends (the page and its memory are gone), then the app opens.
+      await t.pumpWidget(const SizedBox());
+      await t.pump();
+      api.clear();
+      await pumpRedeem(t, api, user: _staff);
+      await t.pump(const Duration(milliseconds: 50));
+      expect(_k('prewards-pending'), findsOneWidget);
       expect(
-        sent[1].b['idempotencyKey'],
-        sent[0].b['idempotencyKey'],
-        reason: 'the same key, so it can never be redeemed twice',
+        find.text(FFLocale().t('prewards.pending.recovered')),
+        findsOneWidget,
       );
+      expect(
+        api.sent('POST', '$_p1/redemptions/confirm'),
+        isFalse,
+        reason: 'nothing is sent on its own after a restart',
+      );
+      await _tap(t, _k('prewards-pending-check'));
+      await t.pump(const Duration(milliseconds: 50));
       expect(t.widget<Text>(_k('prewards-reference')).data, 'FFR-7K2Q9M');
+      expect(api.sent('POST', '$_p1/redemptions/confirm'), isFalse);
+    });
+
+    apiTest('D-R73/D-R74 another account on the device never sees it; '
+        'signing out removes it', (t, api) async {
+      await pumpRedeem(t, api, user: _staff);
+      await lostAnswer(t, api);
+      await t.pumpWidget(const SizedBox());
+      await t.pump();
+      await pumpRedeem(t, api, user: _owner);
+      await t.pump(const Duration(milliseconds: 50));
+      expect(_k('prewards-pending'), findsNothing);
+      expect(await stored(), isNotNull, reason: 'still the first person\'s');
+      final auth = AuthState(ApiClient(baseUrl: 'http://fixtures.local'));
+      await auth.signIn('token', Map<String, dynamic>.from(_staff));
+      await auth.signOut();
+      expect(await stored(), isNull);
+    });
+
+    apiTest('D-R74 expired (over ten minutes), future-dated and malformed '
+        'records are removed and never offered', (t, api) async {
+      final now = DateTime.utc(2027, 1, 15, 7);
+      for (final raw in [
+        jsonEncode(
+          PartnerPendingConfirm(
+            userId: 'usr_own',
+            gymId: _g1,
+            validationId: 'lrv_1',
+            idempotencyKey: 'prd_1',
+            at: now.subtract(const Duration(minutes: 11)),
+          ).toJson(),
+        ),
+        jsonEncode(
+          PartnerPendingConfirm(
+            userId: 'usr_own',
+            gymId: _g1,
+            validationId: 'lrv_1',
+            idempotencyKey: 'prd_1',
+            at: now.add(const Duration(hours: 2)),
+          ).toJson(),
+        ),
+        '{not json',
+        jsonEncode({
+          'v': 1,
+          'userId': 'usr_own',
+          'gymId': _g1,
+          'validationId': 'lrv_1',
+          'idempotencyKey': 'prd_1',
+          'at': 1,
+          'code': '123456',
+        }),
+        jsonEncode({
+          'gymId': _g1,
+          'validationId': 'lrv_1',
+          'idempotencyKey': 'prd_1',
+          'at': 1,
+        }),
+      ]) {
+        SharedPreferences.setMockInitialValues({
+          PartnerPendingStore.prefsKey: raw,
+        });
+        expect(
+          await PartnerPendingStore.read('usr_own', _g1, now: now),
+          isNull,
+        );
+        expect(await stored(), isNull, reason: raw);
+      }
+      final ok = PartnerPendingConfirm(
+        userId: 'usr_own',
+        gymId: _g1,
+        validationId: 'lrv_1',
+        idempotencyKey: 'prd_1',
+        at: now,
+      );
+      await PartnerPendingStore.write(ok);
+      expect(
+        (await PartnerPendingStore.read(
+          'usr_own',
+          _g1,
+          now: now.add(const Duration(minutes: 9)),
+        ))?.validationId,
+        'lrv_1',
+      );
+      expect(await PartnerPendingStore.read('usr_own', _g2, now: now), isNull);
+      expect(
+        await PartnerPendingStore.elsewhere('usr_own', _g2, now: now),
+        isTrue,
+      );
+      expect(await PartnerPendingStore.read('usr_stf', _g1, now: now), isNull);
+    });
+
+    apiTest('D-R73 a gym change while unanswered: nothing under the new gym, '
+        'nothing cancelled; offered again at the original gym', (t, api) async {
+      api.on('GET $statusPath', status('confirmed'));
+      await pumpRedeem(t, api);
+      await lostAnswer(t, api);
+      await _tap(t, _k('prewards-gym-change'));
+      await t.pumpAndSettle();
+      await _tap(t, _k('prewards-gym-$_g2'));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(_k('prewards-pending'), findsNothing);
+      expect(
+        find.textContaining(FFLocale().t('prewards.pending.movedAway')),
+        findsOneWidget,
+      );
+      expect(
+        api.sent('POST', '$_p1/redemptions/validations/lrv_1/cancel'),
+        isFalse,
+      );
+      expect(await stored(), isNotNull);
+      await _tap(t, _k('prewards-gym-change'));
+      await t.pumpAndSettle();
+      await _tap(t, _k('prewards-gym-$_g1'));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(_k('prewards-pending'), findsOneWidget);
+      await _tap(t, _k('prewards-pending-check'));
+      await t.pump(const Duration(milliseconds: 50));
+      expect(t.widget<Text>(_k('prewards-reference')).data, 'FFR-7K2Q9M');
+    });
+
+    apiTest('D-R73 a late validation answer after a gym change is dropped and '
+        'that check ended at its own gym', (t, api) async {
+      api.on('POST $_p1/redemptions/validate', _validation());
+      final hold = api.hold('POST $_p1/redemptions/validate');
+      await pumpRedeem(t, api);
+      await typeCode(t, '482913');
+      await _tap(t, _k('prewards-gym-change'));
+      await t.pump(const Duration(milliseconds: 500));
+      await _tap(t, _k('prewards-gym-$_g2'));
+      await t.pump(const Duration(milliseconds: 300));
+      hold.complete();
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 100));
+      expect(_k('prewards-validation'), findsNothing);
+      expect(
+        api.sent('POST', '$_p1/redemptions/validations/lrv_1/cancel'),
+        isTrue,
+      );
+      expect(
+        t.widget<Text>(_k('prewards-gym-name')).data,
+        'Stone Town Strength',
+      );
     });
 
     apiTest('D-R65 a membership QR or event ticket is refused on the device; '
@@ -761,6 +1029,56 @@ void main() {
   });
 
   group('M6D.6 history', () {
+    apiTest('D-R72 the server searches the whole history: exact reference '
+        'only (a partial one is not sent); no match says so', (t, api) async {
+      api.onCall('GET $_p1/redemptions', (r) {
+        if (r.q['reference'] == 'FFR-7K2Q9M') {
+          return {
+            'redemptions': [_row('FFR-7K2Q9M')],
+            'nextBefore': null,
+          };
+        }
+        if (r.q['reference'] != null) {
+          return {'redemptions': [], 'nextBefore': null};
+        }
+        return {'redemptions': [], 'nextBefore': null};
+      });
+      await pumpPage(
+        t,
+        api,
+        PartnerRewardHistoryPage(gymId: _g1, now: DateTime.utc(2030)),
+        user: _staff,
+        keepRequests: true,
+      );
+      expect(_k('prewards-history-empty'), findsOneWidget);
+      final before = api.where('GET', '$_p1/redemptions').length;
+      await t.enterText(_k('prewards-history-search'), 'FFR-7K');
+      await _tap(t, _k('prewards-history-search-go'));
+      expect(
+        find.text(FFLocale().t('prewards.history.refHint')),
+        findsOneWidget,
+      );
+      expect(api.where('GET', '$_p1/redemptions'), hasLength(before));
+      await t.enterText(_k('prewards-history-search'), ' ffr-7k2q9m ');
+      await _tap(t, _k('prewards-history-search-go'));
+      await t.pumpAndSettle();
+      expect(
+        api.where('GET', '$_p1/redemptions').last.q['reference'],
+        'FFR-7K2Q9M',
+      );
+      expect(_k('prewards-row-FFR-7K2Q9M'), findsOneWidget);
+      await t.enterText(_k('prewards-history-search'), 'FFR-000000');
+      await _tap(t, _k('prewards-history-search-go'));
+      await t.pumpAndSettle();
+      expect(find.text(FFLocale().t('prewards.history.none')), findsOneWidget);
+      await _tap(t, _k('prewards-history-clear'));
+      await t.pumpAndSettle();
+      expect(
+        api.where('GET', '$_p1/redemptions').last.q.containsKey('reference'),
+        isFalse,
+      );
+    });
+
     apiTest('pages, filters, and offers a correction only inside the window', (
       t,
       api,
