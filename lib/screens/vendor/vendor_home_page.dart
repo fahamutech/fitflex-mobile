@@ -67,6 +67,7 @@ import 'sales/sale_models.dart' show pluralKey;
 import 'sales/sales_history_tab.dart';
 import 'sales/sales_widgets.dart';
 import '../../shared/wire_labels.dart';
+import '../../shared/feature_tour.dart';
 
 /// Bottom padding for vendor lists: the extended FAB (56) plus margins.
 const vendorFabClearance = 96.0;
@@ -1403,6 +1404,7 @@ class _VendorHomePageState extends State<VendorHomePage> {
           // English <-> Swahili in place, the same shared switch members and
           // owners use; the choice is remembered (owner, 2026-10-19).
           const LanguageToggleButton(key: Key('vendor-language')),
+          const TakeTourButton(),
           // The vendor and their staff change their own PIN here.
           const ChangePinButton(),
           IconButton(

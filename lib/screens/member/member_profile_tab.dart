@@ -27,6 +27,7 @@ import '../../shared/widgets/verify_identifier.dart';
 import '../pin_flows.dart';
 import '../../shared/auth_error_message.dart';
 import '../security/security_activity_tile.dart';
+import '../../shared/feature_tour.dart';
 
 class MemberProfileTab extends StatefulWidget {
   const MemberProfileTab({super.key});
@@ -255,8 +256,7 @@ class _MemberProfileTabState extends State<MemberProfileTab> {
   Widget build(BuildContext context) {
     final data = MemberDataScope.of(context);
     final me = data.me;
-    final displayName =
-        me?.user.knownName ?? context.tr('member.nameFallback');
+    final displayName = me?.user.knownName ?? context.tr('member.nameFallback');
     final passState = passStateFor(data);
     final stateMessage = passState == PassState.active
         ? null
@@ -415,6 +415,7 @@ class _MemberProfileTabState extends State<MemberProfileTab> {
       title: context.tr('member.help'),
       onTap: _openWhatsAppSupport,
     ),
+    const TakeTourTile(),
     const InvitationsTile(),
     const ContactDetailsTile(),
     const PersonaSwitcherTile(),
