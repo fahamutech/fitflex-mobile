@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'shared/auth_state.dart';
+import 'shared/feature_tour.dart';
 import 'shared/held_nav_extras.dart';
 import 'shared/inbox/inbox_controller.dart'
     show b2bMemberRequestsRoute, securityActivityRoute;
@@ -668,6 +669,19 @@ class _BackToSignInState extends State<_BackToSignIn> {
 }
 
 GoRouter buildRouter(AuthState auth) {
+  Widget home(GoRouterState state, Widget child) {
+    // FEATURE_TOUR: off by default; deep links (a query or fragment) never
+    // open the tour.
+    if (!featureTourEnabled || state.uri.hasQuery || state.uri.hasFragment) {
+      return child;
+    }
+    return TourArrival(
+      key: ValueKey(auth.user?['id']),
+      auth: auth,
+      child: child,
+    );
+  }
+
   // PARTNER_MEDIA_UI: lets partner homes know when a page over them closes
   // (spec §40.1). Not registered with the flag off.
   final partnerPages = partnerMediaUi
@@ -994,17 +1008,22 @@ GoRouter buildRouter(AuthState auth) {
       GoRoute(
         path: AppRoutes.trainerHome,
         name: 'trainerHome',
-        builder: (context, state) =>
-            TrainerHomePage(open: state.uri.queryParameters['open']),
+        builder: (context, state) => home(
+          state,
+          TrainerHomePage(open: state.uri.queryParameters['open']),
+        ),
       ),
       GoRoute(
         path: AppRoutes.vendorHome,
         name: 'vendorHome',
-        builder: (context, state) => VendorHomePage(
-          open: state.uri.queryParameters['open'],
-          filter: state.uri.queryParameters['filter'],
-          view: state.uri.queryParameters['view'],
-          openAt: state.uri.queryParameters['at'],
+        builder: (context, state) => home(
+          state,
+          VendorHomePage(
+            open: state.uri.queryParameters['open'],
+            filter: state.uri.queryParameters['filter'],
+            view: state.uri.queryParameters['view'],
+            openAt: state.uri.queryParameters['at'],
+          ),
         ),
       ),
       // Partner home photo and logo (spec §41.1). With the build flag off the
@@ -1692,7 +1711,7 @@ GoRouter buildRouter(AuthState auth) {
           GoRoute(
             path: AppRoutes.ownerHome,
             name: 'ownerHome',
-            builder: (context, state) => const OwnerHomeTab(),
+            builder: (context, state) => home(state, const OwnerHomeTab()),
           ),
           GoRoute(
             path: AppRoutes.ownerGyms,
@@ -1725,7 +1744,7 @@ GoRouter buildRouter(AuthState auth) {
           GoRoute(
             path: AppRoutes.memberHome,
             name: 'memberHome',
-            builder: (context, state) => const MemberHomeTab(),
+            builder: (context, state) => home(state, const MemberHomeTab()),
           ),
           GoRoute(
             path: AppRoutes.memberActivity,
