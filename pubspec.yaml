@@ -65,6 +65,7 @@ dependencies:
   # Receipt PDF made on the device (vendor sale extras, Q-12). Pure Dart;
   # Inter is embedded (assets/fonts). Pinned: upgrade deliberately.
   pdf: 3.13.1
+  package_info_plus: ^10.2.2
 
 dev_dependencies:
   flutter_test:

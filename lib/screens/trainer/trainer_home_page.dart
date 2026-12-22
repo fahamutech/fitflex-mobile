@@ -44,6 +44,7 @@ import '../../shared/widgets/invitations.dart';
 import '../../shared/widgets/verify_identifier.dart';
 import '../pin_flows.dart';
 import '../security/security_activity_tile.dart';
+import '../../shared/feature_tour.dart';
 
 /// PHOTO_HERO_UI (owner 2026-10-22, bands "too dark"): the band grows for
 /// [FFTokens.heroBandClearPhoto] of clear photo above its text, but no taller
@@ -703,6 +704,7 @@ class _TrainerHomePageState extends State<TrainerHomePage> {
       title: context.tr('member.help'),
       onTap: _openWhatsAppSupport,
     ),
+    const TakeTourTile(),
     const InvitationsTile(),
     const ContactDetailsTile(),
     const ChangePinTile(),

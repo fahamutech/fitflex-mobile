@@ -43,6 +43,18 @@ String rewardDate(DateTime utc, String language) =>
 String rewardTime(DateTime utc, String language) =>
     eventTime(utc, _eatMinutes, '', locale: language);
 
+/// D-R70: a transactional Rewards timestamp, 24-hour East Africa Time in
+/// both languages, e.g. "22 Dec 2026, 00:28 EAT" / "22 Des 2026, 00:28 EAT".
+String rewardStamp(DateTime utc, String language) =>
+    '${rewardDate(utc, language)}, ${rewardClock(utc)}';
+
+/// D-R70: a 24-hour East Africa Time clock, e.g. "00:28 EAT".
+String rewardClock(DateTime utc) {
+  final e = utc.toUtc().add(const Duration(minutes: _eatMinutes));
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${two(e.hour)}:${two(e.minute)} EAT';
+}
+
 /// The last full day of a period whose end is the midnight after it.
 String rewardLastDay(DateTime end, String language) =>
     rewardDate(end.subtract(const Duration(milliseconds: 1)), language);
@@ -164,6 +176,10 @@ String rewardEligibilityKey(String eligibility) =>
 enum RewardCardState {
   collecting,
   membershipExpired,
+
+  /// O-1: the member's FitFlex Pass has ended and nothing active counts here.
+  /// Stamps are kept; new visits need an active Pass or membership.
+  passEnded,
   notCounting,
   paused,
   closing,
@@ -187,6 +203,8 @@ class RewardCard {
       gymName = j['gymName']?.toString() ?? '',
       gymImage = j['gymImage']?.toString(),
       eligibility = j['eligibility']?.toString(),
+      membershipNotice = j['membershipNotice']?.toString(),
+      heldRewards = _int(j['heldRewards']),
       name = RewardText.from(j['name']),
       rewardName = RewardText.from(j['rewardName']),
       rewardDescription = RewardText.from(j['rewardDescription']),
@@ -203,6 +221,7 @@ class RewardCard {
       completed = j['completed'] == true,
       lastVisitAt = _date(j['lastQualifyingVisitAt']),
       rewardStatus = (j['reward'] as Map?)?['status']?.toString(),
+      rewardIssuedAt = _date((j['reward'] as Map?)?['issuedAt']),
       rewardExpiresAt = _date((j['reward'] as Map?)?['expiresAt']);
 
   static RewardCard? fromJson(Object? json) {
@@ -223,6 +242,16 @@ class RewardCard {
   /// For a card in progress: what the member could do now (e.g.
   /// `membership_expired`), as the server judged it.
   final String? eligibility;
+
+  /// O-1/A3: the server's ended-Pass situation, information only:
+  /// `pass_ended_pass_only` (only Pass visits count), `pass_ended` (a Pass or a
+  /// membership here counts; neither is active), `pass_ended_membership_counts`
+  /// (the membership here keeps counting), `pass_ended_reward_kept` (a
+  /// completed card's issued reward stays valid).
+  final String? membershipNotice;
+
+  /// A3: issued, unexpired rewards the member holds at this gym (sent with a notice).
+  final int heldRewards;
   final RewardText name;
   final RewardText rewardName;
   final RewardText rewardDescription;
@@ -241,6 +270,7 @@ class RewardCard {
   final bool completed;
   final DateTime? lastVisitAt;
   final String? rewardStatus;
+  final DateTime? rewardIssuedAt;
   final DateTime? rewardExpiresAt;
 
   bool get isActive => status == 'active';
@@ -270,7 +300,7 @@ class RewardCard {
     }
     if (campaignStatus == 'closing') return RewardCardState.closing;
     if (campaignStatus == 'paused') return RewardCardState.paused;
-    return switch (eligibility) {
+    final byEligibility = switch (eligibility) {
       'membership_expired' => RewardCardState.membershipExpired,
       // Its last day has passed; the server closes it shortly.
       'campaign_expired' => RewardCardState.closing,
@@ -280,12 +310,18 @@ class RewardCard {
       'category_excluded' => RewardCardState.notCounting,
       _ => RewardCardState.collecting,
     };
+    return byEligibility == RewardCardState.collecting &&
+            (membershipNotice == 'pass_ended' ||
+                membershipNotice == 'pass_ended_pass_only')
+        ? RewardCardState.passEnded
+        : byEligibility;
   }
 }
 
 const _inProgress = {
   RewardCardState.collecting,
   RewardCardState.membershipExpired,
+  RewardCardState.passEnded,
   RewardCardState.notCounting,
   RewardCardState.paused,
   RewardCardState.closing,

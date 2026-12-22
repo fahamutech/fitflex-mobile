@@ -18,6 +18,7 @@ import '../../shared/widgets/verify_identifier.dart';
 import '../pin_flows.dart';
 import '../partner/partner_media_entry_tile.dart';
 import '../../shared/partner_media/partner_media_flag.dart';
+import '../../shared/feature_tour.dart';
 
 /// Owner — profile view with account settings and sign-out.
 /// B9: this route lives OUTSIDE the owner shell, so [OwnerDataScope] is
@@ -192,6 +193,7 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
             title: context.tr('member.help'),
             onTap: _openWhatsAppSupport,
           ),
+          const TakeTourTile(),
           // Each owner and staff member chooses this for themselves.
           const CheckinAlertsSwitch(),
           const InvitationsTile(),

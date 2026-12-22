@@ -996,6 +996,212 @@ class ApiClient {
   Future<Map<String, dynamic>> reportMissingStamp(String checkinId) =>
       _map('POST', '/me/loyalty/visits/${_e(checkinId)}/report');
 
+  // ── FitFlex Rewards M6c: using a reward, and problems with a redemption ───
+  // Codes need LOYALTY_REDEEM on the server; cases need
+  // LOYALTY_REDEMPTION_CORRECTIONS. Both answer 404 feature_disabled when off.
+
+  /// My issued, used, expired and cancelled rewards: `{rewards}`.
+  Future<Map<String, dynamic>> memberRewards() =>
+      _map('GET', '/me/loyalty/rewards');
+
+  /// One of my rewards: `{reward}`.
+  Future<Map<String, dynamic>> memberReward(String rewardId) =>
+      _map('GET', '/me/loyalty/rewards/${_e(rewardId)}');
+
+  /// A new one-time code for the reward: `{credential}`. The previous code
+  /// stops working at once. The answer is never logged or stored.
+  Future<Map<String, dynamic>> makeRewardCode(String rewardId) =>
+      _map('POST', '/me/loyalty/rewards/${_e(rewardId)}/code');
+
+  /// D-R67/D-R68: tells FitFlex a reward the gym could not hand over is
+  /// still not sorted: `{report}` (`alreadyReported` on a repeat).
+  Future<Map<String, dynamic>> reportRewardStillUnavailable(
+    String rewardId, {
+    String? note,
+  }) => _map(
+    'POST',
+    '/me/loyalty/rewards/${_e(rewardId)}/fulfilment-report',
+    body: {if (note != null && note.trim().isNotEmpty) 'note': note.trim()},
+  );
+
+  /// Reports a problem with one redemption: `{case}`. The same
+  /// [idempotencyKey] gives the same answer, so a retry is safe.
+  Future<Map<String, dynamic>> reportRewardProblem(
+    String reference, {
+    required String reason,
+    required String explanation,
+    required String idempotencyKey,
+  }) => _map(
+    'POST',
+    '/me/loyalty/redemptions/${_e(reference)}/dispute',
+    body: {
+      'reason': reason,
+      'explanation': explanation,
+      'idempotencyKey': idempotencyKey,
+    },
+  );
+
+  /// My reward cases, newest first: `{cases}`.
+  Future<Map<String, dynamic>> rewardCases() =>
+      _map('GET', '/me/loyalty/redemption-cases');
+
+  /// One of my reward cases: `{case}`.
+  Future<Map<String, dynamic>> rewardCase(String caseId) =>
+      _map('GET', '/me/loyalty/redemption-cases/${_e(caseId)}');
+
+  /// Answers FitFlex's request for more information: `{case}`.
+  Future<Map<String, dynamic>> answerRewardCase(
+    String caseId, {
+    required String explanation,
+    required String idempotencyKey,
+  }) => _map(
+    'POST',
+    '/me/loyalty/redemption-cases/${_e(caseId)}/information',
+    body: {'explanation': explanation, 'idempotencyKey': idempotencyKey},
+  );
+
+  /// Appeals a decided case: `{case}` (the appeal).
+  Future<Map<String, dynamic>> appealRewardCase(
+    String caseId, {
+    required String explanation,
+    required String idempotencyKey,
+  }) => _map(
+    'POST',
+    '/me/loyalty/redemption-cases/${_e(caseId)}/appeal',
+    body: {'explanation': explanation, 'idempotencyKey': idempotencyKey},
+  );
+
+  // ── FitFlex Rewards M6d: giving rewards at the gym (partner) ──────────────
+  // Every call names the gym on screen (D-R64). Tokens and codes are sent once
+  // and never logged or stored.
+  String _pr(String gymId) => '/owner/loyalty/gyms/${_e(gymId)}';
+
+  /// Checks a member's reward QR token or 6-digit code; uses nothing:
+  /// `{validation}`.
+  Future<Map<String, dynamic>> partnerValidateReward(
+    String gymId, {
+    String? token,
+    String? code,
+  }) => _map(
+    'POST',
+    '${_pr(gymId)}/redemptions/validate',
+    body: {'token': ?token, 'code': ?code},
+  );
+
+  /// Confirms a validation: `{redemption}`. The same [idempotencyKey] gives
+  /// the same answer (`idempotent: true`), so a retry never redeems twice.
+  Future<Map<String, dynamic>> partnerConfirmReward(
+    String gymId, {
+    required String validationId,
+    required String idempotencyKey,
+  }) => _map(
+    'POST',
+    '${_pr(gymId)}/redemptions/confirm',
+    body: {'validationId': validationId, 'idempotencyKey': idempotencyKey},
+  );
+
+  /// Ends a validation without giving the reward (D-R62).
+  Future<Map<String, dynamic>> partnerCancelValidation(
+    String gymId,
+    String validationId,
+  ) => _map(
+    'POST',
+    '${_pr(gymId)}/redemptions/validations/${_e(validationId)}/cancel',
+  );
+
+  /// Records that the reward is not physically available (D-R62): ends the
+  /// validation; the member keeps the reward.
+  Future<Map<String, dynamic>> partnerRewardUnavailable(
+    String gymId,
+    String validationId, {
+    required String reason,
+    String? note,
+  }) => _map(
+    'POST',
+    '${_pr(gymId)}/redemptions/validations/${_e(validationId)}/unavailable',
+    body: {'reason': reason, 'note': ?note},
+  );
+
+  /// D-R75: what happened to a confirmation, read-only (never confirms):
+  /// `{outcome, reason?, redemption?}`.
+  Future<Map<String, dynamic>> partnerConfirmationStatus(
+    String gymId,
+    String validationId,
+  ) => _map(
+    'GET',
+    '${_pr(gymId)}/redemptions/validations/${_e(validationId)}/status',
+  );
+
+  /// Rewards given at this gym, newest first: `{redemptions, nextBefore}`.
+  /// D-R72: [reference] (exact FFR-XXXXXX) and [from]/[to] (EAT days,
+  /// YYYY-MM-DD, inclusive) are searched by the server over the whole history.
+  Future<Map<String, dynamic>> partnerRedemptions(
+    String gymId, {
+    int limit = 20,
+    String? before,
+    String? status,
+    String? reference,
+    String? from,
+    String? to,
+  }) => _map(
+    'GET',
+    '${_pr(gymId)}/redemptions?limit=$limit'
+        '${before == null ? '' : '&before=${Uri.encodeQueryComponent(before)}'}'
+        '${status == null ? '' : '&status=${Uri.encodeQueryComponent(status)}'}'
+        '${reference == null ? '' : '&reference=${Uri.encodeQueryComponent(reference)}'}'
+        '${from == null ? '' : '&from=${Uri.encodeQueryComponent(from)}'}'
+        '${to == null ? '' : '&to=${Uri.encodeQueryComponent(to)}'}',
+  );
+
+  /// Asks FitFlex to correct a redemption of this gym: `{case}`.
+  Future<Map<String, dynamic>> partnerCorrectionRequest(
+    String gymId,
+    String reference, {
+    required String reason,
+    required String explanation,
+    required String idempotencyKey,
+  }) => _map(
+    'POST',
+    '${_pr(gymId)}/redemptions/${_e(reference)}/correction-request',
+    body: {
+      'reason': reason,
+      'explanation': explanation,
+      'idempotencyKey': idempotencyKey,
+    },
+  );
+
+  /// This gym's reward cases: `{cases}`.
+  Future<Map<String, dynamic>> partnerRewardCases(String gymId) =>
+      _map('GET', '${_pr(gymId)}/redemption-cases?limit=100');
+
+  /// One case: `{case}`.
+  Future<Map<String, dynamic>> partnerRewardCase(String gymId, String caseId) =>
+      _map('GET', '${_pr(gymId)}/redemption-cases/${_e(caseId)}');
+
+  /// Answers FitFlex's request for more information: `{case}`.
+  Future<Map<String, dynamic>> partnerAnswerRewardCase(
+    String gymId,
+    String caseId, {
+    required String explanation,
+    required String idempotencyKey,
+  }) => _map(
+    'POST',
+    '${_pr(gymId)}/redemption-cases/${_e(caseId)}/information',
+    body: {'explanation': explanation, 'idempotencyKey': idempotencyKey},
+  );
+
+  /// Appeals a decided case once: `{case}` (the appeal).
+  Future<Map<String, dynamic>> partnerAppealRewardCase(
+    String gymId,
+    String caseId, {
+    required String explanation,
+    required String idempotencyKey,
+  }) => _map(
+    'POST',
+    '${_pr(gymId)}/redemption-cases/${_e(caseId)}/appeal',
+    body: {'explanation': explanation, 'idempotencyKey': idempotencyKey},
+  );
+
   // ── Custom gym passes (GYM_CUSTOM_PASSES; docs/custom-gym-passes-api.md) ──
   // Every route answers 404 `feature_disabled` while the server flag is off.
 

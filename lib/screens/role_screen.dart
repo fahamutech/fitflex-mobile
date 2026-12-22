@@ -386,6 +386,20 @@ class _DevLoginPanelState extends State<_DevLoginPanel> {
                   onPressed: () => _login('vendor'),
                   variant: FFButtonVariant.secondary,
                 ),
+                // Staff with some permissions only (2026-12-22): gym staff with
+                // members + check-ins, vendor staff with orders.
+                FFButton(
+                  key: const Key('devLoginGymStaff'),
+                  label: 'Gym Staff',
+                  onPressed: () => _login('gym_staff'),
+                  variant: FFButtonVariant.secondary,
+                ),
+                FFButton(
+                  key: const Key('devLoginVendorStaff'),
+                  label: 'Vendor Staff',
+                  onPressed: () => _login('vendor_staff'),
+                  variant: FFButtonVariant.secondary,
+                ),
               ],
             ),
           if (_error != null) ...[

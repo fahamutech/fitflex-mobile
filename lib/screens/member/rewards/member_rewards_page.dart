@@ -9,7 +9,9 @@ import '../../../router.dart';
 import '../../../shared/components/components.dart';
 import '../../../shared/design_tokens.dart';
 import '../../../shared/i18n.dart';
+import '../../../shared/rewards/redemption.dart';
 import '../../../shared/rewards/rewards.dart';
+import '../../../shared/rewards/rewards_flag.dart';
 import 'reward_widgets.dart';
 
 /// My Rewards: what I'm collecting, what is ready, and what I could join.
@@ -28,6 +30,9 @@ class MemberRewardsPage extends StatefulWidget {
 
 class _MemberRewardsPageState extends State<MemberRewardsPage> {
   RewardsOverview? _data;
+
+  /// M6c: the member's issued rewards, to open a card's reward itself.
+  List<MemberReward> _rewards = const [];
   String? _next;
   bool _more = false;
   Object? _error;
@@ -52,8 +57,19 @@ class _MemberRewardsPageState extends State<MemberRewardsPage> {
             ? Future.value(const <dynamic>[])
             : api.rewardCampaigns(),
       ).wait;
+      var rewards = const <MemberReward>[];
+      if (loyaltyRedemptionEnabled) {
+        try {
+          rewards = MemberReward.listFrom(
+            (await api.memberRewards())['rewards'],
+          );
+        } catch (_) {
+          // Cards still open on their own page without it.
+        }
+      }
       if (!mounted) return;
       setState(() {
+        _rewards = rewards;
         _data = RewardsOverview(
           cards: RewardCard.listFrom(page['cards']),
           campaigns: [for (final c in campaigns) ?RewardCampaign.fromJson(c)],
@@ -118,7 +134,14 @@ class _MemberRewardsPageState extends State<MemberRewardsPage> {
       key: Key('reward-card-${c.enrolmentId}'),
       card: c,
       state: _data!.stateOf(c),
-      onTap: () => _open(AppRoutes.memberRewardCard(c.enrolmentId)),
+      onTap: () {
+        final reward = rewardForCard(c, _rewards);
+        _open(
+          reward == null
+              ? AppRoutes.memberRewardCard(c.enrolmentId)
+              : AppRoutes.memberRewardItem(reward.id),
+        );
+      },
     ),
   );
 
@@ -218,6 +241,14 @@ class _MemberRewardsPageState extends State<MemberRewardsPage> {
         subtitle: context.tr('rewards.history.hint'),
         onTap: () => _open(AppRoutes.memberRewardsHistory),
       ),
+      if (loyaltyRedemptionEnabled)
+        FFActionTile(
+          key: const Key('rewards-cases'),
+          icon: Icons.support_agent_outlined,
+          title: context.tr('rewards.cases.title'),
+          subtitle: context.tr('rewards.cases.hint'),
+          onTap: () => _open(AppRoutes.memberRewardCases),
+        ),
       if (data.cards.isNotEmpty)
         FFActionTile(
           key: const Key('rewards-missing'),

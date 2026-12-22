@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'shared/auth_state.dart';
+import 'shared/feature_tour.dart';
 import 'shared/held_nav_extras.dart';
 import 'shared/inbox/inbox_controller.dart'
     show b2bMemberRequestsRoute, securityActivityRoute;
@@ -38,8 +39,17 @@ import 'screens/member/events/event_claim_page.dart';
 import 'screens/member/gym_passes/member_gym_passes_page.dart';
 import 'screens/member/rewards/member_reward_campaign_page.dart';
 import 'screens/member/rewards/member_reward_card_page.dart';
+import 'screens/member/rewards/member_reward_cases_page.dart';
+import 'screens/member/rewards/member_reward_code_page.dart';
+import 'screens/member/rewards/member_reward_item_page.dart';
+import 'screens/member/rewards/member_reward_problem_page.dart';
 import 'screens/member/rewards/member_reward_visits_page.dart';
 import 'screens/member/rewards/member_rewards_page.dart';
+import 'screens/owner/rewards/partner_redeem_page.dart';
+import 'screens/owner/rewards/partner_reward_cases_page.dart';
+import 'screens/owner/rewards/partner_reward_correction_page.dart';
+import 'screens/owner/rewards/partner_reward_history_page.dart';
+import 'screens/owner/rewards/partner_rewards_hub_page.dart';
 import 'shared/rewards/rewards_flag.dart';
 import 'screens/member/events/event_team_page.dart';
 import 'screens/member/events/member_event_detail_page.dart';
@@ -211,6 +221,16 @@ abstract class AppRoutes {
       '/member/rewards/campaigns/${Uri.encodeComponent(id)}';
   static String memberRewardCard(String enrolmentId) =>
       '/member/rewards/cards/${Uri.encodeComponent(enrolmentId)}';
+  // M6c (LOYALTY_REDEMPTION): one reward, its code, a problem, and cases.
+  static String memberRewardItem(String rewardId) =>
+      '/member/rewards/items/${Uri.encodeComponent(rewardId)}';
+  static String memberRewardCode(String rewardId) =>
+      '/member/rewards/items/${Uri.encodeComponent(rewardId)}/code';
+  static String memberRewardProblem(String rewardId, String reference) =>
+      '/member/rewards/items/${Uri.encodeComponent(rewardId)}/problem/${Uri.encodeComponent(reference)}';
+  static const memberRewardCases = '/member/rewards/cases';
+  static String memberRewardCase(String caseId) =>
+      '/member/rewards/cases/${Uri.encodeComponent(caseId)}';
   static const ownerCommunications = '/owner/communications';
   static const ownerCampaignNew = '/owner/communications/new';
   static const ownerCampaignDetail =
@@ -230,6 +250,26 @@ abstract class AppRoutes {
   static const ownerTrainers = '/owner/trainers';
   static const ownerProfile = '/owner/profile';
   static const ownerQrScanner = '/owner/scan';
+
+  /// FitFlex Rewards M6d (LOYALTY_PARTNER_REDEMPTION): giving rewards at the
+  /// gym. The routes exist only with the flag.
+  static const partnerRewards = '/owner/rewards';
+  static String partnerRewardsFor(String? gymId) => gymId == null
+      ? partnerRewards
+      : '$partnerRewards?gym=${Uri.encodeQueryComponent(gymId)}';
+  static String partnerRewardRedeem(String gymId) =>
+      '/owner/rewards/${Uri.encodeComponent(gymId)}/redeem';
+  static String partnerRewardHistory(
+    String gymId, {
+    bool pickMistake = false,
+  }) =>
+      '/owner/rewards/${Uri.encodeComponent(gymId)}/history${pickMistake ? '?mistake=1' : ''}';
+  static String partnerRewardCorrection(String gymId, String reference) =>
+      '/owner/rewards/${Uri.encodeComponent(gymId)}/history/${Uri.encodeComponent(reference)}/correction';
+  static String partnerRewardCases(String gymId, {bool requestsOnly = false}) =>
+      '/owner/rewards/${Uri.encodeComponent(gymId)}/cases${requestsOnly ? '?requests=1' : ''}';
+  static String partnerRewardCase(String gymId, String caseId) =>
+      '/owner/rewards/${Uri.encodeComponent(gymId)}/cases/${Uri.encodeComponent(caseId)}';
   static const ownerEarnings = '/owner/earnings';
   static const ownerShop = '/owner/shop';
   static const ownerStaff = '/owner/staff';
@@ -629,6 +669,19 @@ class _BackToSignInState extends State<_BackToSignIn> {
 }
 
 GoRouter buildRouter(AuthState auth) {
+  Widget home(GoRouterState state, Widget child) {
+    // FEATURE_TOUR: off by default; deep links (a query or fragment) never
+    // open the tour.
+    if (!featureTourEnabled || state.uri.hasQuery || state.uri.hasFragment) {
+      return child;
+    }
+    return TourArrival(
+      key: ValueKey(auth.user?['id']),
+      auth: auth,
+      child: child,
+    );
+  }
+
   // PARTNER_MEDIA_UI: lets partner homes know when a page over them closes
   // (spec §40.1). Not registered with the flag off.
   final partnerPages = partnerMediaUi
@@ -955,17 +1008,22 @@ GoRouter buildRouter(AuthState auth) {
       GoRoute(
         path: AppRoutes.trainerHome,
         name: 'trainerHome',
-        builder: (context, state) =>
-            TrainerHomePage(open: state.uri.queryParameters['open']),
+        builder: (context, state) => home(
+          state,
+          TrainerHomePage(open: state.uri.queryParameters['open']),
+        ),
       ),
       GoRoute(
         path: AppRoutes.vendorHome,
         name: 'vendorHome',
-        builder: (context, state) => VendorHomePage(
-          open: state.uri.queryParameters['open'],
-          filter: state.uri.queryParameters['filter'],
-          view: state.uri.queryParameters['view'],
-          openAt: state.uri.queryParameters['at'],
+        builder: (context, state) => home(
+          state,
+          VendorHomePage(
+            open: state.uri.queryParameters['open'],
+            filter: state.uri.queryParameters['filter'],
+            view: state.uri.queryParameters['view'],
+            openAt: state.uri.queryParameters['at'],
+          ),
         ),
       ),
       // Partner home photo and logo (spec §41.1). With the build flag off the
@@ -1329,6 +1387,65 @@ GoRouter buildRouter(AuthState auth) {
         name: 'ownerQrScanner',
         builder: (context, state) => const OwnerQrScannerPage(),
       ),
+      if (loyaltyPartnerRedemptionEnabled)
+        GoRoute(
+          path: AppRoutes.partnerRewards,
+          name: 'partnerRewards',
+          builder: (context, state) => PartnerRewardsHubPage(
+            key: ValueKey('hub-${state.uri}'),
+            gymId: state.uri.queryParameters['gym'],
+          ),
+          routes: [
+            GoRoute(
+              path: ':gymId/redeem',
+              name: 'partnerRewardRedeem',
+              builder: (context, state) => PartnerRedeemPage(
+                key: ValueKey('redeem-${state.uri}'),
+                gymId: state.pathParameters['gymId']!,
+              ),
+            ),
+            GoRoute(
+              path: ':gymId/history',
+              name: 'partnerRewardHistory',
+              builder: (context, state) => PartnerRewardHistoryPage(
+                key: ValueKey('history-${state.uri}'),
+                gymId: state.pathParameters['gymId']!,
+                pickMistake: state.uri.queryParameters['mistake'] == '1',
+              ),
+              routes: [
+                GoRoute(
+                  path: ':reference/correction',
+                  name: 'partnerRewardCorrection',
+                  builder: (context, state) => PartnerRewardCorrectionPage(
+                    key: ValueKey('correction-${state.uri}'),
+                    gymId: state.pathParameters['gymId']!,
+                    reference: state.pathParameters['reference']!,
+                  ),
+                ),
+              ],
+            ),
+            GoRoute(
+              path: ':gymId/cases',
+              name: 'partnerRewardCases',
+              builder: (context, state) => PartnerRewardCasesPage(
+                key: ValueKey('cases-${state.uri}'),
+                gymId: state.pathParameters['gymId']!,
+                requestsOnly: state.uri.queryParameters['requests'] == '1',
+              ),
+              routes: [
+                GoRoute(
+                  path: ':caseId',
+                  name: 'partnerRewardCase',
+                  builder: (context, state) => PartnerRewardCasePage(
+                    key: ValueKey('case-${state.uri}'),
+                    gymId: state.pathParameters['gymId']!,
+                    caseId: state.pathParameters['caseId']!,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       GoRoute(
         path: AppRoutes.ownerEarnings,
         name: 'ownerEarnings',
@@ -1461,6 +1578,46 @@ GoRouter buildRouter(AuthState auth) {
                 enrolmentId: state.pathParameters['enrolmentId']!,
               ),
             ),
+            if (loyaltyRedemptionEnabled) ...[
+              GoRoute(
+                path: 'items/:rewardId',
+                name: 'memberRewardItem',
+                builder: (context, state) => MemberRewardItemPage(
+                  rewardId: state.pathParameters['rewardId']!,
+                ),
+                routes: [
+                  GoRoute(
+                    path: 'code',
+                    name: 'memberRewardCode',
+                    builder: (context, state) => MemberRewardCodePage(
+                      rewardId: state.pathParameters['rewardId']!,
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'problem/:reference',
+                    name: 'memberRewardProblem',
+                    builder: (context, state) => MemberRewardProblemPage(
+                      rewardId: state.pathParameters['rewardId']!,
+                      reference: state.pathParameters['reference']!,
+                    ),
+                  ),
+                ],
+              ),
+              GoRoute(
+                path: 'cases',
+                name: 'memberRewardCases',
+                builder: (context, state) => const MemberRewardCasesPage(),
+                routes: [
+                  GoRoute(
+                    path: ':caseId',
+                    name: 'memberRewardCase',
+                    builder: (context, state) => MemberRewardCasePage(
+                      caseId: state.pathParameters['caseId']!,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
       GoRoute(
@@ -1554,7 +1711,7 @@ GoRouter buildRouter(AuthState auth) {
           GoRoute(
             path: AppRoutes.ownerHome,
             name: 'ownerHome',
-            builder: (context, state) => const OwnerHomeTab(),
+            builder: (context, state) => home(state, const OwnerHomeTab()),
           ),
           GoRoute(
             path: AppRoutes.ownerGyms,
@@ -1587,7 +1744,7 @@ GoRouter buildRouter(AuthState auth) {
           GoRoute(
             path: AppRoutes.memberHome,
             name: 'memberHome',
-            builder: (context, state) => const MemberHomeTab(),
+            builder: (context, state) => home(state, const MemberHomeTab()),
           ),
           GoRoute(
             path: AppRoutes.memberActivity,
