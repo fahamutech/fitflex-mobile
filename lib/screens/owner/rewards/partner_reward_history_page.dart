@@ -39,7 +39,54 @@ class _PartnerRewardHistoryPageState extends State<PartnerRewardHistoryPage> {
   Object? _error;
   bool _started = false;
 
+  /// D-R72: the server searches the whole history for an exact reference and
+  /// EAT days; nothing is filtered on the device.
+  final _search = TextEditingController();
+  String? _reference;
+  String? _searchError;
+  DateTimeRange? _range;
+  int _asked = 0;
+
   DateTime get _now => widget.now ?? DateTime.now().toUtc();
+
+  static String _day(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  bool get _filtered => _status != null || _reference != null || _range != null;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _applySearch() {
+    final raw = _search.text.trim();
+    final ref = raw.isEmpty ? null : normaliseRedemptionReference(raw);
+    if (raw.isNotEmpty && ref == null) {
+      setState(() => _searchError = context.tr('prewards.history.refHint'));
+      return;
+    }
+    setState(() {
+      _searchError = null;
+      _reference = ref;
+    });
+    _load();
+  }
+
+  Future<void> _pickRange() async {
+    // EAT calendar days (the device date picker shows plain dates).
+    final today = _now.add(const Duration(hours: 3));
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(today.year - 2),
+      lastDate: DateTime(today.year, today.month, today.day),
+      initialDateRange: _range,
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _range = picked);
+    _load();
+  }
 
   @override
   void didChangeDependencies() {
@@ -50,6 +97,7 @@ class _PartnerRewardHistoryPageState extends State<PartnerRewardHistoryPage> {
   }
 
   Future<void> _load({bool more = false}) async {
+    final n = ++_asked;
     setState(() {
       if (more) {
         _more = true;
@@ -65,8 +113,11 @@ class _PartnerRewardHistoryPageState extends State<PartnerRewardHistoryPage> {
         widget.gymId,
         before: more ? _next : null,
         status: widget.pickMistake ? 'effective' : _status,
+        reference: widget.pickMistake ? null : _reference,
+        from: widget.pickMistake || _range == null ? null : _day(_range!.start),
+        to: widget.pickMistake || _range == null ? null : _day(_range!.end),
       );
-      if (!mounted) return;
+      if (!mounted || n != _asked) return;
       setState(() {
         _rows.addAll(PartnerRedemption.listFrom(out['redemptions']));
         _next = out['nextBefore']?.toString();
@@ -74,7 +125,7 @@ class _PartnerRewardHistoryPageState extends State<PartnerRewardHistoryPage> {
         _more = false;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || n != _asked) return;
       setState(() {
         _error = e;
         _loading = false;
@@ -132,6 +183,59 @@ class _PartnerRewardHistoryPageState extends State<PartnerRewardHistoryPage> {
                   ),
               ],
             ),
+            const SizedBox(height: FFTokens.spacingSm),
+            FFTextField(
+              key: const Key('prewards-history-search'),
+              controller: _search,
+              label: context.tr('prewards.history.search'),
+              hint: 'FFR-…',
+              errorText: _searchError,
+              textCapitalization: TextCapitalization.characters,
+              textInputAction: TextInputAction.search,
+              onFieldSubmitted: (_) => _applySearch(),
+              suffixIcon: IconButton(
+                key: const Key('prewards-history-search-go'),
+                tooltip: context.tr('prewards.history.searchGo'),
+                icon: const Icon(Icons.search),
+                onPressed: _applySearch,
+              ),
+            ),
+            const SizedBox(height: FFTokens.spacingSm),
+            Wrap(
+              spacing: FFTokens.spacingSm,
+              runSpacing: FFTokens.spacingXs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                ActionChip(
+                  key: const Key('prewards-history-dates'),
+                  avatar: const Icon(Icons.date_range, size: 18),
+                  label: Text(
+                    _range == null
+                        ? context.tr('prewards.history.anyDate')
+                        : context
+                              .tr('prewards.history.dates')
+                              .replaceAll('{from}', _day(_range!.start))
+                              .replaceAll('{to}', _day(_range!.end)),
+                  ),
+                  onPressed: _pickRange,
+                ),
+                if (_filtered)
+                  TextButton(
+                    key: const Key('prewards-history-clear'),
+                    onPressed: () {
+                      _search.clear();
+                      setState(() {
+                        _status = null;
+                        _reference = null;
+                        _range = null;
+                        _searchError = null;
+                      });
+                      _load();
+                    },
+                    child: Text(context.tr('prewards.history.clear')),
+                  ),
+              ],
+            ),
             const SizedBox(height: FFTokens.spacingMd),
           ],
           if (_loading)
@@ -160,6 +264,8 @@ class _PartnerRewardHistoryPageState extends State<PartnerRewardHistoryPage> {
               title: context.tr(
                 widget.pickMistake
                     ? 'prewards.history.noneToCorrect'
+                    : _filtered
+                    ? 'prewards.history.none'
                     : 'prewards.history.empty',
               ),
             )

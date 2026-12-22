@@ -35,6 +35,10 @@ enum PartnerRedeemStage {
   /// The server confirmed: hand the reward over.
   success,
 
+  /// D-R75: asked what happened and the confirmation was refused or never
+  /// recorded in time. Do not hand over.
+  noHandover,
+
   /// Choosing why the reward is not available (D-R62).
   unavailable,
 
@@ -106,6 +110,21 @@ class _PartnerRedeemPageState extends State<PartnerRedeemPage> {
   Timer? _tick;
   MobileScannerController? _camera;
 
+  /// Every answer is matched to the gym and screen it was asked for: a late
+  /// answer after a gym change or after leaving the page is dropped (D-R73).
+  int _epoch = 0;
+
+  /// The validation an unanswered confirmation was for (also after the app
+  /// was closed and opened again, when [_validation] is gone).
+  String? _pendingId;
+  bool _recovered = false;
+  bool _asking = false;
+
+  /// After "Check what happened": processing | unable | notRecorded.
+  String? _pendingResult;
+  String _refusal = '';
+  bool _recoveryChecked = false;
+
   DateTime get _now => (widget.clock ?? DateTime.now)();
 
   @override
@@ -118,10 +137,51 @@ class _PartnerRedeemPageState extends State<PartnerRedeemPage> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_gyms.isEmpty) _loadGyms();
+    if (!_recoveryChecked) {
+      _recoveryChecked = true;
+      _recover();
+    }
+  }
+
+  String? get _userId => AppScope.of(context).auth.user?['id']?.toString();
+
+  /// D-R74: this account's unanswered confirmation at this gym, kept across
+  /// the app being closed, is shown first — never dropped, never repeated.
+  Future<void> _recover() async {
+    final e0 = _epoch;
+    final uid = _userId;
+    final gymId = _gymId;
+    final p = await PartnerPendingStore.read(uid, gymId, now: _now);
+    if (!mounted || e0 != _epoch) return;
+    if (p != null) {
+      setState(() {
+        _pendingId = p.validationId;
+        _key = p.idempotencyKey;
+        _validation = null;
+        _recovered = true;
+        _pendingResult = null;
+        _stage = PartnerRedeemStage.pending;
+      });
+      try {
+        await _camera?.stop();
+      } catch (_) {
+        // Not started.
+      }
+      return;
+    }
+    if (await PartnerPendingStore.elsewhere(uid, gymId, now: _now) &&
+        mounted &&
+        e0 == _epoch &&
+        _stage == PartnerRedeemStage.scan &&
+        _notice == null) {
+      // Never replaces a more specific notice (e.g. the gym just changed).
+      setState(() => _setNotice('prewards.pending.elsewhere'));
+    }
   }
 
   @override
   void dispose() {
+    _epoch++;
     _tick?.cancel();
     _camera?.dispose();
     _code.dispose();
@@ -210,10 +270,25 @@ class _PartnerRedeemPageState extends State<PartnerRedeemPage> {
     }
     if (!mounted) return;
     try {
-      final out = await AppScope.of(
-        context,
-      ).api.partnerValidateReward(gymId, token: token, code: code);
-      if (!mounted || gymId != _gymId) return;
+      final api = AppScope.of(context).api;
+      final e0 = _epoch;
+      final out = await api.partnerValidateReward(
+        gymId,
+        token: token,
+        code: code,
+      );
+      if (!mounted || gymId != _gymId || e0 != _epoch) {
+        // A late answer about another gym: end that check there, show nothing.
+        final late = PartnerValidation.fromJson(out, _now);
+        if (late != null) {
+          unawaited(
+            api
+                .partnerCancelValidation(gymId, late.id)
+                .catchError((_) => <String, dynamic>{}),
+          );
+        }
+        return;
+      }
       final v = PartnerValidation.fromJson(out, _now);
       if (v == null) throw ApiException(502, const {'error': 'bad_answer'});
       setState(() {
@@ -295,52 +370,84 @@ class _PartnerRedeemPageState extends State<PartnerRedeemPage> {
 
   // ── Decide ─────────────────────────────────────────────────────────────
 
+  /// Gives the reward. Only from "Confirm redemption", or — after "Check what
+  /// happened" found no confirmation — from "Confirm redemption now". Never
+  /// from an enquiry.
   Future<void> _confirm() async {
     final v = _validation;
+    final id = v?.id ?? _pendingId;
     final key = _key;
-    if (v == null || key == null) return;
-    if (_stage != PartnerRedeemStage.validated &&
-        _stage != PartnerRedeemStage.pending) {
-      return;
-    }
-    // Pending is allowed past the countdown: the retry asks for the original
-    // result with the same key.
-    if (_stage == PartnerRedeemStage.validated && v.expired(_now)) {
+    if (id == null || key == null) return;
+    final retry =
+        _stage == PartnerRedeemStage.pending && _pendingResult == 'notRecorded';
+    if (_stage != PartnerRedeemStage.validated && !retry) return;
+    if (_stage == PartnerRedeemStage.validated &&
+        v != null &&
+        v.expired(_now)) {
       _end('prewards.valid.expired.body');
       return;
     }
     final gymId = _gymId;
+    final uid = _userId;
+    final e0 = _epoch;
+    final api = AppScope.of(context).api;
+    // Written before the request leaves, so closing the app cannot lose it.
+    if (uid != null && uid.isNotEmpty) {
+      await PartnerPendingStore.write(
+        PartnerPendingConfirm(
+          userId: uid,
+          gymId: gymId,
+          validationId: id,
+          idempotencyKey: key,
+          at: _now.toUtc(),
+        ),
+      );
+    }
+    if (!mounted || e0 != _epoch) return;
     setState(() {
+      _pendingId = id;
       _stage = PartnerRedeemStage.confirming;
       _actionError = null;
     });
     try {
-      final out = await AppScope.of(context).api.partnerConfirmReward(
+      final out = await api.partnerConfirmReward(
         gymId,
-        validationId: v.id,
+        validationId: id,
         idempotencyKey: key,
       );
-      if (!mounted) return;
+      // Answered after a gym change or leaving: the record stays, bound to its
+      // gym and account, and is offered there; nothing is shown here.
+      if (!mounted || e0 != _epoch) return;
       final r = out['redemption'];
       if (r is! Map || r['reference'] == null) {
         throw ApiException(502, const {'error': 'bad_answer'});
       }
       _tick?.cancel();
+      await PartnerPendingStore.clear();
+      if (!mounted || e0 != _epoch) return;
       setState(() {
         _redemption = Map<String, dynamic>.from(r);
+        _pendingId = null;
         _stage = PartnerRedeemStage.success;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || e0 != _epoch) return;
       if (confirmOutcomeUnknown(e)) {
         // Maybe confirmed, maybe not: never say "hand over" until we know.
-        setState(() => _stage = PartnerRedeemStage.pending);
+        setState(() {
+          _recovered = false;
+          _pendingResult = null;
+          _stage = PartnerRedeemStage.pending;
+        });
         return;
       }
+      await PartnerPendingStore.clear();
+      if (!mounted || e0 != _epoch) return;
       final k = partnerErrorKey(e);
       if (k == 'prewards.error.validation_expired' ||
           k == 'prewards.error.validation_ended' ||
           k == 'prewards.error.validation_not_found') {
+        _pendingId = null;
         _end(k);
         return;
       }
@@ -351,11 +458,111 @@ class _PartnerRedeemPageState extends State<PartnerRedeemPage> {
       _tick?.cancel();
       setState(() {
         _validation = null;
+        _pendingId = null;
         _key = null;
         _setNotice(k, reference: reference);
         _stage = PartnerRedeemStage.scan;
       });
       _restartCamera();
+    }
+  }
+
+  /// D-R75: asks the server what happened. Read-only; never confirms.
+  Future<void> _enquire() async {
+    final id = _pendingId;
+    if (id == null || _asking) return;
+    final gymId = _gymId;
+    final e0 = _epoch;
+    setState(() => _asking = true);
+    try {
+      final out = await AppScope.of(
+        context,
+      ).api.partnerConfirmationStatus(gymId, id);
+      if (!mounted || e0 != _epoch) return;
+      final st = PartnerConfirmStatus.fromJson(out);
+      if (st == null) throw ApiException(502, const {'error': 'bad_answer'});
+      switch (st.outcome) {
+        case PartnerConfirmOutcome.confirmed:
+          _tick?.cancel();
+          await PartnerPendingStore.clear();
+          if (!mounted || e0 != _epoch) return;
+          setState(() {
+            _redemption = st.redemption;
+            _pendingId = null;
+            _asking = false;
+            _stage = PartnerRedeemStage.success;
+          });
+        case PartnerConfirmOutcome.processing:
+          setState(() {
+            _asking = false;
+            _pendingResult = 'processing';
+          });
+        case PartnerConfirmOutcome.notRecorded:
+          setState(() {
+            _asking = false;
+            _pendingResult = 'notRecorded';
+          });
+        case PartnerConfirmOutcome.validationExpired:
+          await PartnerPendingStore.clear();
+          if (!mounted || e0 != _epoch) return;
+          _asking = false;
+          _pendingId = null;
+          _end('prewards.status.expired');
+        case PartnerConfirmOutcome.refused:
+          await PartnerPendingStore.clear();
+          if (!mounted || e0 != _epoch) return;
+          _noHandover(st.reason ?? '');
+      }
+    } catch (e) {
+      if (!mounted || e0 != _epoch) return;
+      final code = e is ApiException ? e.code : null;
+      if (code == 'not_allowed' || (e is ApiException && e.status == 403)) {
+        await PartnerPendingStore.clear();
+        if (!mounted) return;
+        _noHandover('not_allowed');
+        return;
+      }
+      if (code == 'validation_not_found') {
+        await PartnerPendingStore.clear();
+        if (!mounted) return;
+        _noHandover('unknown');
+        return;
+      }
+      setState(() {
+        _asking = false;
+        _pendingResult = 'unable';
+      });
+    }
+  }
+
+  void _noHandover(String reason) {
+    _tick?.cancel();
+    setState(() {
+      _asking = false;
+      _validation = null;
+      _pendingId = null;
+      _key = null;
+      _refusal = reason;
+      _stage = PartnerRedeemStage.noHandover;
+    });
+  }
+
+  /// After "No confirmation recorded" (or when the status cannot be found):
+  /// leave without giving anything.
+  Future<void> _dropPending() async {
+    final id = _pendingId;
+    final gymId = _gymId;
+    final cancel = _pendingResult == 'notRecorded';
+    await PartnerPendingStore.clear();
+    if (!mounted) return;
+    _pendingId = null;
+    _end('prewards.cancelled');
+    if (cancel && id != null) {
+      try {
+        await AppScope.of(context).api.partnerCancelValidation(gymId, id);
+      } catch (_) {
+        // It runs out on its own.
+      }
     }
   }
 
@@ -442,19 +649,34 @@ class _PartnerRedeemPageState extends State<PartnerRedeemPage> {
       builder: (ctx) => PartnerGymSheet(gyms: _gyms, selected: _gymId),
     );
     if (picked == null || picked == _gymId || !mounted) return;
-    final open = _validation;
+    // An unanswered confirmation may have gone through: it is not cancelled,
+    // never shown under the new gym, and offered again at its own gym.
+    final unanswered =
+        _stage == PartnerRedeemStage.pending ||
+        _stage == PartnerRedeemStage.confirming;
+    final open = unanswered ? null : _validation;
     final oldGym = _gymId;
+    _epoch++;
     _tick?.cancel();
     setState(() {
       _gymId = picked;
       _validation = null;
+      _pendingId = null;
+      _pendingResult = null;
+      _recovered = false;
+      _asking = false;
       _key = null;
       _redemption = null;
-      _notice = open != null ? 'prewards.gym.changed' : null;
+      _notice = unanswered
+          ? 'prewards.pending.movedAway'
+          : open != null
+          ? 'prewards.gym.changed'
+          : null;
       _noticeReference = null;
       _stage = PartnerRedeemStage.scan;
     });
     _restartCamera();
+    unawaited(_recover());
     if (open != null) {
       try {
         await AppScope.of(context).api.partnerCancelValidation(oldGym, open.id);
@@ -509,6 +731,8 @@ class _PartnerRedeemPageState extends State<PartnerRedeemPage> {
         return _busy(context, 'prewards.confirming');
       case PartnerRedeemStage.pending:
         return _pending(context);
+      case PartnerRedeemStage.noHandover:
+        return _noHandoverView(context);
       case PartnerRedeemStage.success:
         return _success(context);
       case PartnerRedeemStage.unavailable:
@@ -717,6 +941,13 @@ class _PartnerRedeemPageState extends State<PartnerRedeemPage> {
     ];
   }
 
+  String get _pendingBodyKey => switch (_pendingResult) {
+    'processing' => 'prewards.status.processing',
+    'notRecorded' => 'prewards.status.notRecorded',
+    'unable' => 'prewards.status.unable',
+    _ => _recovered ? 'prewards.pending.recovered' : 'prewards.pending.body',
+  };
+
   List<Widget> _pending(BuildContext context) => [
     Semantics(
       liveRegion: true,
@@ -725,15 +956,81 @@ class _PartnerRedeemPageState extends State<PartnerRedeemPage> {
         key: const Key('prewards-pending'),
         icon: Icons.hourglass_top,
         title: context.tr('prewards.pending.title'),
-        body: context.tr('prewards.pending.body'),
+        body: context.tr(_pendingBodyKey),
+      ),
+    ),
+    const SizedBox(height: FFTokens.spacingMd),
+    if (_pendingResult == 'notRecorded') ...[
+      FFButton(
+        key: const Key('prewards-pending-confirm'),
+        label: context.tr('prewards.pending.confirmNow'),
+        icon: Icons.check,
+        fullWidth: true,
+        onPressed: _confirm,
+      ),
+      const SizedBox(height: FFTokens.spacingSm),
+      FFButton(
+        key: const Key('prewards-pending-cancel'),
+        label: context.tr('prewards.pending.cancel'),
+        variant: FFButtonVariant.secondary,
+        fullWidth: true,
+        onPressed: _dropPending,
+      ),
+      const SizedBox(height: FFTokens.spacingSm),
+    ],
+    FFButton(
+      key: const Key('prewards-pending-check'),
+      label: context.tr(
+        _pendingResult == null
+            ? 'prewards.pending.check'
+            : 'prewards.pending.checkAgain',
+      ),
+      variant: _pendingResult == 'notRecorded'
+          ? FFButtonVariant.ghost
+          : FFButtonVariant.primary,
+      fullWidth: true,
+      loading: _asking,
+      onPressed: _asking ? null : _enquire,
+    ),
+    if (_pendingResult == 'unable') ...[
+      const SizedBox(height: FFTokens.spacingSm),
+      FFButton(
+        key: const Key('prewards-pending-history'),
+        label: context.tr('prewards.pending.lookInHistory'),
+        variant: FFButtonVariant.secondary,
+        fullWidth: true,
+        onPressed: () async {
+          await PartnerPendingStore.clear();
+          if (!context.mounted) return;
+          context.push(AppRoutes.partnerRewardHistory(_gymId));
+        },
+      ),
+    ],
+  ];
+
+  List<Widget> _noHandoverView(BuildContext context) => [
+    Semantics(
+      liveRegion: true,
+      container: true,
+      child: FFEmptyState(
+        key: const Key('prewards-no-handover'),
+        icon: Icons.block,
+        title: context.tr('prewards.status.refused.title'),
+        body: context.tr(
+          _refusal == 'not_allowed'
+              ? 'prewards.permChanged'
+              : partnerRefusalReasons.contains(_refusal)
+              ? 'prewards.error.$_refusal'
+              : 'prewards.status.refused.generic',
+        ),
       ),
     ),
     const SizedBox(height: FFTokens.spacingMd),
     FFButton(
-      key: const Key('prewards-retry'),
-      label: context.tr('prewards.pending.retry'),
+      key: const Key('prewards-again'),
+      label: context.tr('prewards.valid.again'),
       fullWidth: true,
-      onPressed: _confirm,
+      onPressed: _again,
     ),
   ];
 

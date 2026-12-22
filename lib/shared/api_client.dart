@@ -1122,17 +1122,35 @@ class ApiClient {
     body: {'reason': reason, 'note': ?note},
   );
 
+  /// D-R75: what happened to a confirmation, read-only (never confirms):
+  /// `{outcome, reason?, redemption?}`.
+  Future<Map<String, dynamic>> partnerConfirmationStatus(
+    String gymId,
+    String validationId,
+  ) => _map(
+    'GET',
+    '${_pr(gymId)}/redemptions/validations/${_e(validationId)}/status',
+  );
+
   /// Rewards given at this gym, newest first: `{redemptions, nextBefore}`.
+  /// D-R72: [reference] (exact FFR-XXXXXX) and [from]/[to] (EAT days,
+  /// YYYY-MM-DD, inclusive) are searched by the server over the whole history.
   Future<Map<String, dynamic>> partnerRedemptions(
     String gymId, {
     int limit = 20,
     String? before,
     String? status,
+    String? reference,
+    String? from,
+    String? to,
   }) => _map(
     'GET',
     '${_pr(gymId)}/redemptions?limit=$limit'
         '${before == null ? '' : '&before=${Uri.encodeQueryComponent(before)}'}'
-        '${status == null ? '' : '&status=${Uri.encodeQueryComponent(status)}'}',
+        '${status == null ? '' : '&status=${Uri.encodeQueryComponent(status)}'}'
+        '${reference == null ? '' : '&reference=${Uri.encodeQueryComponent(reference)}'}'
+        '${from == null ? '' : '&from=${Uri.encodeQueryComponent(from)}'}'
+        '${to == null ? '' : '&to=${Uri.encodeQueryComponent(to)}'}',
   );
 
   /// Asks FitFlex to correct a redemption of this gym: `{case}`.

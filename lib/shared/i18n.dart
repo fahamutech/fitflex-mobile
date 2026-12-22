@@ -9269,8 +9269,28 @@ class FFLocale extends ChangeNotifier {
       'prewards.cancelled': "Cancelled. Nothing was redeemed.",
       'prewards.confirming': "Confirming…",
       'prewards.pending.title': "Confirmation pending",
-      'prewards.pending.body':
-          "We didn't get an answer. Don't hand over the reward yet. Try again — it will never be redeemed twice.",
+      'prewards.history.none': "No rewards match these filters.",
+      'prewards.history.clear': "Clear filters",
+      'prewards.history.dates': "{from} to {to} (EAT)",
+      'prewards.history.anyDate': "Any date",
+      'prewards.history.refHint': "Type the full reference, for example FFR-7K2M9Q.",
+      'prewards.history.searchGo': "Search",
+      'prewards.history.search': "Find a reference",
+      'prewards.status.refused.generic': "No confirmation was recorded. Ask the member to show a new code, or contact FitFlex support.",
+      'prewards.status.refused.title': "Don't hand over the reward",
+      'prewards.status.expired': "The check ran out before any confirmation was recorded, so the reward was not given. Don't hand it over; ask the member to show a new code.",
+      'prewards.status.unable': "We couldn't find out what happened. Don't hand over yet. Check again, or look for the reference in recent redemptions.",
+      'prewards.status.notRecorded': "No confirmation was recorded, so the reward has not been given. If the member is still here and you are handing it over now, confirm it. Otherwise cancel.",
+      'prewards.status.processing': "FitFlex is still processing this confirmation. Don't hand over yet. Check again in a few seconds.",
+      'prewards.pending.elsewhere': "You have an unanswered confirmation at another gym. Switch to that gym and check what happened before handing anything over there.",
+      'prewards.pending.movedAway': "The gym changed while a confirmation was unanswered. It stays with the previous gym: switch back to it to check what happened. Don't hand anything over until you have.",
+      'prewards.pending.lookInHistory': "Look in recent redemptions",
+      'prewards.pending.cancel': "Don't hand over — cancel this check",
+      'prewards.pending.confirmNow': "Confirm redemption now",
+      'prewards.pending.checkAgain': "Check again",
+      'prewards.pending.check': "Check what happened",
+      'prewards.pending.recovered': "The app was closed while a confirmation was being sent. Check what happened before you hand anything over.",
+      'prewards.pending.body': "We didn't get an answer, so we don't know yet whether the reward was given. Don't hand it over yet. Check what happened first.",
       'prewards.pending.retry': "Try again",
       'prewards.success.title': "Redemption successful",
       'prewards.success.handover':
@@ -18946,8 +18966,28 @@ class FFLocale extends ChangeNotifier {
           "Imeghairiwa. Hakuna zawadi iliyotolewa.", // TODO(sw-review)
       'prewards.confirming': "Inathibitisha…", // TODO(sw-review)
       'prewards.pending.title': "Uthibitisho unasubiriwa", // TODO(sw-review)
-      'prewards.pending.body':
-          "Hatukupata jibu. Usikabidhi zawadi bado. Jaribu tena — haitatolewa mara mbili.", // TODO(sw-review)
+      'prewards.history.none': "Hakuna zawadi zinazolingana na vichujio hivi.", // TODO(sw-review)
+      'prewards.history.clear': "Futa vichujio", // TODO(sw-review)
+      'prewards.history.dates': "{from} hadi {to} (EAT)", // TODO(sw-review)
+      'prewards.history.anyDate': "Tarehe yoyote", // TODO(sw-review)
+      'prewards.history.refHint': "Andika namba kamili ya kumbukumbu, kwa mfano FFR-7K2M9Q.", // TODO(sw-review)
+      'prewards.history.searchGo': "Tafuta", // TODO(sw-review)
+      'prewards.history.search': "Tafuta namba ya kumbukumbu", // TODO(sw-review)
+      'prewards.status.refused.generic': "Hakuna uthibitisho uliorekodiwa. Mwombe mwanachama aonyeshe msimbo mpya, au wasiliana na huduma kwa wateja ya FitFlex.", // TODO(sw-review)
+      'prewards.status.refused.title': "Usikabidhi zawadi", // TODO(sw-review)
+      'prewards.status.expired': "Muda wa ukaguzi uliisha kabla uthibitisho wowote haujarekodiwa, kwa hiyo zawadi haikutolewa. Usiikabidhi; mwombe mwanachama aonyeshe msimbo mpya.", // TODO(sw-review)
+      'prewards.status.unable': "Hatukuweza kujua kilichotokea. Usikabidhi bado. Kagua tena, au tafuta namba ya kumbukumbu kwenye zawadi zilizotolewa karibuni.", // TODO(sw-review)
+      'prewards.status.notRecorded': "Hakuna uthibitisho uliorekodiwa, kwa hiyo zawadi haijatolewa. Kama mwanachama bado yupo na unamkabidhi sasa, thibitisha. Vinginevyo ghairi.", // TODO(sw-review)
+      'prewards.status.processing': "FitFlex bado inashughulikia uthibitisho huu. Usikabidhi bado. Kagua tena baada ya sekunde chache.", // TODO(sw-review)
+      'prewards.pending.elsewhere': "Una uthibitisho ambao haujajibiwa kwenye gym nyingine. Badili hadi gym hiyo ukague kilichotokea kabla ya kukabidhi chochote huko.", // TODO(sw-review)
+      'prewards.pending.movedAway': "Gym ilibadilishwa wakati uthibitisho haujajibiwa. Unabaki kwenye gym iliyotangulia: rudi kwenye gym hiyo ukague kilichotokea. Usikabidhi chochote kabla ya hapo.", // TODO(sw-review)
+      'prewards.pending.lookInHistory': "Angalia zawadi zilizotolewa karibuni", // TODO(sw-review)
+      'prewards.pending.cancel': "Usikabidhi — ghairi ukaguzi huu", // TODO(sw-review)
+      'prewards.pending.confirmNow': "Thibitisha utoaji sasa", // TODO(sw-review)
+      'prewards.pending.checkAgain': "Kagua tena", // TODO(sw-review)
+      'prewards.pending.check': "Kagua kilichotokea", // TODO(sw-review)
+      'prewards.pending.recovered': "Programu ilifungwa wakati uthibitisho ukitumwa. Kagua kilichotokea kabla ya kukabidhi chochote.", // TODO(sw-review)
+      'prewards.pending.body': "Hatukupata jibu, kwa hiyo bado hatujui kama zawadi imetolewa. Usiikabidhi bado. Kwanza kagua kilichotokea.", // TODO(sw-review)
       'prewards.pending.retry': "Jaribu tena", // TODO(sw-review)
       'prewards.success.title':
           "Utoaji wa zawadi umefanikiwa", // TODO(sw-review)

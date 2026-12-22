@@ -1,4 +1,7 @@
+import 'dart:convert';
 import 'dart:math';
+
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api_client.dart';
 import '../events/event_ticket.dart';
@@ -226,3 +229,187 @@ bool confirmOutcomeUnknown(Object error) =>
 /// The message for [error] in the current language.
 String partnerErrorMessage(FFLocale locale, Object error) =>
     locale.t(partnerErrorKey(error));
+
+// ── D-R73 / D-R74: surviving a reload or the app being closed ───────────────
+
+/// The one thing kept on the device about a confirmation whose answer never
+/// came: enough to ask the server what happened (D-R75), with the original
+/// key. Bound to the account and the gym it was made for, for ten minutes.
+/// Never the QR, the 6-digit code, the member, the reward, a credential or a
+/// token. Kept in shared_preferences, where the app keeps its session (no
+/// secure-storage package is in the app; nothing here is a secret).
+class PartnerPendingConfirm {
+  const PartnerPendingConfirm({
+    required this.userId,
+    required this.gymId,
+    required this.validationId,
+    required this.idempotencyKey,
+    required this.at,
+  });
+
+  final String userId;
+  final String gymId;
+  final String validationId;
+  final String idempotencyKey;
+  final DateTime at;
+
+  static final _id = RegExp(r'^[\w.:-]{1,100}$');
+
+  static PartnerPendingConfirm? tryParse(Object? json) {
+    if (json is! Map || json.length != 6 || json['v'] != 1) return null;
+    final at = json['at'];
+    final parts = [
+      json['userId'],
+      json['gymId'],
+      json['validationId'],
+      json['idempotencyKey'],
+    ];
+    if (at is! int || parts.any((p) => p is! String || !_id.hasMatch(p))) {
+      return null;
+    }
+    return PartnerPendingConfirm(
+      userId: parts[0] as String,
+      gymId: parts[1] as String,
+      validationId: parts[2] as String,
+      idempotencyKey: parts[3] as String,
+      at: DateTime.fromMillisecondsSinceEpoch(at, isUtc: true),
+    );
+  }
+
+  Map<String, Object> toJson() => {
+    'v': 1,
+    'userId': userId,
+    'gymId': gymId,
+    'validationId': validationId,
+    'idempotencyKey': idempotencyKey,
+    'at': at.millisecondsSinceEpoch,
+  };
+}
+
+/// Device storage for [PartnerPendingConfirm] (one record per device).
+class PartnerPendingStore {
+  PartnerPendingStore._();
+
+  static const prefsKey = 'ff.rewards.pendingConfirm.v1';
+  static const ttl = Duration(minutes: 10);
+
+  /// This account's unanswered confirmation at this gym. Malformed, expired
+  /// or future-dated records are removed; another account's is never
+  /// returned (it stays for its owner until it expires or they sign out).
+  static Future<PartnerPendingConfirm?> read(
+    String? userId,
+    String gymId, {
+    DateTime? now,
+  }) async {
+    if (userId == null || userId.isEmpty) return null;
+    final p = await _load(now ?? DateTime.now());
+    return p != null && p.userId == userId && p.gymId == gymId ? p : null;
+  }
+
+  /// Whether this account has one at another gym (to say so, not to offer it).
+  static Future<bool> elsewhere(
+    String? userId,
+    String gymId, {
+    DateTime? now,
+  }) async {
+    if (userId == null || userId.isEmpty) return false;
+    final p = await _load(now ?? DateTime.now());
+    return p != null && p.userId == userId && p.gymId != gymId;
+  }
+
+  static Future<PartnerPendingConfirm?> _load(DateTime now) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(prefsKey);
+      if (raw == null) return null;
+      Object? json;
+      try {
+        json = jsonDecode(raw);
+      } catch (_) {
+        json = null;
+      }
+      final p = PartnerPendingConfirm.tryParse(json);
+      final age = now.toUtc().difference(p?.at ?? now.toUtc());
+      if (p == null || age >= ttl || age < const Duration(minutes: -1)) {
+        await prefs.remove(prefsKey);
+        return null;
+      }
+      return p;
+    } catch (_) {
+      return null; // storage unavailable: no recovery, never a crash
+    }
+  }
+
+  static Future<void> write(PartnerPendingConfirm p) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(prefsKey, jsonEncode(p.toJson()));
+    } catch (_) {
+      // Storage unavailable: the in-memory pending screen still works.
+    }
+  }
+
+  static Future<void> clear() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(prefsKey);
+    } catch (_) {
+      // Nothing kept.
+    }
+  }
+}
+
+/// D-R75 answer to "what happened?" (read-only on the server).
+enum PartnerConfirmOutcome {
+  confirmed,
+  processing,
+  notRecorded,
+  validationExpired,
+  refused,
+}
+
+class PartnerConfirmStatus {
+  const PartnerConfirmStatus(this.outcome, {this.reason, this.redemption});
+  final PartnerConfirmOutcome outcome;
+  final String? reason;
+  final Map<String, dynamic>? redemption;
+
+  static PartnerConfirmStatus? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final o = switch (json['outcome']) {
+      'confirmed' => PartnerConfirmOutcome.confirmed,
+      'processing' => PartnerConfirmOutcome.processing,
+      'not_recorded' => PartnerConfirmOutcome.notRecorded,
+      'validation_expired' => PartnerConfirmOutcome.validationExpired,
+      'refused' => PartnerConfirmOutcome.refused,
+      _ => null,
+    };
+    if (o == null) return null;
+    final r = json['redemption'];
+    if (o == PartnerConfirmOutcome.confirmed &&
+        (r is! Map || r['reference'] == null)) {
+      return null;
+    }
+    return PartnerConfirmStatus(
+      o,
+      reason: json['reason']?.toString(),
+      redemption: r is Map ? Map<String, dynamic>.from(r) : null,
+    );
+  }
+}
+
+/// Refusals a status enquiry reports that have their own sentence.
+const partnerRefusalReasons = {
+  'already_redeemed',
+  'code_expired',
+  'reward_held',
+  'redemption_paused',
+  'reward_expired',
+  'validation_ended',
+};
+
+/// An exact confirmation reference (D-R72), case and spaces forgiven.
+String? normaliseRedemptionReference(String raw) {
+  final v = raw.replaceAll(RegExp(r'\s+'), '').toUpperCase();
+  return RegExp(r'^FFR-[0-9A-HJ-NP-Z]{6}$').hasMatch(v) ? v : null;
+}
