@@ -5,6 +5,7 @@ import '../../../shared/design_tokens.dart';
 import '../../../shared/i18n.dart';
 import '../../../shared/rewards/redemption.dart';
 import '../../../shared/rewards/rewards.dart';
+import 'reward_situation.dart';
 import '../../../shared/rewards/rewards_flag.dart';
 import '../../../shared/tone_theme.dart';
 
@@ -319,6 +320,17 @@ class RewardStampCard extends StatelessWidget {
               FFBadgeTone.warning => FFAlertTone.warning,
               _ => FFAlertTone.info,
             },
+          ),
+        ],
+        // M7-5F: in a list, a campaign's situation is named; the card page
+        // explains it in full.
+        if (onTap != null && card.situation != null) ...[
+          const SizedBox(height: FFTokens.spacingSm),
+          FFBadge(
+            key: Key('reward-situation-badge-${card.situation!.code}'),
+            label: rewardSituationTitle(context, card.situation!),
+            tone: FFBadgeTone.warning,
+            wrap: true,
           ),
         ],
       ],

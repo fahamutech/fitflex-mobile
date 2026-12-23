@@ -113,6 +113,40 @@ class RewardTerms {
 const rewardsConsentVersion = 'loyalty-consent-draft-1';
 
 /// A running campaign and whether I may join it.
+/// M7-5F (D-R109, D-R127): what has happened to a campaign, as the server
+/// states it for a member. Codes are the server's; the app only chooses words.
+/// Never carries who decided, why, internal notes or the partner's costs.
+class RewardSituation {
+  RewardSituation._(Map<String, dynamic> j)
+    : code = '${j['code']}',
+      since = _date(j['since']),
+      earningEndsAt = _date(j['earningEndsAt']),
+      remainingStamps = j['remainingStamps'] is num
+          ? (j['remainingStamps'] as num).toInt()
+          : null,
+      rewardKept = j['rewardKept'] == true;
+
+  static RewardSituation? from(Object? json) =>
+      json is Map && json['code'] != null
+      ? RewardSituation._(Map<String, dynamic>.from(json))
+      : null;
+
+  static const closed = 'enrolment_closed';
+  static const suspended = 'emergency_suspension';
+  static const underReview = 'termination_under_review';
+  static const terminated = 'terminated';
+
+  final String code;
+  final DateTime? since;
+
+  /// The last moment a visit can still earn a stamp, when there is one.
+  final DateTime? earningEndsAt;
+  final int? remainingStamps;
+
+  /// A reward already earned stays the member's.
+  final bool rewardKept;
+}
+
 class RewardCampaign {
   RewardCampaign._(Map<String, dynamic> j, this.terms)
     : id = '${j['id']}',
@@ -121,6 +155,9 @@ class RewardCampaign {
       gymImage = j['gymImage']?.toString(),
       endsAt = _date(j['endsAt']),
       consentVersion = j['consentVersion']?.toString() ?? '',
+      status = j['status']?.toString() ?? '',
+      enrolmentClosed = j['enrolmentClosed'] == true,
+      situation = RewardSituation.from(j['situation']),
       eligibility = j['eligibility']?.toString() ?? '';
 
   static RewardCampaign? fromJson(Object? json) {
@@ -141,6 +178,11 @@ class RewardCampaign {
   final String? gymImage;
   final DateTime? endsAt;
   final String consentVersion;
+  final String status;
+
+  /// M7-5F: nobody new can join; people already in carry on.
+  final bool enrolmentClosed;
+  final RewardSituation? situation;
 
   /// The server's answer: `eligible`, `already_enrolled`, `campaign_full`, …
   final String eligibility;
@@ -222,7 +264,8 @@ class RewardCard {
       lastVisitAt = _date(j['lastQualifyingVisitAt']),
       rewardStatus = (j['reward'] as Map?)?['status']?.toString(),
       rewardIssuedAt = _date((j['reward'] as Map?)?['issuedAt']),
-      rewardExpiresAt = _date((j['reward'] as Map?)?['expiresAt']);
+      rewardExpiresAt = _date((j['reward'] as Map?)?['expiresAt']),
+      situation = RewardSituation.from(j['situation']);
 
   static RewardCard? fromJson(Object? json) {
     if (json is! Map || json['enrolmentId'] == null) return null;
@@ -272,6 +315,9 @@ class RewardCard {
   final String? rewardStatus;
   final DateTime? rewardIssuedAt;
   final DateTime? rewardExpiresAt;
+
+  /// M7-5F: the campaign's situation for this card, when it has one.
+  final RewardSituation? situation;
 
   bool get isActive => status == 'active';
 

@@ -47,9 +47,6 @@ const Map<String, String> kCampaignStringsMobileEn = {
   'pcm.mb.remaining': '{n} more visits to your reward',
   'pcm.mb.remaining.one': '1 more visit to your reward',
   'pcm.mb.deadline': 'Collect stamps until {date}.',
-  'pcm.mb.paused.title': 'Paused for now',
-  'pcm.mb.paused.body':
-      'The gym has paused this campaign for a while. Your card and stamps are safe. Visits while it is paused do not earn stamps.',
   'pcm.mb.held.title': 'On hold',
   'pcm.mb.held.body':
       'FitFlex has put this campaign on hold while it checks something. Your card, stamps and any reward you earned are safe.',
@@ -64,8 +61,6 @@ const Map<String, String> kCampaignStringsMobileEn = {
       'A reward you earned stays valid under the terms you joined with, whatever happens to the campaign.',
   'pcm.mb.terms.original':
       'You joined under these terms. Later changes do not reduce what you were promised.',
-  'pcm.mb.expiry.protected':
-      'Your time to collect was extended to {date} because the reward could not be given.',
   'pcm.mb.help.title': 'Something not right?',
   'pcm.mb.help.body':
       'If a stamp or reward looks wrong, report it from your card or reward. FitFlex reviews every report.',
@@ -115,9 +110,6 @@ const Map<String, String> kCampaignStringsMobileSw = {
   'pcm.mb.remaining': 'Ziara {n} zaidi kufikia zawadi yako',
   'pcm.mb.remaining.one': 'Ziara 1 zaidi kufikia zawadi yako',
   'pcm.mb.deadline': 'Kusanya mihuri hadi {date}.',
-  'pcm.mb.paused.title': 'Imesimamishwa kwa muda',
-  'pcm.mb.paused.body':
-      'Gym imesimamisha kampeni hii kwa muda. Kadi na mihuri yako viko salama. Ziara wakati imesimamishwa hazipati mihuri.',
   'pcm.mb.held.title': 'Imezuiliwa kwa muda',
   'pcm.mb.held.body':
       'FitFlex imezuia kampeni hii kwa muda inapokagua jambo. Kadi yako, mihuri na zawadi uliyopata viko salama.',
@@ -132,8 +124,6 @@ const Map<String, String> kCampaignStringsMobileSw = {
       'Zawadi uliyopata inabaki halali kwa masharti uliyojiunga nayo, vyovyote itakavyokuwa kwa kampeni.',
   'pcm.mb.terms.original':
       'Ulijiunga kwa masharti haya. Mabadiliko ya baadaye hayapunguzi ulichoahidiwa.',
-  'pcm.mb.expiry.protected':
-      'Muda wako wa kuchukua uliongezwa hadi {date} kwa sababu zawadi haikuweza kutolewa.',
   'pcm.mb.help.title': 'Kuna jambo haliko sawa?',
   'pcm.mb.help.body':
       'Kama muhuri au zawadi inaonekana si sahihi, itolee taarifa kutoka kwenye kadi au zawadi yako. FitFlex hupitia kila taarifa.',
