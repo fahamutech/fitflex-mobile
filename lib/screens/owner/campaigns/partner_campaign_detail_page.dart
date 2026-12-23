@@ -9,6 +9,7 @@ import '../../../shared/i18n.dart';
 import '../../../shared/rewards/partner_campaigns.dart';
 import 'campaign_approval_section.dart';
 import 'campaign_member_preview.dart';
+import 'campaign_operations.dart';
 import 'campaign_status_section.dart';
 import 'campaign_widgets.dart';
 
@@ -352,14 +353,16 @@ class PartnerCampaignDetailState extends State<PartnerCampaignDetailPage>
     ),
   ];
 
-  /// M7-5A: stock at a glance. M7-5D adds the actions.
+  /// M7-5D: stock, pause and resume, closing enrolment, cancelling.
   List<Widget> manage(BuildContext context, Json c) => [
-    CampaignStockSection(c),
-    if (kCampaignEnded.contains('${c['status']}'))
-      FFAlert(
-        key: const Key('pc-o-readonly'),
-        message: context.tr('pc.o.ended.readOnly'),
-      ),
+    CampaignOperations(
+      gymId: widget.gymId,
+      campaign: c,
+      caps: caps,
+      settings: settings ?? const {},
+      run: run,
+      reload: load,
+    ),
   ];
 
   List<Widget> _history(BuildContext context) {

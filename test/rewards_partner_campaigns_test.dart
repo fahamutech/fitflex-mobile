@@ -607,6 +607,25 @@ void main() {
         'settings': cSettings(owner: owner),
       });
       api.on('GET $cBase/campaigns/lcp_1', {'campaign': campaign});
+      // the warning level is the server's (D-R95)
+      final inv = (campaign['inventory'] as Map?) ?? const {};
+      final used = (inv['total'] ?? 0) == 0
+          ? 0
+          : (inv['committed'] as int) / (inv['total'] as int);
+      api.on(
+        'GET $cBase/campaign-overview',
+        cOverview([
+          cRow(
+            warning: used >= 1
+                ? 'full'
+                : used >= 0.95
+                ? 'critical'
+                : used >= 0.8
+                ? 'low'
+                : null,
+          ),
+        ]),
+      );
       api.on('GET $cBase/campaigns/lcp_1/handover', cHandover());
       api.on('GET $cBase/campaigns/lcp_1/history', {
         'history': [

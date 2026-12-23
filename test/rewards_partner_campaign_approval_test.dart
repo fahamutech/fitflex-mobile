@@ -57,10 +57,9 @@ class _World {
   _World(
     this.api, {
     required bool owner,
-    required Map<String, dynamic> campaign,
+    required this.campaign,
     Map<String, dynamic>? handover,
   }) {
-    this.campaign = campaign;
     this.handover = handover ?? cHandover();
     api.on('GET $cBase/campaign-settings', {
       'settings': cSettings(owner: owner),
