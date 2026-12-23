@@ -659,63 +659,430 @@ class _ManualFormState extends State<_ManualForm> {
   }
 }
 
-// ── Add-ons (held only; buying stays with FitFlex while ordering is off) ──
+// ── Add-ons: held (stop at period end / keep) and, with PARTNER_ADDONS_SELF_SERVICE on, ordering after a preview ──
 
-class AddOnsTab extends StatelessWidget {
+class AddOnsTab extends StatefulWidget {
   const AddOnsTab({super.key, required this.repo, required this.ordering});
   final PartnerCentreRepository repo;
   final bool ordering;
 
   @override
-  Widget build(BuildContext context) => CentreLoad(
-    load: repo.addOnsMine,
-    builder: (context, d, reload) {
-      final held = asList(d['addOns']);
-      return CentreList(
-        key: const Key('pcc-addons'),
-        children: [
-          FFSectionTitle(pcc(context, 'ao.mine')),
-          if (!ordering) FFAlert(message: pcc(context, 'ao.orderOff')),
-          if (held.isEmpty) SmallText(pcc(context, 'none')),
-          for (final a in held)
-            FFCard(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(named(context, asMap(a['addOn']))),
-                        ),
-                        FFBadge(
-                          label: pccHas(context, 'ao.status.${a['status']}')
-                              ? pcc(context, 'ao.status.${a['status']}')
-                              : '${a['status']}',
-                          tone: a['status'] == 'active'
-                              ? FFBadgeTone.success
-                              : FFBadgeTone.gray,
-                        ),
-                      ],
-                    ),
-                    SmallText(pcc(context, 'ao.qty', {'qty': a['quantity']})),
-                    if (a['currentPeriodEnd'] != null)
-                      SmallText(
-                        pcc(context, 'ao.until', {
-                          'date': day(context, a['currentPeriodEnd']),
-                        }),
-                      ),
-                    if (a['cancelAtPeriodEnd'] == true)
-                      SmallText(pcc(context, 'ao.endsAtPeriodEnd')),
-                    if (a['redundantSince'] != null)
-                      SmallText(pcc(context, 'ao.redundant')),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      );
-    },
+  State<AddOnsTab> createState() => _AddOnsTabState();
+}
+
+class _AddOnsTabState extends State<AddOnsTab> {
+  int _n = 0;
+  void _reload() => setState(() => _n++);
+
+  Future<void> _cancel(Map<String, dynamic> a) async {
+    final done = await showFFSheet<bool>(
+      context,
+      title: pcc(context, 'ao.cancel'),
+      child: _AddOnCancelForm(repo: widget.repo, id: '${a['id']}'),
+    );
+    if (done == true) _reload();
+  }
+
+  Future<void> _resume(Map<String, dynamic> a) async {
+    try {
+      await widget.repo.addOnResume('${a['id']}');
+      _reload();
+    } catch (e) {
+      if (mounted) FFSnack.error(context, refusal(context, e));
+    }
+  }
+
+  Future<void> _order(Map<String, dynamic> o) async {
+    final done = await showFFSheet<bool>(
+      context,
+      title: pcc(context, 'ao.previewTitle'),
+      child: _AddOnOrderForm(repo: widget.repo, offer: o),
+    );
+    if (done == true && mounted) {
+      FFSnack.success(context, pcc(context, 'ao.ordered'));
+      _reload();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => CentreList(
+    key: const Key('pcc-addons'),
+    children: [
+      FFSectionTitle(pcc(context, 'ao.mine')),
+      CentreLoad(
+        key: ValueKey('mine-$_n'),
+        load: widget.repo.addOnsMine,
+        builder: (context, d, _) {
+          final held = asList(d['addOns']);
+          if (held.isEmpty) return SmallText(pcc(context, 'none'));
+          return Column(
+            key: const Key('pcc-addons-mine'),
+            children: [for (final a in held) _heldCard(context, a)],
+          );
+        },
+      ),
+      FFSectionTitle(pcc(context, 'ao.available')),
+      CentreLoad(
+        key: ValueKey('offers-$_n'),
+        load: widget.repo.addOnOffers,
+        builder: (context, d, _) {
+          final ordering = d['selfServiceOrdering'] == true;
+          final offers = asList(d['addOns']);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (!ordering) FFAlert(message: pcc(context, 'ao.orderOff')),
+              if (offers.isEmpty) SmallText(pcc(context, 'none')),
+              for (final o in offers) _offerCard(context, o, ordering),
+            ],
+          );
+        },
+      ),
+    ],
   );
+
+  Widget _heldCard(BuildContext context, Map<String, dynamic> a) {
+    final live = a['status'] == 'active' || a['status'] == 'grace';
+    final recurring = a['billingPeriod'] != null;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: FFCard(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: Text(named(context, asMap(a['addOn'])))),
+                  FFBadge(
+                    label: pccHas(context, 'ao.status.${a['status']}')
+                        ? pcc(context, 'ao.status.${a['status']}')
+                        : '${a['status']}',
+                    tone: a['status'] == 'active'
+                        ? FFBadgeTone.success
+                        : a['status'] == 'payment_pending' ||
+                              a['status'] == 'grace'
+                        ? FFBadgeTone.warning
+                        : FFBadgeTone.gray,
+                  ),
+                ],
+              ),
+              SmallText(pcc(context, 'ao.qty', {'qty': a['quantity']})),
+              if (a['currentPeriodEnd'] != null)
+                SmallText(
+                  pcc(context, 'ao.until', {
+                    'date': day(context, a['currentPeriodEnd']),
+                  }),
+                ),
+              if (a['cancelAtPeriodEnd'] == true)
+                SmallText(pcc(context, 'ao.endsAtPeriodEnd')),
+              if (a['redundantSince'] != null)
+                SmallText(pcc(context, 'ao.redundant')),
+              if (a['fulfilmentStatus'] != null &&
+                  pccHas(context, 'ao.fulfil.${a['fulfilmentStatus']}'))
+                SmallText(pcc(context, 'ao.fulfil.${a['fulfilmentStatus']}')),
+              if (live && recurring) ...[
+                const SizedBox(height: 8),
+                a['cancelAtPeriodEnd'] == true
+                    ? FFButton(
+                        label: pcc(context, 'ao.resume'),
+                        size: FFButtonSize.sm,
+                        variant: FFButtonVariant.secondary,
+                        onPressed: () => _resume(a),
+                      )
+                    : FFButton(
+                        label: pcc(context, 'ao.cancel'),
+                        size: FFButtonSize.sm,
+                        variant: FFButtonVariant.secondary,
+                        onPressed: () => _cancel(a),
+                      ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _offerCard(
+    BuildContext context,
+    Map<String, dynamic> o,
+    bool ordering,
+  ) {
+    final addOn = asMap(o['addOn']);
+    final prices = asList(o['prices']);
+    final forSale = o['forSale'] == true;
+    final eligible = o['eligible'] == true;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: FFCard(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                named(context, addOn),
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              if (addOn['description'] != null)
+                SmallText('${addOn['description']}'),
+              for (final p in prices)
+                Text(
+                  pcc(context, 'ao.price', {
+                    'price': tzs(p['priceTzs'] as num?),
+                    'period': p['billingPeriod'] == 'one_time'
+                        ? pcc(context, 'ao.oneTime')
+                        : pcc(context, 'period.${p['billingPeriod']}'),
+                  }),
+                ),
+              if (!forSale) SmallText(pcc(context, 'ao.notForSale')),
+              if (forSale && !eligible)
+                SmallText(pcc(context, 'ao.notEligible')),
+              if (ordering && forSale && eligible && prices.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                FFButton(
+                  key: Key('pcc-ao-order-${addOn['key']}'),
+                  label: pcc(context, 'ao.choose'),
+                  size: FFButtonSize.sm,
+                  onPressed: () => _order(o),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AddOnCancelForm extends StatefulWidget {
+  const _AddOnCancelForm({required this.repo, required this.id});
+  final PartnerCentreRepository repo;
+  final String id;
+
+  @override
+  State<_AddOnCancelForm> createState() => _AddOnCancelFormState();
+}
+
+class _AddOnCancelFormState extends State<_AddOnCancelForm> {
+  final _reason = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.repo.addOnCancel(widget.id, _reason.text.trim());
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (e) {
+      if (mounted) setState(() => _error = refusal(context, e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SmallText(pcc(context, 'pv.cancel')),
+      const SizedBox(height: 8),
+      FFTextField(
+        controller: _reason,
+        label: pcc(context, 'pv.reason'),
+        hint: pcc(context, 'pv.reasonHint'),
+        maxLines: 3,
+        onChanged: (_) => setState(() {}),
+      ),
+      if (_error != null) ...[
+        const SizedBox(height: 8),
+        FFAlert(tone: FFAlertTone.error, message: _error!),
+      ],
+      const SizedBox(height: 12),
+      FFButton(
+        label: pcc(context, 'confirm'),
+        loading: _busy,
+        onPressed: _busy || _reason.text.trim().length < 5 ? null : _send,
+      ),
+    ],
+  );
+}
+
+/// Check before ordering: the server's preview (writes nothing), then the order. The amount is never typed.
+class _AddOnOrderForm extends StatefulWidget {
+  const _AddOnOrderForm({required this.repo, required this.offer});
+  final PartnerCentreRepository repo;
+  final Map<String, dynamic> offer;
+
+  @override
+  State<_AddOnOrderForm> createState() => _AddOnOrderFormState();
+}
+
+class _AddOnOrderFormState extends State<_AddOnOrderForm> {
+  late final List<String> _periods = [
+    for (final p in asList(widget.offer['prices'])) '${p['billingPeriod']}',
+  ];
+  late String _period = _periods.first;
+  late int _qty = ((asMap(widget.offer['version'])['minQuantity'] as num?) ?? 1)
+      .toInt()
+      .clamp(1, 1 << 20);
+  Future<Map<String, dynamic>>? _pv;
+  bool _busy = false;
+  String? _error;
+
+  Map<String, dynamic> get _item => {
+    'addOnVersionId': asMap(widget.offer['version'])['id'],
+    'quantity': _qty,
+    if (_period != 'one_time') 'billingPeriod': _period,
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    _pv = widget.repo.addOnPreview([_item]);
+  }
+
+  void _again() => setState(() => _pv = widget.repo.addOnPreview([_item]));
+
+  Future<void> _send() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.repo.addOnOrder(_item);
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (e) {
+      if (mounted) setState(() => _error = refusal(context, e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final max = asMap(widget.offer['version'])['maxQuantity'];
+    return FutureBuilder<Map<String, dynamic>>(
+      future: _pv,
+      builder: (context, snap) {
+        final pv = snap.data;
+        final first = pv == null ? null : asList(pv['items']).firstOrNull;
+        final ok = first?['ok'] == true;
+        final setup = pv != null && asMap(pv['pricing'])['tax'] == null;
+        final changes = asList(pv?['entitlements']);
+        return Column(
+          key: const Key('pcc-addon-order'),
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              named(context, asMap(widget.offer['addOn'])),
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            if (_periods.length > 1) ...[
+              const SizedBox(height: 8),
+              FFSegmented(
+                value: _period,
+                options: [
+                  for (final p in _periods)
+                    (
+                      p,
+                      p == 'one_time'
+                          ? pcc(context, 'ao.oneTime')
+                          : pcc(context, 'period.$p'),
+                    ),
+                ],
+                onChanged: (v) {
+                  _period = v;
+                  _again();
+                },
+              ),
+            ],
+            if (max != 1) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(child: Text(pcc(context, 'ao.qtyLabel'))),
+                  FFQuantityStepper(
+                    label: pcc(context, 'ao.qtyLabel'),
+                    addLabel: pcc(context, 'ao.qtyAdd'),
+                    removeLabel: pcc(context, 'ao.qtyRemove'),
+                    value: _qty,
+                    min: 1,
+                    max: max is num ? max.toInt() : 99,
+                    onChanged: (v) {
+                      _qty = v;
+                      _again();
+                    },
+                  ),
+                ],
+              ),
+            ],
+            const SizedBox(height: 8),
+            if (snap.hasError)
+              FFAlert(
+                tone: FFAlertTone.error,
+                message: refusal(context, snap.error!),
+              ),
+            if (!snap.hasData && !snap.hasError)
+              const Center(child: FFSpinner()),
+            if (first != null && !ok)
+              FFAlert(
+                tone: FFAlertTone.warning,
+                message: pccHas(context, 'err.${first['error']}')
+                    ? pcc(context, 'err.${first['error']}')
+                    : pcc(context, 'err.code', {'code': first['error']}),
+              ),
+            if (changes.isNotEmpty) ...[
+              Text(
+                pcc(context, 'pv.changes'),
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              for (final c in changes)
+                SmallText(
+                  '${c['name'] ?? c['key']}: ${c['before'] ?? '-'} → ${c['after'] ?? '-'}',
+                ),
+            ],
+            if (asList(pv?['redundantHeld']).isNotEmpty)
+              FFAlert(message: pcc(context, 'ao.redundantWarn')),
+            if (ok && !setup)
+              Text(
+                '${pcc(context, 'pv.estimate')}: ${tzs(asMap(asMap(pv!['pricing'])['estimatedInvoice'])['totalTzs'] as num?)}',
+                key: const Key('pcc-ao-estimate'),
+              ),
+            if (setup)
+              FFAlert(
+                key: const Key('pcc-ao-setup'),
+                message: pcc(context, 'pv.accountSetup'),
+              ),
+            const SizedBox(height: 4),
+            SmallText(pcc(context, 'ao.orderNote')),
+            if (_error != null) ...[
+              const SizedBox(height: 8),
+              FFAlert(tone: FFAlertTone.error, message: _error!),
+            ],
+            const SizedBox(height: 12),
+            FFButton(
+              key: const Key('pcc-ao-confirm'),
+              label: pcc(context, 'ao.order'),
+              loading: _busy,
+              onPressed: ok && !setup && !_busy ? _send : null,
+            ),
+          ],
+        );
+      },
+    );
+  }
 }

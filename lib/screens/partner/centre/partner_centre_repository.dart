@@ -45,5 +45,14 @@ class PartnerCentreRepository {
   Future<Map<String, dynamic>> attempt(String id) =>
       _api.partnerPaymentAttempt(id);
   Future<Map<String, dynamic>> addOnsMine() => _api.partnerAddOnsMine();
+  Future<Map<String, dynamic>> addOnOffers() => _api.partnerAddOnOffers();
+  Future<Map<String, dynamic>> addOnPreview(List<Map<String, dynamic>> items) =>
+      _api.partnerAddOnPreview(items);
+  Future<Map<String, dynamic>> addOnOrder(Map<String, dynamic> body) =>
+      _api.partnerAddOnOrder(body);
+  Future<Map<String, dynamic>> addOnCancel(String id, String reason) =>
+      _api.partnerAddOnCancel(id, reason);
+  Future<Map<String, dynamic>> addOnResume(String id) =>
+      _api.partnerAddOnResume(id);
   Future<Map<String, dynamic>> usage() => _api.partnerUsage();
 }

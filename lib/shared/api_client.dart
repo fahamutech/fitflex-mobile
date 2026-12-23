@@ -5303,11 +5303,44 @@ class ApiClient {
     ),
   );
 
-  Future<Map<String, dynamic>> partnerPaymentAttempt(String id) async => _pccMap(
+  Future<Map<String, dynamic>> partnerPaymentAttempt(String id) async =>
+      _pccMap(
+        await _request(
+          'GET',
+          '/partner/billing/payment-attempts/${Uri.encodeComponent(id)}',
+        ),
+      );
+
+  Future<Map<String, dynamic>> partnerAddOnOffers() async =>
+      _pccMap(await _request('GET', '/partner/addons'));
+
+  /// What ordering would change and cost. Writes nothing.
+  Future<Map<String, dynamic>> partnerAddOnPreview(
+    List<Map<String, dynamic>> items,
+  ) async => _pccMap(
+    await _request('POST', '/partner/addons/preview', body: {'items': items}),
+  );
+
+  /// Order intent for the caller's own account (PARTNER_ADDONS_SELF_SERVICE).
+  /// Never active before a verified payment.
+  Future<Map<String, dynamic>> partnerAddOnOrder(
+    Map<String, dynamic> body,
+  ) async =>
+      _pccMap(await _request('POST', '/partner/addons/orders', body: body));
+
+  Future<Map<String, dynamic>> partnerAddOnCancel(
+    String id,
+    String reason,
+  ) async => _pccMap(
     await _request(
-      'GET',
-      '/partner/billing/payment-attempts/${Uri.encodeComponent(id)}',
+      'POST',
+      '/partner/addons/${Uri.encodeComponent(id)}/cancel',
+      body: {'reason': reason},
     ),
+  );
+
+  Future<Map<String, dynamic>> partnerAddOnResume(String id) async => _pccMap(
+    await _request('POST', '/partner/addons/${Uri.encodeComponent(id)}/resume'),
   );
 
   Future<Map<String, dynamic>> partnerAddOnsMine() async =>

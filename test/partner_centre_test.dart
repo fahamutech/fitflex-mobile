@@ -57,14 +57,14 @@ class _FakeRepo extends PartnerCentreRepository {
     this.preview_,
     this.invoices_,
     this.payments_,
-    this.methods_,
+    this.ordering = false,
   }) : super(ApiClient(baseUrl: 'http://localhost:0'));
+  final bool ordering;
   final Map<String, dynamic>? over;
   final bool offline;
   final Map<String, dynamic>? preview_;
   final Map<String, dynamic>? invoices_;
   final Map<String, dynamic>? payments_;
-  final Map<String, dynamic>? methods_;
   final calls = <String>[];
 
   @override
@@ -148,6 +148,48 @@ class _FakeRepo extends PartnerCentreRepository {
     'disputes': [],
   };
   @override
+  Future<Map<String, dynamic>> addOnOffers() async => {
+    'selfServiceOrdering': ordering,
+    'addOns': [
+      {
+        'addOn': {
+          'id': 'ao1',
+          'key': 'extra',
+          'name': 'Extra capability (test)',
+        },
+        'version': {'id': 'av1', 'minQuantity': 1, 'maxQuantity': 1},
+        'prices': [
+          {'billingPeriod': 'monthly', 'priceTzs': 5000},
+        ],
+        'forSale': true,
+        'eligible': true,
+      },
+    ],
+  };
+  @override
+  Future<Map<String, dynamic>> addOnPreview(
+    List<Map<String, dynamic>> items,
+  ) async {
+    calls.add('addOnPreview');
+    return {
+      'items': [
+        {'ok': true},
+      ],
+      'entitlements': [],
+      'pricing': {
+        'tax': {'rateBps': 1800},
+        'estimatedInvoice': {'totalTzs': 5900},
+      },
+    };
+  }
+
+  @override
+  Future<Map<String, dynamic>> addOnOrder(Map<String, dynamic> body) async {
+    calls.add('addOnOrder:${body['addOnVersionId']}');
+    return {};
+  }
+
+  @override
   Future<Map<String, dynamic>> addOnsMine() async => {
     'addOns': [
       {
@@ -197,13 +239,11 @@ class _FakeRepo extends PartnerCentreRepository {
   Future<Map<String, dynamic>> payments() async =>
       payments_ ?? {'attempts': []};
   @override
-  Future<Map<String, dynamic>> paymentMethods() async =>
-      methods_ ??
-      {
-        'methods': [
-          {'method': 'mobile_money_push', 'available': false, 'operators': []},
-        ],
-      };
+  Future<Map<String, dynamic>> paymentMethods() async => {
+    'methods': [
+      {'method': 'mobile_money_push', 'available': false, 'operators': []},
+    ],
+  };
   @override
   Future<Map<String, dynamic>> checkout(
     String invoiceId, {
@@ -484,6 +524,42 @@ void main() {
         expect(find.byKey(const Key('pcc-push-off')), findsOneWidget);
         expect(find.byKey(const Key('pcc-phone')), findsNothing);
         expect(repo.calls.contains('checkout'), isFalse);
+      },
+    );
+  });
+
+  group('add-ons', () {
+    testWidgets('ordering off: the notice, and no order button', (
+      tester,
+    ) async {
+      _tall(tester);
+      await tester.pumpWidget(
+        await _app(
+          PartnerCentrePage(repository: _FakeRepo(), initialTab: 'addons'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('pcc-ao-order-extra')), findsNothing);
+      expect(find.textContaining('FitFlex'), findsWidgets);
+    });
+
+    testWidgets(
+      'ordering on: preview first (estimate, nothing written), then the order',
+      (tester) async {
+        _tall(tester);
+        final repo = _FakeRepo(ordering: true);
+        await tester.pumpWidget(
+          await _app(PartnerCentrePage(repository: repo, initialTab: 'addons')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('pcc-ao-order-extra')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('pcc-ao-estimate')), findsOneWidget);
+        expect(find.textContaining('TSh 5,900'), findsOneWidget);
+        expect(repo.calls, ['addOnPreview']);
+        await tester.tap(find.byKey(const Key('pcc-ao-confirm')));
+        await tester.pumpAndSettle();
+        expect(repo.calls, ['addOnPreview', 'addOnOrder:av1']);
       },
     );
   });
