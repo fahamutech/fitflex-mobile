@@ -640,7 +640,7 @@ void main() {
         );
         expect(_k('pc-detail-running'), findsOneWidget);
         expect(_k('pc-l-status-active'), findsOneWidget);
-        expect(_k('pc-terms-facts'), findsOneWidget);
+        expect(_k('pc-l-terms'), findsOneWidget);
         expect(find.text('TZS 5,000'), findsOneWidget);
         await _tap(t, _k('pc-view-manage'));
         expect(
