@@ -51,13 +51,33 @@ class DefaultFirebaseOptions {
   );
 
   // ── iOS — from ios/Runner/GoogleService-Info.plist ──
+  // Overridable only for the isolated iOS UAT build (D-R118, Simulator first);
+  // the defaults are production and every other build uses them unchanged.
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyC57ErqlO4j1_CAQWF_Uuc2FwsC4BdIo3E',
-    appId: '1:318978253903:ios:578eecbe0556347d45f63a',
-    messagingSenderId: '318978253903',
-    projectId: 'fitflex-af-pilot',
-    storageBucket: 'fitflex-af-pilot.firebasestorage.app',
-    iosBundleId: 'com.example.fitflexmobile',
+    apiKey: String.fromEnvironment(
+      'FIREBASE_IOS_API_KEY',
+      defaultValue: 'AIzaSyC57ErqlO4j1_CAQWF_Uuc2FwsC4BdIo3E',
+    ),
+    appId: String.fromEnvironment(
+      'FIREBASE_IOS_APP_ID',
+      defaultValue: '1:318978253903:ios:578eecbe0556347d45f63a',
+    ),
+    messagingSenderId: String.fromEnvironment(
+      'FIREBASE_IOS_SENDER_ID',
+      defaultValue: '318978253903',
+    ),
+    projectId: String.fromEnvironment(
+      'FIREBASE_IOS_PROJECT_ID',
+      defaultValue: 'fitflex-af-pilot',
+    ),
+    storageBucket: String.fromEnvironment(
+      'FIREBASE_IOS_STORAGE_BUCKET',
+      defaultValue: 'fitflex-af-pilot.firebasestorage.app',
+    ),
+    iosBundleId: String.fromEnvironment(
+      'FIREBASE_IOS_BUNDLE_ID',
+      defaultValue: 'com.example.fitflexmobile',
+    ),
   );
 
   // ── Web — dart-define overridable, shared with portal Firebase config ──
