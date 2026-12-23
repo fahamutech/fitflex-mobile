@@ -1,5 +1,7 @@
 // Repository: the only place the Plans & billing centre talks to the ApiClient
 // (so widget tests can give the page a fake).
+import 'dart:typed_data';
+
 import '../../../shared/api_client.dart';
 
 class PartnerCentreRepository {
@@ -27,6 +29,7 @@ class PartnerCentreRepository {
   Future<Map<String, dynamic>> invoices() => _api.partnerOwnInvoices();
   Future<Map<String, dynamic>> paymentMethods() => _api.partnerPaymentMethods();
   Future<Map<String, dynamic>> invoice(String id) => _api.partnerOwnInvoice(id);
+  Future<Uint8List> invoicePdf(String id) => _api.partnerInvoicePdf(id);
   Future<Map<String, dynamic>> receipt(String attemptId) =>
       _api.partnerPaymentReceipt(attemptId);
   Future<Map<String, dynamic>> payments() => _api.partnerPayments();

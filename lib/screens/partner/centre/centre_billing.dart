@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 
 import '../../../shared/components/components.dart';
 import '../../../shared/partner_centre/partner_pay_state.dart';
+import '../../vendor/documents/document_share_sheet.dart' show DocumentActions;
 import 'centre_common.dart';
 import 'centre_help.dart';
 import 'partner_centre_repository.dart';
@@ -1194,6 +1195,27 @@ class InvoiceDetail extends StatelessWidget {
             ),
           const SizedBox(height: 8),
           SmallText(pcc(context, 'bill.notFiscal')),
+          const SizedBox(height: 8),
+          FFButton(
+            key: const Key('pcc-inv-pdf'),
+            label: pcc(context, 'bill.pdf'),
+            variant: FFButtonVariant.secondary,
+            onPressed: () async {
+              final name = 'invoice-${inv['number'] ?? 'test'}.pdf';
+              try {
+                final bytes = await repo.invoicePdf(id);
+                if (DocumentActions.isWeb()) {
+                  await DocumentActions.openPdf(bytes, name);
+                } else {
+                  await DocumentActions.shareFile(bytes, name);
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  FFSnack.error(context, refusal(context, e));
+                }
+              }
+            },
+          ),
           const SizedBox(height: 8),
           FFButton(
             key: const Key('pcc-inv-ask'),

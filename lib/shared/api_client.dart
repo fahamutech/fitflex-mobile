@@ -4920,6 +4920,28 @@ class ApiClient {
   }
 
   /// The stored file of one of my own documents, as bytes.
+  /// The partner's own invoice as a PDF (TEST document; not a fiscal invoice).
+  Future<Uint8List> partnerInvoicePdf(String id) async {
+    final uri = Uri.parse(
+      '$baseUrl/partner/billing/invoices/${Uri.encodeComponent(id)}/pdf',
+    );
+    final res = await http
+        .get(
+          uri,
+          headers: {if (_token != null) 'authorization': 'Bearer $_token'},
+        )
+        .timeout(const Duration(seconds: 30));
+    if (res.statusCode >= 200 && res.statusCode < 300) return res.bodyBytes;
+    if (res.statusCode == 401 && onUnauthorized != null) onUnauthorized!();
+    dynamic body;
+    try {
+      body = res.body.isEmpty ? null : jsonDecode(res.body);
+    } catch (_) {
+      body = null;
+    }
+    throw ApiException(res.statusCode, body);
+  }
+
   Future<Uint8List> myKycDocumentFile(String documentId) async {
     final uri = Uri.parse(
       '$baseUrl/me/kyc/documents/${Uri.encodeComponent(documentId)}/file',
