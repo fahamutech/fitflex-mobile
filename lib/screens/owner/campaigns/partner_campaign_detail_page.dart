@@ -333,7 +333,7 @@ class PartnerCampaignDetailState extends State<PartnerCampaignDetailPage>
 
   List<Widget> _history(BuildContext context) {
     final h = history;
-    if (h == null)
+    if (h == null) {
       return const [
         Center(
           child: Padding(
@@ -342,6 +342,7 @@ class PartnerCampaignDetailState extends State<PartnerCampaignDetailPage>
           ),
         ),
       ];
+    }
     if (h.isEmpty) return [Text(context.tr('pc.d.history.empty'))];
     const known = {
       'draft',

@@ -102,8 +102,9 @@ class _PartnerCampaignsPageState extends State<PartnerCampaignsPage> {
     }
     if (_loading) return const Center(child: FFSpinner(size: 32));
     final settings = _settings;
-    if (settings == null)
+    if (settings == null) {
       return CampaignGate(error: _error ?? 'x', onRetry: _load);
+    }
     if (jmap(settings['enablement'])['enabled'] != true) {
       return Center(
         child: FFEmptyState(

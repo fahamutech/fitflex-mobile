@@ -88,8 +88,9 @@ class _State extends State<PartnerCampaignNoticesPage> {
   Widget _body(BuildContext context) {
     if (_loading) return const Center(child: FFSpinner(size: 32));
     final notices = _notices;
-    if (notices == null)
+    if (notices == null) {
       return CampaignGate(error: _error ?? 'x', onRetry: _load);
+    }
     final items = jlist(notices['items']);
     final theme = Theme.of(context);
     return CampaignBody(
