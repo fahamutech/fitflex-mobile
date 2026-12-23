@@ -271,7 +271,7 @@ void main() {
         api.where('GET', '$_c/inventory-preview').single.query,
         contains('inventoryTotal=80'),
       );
-      expect(t.widget<Text>(_k('pc-o-add-cost')).data, 'TZS 150,000');
+      expect(t.widget<Text>(_k('pc-o-add-cost')).data, 'TSh 150,000');
       expect(
         find.text(h.tr('pc.l.costNote')),
         findsOneWidget,
