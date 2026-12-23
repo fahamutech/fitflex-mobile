@@ -1,0 +1,49 @@
+// Repository: the only place the Plans & billing centre talks to the ApiClient
+// (so widget tests can give the page a fake).
+import '../../../shared/api_client.dart';
+
+class PartnerCentreRepository {
+  PartnerCentreRepository(this._api);
+
+  final ApiClient _api;
+
+  Future<Map<String, dynamic>> overview() => _api.partnerCentre();
+  Future<Map<String, dynamic>> entitlements() =>
+      _api.partnerCentreEntitlements();
+  Future<Map<String, dynamic>> plans() => _api.partnerCentrePlans();
+  Future<Map<String, dynamic>> preview(Map<String, dynamic> body) =>
+      _api.partnerCentrePreview(body);
+  Future<Map<String, dynamic>> act(String action, Map<String, dynamic> body) =>
+      _api.partnerCentreAct(action, body);
+  Future<Map<String, dynamic>> notifications() =>
+      _api.partnerCentreNotifications();
+  Future<Map<String, dynamic>> terms() => _api.partnerCentreTerms();
+  Future<Map<String, dynamic>> enquiries() => _api.partnerEnquiries();
+  Future<Map<String, dynamic>> enquiry(String id) => _api.partnerEnquiry(id);
+  Future<Map<String, dynamic>> openEnquiry(Map<String, dynamic> body) =>
+      _api.openPartnerEnquiry(body);
+  Future<Map<String, dynamic>> replyEnquiry(String id, String message) =>
+      _api.replyPartnerEnquiry(id, message);
+  Future<Map<String, dynamic>> invoices() => _api.partnerOwnInvoices();
+  Future<Map<String, dynamic>> paymentMethods() => _api.partnerPaymentMethods();
+  Future<Map<String, dynamic>> payments() => _api.partnerPayments();
+  Future<Map<String, dynamic>> paymentNotice(
+    String invoiceId,
+    Map<String, dynamic> body,
+  ) => _api.partnerPaymentNotice(invoiceId, body);
+  Future<Map<String, dynamic>> checkout(
+    String invoiceId, {
+    required String phone,
+    String? operator,
+    required String idempotencyKey,
+  }) => _api.partnerCheckout(
+    invoiceId,
+    phone: phone,
+    operator: operator,
+    idempotencyKey: idempotencyKey,
+  );
+  Future<Map<String, dynamic>> attempt(String id) =>
+      _api.partnerPaymentAttempt(id);
+  Future<Map<String, dynamic>> addOnsMine() => _api.partnerAddOnsMine();
+  Future<Map<String, dynamic>> usage() => _api.partnerUsage();
+}

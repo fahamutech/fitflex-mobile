@@ -5197,6 +5197,124 @@ class ApiClient {
     final res = await _request('DELETE', '/partner/media/${_seg(id)}');
     return res is Map ? Map<String, dynamic>.from(res) : <String, dynamic>{};
   }
+
+  // ── Partner monetisation P6: Plans & billing (TEST data; nothing charges anyone) ──
+  // fitflex-functions docs/partner-centre-api.md. The server decides who sees what: the
+  // billing-account owner sees money and actions; staff see what the plan includes.
+
+  Map<String, dynamic> _pccMap(dynamic r) =>
+      r is Map ? Map<String, dynamic>.from(r) : <String, dynamic>{};
+
+  Future<Map<String, dynamic>> partnerCentre() async =>
+      _pccMap(await _request('GET', '/partner/centre'));
+
+  Future<Map<String, dynamic>> partnerCentreEntitlements() async =>
+      _pccMap(await _request('GET', '/partner/centre/entitlements'));
+
+  Future<Map<String, dynamic>> partnerCentrePlans() async =>
+      _pccMap(await _request('GET', '/partner/centre/plans'));
+
+  /// What one plan action would do. Writes nothing.
+  Future<Map<String, dynamic>> partnerCentrePreview(
+    Map<String, dynamic> body,
+  ) async => _pccMap(
+    await _request('POST', '/partner/centre/subscription/preview', body: body),
+  );
+
+  /// subscribe | trial | schedule_change | clear_scheduled_change | cancel |
+  /// resume | withdraw, through the existing billing lifecycle.
+  Future<Map<String, dynamic>> partnerCentreAct(
+    String action,
+    Map<String, dynamic> body,
+  ) async => _pccMap(
+    await _request(
+      'POST',
+      '/partner/centre/subscription/${action.replaceAll('_', '-')}',
+      body: body,
+    ),
+  );
+
+  Future<Map<String, dynamic>> partnerCentreNotifications() async =>
+      _pccMap(await _request('GET', '/partner/centre/notifications'));
+
+  Future<Map<String, dynamic>> partnerCentreTerms() async =>
+      _pccMap(await _request('GET', '/partner/centre/terms'));
+
+  Future<Map<String, dynamic>> partnerEnquiries() async =>
+      _pccMap(await _request('GET', '/partner/centre/enquiries'));
+
+  Future<Map<String, dynamic>> partnerEnquiry(String id) async => _pccMap(
+    await _request(
+      'GET',
+      '/partner/centre/enquiries/${Uri.encodeComponent(id)}',
+    ),
+  );
+
+  Future<Map<String, dynamic>> openPartnerEnquiry(
+    Map<String, dynamic> body,
+  ) async =>
+      _pccMap(await _request('POST', '/partner/centre/enquiries', body: body));
+
+  Future<Map<String, dynamic>> replyPartnerEnquiry(
+    String id,
+    String message,
+  ) async => _pccMap(
+    await _request(
+      'POST',
+      '/partner/centre/enquiries/${Uri.encodeComponent(id)}/messages',
+      body: {'message': message},
+    ),
+  );
+
+  Future<Map<String, dynamic>> partnerOwnInvoices() async =>
+      _pccMap(await _request('GET', '/partner/billing/invoices'));
+
+  Future<Map<String, dynamic>> partnerPaymentMethods() async =>
+      _pccMap(await _request('GET', '/partner/billing/payment-methods'));
+
+  Future<Map<String, dynamic>> partnerPayments() async =>
+      _pccMap(await _request('GET', '/partner/billing/payments'));
+
+  /// "I have paid" against the caller's own invoice; FitFlex checks it.
+  Future<Map<String, dynamic>> partnerPaymentNotice(
+    String invoiceId,
+    Map<String, dynamic> body,
+  ) async => _pccMap(
+    await _request(
+      'POST',
+      '/partner/billing/invoices/${Uri.encodeComponent(invoiceId)}/payment-notices',
+      body: body,
+    ),
+  );
+
+  /// Mobile-money prompt for the WHOLE balance (the server sets the amount).
+  /// The same [idempotencyKey] for a retried tap returns the same attempt.
+  Future<Map<String, dynamic>> partnerCheckout(
+    String invoiceId, {
+    required String phone,
+    String? operator,
+    required String idempotencyKey,
+  }) async => _pccMap(
+    await _request(
+      'POST',
+      '/partner/billing/invoices/${Uri.encodeComponent(invoiceId)}/checkout',
+      body: {'phone': phone, 'operator': ?operator},
+      extraHeaders: {'Idempotency-Key': idempotencyKey},
+    ),
+  );
+
+  Future<Map<String, dynamic>> partnerPaymentAttempt(String id) async => _pccMap(
+    await _request(
+      'GET',
+      '/partner/billing/payment-attempts/${Uri.encodeComponent(id)}',
+    ),
+  );
+
+  Future<Map<String, dynamic>> partnerAddOnsMine() async =>
+      _pccMap(await _request('GET', '/partner/addons/mine'));
+
+  Future<Map<String, dynamic>> partnerUsage() async =>
+      _pccMap(await _request('GET', '/partner/usage'));
 }
 
 /// A request whose body is handed over in 32 KB pieces, each counted once
