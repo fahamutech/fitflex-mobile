@@ -1,0 +1,179 @@
+name: UAT Rewards APK (manual, isolated backend)
+
+# PROPOSAL (D-UAT-1 option A, D-UAT-2, D-R76). Never runs on pull requests, tags or main, and never deploys or
+# distributes. Builds a debug APK with FitFlex Rewards fully on (LOYALTY_REWARDS, LOYALTY_REDEMPTION,
+# LOYALTY_PARTNER_REDEMPTION) and visibly marked UAT, that talks to an ISOLATED UAT backend and signs in to a
+# SEPARATE Firebase UAT project. Production builds and their defaults are untouched.
+#
+# How it starts (D-R76 branch prerequisite): GitHub only offers "Run workflow" (workflow_dispatch) for workflows that
+# exist on the default branch (main), and this file is not on main. Without merging to main, the owner starts it by
+# pushing any commit of release-candidate to the branch `uat/rewards-apk` (the push trigger below reads its settings
+# from repository variables). Once the file reaches main through a normal promotion, the manual button works too.
+#
+# It refuses to build (fails safe) unless ALL of these hold:
+#   1. the UAT API is https to a private LAN address or .local name only (never public), is not the live server or the repository's API_BASE, and its host is listed in the
+#      owner-set variable UAT_API_ALLOWED_HOSTS (approved destination policy, not just "not production");
+#   2. (in the app, at start-up) the UAT backend answers GET /health with "environment":"uat" — checked on the phone
+#      because a private LAN backend is out of reach of GitHub's build machines; no answer or another label = the app
+#      stops (needs the backend to report it: fitflex-functions, FITFLEX_ENVIRONMENT_LABEL);
+#   3. secret GOOGLE_SERVICES_JSON_UAT is set, its project equals the owner-set variable UAT_FIREBASE_PROJECT_ID,
+#      and that project (id and number) differs from production (the project compiled into the app and the
+#      GOOGLE_SERVICES_JSON secret); it has an Android app for the UAT package com.fitflexafrica.mobile.uat
+#      (F-UAT-5: separate install identity "FitFlex UAT" with its own icon, so it sits beside the Play app);
+#   4. the app itself refuses to start if it would reach the live API or the production Firebase project.
+# Nothing secret is printed: the Firebase API key is masked; the manifest shows hosts, project id and switches only.
+on:
+  workflow_dispatch:
+    inputs:
+      uat_api_base:
+        description: 'UAT backend base URL (https, private LAN address or .local, host in UAT_API_ALLOWED_HOSTS; never live)'
+        type: string
+        required: true
+  push:
+    branches: ['uat/rewards-apk']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uat-rewards-apk
+  cancel-in-progress: false
+
+jobs:
+  uat-apk:
+    name: UAT Rewards APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      UAT_API_BASE: ${{ inputs.uat_api_base || vars.UAT_API_BASE }}
+      UAT_API_ALLOWED_HOSTS: ${{ vars.UAT_API_ALLOWED_HOSTS }}
+      UAT_FIREBASE_PROJECT_ID: ${{ vars.UAT_FIREBASE_PROJECT_ID }}
+      LIVE_API_BASE: https://fitflex-faas.bfast.smartstock.co.tz
+      REPO_API_BASE: ${{ vars.API_BASE }}
+      APP_PACKAGE: com.fitflexafrica.mobile.uat
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 1. Approved UAT destination
+        run: |
+          set -euo pipefail
+          base="${UAT_API_BASE%/}"
+          # HTTPS only: the approved local UAT setup (owner 2026-12-16, B2) is the Mac's HTTPS gateway with a private test CA;
+          # the UAT APK refuses plain HTTP (android/app/src/uat/res/xml/uat_network_security.xml).
+          case "$base" in https://*) ;; *) echo "::error::Set input uat_api_base or variable UAT_API_BASE to an https URL (the Mac's UAT gateway)."; exit 1 ;; esac
+          lc() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
+          if [ "$(lc "$base")" = "$(lc "${LIVE_API_BASE%/}")" ] || { [ -n "$REPO_API_BASE" ] && [ "$(lc "$base")" = "$(lc "${REPO_API_BASE%/}")" ]; }; then
+            echo "::error::The UAT API is the live server; UAT builds only talk to an isolated backend."; exit 1
+          fi
+          host=$(lc "$(printf '%s' "$base" | sed -E 's#^https?://([^/:]+).*#\1#')")
+          # Never public: only a private address on the testers' own Wi-Fi or the Mac's .local name (no tunnel, no hosting).
+          case "$host" in 10.*|192.168.*|172.1[6-9].*|172.2[0-9].*|172.3[01].*|*.local) ;;
+            *) echo "::error::The UAT API must be a private LAN address or a .local name (the backend is never exposed publicly)."; exit 1 ;; esac
+          if [ -z "$UAT_API_ALLOWED_HOSTS" ]; then
+            echo "::error::Variable UAT_API_ALLOWED_HOSTS is not set (owner action: list the approved UAT backend hosts)."; exit 1
+          fi
+          ok=no
+          for h in $(printf '%s' "$UAT_API_ALLOWED_HOSTS" | tr ',' ' '); do [ "$(lc "$h")" = "$host" ] && ok=yes; done
+          if [ "$ok" != yes ]; then echo "::error::UAT API host $host is not in UAT_API_ALLOWED_HOSTS."; exit 1; fi
+          echo "UAT_API_HOST=$host" >> "$GITHUB_ENV"
+          echo "Destination approved: $host"
+
+      - name: 2. Separate Firebase UAT project
+        env:
+          GOOGLE_SERVICES_JSON_UAT: ${{ secrets.GOOGLE_SERVICES_JSON_UAT }}
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          set -euo pipefail
+          [ -n "$GOOGLE_SERVICES_JSON_UAT" ] || { echo "::error::Secret GOOGLE_SERVICES_JSON_UAT is not set (owner action)."; exit 1; }
+          [ -n "$UAT_FIREBASE_PROJECT_ID" ] || { echo "::error::Variable UAT_FIREBASE_PROJECT_ID is not set (owner action: the UAT project id, declared separately from the secret)."; exit 1; }
+          j="$GOOGLE_SERVICES_JSON_UAT"
+          p_id=$(printf '%s' "$j" | jq -r '.project_info.project_id // empty')
+          p_num=$(printf '%s' "$j" | jq -r '.project_info.project_number // empty')
+          [ -n "$p_id" ] && [ -n "$p_num" ] || { echo "::error::GOOGLE_SERVICES_JSON_UAT is not a google-services.json."; exit 1; }
+          [ "$p_id" = "$UAT_FIREBASE_PROJECT_ID" ] || { echo "::error::The UAT secret's project does not match UAT_FIREBASE_PROJECT_ID."; exit 1; }
+          # Production identity from the code (compiled defaults) and from the production secret when present.
+          prod_ids=$(grep -oE "defaultValue: '[a-z0-9-]+'" lib/firebase_options.dart | sed -E "s/.*'(.*)'/\1/" | sort -u)
+          prod_nums=$(grep -oE "messagingSenderId: '[0-9]+'|defaultValue: '[0-9]{6,}'" lib/firebase_options.dart | grep -oE "[0-9]{6,}" | sort -u)
+          prod_json="${GOOGLE_SERVICES_JSON:-}"; [ -n "$prod_json" ] || prod_json='{}'
+          prod_ids="$prod_ids $(printf '%s' "$prod_json" | jq -r '.project_info.project_id // empty')"
+          prod_nums="$prod_nums $(printf '%s' "$prod_json" | jq -r '.project_info.project_number // empty')"
+          for x in $prod_ids; do [ "$x" != "$p_id" ] || { echo "::error::The UAT Firebase project is the production project."; exit 1; }; done
+          for x in $prod_nums; do [ "$x" != "$p_num" ] || { echo "::error::The UAT Firebase project number is production's."; exit 1; }; done
+          client=$(printf '%s' "$j" | jq -c --arg pkg "$APP_PACKAGE" '[.client[] | select(.client_info.android_client_info.package_name == $pkg)][0] // empty')
+          [ -n "$client" ] || { echo "::error::GOOGLE_SERVICES_JSON_UAT has no Android app for $APP_PACKAGE."; exit 1; }
+          app_id=$(printf '%s' "$client" | jq -r '.client_info.mobilesdk_app_id')
+          api_key=$(printf '%s' "$client" | jq -r '.api_key[0].current_key // empty')
+          bucket=$(printf '%s' "$j" | jq -r '.project_info.storage_bucket // empty')
+          [ -n "$api_key" ] || { echo "::error::No API key in the UAT Android client."; exit 1; }
+          echo "::add-mask::$api_key"
+          defs="$RUNNER_TEMP/uat-defines.json"
+          jq -n --arg api "$UAT_API_BASE" --arg pid "$p_id" --arg num "$p_num" --arg app "$app_id" --arg key "$api_key" --arg bucket "$bucket" '{
+            API_BASE: $api, UAT_BUILD: "true",
+            LOYALTY_REWARDS: "true", LOYALTY_REDEMPTION: "true", LOYALTY_PARTNER_REDEMPTION: "true",
+            FIREBASE_ANDROID_PROJECT_ID: $pid, FIREBASE_ANDROID_SENDER_ID: $num, FIREBASE_ANDROID_APP_ID: $app,
+            FIREBASE_ANDROID_API_KEY: $key, FIREBASE_ANDROID_STORAGE_BUCKET: $bucket }' > "$defs"
+          chmod 600 "$defs"
+          printf '%s' "$j" > android/app/google-services.json
+          echo "UAT_FIREBASE_PROJECT=$p_id" >> "$GITHUB_ENV"
+          echo "Firebase UAT project accepted: $p_id (differs from production)."
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.2'
+          channel: stable
+          cache: true
+
+      - name: Prepare build
+        run: |
+          echo "API_BASE=$UAT_API_BASE" > .env
+          mkdir -p ~/.gradle
+          echo "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError" >> ~/.gradle/gradle.properties
+          flutter pub get
+
+      - name: Analyze and test
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Build UAT debug APK
+        run: flutter build apk --debug --android-project-arg=fitflexUat=true --dart-define-from-file="$RUNNER_TEMP/uat-defines.json"
+
+      - name: Check the APK is the UAT app (package, name, debug)
+        run: |
+          set -euo pipefail
+          aapt2=$(find "$ANDROID_HOME/build-tools" -name aapt2 -type f | sort -V | tail -1)
+          badging=$("$aapt2" dump badging build/app/outputs/flutter-apk/app-debug.apk)
+          printf '%s\n' "$badging" | grep -q "package: name='$APP_PACKAGE'" || { echo "::error::The APK is not $APP_PACKAGE."; exit 1; }
+          printf '%s\n' "$badging" | grep -q "application-label:'FitFlex UAT'" || { echo "::error::The APK is not labelled FitFlex UAT."; exit 1; }
+          printf '%s\n' "$badging" | grep -q "application-debuggable" || { echo "::error::The UAT APK must be a debug build."; exit 1; }
+          echo "APK identity: $APP_PACKAGE, FitFlex UAT, debug"
+
+      - name: 3. Configuration manifest (sanitised)
+        run: |
+          set -euo pipefail
+          jq -n --arg commit "$GITHUB_SHA" --arg ref "$GITHUB_REF_NAME" --arg run "$GITHUB_RUN_NUMBER" \
+            --arg host "$UAT_API_HOST" --arg fb "$UAT_FIREBASE_PROJECT" --arg pkg "$APP_PACKAGE" \
+            --arg sha "$(sha256sum build/app/outputs/flutter-apk/app-debug.apk | cut -d' ' -f1)" '{
+              build: { commit: $commit, ref: $ref, run: $run, type: "debug", package: $pkg, apkSha256: $sha },
+              uat: { marked: true, apiHost: $host, backendIdentity: "checked by the app at start-up (must be uat)", firebaseProject: $fb },
+              switches: { LOYALTY_REWARDS: true, LOYALTY_REDEMPTION: true, LOYALTY_PARTNER_REDEMPTION: true },
+              notChanged: ["production defaults", "Play/App Store workflows", "server flags (set on the UAT backend)"],
+              secretsPrinted: false }' | tee uat-build-manifest.json
+          rm -f "$RUNNER_TEMP/uat-defines.json" android/app/google-services.json
+
+      - name: Keep UAT APK and manifest (7 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: fitflex-uat-rewards-apk-${{ github.run_number }}
+          path: |
+            build/app/outputs/flutter-apk/app-debug.apk
+            uat-build-manifest.json
+          retention-days: 7

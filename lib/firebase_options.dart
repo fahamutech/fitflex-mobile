@@ -25,12 +25,29 @@ class DefaultFirebaseOptions {
   }
 
   // ── Android — from android/app/google-services.json ──
+  // Overridable only for the isolated UAT device build (D-R76); the defaults
+  // are production and every other build uses them unchanged.
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyC57ErqlO4j1_CAQWF_Uuc2FwsC4BdIo3E',
-    appId: '1:318978253903:android:be3d05f90368b60545f63a',
-    messagingSenderId: '318978253903',
-    projectId: 'fitflex-af-pilot',
-    storageBucket: 'fitflex-af-pilot.firebasestorage.app',
+    apiKey: String.fromEnvironment(
+      'FIREBASE_ANDROID_API_KEY',
+      defaultValue: 'AIzaSyC57ErqlO4j1_CAQWF_Uuc2FwsC4BdIo3E',
+    ),
+    appId: String.fromEnvironment(
+      'FIREBASE_ANDROID_APP_ID',
+      defaultValue: '1:318978253903:android:be3d05f90368b60545f63a',
+    ),
+    messagingSenderId: String.fromEnvironment(
+      'FIREBASE_ANDROID_SENDER_ID',
+      defaultValue: '318978253903',
+    ),
+    projectId: String.fromEnvironment(
+      'FIREBASE_ANDROID_PROJECT_ID',
+      defaultValue: 'fitflex-af-pilot',
+    ),
+    storageBucket: String.fromEnvironment(
+      'FIREBASE_ANDROID_STORAGE_BUCKET',
+      defaultValue: 'fitflex-af-pilot.firebasestorage.app',
+    ),
   );
 
   // ── iOS — from ios/Runner/GoogleService-Info.plist ──

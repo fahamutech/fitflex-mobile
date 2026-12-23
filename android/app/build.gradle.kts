@@ -18,6 +18,21 @@ if (hasReleaseSigning) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
+// F-UAT-5 (founder, 2026-12-22): a separate UAT install identity, used ONLY when the build is started with
+// `-P fitflexUat=true` (flutter build apk --debug --android-project-arg=fitflexUat=true; the UAT workflow does this).
+// Without the property nothing below changes: package com.fitflexafrica.mobile, label "FitFlex Af", the normal icons
+// and signing, exactly as before. A UAT build is debug-only and can never be a release.
+val fitflexUat = (project.findProperty("fitflexUat") as String?) == "true"
+if (fitflexUat) {
+    gradle.taskGraph.whenReady {
+        // The app's own outputs only: a release or profile APK, or any store bundle (AAB). Library tasks are ignored.
+        val forbidden = Regex("^(assemble|package)(Release|Profile)$|^bundle(Debug|Release|Profile)$|^sign(Release|Profile)Bundle$")
+        if (allTasks.any { it.project.path == ":app" && forbidden.matches(it.name) }) {
+            throw GradleException("fitflexUat=true is for debug APKs only; it must never be used for a release, profile or store bundle.")
+        }
+    }
+}
+
 android {
     namespace = "com.fitflexafrica.mobile"
     compileSdk = flutter.compileSdkVersion
@@ -33,7 +48,10 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.fitflexafrica.mobile"
+        applicationId = if (fitflexUat) "com.fitflexafrica.mobile.uat" else "com.fitflexafrica.mobile"
+        manifestPlaceholders["appLabel"] = if (fitflexUat) "FitFlex UAT" else "FitFlex Af"
+        manifestPlaceholders["appIcon"] = if (fitflexUat) "@mipmap/ic_launcher_uat" else "@mipmap/ic_launcher"
+        manifestPlaceholders["appRoundIcon"] = if (fitflexUat) "@mipmap/ic_launcher_round_uat" else "@mipmap/ic_launcher_round"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = maxOf(flutter.minSdkVersion, 23)
@@ -44,6 +62,18 @@ android {
         // Patrol native UI automation test runner.
         testInstrumentationRunner = "pl.leancode.patrol.PatrolJUnitRunner"
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
+    }
+
+    // The UAT icons and network policy live apart from the app's own resources and are packaged only into a UAT
+    // build; the UAT manifest overlay replaces the debug one (same INTERNET permission, plus HTTPS-only and trust in
+    // the private UAT test certificate authority). Without fitflexUat none of src/uat is used.
+    sourceSets {
+        getByName("main") {
+            if (fitflexUat) res.srcDir("src/uat/res")
+        }
+        getByName("debug") {
+            if (fitflexUat) manifest.srcFile("src/uat/AndroidManifest.xml")
+        }
     }
 
     testOptions {
