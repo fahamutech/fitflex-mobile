@@ -140,15 +140,17 @@ List<(MonthWeek, List<RecentEntry>)> groupByMonthWeek(
   return out;
 }
 
-/// One timeline row.
+/// One timeline row. [now] is the caller's injectable clock (tests); null
+/// means the real time.
 Widget recentEntryTile(
   RecentEntry e, {
   Map<String, String> passNames = const {},
+  DateTime? now,
 }) => switch (e) {
   RecentActivityEntry(:final activity) => ActivityTimelineTile(
     activity: activity,
   ),
-  RecentVisitEntry() => GymVisitTile(entry: e, passNames: passNames),
+  RecentVisitEntry() => GymVisitTile(entry: e, passNames: passNames, now: now),
 };
 
 /// A gym visit in Recent activity. Tap to open it: what was logged during
