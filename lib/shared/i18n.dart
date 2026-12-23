@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ff_datetime.dart';
+import 'rewards/partner_campaign_strings.dart';
+import 'rewards/partner_campaign_strings_mobile.dart';
 
 /// Lightweight i18n provider with English + Swahili.
 /// All user-facing strings live here.
@@ -87,6 +89,9 @@ class FFLocale extends ChangeNotifier {
 
   static const Map<String, Map<String, String>> _messages = {
     'en': {
+      // FitFlex Rewards M7-5: partner campaigns (generated from the portal).
+      ...kCampaignStringsEn,
+      ...kCampaignStringsMobileEn,
       // Programmes P1: summary after a programme ends.
       'programmes.seeSummary': "See your summary",
       'programmes.finished': "You finished {title}!",
@@ -9884,6 +9889,8 @@ class FFLocale extends ChangeNotifier {
       'pcc.mock.label': "MOCKED for testing: not a real AzamPay answer",
     },
     'sw': {
+      ...kCampaignStringsSw,
+      ...kCampaignStringsMobileSw,
       // TODO(sw-review): Programmes P1 summary. [SW-PENDING] = English placeholder.
       'programmes.seeSummary': "[SW-PENDING] See your summary",
       'programmes.finished': "[SW-PENDING] You finished {title}!",
