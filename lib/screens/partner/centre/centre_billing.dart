@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import '../../../shared/components/components.dart';
 import '../../../shared/partner_centre/partner_pay_state.dart';
 import 'centre_common.dart';
+import 'centre_help.dart';
 import 'partner_centre_repository.dart';
 
 class BillingTab extends StatefulWidget {
@@ -78,6 +79,11 @@ class _BillingTabState extends State<BillingTab> {
             _InvoiceCard(
               invoice: i,
               unresolved: unresolvedByInvoice.contains('${i['id']}'),
+              onOpen: () => showFFSheet<void>(
+                context,
+                title: pcc(context, 'bill.number'),
+                child: InvoiceDetail(repo: widget.repo, id: '${i['id']}'),
+              ),
               onPay: () async {
                 await showPaySheet(
                   context,
@@ -104,7 +110,7 @@ class _BillingTabState extends State<BillingTab> {
           if (widget.providerCheckout) ...[
             FFSectionTitle(pcc(context, 'bill.payments')),
             if (attempts.isEmpty) SmallText(pcc(context, 'none')),
-            for (final a in attempts) AttemptRow(attempt: a),
+            for (final a in attempts) AttemptRow(attempt: a, repo: widget.repo),
             Align(
               alignment: Alignment.centerLeft,
               child: FFButton(
@@ -128,10 +134,12 @@ class _InvoiceCard extends StatelessWidget {
     required this.invoice,
     required this.unresolved,
     required this.onPay,
+    required this.onOpen,
   });
   final Map<String, dynamic> invoice;
   final bool unresolved;
   final VoidCallback onPay;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -190,6 +198,16 @@ class _InvoiceCard extends StatelessWidget {
               SmallText(
                 '${pcc(context, 'bill.due')}: ${day(context, invoice['dueAt'])}',
               ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: FFButton(
+                key: Key('pcc-inv-open-$number'),
+                label: pcc(context, 'bill.open'),
+                size: FFButtonSize.sm,
+                variant: FFButtonVariant.ghost,
+                onPressed: onOpen,
+              ),
+            ),
             if (payable) ...[
               const SizedBox(height: 10),
               if (unresolved)
@@ -214,8 +232,11 @@ class _InvoiceCard extends StatelessWidget {
 
 /// One mobile-money payment, in the partner's words. The state's own sentence says what happens next.
 class AttemptRow extends StatelessWidget {
-  const AttemptRow({super.key, required this.attempt});
+  const AttemptRow({super.key, required this.attempt, this.repo});
   final Map<String, dynamic> attempt;
+
+  /// With a repository, verified payments offer their confirmation.
+  final PartnerCentreRepository? repo;
 
   @override
   Widget build(BuildContext context) {
@@ -247,6 +268,29 @@ class AttemptRow extends StatelessWidget {
                   '•••${attempt['phoneLast3']}',
               ].join(' · '),
             ),
+            if (repo != null &&
+                const {
+                  PartnerPayState.fulfilled,
+                  PartnerPayState.paidNotApplied,
+                  PartnerPayState.reversed,
+                }.contains(state))
+              Align(
+                alignment: Alignment.centerLeft,
+                child: FFButton(
+                  key: Key('pcc-receipt-${attempt['reference']}'),
+                  label: pcc(context, 'bill.receipt'),
+                  size: FFButtonSize.sm,
+                  variant: FFButtonVariant.ghost,
+                  onPressed: () => showFFSheet<void>(
+                    context,
+                    title: pcc(context, 'bill.receipt'),
+                    child: ReceiptView(
+                      repo: repo!,
+                      attemptId: '${attempt['id']}',
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -1085,4 +1129,145 @@ class _AddOnOrderFormState extends State<_AddOnOrderForm> {
       },
     );
   }
+}
+
+/// One invoice: lines, totals, payments noted, and asking FitFlex about it. A TEST document, not fiscal.
+class InvoiceDetail extends StatelessWidget {
+  const InvoiceDetail({super.key, required this.repo, required this.id});
+  final PartnerCentreRepository repo;
+  final String id;
+
+  @override
+  Widget build(BuildContext context) => CentreLoad(
+    load: () => repo.invoice(id),
+    builder: (context, d, _) {
+      final inv = asMap(d['invoice']);
+      final strong = Theme.of(context).textTheme.titleSmall;
+      Widget row(String k, Object? v, {bool bold = false}) => Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Row(
+          children: [
+            Expanded(child: Text(pcc(context, k), style: bold ? strong : null)),
+            Text(tzs(v as num?), style: bold ? strong : null),
+          ],
+        ),
+      );
+      return Column(
+        key: const Key('pcc-invoice'),
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            '${inv['number'] ?? ''}',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 8),
+          Text(pcc(context, 'bill.lines'), style: strong),
+          for (final l in asList(d['lines']))
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Row(
+                children: [
+                  Expanded(child: Text('${l['description']}')),
+                  Text(tzs(l['grossTzs'] as num?)),
+                ],
+              ),
+            ),
+          const Divider(height: 20),
+          row('bill.subtotal', inv['netTzs']),
+          row('bill.tax', inv['taxTzs']),
+          row('bill.total', inv['totalTzs'], bold: true),
+          row('bill.paid', inv['paidTzs']),
+          if (((inv['creditedTzs'] as num?) ?? 0) > 0)
+            row('bill.credited', inv['creditedTzs']),
+          row('bill.balance', inv['balanceTzs'], bold: true),
+          if (inv['status'] == 'partially_paid') ...[
+            const SizedBox(height: 8),
+            const Align(
+              alignment: Alignment.centerLeft,
+              child: PayStateBadge(PartnerPayState.partiallySettled),
+            ),
+          ],
+          for (final x in asList(d['notices']))
+            SmallText(
+              '${pcc(context, 'bill.method.manual')}: ${tzs(x['amountTzs'] as num?)} · ${x['paidOn'] ?? '-'}',
+            ),
+          const SizedBox(height: 8),
+          SmallText(pcc(context, 'bill.notFiscal')),
+          const SizedBox(height: 8),
+          FFButton(
+            key: const Key('pcc-inv-ask'),
+            label: pcc(context, 'help.new'),
+            variant: FFButtonVariant.secondary,
+            onPressed: () async {
+              final ref = await showFFSheet<String>(
+                context,
+                title: pcc(context, 'help.new'),
+                child: NewEnquiryForm(
+                  repo: repo,
+                  relatedType: 'invoice',
+                  relatedId: id,
+                ),
+              );
+              if (ref != null && context.mounted) {
+                FFSnack.success(
+                  context,
+                  pcc(context, 'help.sent', {'ref': ref}),
+                );
+              }
+            },
+          ),
+        ],
+      );
+    },
+  );
+}
+
+/// The confirmation of one verified payment: what was applied and what became credit. Not a fiscal receipt.
+class ReceiptView extends StatelessWidget {
+  const ReceiptView({super.key, required this.repo, required this.attemptId});
+  final PartnerCentreRepository repo;
+  final String attemptId;
+
+  @override
+  Widget build(BuildContext context) => CentreLoad(
+    load: () => repo.receipt(attemptId),
+    builder: (context, d, _) {
+      final r = asMap(d['receipt']);
+      final credit = (r['accountCreditTzs'] as num?) ?? 0;
+      return Column(
+        key: const Key('pcc-receipt'),
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            '${r['invoiceNumber'] ?? ''} · ${r['operator'] ?? ''}'
+            '${r['phoneLast3'] != null ? ' •••${r['phoneLast3']}' : ''}',
+          ),
+          const SizedBox(height: 6),
+          Text('${pcc(context, 'bill.amount')}: ${tzs(r['paidTzs'] as num?)}'),
+          Text(
+            '${pcc(context, 'bill.receipt.applied')}: ${tzs(r['appliedToInvoiceTzs'] as num?)}',
+          ),
+          if (credit > 0) ...[
+            Text('${pcc(context, 'bill.receipt.credit')}: ${tzs(credit)}'),
+            const SizedBox(height: 6),
+            const Align(
+              alignment: Alignment.centerLeft,
+              child: PayStateBadge(PartnerPayState.credited),
+            ),
+          ],
+          if (r['reversed'] == true) ...[
+            const SizedBox(height: 6),
+            const Align(
+              alignment: Alignment.centerLeft,
+              child: PayStateBadge(PartnerPayState.reversed),
+            ),
+          ],
+          const SizedBox(height: 8),
+          SmallText(pcc(context, 'bill.notFiscal')),
+        ],
+      );
+    },
+  );
 }

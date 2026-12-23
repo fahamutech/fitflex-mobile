@@ -239,6 +239,35 @@ class _FakeRepo extends PartnerCentreRepository {
   Future<Map<String, dynamic>> payments() async =>
       payments_ ?? {'attempts': []};
   @override
+  Future<Map<String, dynamic>> invoice(String id) async => {
+    'invoice': {
+      'number': 'TEST-1',
+      'status': 'paid',
+      'netTzs': 25000,
+      'taxTzs': 4500,
+      'totalTzs': 29500,
+      'paidTzs': 29500,
+      'creditedTzs': 0,
+      'balanceTzs': 0,
+    },
+    'lines': [
+      {'id': 'l1', 'description': 'Growth (TEST) monthly', 'grossTzs': 29500},
+    ],
+    'notices': [],
+  };
+  @override
+  Future<Map<String, dynamic>> receipt(String attemptId) async => {
+    'receipt': {
+      'invoiceNumber': 'TEST-1',
+      'operator': 'Airtel',
+      'phoneLast3': '789',
+      'paidTzs': 30000,
+      'appliedToInvoiceTzs': 29500,
+      'accountCreditTzs': 500,
+      'reversed': false,
+    },
+  };
+  @override
   Future<Map<String, dynamic>> paymentMethods() async => {
     'methods': [
       {'method': 'mobile_money_push', 'available': false, 'operators': []},
@@ -524,6 +553,64 @@ void main() {
         expect(find.byKey(const Key('pcc-push-off')), findsOneWidget);
         expect(find.byKey(const Key('pcc-phone')), findsNothing);
         expect(repo.calls.contains('checkout'), isFalse);
+      },
+    );
+  });
+
+  group('invoice and confirmation', () {
+    testWidgets(
+      'an invoice opens with its lines and totals; a verified payment shows its confirmation and credit',
+      (tester) async {
+        _tall(tester);
+        final repo = _FakeRepo(
+          invoices_: {
+            'creditTzs': 500,
+            'invoices': [
+              {
+                'id': 'i1',
+                'number': 'TEST-1',
+                'status': 'paid',
+                'totalTzs': 29500,
+                'balanceTzs': 0,
+                'overdue': false,
+              },
+            ],
+          },
+          payments_: {
+            'attempts': [
+              {
+                'id': 'a1',
+                'reference': 'r1',
+                'invoiceId': 'i1',
+                'invoiceNumber': 'TEST-1',
+                'amountTzs': 30000,
+                'stage': 'fulfilled',
+                'reconciliation': 'none',
+                'createdAt': '2026-12-23T10:00:00Z',
+              },
+            ],
+          },
+        );
+        await tester.pumpWidget(
+          await _app(
+            PartnerCentrePage(repository: repo, initialTab: 'billing'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('pcc-inv-open-TEST-1')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('pcc-invoice')), findsOneWidget);
+        expect(find.text('Growth (TEST) monthly'), findsOneWidget);
+        expect(find.byKey(const Key('pcc-inv-ask')), findsOneWidget);
+        Navigator.of(
+          tester.element(find.byKey(const Key('pcc-invoice'))),
+        ).pop();
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('pcc-receipt-r1')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('pcc-receipt')), findsOneWidget);
+        expect(find.textContaining('TSh 500'), findsWidgets);
+        expect(find.textContaining('•••789'), findsOneWidget);
       },
     );
   });

@@ -26,6 +26,9 @@ class PartnerCentreRepository {
       _api.replyPartnerEnquiry(id, message);
   Future<Map<String, dynamic>> invoices() => _api.partnerOwnInvoices();
   Future<Map<String, dynamic>> paymentMethods() => _api.partnerPaymentMethods();
+  Future<Map<String, dynamic>> invoice(String id) => _api.partnerOwnInvoice(id);
+  Future<Map<String, dynamic>> receipt(String attemptId) =>
+      _api.partnerPaymentReceipt(attemptId);
   Future<Map<String, dynamic>> payments() => _api.partnerPayments();
   Future<Map<String, dynamic>> paymentNotice(
     String invoiceId,

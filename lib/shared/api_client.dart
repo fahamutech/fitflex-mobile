@@ -5269,6 +5269,23 @@ class ApiClient {
   Future<Map<String, dynamic>> partnerOwnInvoices() async =>
       _pccMap(await _request('GET', '/partner/billing/invoices'));
 
+  Future<Map<String, dynamic>> partnerOwnInvoice(String id) async => _pccMap(
+    await _request(
+      'GET',
+      '/partner/billing/invoices/${Uri.encodeComponent(id)}',
+    ),
+  );
+
+  /// The confirmation of one verified payment. Not a fiscal receipt.
+  Future<Map<String, dynamic>> partnerPaymentReceipt(
+    String attemptId,
+  ) async => _pccMap(
+    await _request(
+      'GET',
+      '/partner/billing/payment-attempts/${Uri.encodeComponent(attemptId)}/receipt',
+    ),
+  );
+
   Future<Map<String, dynamic>> partnerPaymentMethods() async =>
       _pccMap(await _request('GET', '/partner/billing/payment-methods'));
 
