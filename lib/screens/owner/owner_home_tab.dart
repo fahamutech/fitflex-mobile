@@ -14,6 +14,7 @@ import '../../shared/partner_media/partner_media_models.dart';
 import '../../shared/partner_media/partner_media_store.dart';
 import '../../router.dart';
 import '../../shared/rewards/partner_redemption.dart';
+import '../../shared/rewards/partner_campaigns.dart';
 import '../../shared/rewards/rewards_flag.dart';
 import 'owner_shell.dart';
 import '../../shared/widgets/challenge_manager_page.dart';
@@ -404,11 +405,12 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
                 ),
                 // FitFlex Rewards M6d: only for people who may redeem (owners,
                 // staff with loyalty_redeem); the server checks again.
-                if (loyaltyPartnerRedemptionEnabled &&
-                    canRedeemRewards(
-                      (data.me?['user'] as Map?)?.cast<String, dynamic>() ??
-                          AppScope.of(context).auth.user,
-                    )) ...[
+                // M7-5A: also for people who may manage campaigns (owners,
+                // staff with loyalty_manage); the two are separate (D-R119).
+                if (_showRewards(
+                  (data.me?['user'] as Map?)?.cast<String, dynamic>() ??
+                      AppScope.of(context).auth.user,
+                )) ...[
                   _buildActionDivider(context),
                   _buildQuickAction(
                     context,
@@ -716,6 +718,10 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
       ),
     );
   }
+
+  static bool _showRewards(Map<String, dynamic>? user) =>
+      (loyaltyPartnerRedemptionEnabled && canRedeemRewards(user)) ||
+      (loyaltyPartnerCampaignsEnabled && canManageCampaigns(user));
 
   Widget _buildActionDivider(BuildContext context) {
     return VerticalDivider(
