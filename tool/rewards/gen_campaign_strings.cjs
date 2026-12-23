@@ -9,7 +9,9 @@ for(const f of ['i18n-loyalty-campaigns.ts','i18n-loyalty-lifecycle.ts','i18n-lo
 const p=load('i18n-loyalty-partner.ts');
 for(const k of Object.keys(p.en)) if(k.startsWith('om.staff.')){all.en[k]=p.en[k];all.sw[k]=p.sw[k];}
 // The app is not a browser: the same wording, naming the phone instead.
-const APP=[['in this browser','on this phone'],['Refresh the page.','Open the campaign again.'],['kwenye kivinjari hiki','kwenye simu hii'],['Onyesha upya ukurasa.','Fungua kampeni tena.']];
+const APP=[['in this browser','on this phone'],['Refresh the page.','Open the campaign again.'],['kwenye kivinjari hiki','kwenye simu hii'],['Onyesha upya ukurasa.','Fungua kampeni tena.'],
+  // The app shows Tanzanian shillings as TSh everywhere (test/currency_display_test.dart).
+  ['TZS','TSh']];
 for(const m of [all.en,all.sw]) for(const k of Object.keys(m)) for(const [x,y] of APP) m[k]=m[k].split(x).join(y);
 const q=v=>JSON.stringify(v).replace(/\$/g,'\\$');
 let d=`// GENERATED from fitflex-portal (i18n-loyalty-campaigns/-lifecycle/-operations, om.staff.*) by
