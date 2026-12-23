@@ -1072,6 +1072,106 @@ class ApiClient {
   );
 
   // ── FitFlex Rewards M6d: giving rewards at the gym (partner) ──────────────
+  // ── FitFlex Rewards M7-5: partner campaign management ────────────────────
+  // The M7-1 partner campaign API (same routes as the portal). The server
+  // decides who may do what; nothing here adds a rule.
+  String _pc(String gymId, String id) => '${_pr(gymId)}/campaigns/${_e(id)}';
+  Future<Map<String, dynamic>> _pcOne(
+    String method,
+    String path,
+    String key, {
+    Object? body,
+  }) async => Map<String, dynamic>.from(
+    (await _map(method, path, body: body))[key] as Map,
+  );
+
+  Future<Map<String, dynamic>> campaignSettings(String gymId) =>
+      _pcOne('GET', '${_pr(gymId)}/campaign-settings', 'settings');
+  Future<Map<String, dynamic>> campaignOverview(String gymId) =>
+      _pcOne('GET', '${_pr(gymId)}/campaign-overview', 'overview');
+  Future<Map<String, dynamic>> campaignNotices(String gymId) =>
+      _pcOne('GET', '${_pr(gymId)}/campaign-notices?limit=50', 'notices');
+  Future<void> campaignNoticeRead(String gymId, String id) =>
+      _map('POST', '${_pr(gymId)}/campaign-notices/${_e(id)}/read', body: {});
+  Future<void> campaignNoticeResolve(String gymId, String id) => _map(
+    'POST',
+    '${_pr(gymId)}/campaign-notices/${_e(id)}/resolve',
+    body: {'resolution': 'acknowledged'},
+  );
+  Future<Map<String, dynamic>> campaignDetail(String gymId, String id) =>
+      _pcOne('GET', _pc(gymId, id), 'campaign');
+  Future<Map<String, dynamic>> campaignCreate(
+    String gymId,
+    Map<String, dynamic> body,
+  ) => _pcOne('POST', '${_pr(gymId)}/campaigns', 'campaign', body: body);
+  Future<Map<String, dynamic>> campaignEdit(
+    String gymId,
+    String id,
+    Map<String, dynamic> body,
+  ) => _pcOne('PUT', '${_pc(gymId, id)}/draft', 'campaign', body: body);
+
+  /// `{valid, fields: [{path, code}]}`.
+  Future<Map<String, dynamic>> campaignValidate(String gymId, String id) =>
+      _map('POST', '${_pc(gymId, id)}/validate', body: {});
+  Future<Map<String, dynamic>> campaignMemberPreview(String gymId, String id) =>
+      _pcOne('POST', '${_pc(gymId, id)}/member-preview', 'preview', body: {});
+
+  /// One of the versioned campaign actions (`submit`, `withdraw`, `pause`,
+  /// `resume`, `inventory`, `close-enrolment`, `cancel`): `{campaign}`.
+  Future<Map<String, dynamic>> campaignAct(
+    String gymId,
+    String id,
+    String action,
+    Map<String, dynamic> body,
+  ) => _pcOne('POST', '${_pc(gymId, id)}/$action', 'campaign', body: body);
+
+  /// Starts a change to approved terms: `{campaign, changed, material}`.
+  Future<Map<String, dynamic>> campaignRevise(
+    String gymId,
+    String id,
+    Map<String, dynamic> body,
+  ) => _map('POST', '${_pc(gymId, id)}/revisions', body: body);
+
+  /// A read-only preview (`inventory-preview?inventoryTotal=…`,
+  /// `closure-preview`, `cancel-preview`). Writes nothing.
+  Future<Map<String, dynamic>> campaignPreview(
+    String gymId,
+    String id,
+    String preview,
+  ) => _pcOne('GET', '${_pc(gymId, id)}/$preview', 'preview');
+  Future<List<Map<String, dynamic>>> campaignHistory(
+    String gymId,
+    String id,
+  ) async => [
+    for (final h
+        in (await _map('GET', '${_pc(gymId, id)}/history'))['history']
+                as List? ??
+            const [])
+      if (h is Map) Map<String, dynamic>.from(h),
+  ];
+  Future<Map<String, dynamic>> campaignHandover(String gymId, String id) =>
+      _pcOne('GET', '${_pc(gymId, id)}/handover', 'handover');
+  Future<Map<String, dynamic>> campaignHandoverPrepare(
+    String gymId,
+    String id, {
+    required int version,
+    String note = '',
+  }) => _map(
+    'POST',
+    '${_pc(gymId, id)}/handover',
+    body: {'version': version, if (note.trim().isNotEmpty) 'note': note.trim()},
+  );
+  Future<Map<String, dynamic>> campaignHandoverReturn(
+    String gymId,
+    String id, {
+    required String handoverId,
+    required String reason,
+  }) => _map(
+    'POST',
+    '${_pc(gymId, id)}/handover/return',
+    body: {'handoverId': handoverId, 'reason': reason},
+  );
+
   // Every call names the gym on screen (D-R64). Tokens and codes are sent once
   // and never logged or stored.
   String _pr(String gymId) => '/owner/loyalty/gyms/${_e(gymId)}';
