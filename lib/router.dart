@@ -97,6 +97,8 @@ import 'shared/friend_invites.dart';
 import 'shared/inbox/inbox_pages.dart';
 import 'screens/vendor/vendor_home_page.dart';
 import 'screens/partner/partner_media_page.dart';
+import 'screens/partner/centre/partner_centre_page.dart';
+import 'shared/partner_centre/partner_centre_flag.dart';
 import 'shared/partner_media/partner_hero_builder.dart' show PartnerRouteWatch;
 import 'shared/partner_media/partner_media_flag.dart';
 import 'screens/vendor/stock/stock_history_page.dart';
@@ -1052,6 +1054,16 @@ GoRouter buildRouter(AuthState auth) {
           name: 'vendorBrandMedia',
           builder: (context, state) => const PartnerMediaPage(side: 'vendor'),
         ),
+      ],
+      // Partner monetisation P6: "Plans & billing" (PARTNER_COMMERCIAL_CENTRE). With the switch
+      // off these routes do not exist. The server decides again on every call.
+      if (partnerCommercialCentre) ...[
+        for (final side in const ['owner', 'trainer', 'vendor'])
+          GoRoute(
+            path: '/$side/billing',
+            name: '${side}PartnerCentre',
+            builder: (context, state) => PartnerCentrePage(initialTab: state.uri.queryParameters['tab']),
+          ),
       ],
       // Shop home Phase 2 S1: the page checks the tool (merch.banners) and
       // the `products` permission itself.
