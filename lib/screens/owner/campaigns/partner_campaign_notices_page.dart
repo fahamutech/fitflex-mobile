@@ -20,12 +20,32 @@ class PartnerCampaignNoticesPage extends StatefulWidget {
   State<PartnerCampaignNoticesPage> createState() => _State();
 }
 
-class _State extends State<PartnerCampaignNoticesPage> {
+class _State extends State<PartnerCampaignNoticesPage>
+    with WidgetsBindingObserver {
   Json? _notices;
   Object? _error;
   bool _loading = true;
   String? _busy;
   bool _started = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Another person, or this person on another device, may have dealt with a
+  /// notice meanwhile: coming back to the app reads the list again.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _started && !_loading) _load();
+  }
 
   @override
   void didChangeDependencies() {
@@ -49,6 +69,8 @@ class _State extends State<PartnerCampaignNoticesPage> {
       setState(() {
         _error = e;
         _loading = false;
+        // A permission removed a moment ago closes the whole list.
+        if (campaignAreaClosed(e)) _notices = null;
       });
     }
   }
@@ -64,9 +86,28 @@ class _State extends State<PartnerCampaignNoticesPage> {
       }
       await _load();
     } catch (e) {
-      if (mounted) setState(() => _error = e);
+      if (!mounted) return;
+      if (campaignAreaClosed(e)) {
+        setState(() {
+          _error = e;
+          _notices = null;
+        });
+      } else {
+        // e.g. someone else dealt with it first: say so, then show the truth
+        setState(() => _error = e);
+        await _reloadKeepingError();
+      }
     } finally {
       if (mounted) setState(() => _busy = null);
+    }
+  }
+
+  Future<void> _reloadKeepingError() async {
+    try {
+      final n = await AppScope.of(context).api.campaignNotices(widget.gymId);
+      if (mounted) setState(() => _notices = n);
+    } catch (_) {
+      // the banner already says what went wrong
     }
   }
 
@@ -104,6 +145,37 @@ class _State extends State<PartnerCampaignNoticesPage> {
           ),
           const SizedBox(height: FFTokens.spacingMd),
         ],
+        Semantics(
+          container: true,
+          child: Wrap(
+            key: const Key('pc-notices-summary'),
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              FFBadge(
+                key: const Key('pc-notices-unread'),
+                label: fill(context.tr('pc.notices.unread'), {
+                  'count': jint(notices['unread']),
+                }),
+                tone: jint(notices['unread']) > 0
+                    ? FFBadgeTone.brand
+                    : FFBadgeTone.defaultTone,
+                wrap: true,
+              ),
+              FFBadge(
+                key: const Key('pc-notices-actions'),
+                label: fill(context.tr('pcm.notices.actions'), {
+                  'count': jint(notices['openActions']),
+                }),
+                tone: jint(notices['openActions']) > 0
+                    ? FFBadgeTone.warning
+                    : FFBadgeTone.defaultTone,
+                wrap: true,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: FFTokens.spacingSm),
         Text(
           context.tr('pcm.notices.onlyYou'),
           style: theme.textTheme.bodySmall,
