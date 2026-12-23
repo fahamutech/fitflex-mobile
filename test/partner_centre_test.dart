@@ -570,6 +570,54 @@ void main() {
     );
   });
 
+  group('invoice filter', () {
+    testWidgets('All / To pay / Paid / Cancelled', (tester) async {
+      _tall(tester);
+      Map<String, dynamic> inv(String id, String n, String status, int bal) => {
+        'id': id,
+        'number': n,
+        'status': status,
+        'totalTzs': 29500,
+        'balanceTzs': bal,
+        'overdue': false,
+        'lapsedAt': null,
+      };
+      final repo = _FakeRepo(
+        invoices_: {
+          'creditTzs': 0,
+          'invoices': [
+            inv('i1', 'TEST-OPEN', 'issued', 29500),
+            inv('i2', 'TEST-PAID', 'paid', 0),
+            inv('i3', 'TEST-VOID', 'void', 0),
+          ],
+        },
+      );
+      await tester.pumpWidget(
+        await _app(PartnerCentrePage(repository: repo, initialTab: 'billing')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('TEST-PAID'), findsWidgets);
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const Key('pcc-inv-filter')),
+          matching: find.text('To pay'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('TEST-OPEN'), findsWidgets);
+      expect(find.textContaining('TEST-PAID'), findsNothing);
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const Key('pcc-inv-filter')),
+          matching: find.text('Cancelled'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('TEST-VOID'), findsWidgets);
+      expect(find.textContaining('TEST-OPEN'), findsNothing);
+    });
+  });
+
   group('checkout with no answer', () {
     testWidgets(
       'a timeout is "no answer yet, do not pay again", never "did not work"; no resend from here',
@@ -671,6 +719,8 @@ void main() {
         Navigator.of(
           tester.element(find.byKey(const Key('pcc-invoice'))),
         ).pop();
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.byKey(const Key('pcc-receipt-r1')));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('pcc-receipt-r1')));
         await tester.pumpAndSettle();

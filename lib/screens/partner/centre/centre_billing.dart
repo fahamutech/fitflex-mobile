@@ -32,8 +32,19 @@ class BillingTab extends StatefulWidget {
   State<BillingTab> createState() => _BillingTabState();
 }
 
+/// Open = still to pay (issued or partly paid, with a balance); paid; cancelled (void).
+bool _inFilter(Map<String, dynamic> i, String f) {
+  if (f == 'all') return true;
+  if (f == 'open') {
+    return (i['status'] == 'issued' || i['status'] == 'partially_paid') &&
+        ((i['balanceTzs'] as num?) ?? 0) > 0;
+  }
+  return i['status'] == f;
+}
+
 class _BillingTabState extends State<BillingTab> {
   late Future<List<Map<String, dynamic>>> _data = _load();
+  String _filter = 'all';
 
   Future<List<Map<String, dynamic>>> _load() => Future.wait([
     widget.repo.invoices(),
@@ -76,8 +87,18 @@ class _BillingTabState extends State<BillingTab> {
         children: [
           FFSectionTitle(pcc(context, 'bill.invoices')),
           SmallText(pcc(context, 'bill.notFiscal')),
-          if (invoices.isEmpty) SmallText(pcc(context, 'none')),
-          for (final i in invoices)
+          FFSegmented(
+            key: const Key('pcc-inv-filter'),
+            value: _filter,
+            options: [
+              for (final f in const ['all', 'open', 'paid', 'void'])
+                (f, pcc(context, 'bill.filter.$f')),
+            ],
+            onChanged: (v) => setState(() => _filter = v),
+          ),
+          if (!invoices.any((i) => _inFilter(i, _filter)))
+            SmallText(pcc(context, 'none')),
+          for (final i in invoices.where((i) => _inFilter(i, _filter)))
             _InvoiceCard(
               invoice: i,
               unresolved: unresolvedByInvoice.contains('${i['id']}'),
