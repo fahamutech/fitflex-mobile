@@ -40,7 +40,8 @@ String refusal(BuildContext context, Object e) {
   if (e is ApiException) {
     final b = e.body is Map ? e.body as Map : const {};
     if (e.status == 429) {
-      return pcc(context, 'err.rate_limited', {
+      final known = e.code != null && pccHas(context, 'err.${e.code}');
+      return pcc(context, known ? 'err.${e.code}' : 'err.rate_limited', {
         'seconds': b['retryAfterSeconds'] ?? 60,
       });
     }

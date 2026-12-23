@@ -401,6 +401,8 @@ class PlanTab extends StatelessWidget {
               repo: repo,
               catalogue: d,
               selfService: sections['subscriptionActions'] == true,
+              billedElsewhere:
+                  asMap(overview['viewer'])['gymBilledToAnotherOwner'] == true,
               onChanged: onChanged,
             ),
           ),
@@ -486,11 +488,15 @@ class _Catalogue extends StatefulWidget {
     required this.repo,
     required this.catalogue,
     required this.selfService,
+    this.billedElsewhere = false,
     required this.onChanged,
   });
   final PartnerCentreRepository repo;
   final Map<String, dynamic> catalogue;
   final bool selfService;
+
+  /// The gym is billed to another owner: plans are chosen on that owner's account.
+  final bool billedElsewhere;
   final Future<void> Function() onChanged;
 
   @override
@@ -518,7 +524,14 @@ class _CatalogueState extends State<_Catalogue> {
         SmallText(pcc(context, 'cat.rules')),
         if (!widget.selfService) ...[
           const SizedBox(height: 8),
-          FFAlert(message: pcc(context, 'cat.selfServiceOff')),
+          FFAlert(
+            message: pcc(
+              context,
+              widget.billedElsewhere
+                  ? 'cat.billedElsewhere'
+                  : 'cat.selfServiceOff',
+            ),
+          ),
         ],
         if (periods.length > 1) ...[
           const SizedBox(height: 8),

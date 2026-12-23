@@ -1,6 +1,7 @@
 // Partner "Plans & billing" centre (partner monetisation P6): the 13 payment states, owner and staff
 // views, the switched-off state, the preview that cannot go ahead, and paying without nudging the
 // partner to pay twice. Screens are pumped with a fake repository: no network.
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -11,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:fitflexmobile/app_scope.dart';
+import 'package:fitflexmobile/shared/components/components.dart';
 import 'package:fitflexmobile/screens/partner/centre/partner_centre_entry_tile.dart';
 import 'package:fitflexmobile/screens/partner/centre/partner_centre_page.dart';
 import 'package:fitflexmobile/screens/partner/centre/partner_centre_repository.dart';
@@ -58,8 +60,13 @@ class _FakeRepo extends PartnerCentreRepository {
     this.invoices_,
     this.payments_,
     this.ordering = false,
+    this.pushOn = false,
+    this.checkoutTimesOut = false,
   }) : super(ApiClient(baseUrl: 'http://localhost:0'));
   final bool ordering;
+  final bool pushOn;
+  final bool checkoutTimesOut;
+  final keys = <String>[];
   final Map<String, dynamic>? over;
   final bool offline;
   final Map<String, dynamic>? preview_;
@@ -270,7 +277,11 @@ class _FakeRepo extends PartnerCentreRepository {
   @override
   Future<Map<String, dynamic>> paymentMethods() async => {
     'methods': [
-      {'method': 'mobile_money_push', 'available': false, 'operators': []},
+      {
+        'method': 'mobile_money_push',
+        'available': pushOn,
+        'operators': pushOn ? ['Airtel'] : [],
+      },
     ],
   };
   @override
@@ -281,6 +292,8 @@ class _FakeRepo extends PartnerCentreRepository {
     required String idempotencyKey,
   }) async {
     calls.add('checkout');
+    keys.add(idempotencyKey);
+    if (checkoutTimesOut) throw TimeoutException('no answer');
     return {};
   }
 }
@@ -553,6 +566,59 @@ void main() {
         expect(find.byKey(const Key('pcc-push-off')), findsOneWidget);
         expect(find.byKey(const Key('pcc-phone')), findsNothing);
         expect(repo.calls.contains('checkout'), isFalse);
+      },
+    );
+  });
+
+  group('checkout with no answer', () {
+    testWidgets(
+      'a timeout is "no answer yet, do not pay again", never "did not work"; no resend from here',
+      (tester) async {
+        _tall(tester);
+        final repo = _FakeRepo(
+          pushOn: true,
+          checkoutTimesOut: true,
+          invoices_: {
+            'creditTzs': 0,
+            'invoices': [
+              {
+                'id': 'i1',
+                'number': 'TEST-1',
+                'status': 'issued',
+                'totalTzs': 29500,
+                'balanceTzs': 29500,
+                'overdue': false,
+                'lapsedAt': null,
+              },
+            ],
+          },
+        );
+        await tester.pumpWidget(
+          await _app(
+            PartnerCentrePage(repository: repo, initialTab: 'billing'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('pcc-pay-TEST-1')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('pcc-phone')),
+          '0712345678',
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('pcc-send-push')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('pcc-push-unknown')), findsOneWidget);
+        expect(find.text('That did not work. Try again.'), findsNothing);
+        final send = tester.widget<FFButton>(
+          find.byKey(const Key('pcc-send-push')),
+        );
+        expect(
+          send.onPressed,
+          isNull,
+          reason: 'no second prompt while the first has no answer',
+        );
+        expect(repo.keys.length, 1);
       },
     );
   });

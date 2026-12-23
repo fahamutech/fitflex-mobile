@@ -9,6 +9,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../shared/api_client.dart';
 import '../../../shared/components/components.dart';
 import '../../../shared/partner_centre/partner_pay_state.dart';
 import '../../vendor/documents/document_share_sheet.dart' show DocumentActions;
@@ -423,6 +424,7 @@ class _PushFormState extends State<_PushForm> {
   String _key = newPartnerCheckoutKey();
   bool _busy = false;
   String? _error;
+  bool _unknown = false;
 
   @override
   void dispose() {
@@ -434,6 +436,7 @@ class _PushFormState extends State<_PushForm> {
     setState(() {
       _busy = true;
       _error = null;
+      _unknown = false;
     });
     try {
       final r = await widget.repo.checkout(
@@ -446,7 +449,17 @@ class _PushFormState extends State<_PushForm> {
       _key = newPartnerCheckoutKey();
       widget.onStarted(asMap(r['attempt']));
     } catch (e) {
-      if (mounted) setState(() => _error = refusal(context, e));
+      if (!mounted) return;
+      // Security review M-2: no answer (timeout, network drop) or a server fault means the prompt may have gone out:
+      // "no answer yet, do not pay again", same key kept, no resend here. Only a refusal (4xx) is a clear "not
+      // started", and only then does the next tap get a new key.
+      if (e is ApiException && e.status < 500) {
+        _key = newPartnerCheckoutKey();
+        setState(() => _error = refusal(context, e));
+      } else {
+        _phone.clear();
+        setState(() => _unknown = true);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -473,6 +486,14 @@ class _PushFormState extends State<_PushForm> {
           onChanged: (v) => setState(() => _operator = v),
         ),
       ],
+      if (_unknown) ...[
+        const SizedBox(height: 8),
+        FFAlert(
+          key: const Key('pcc-push-unknown'),
+          tone: FFAlertTone.warning,
+          message: pcc(context, 'pay.outcome_unknown.d'),
+        ),
+      ],
       if (_error != null) ...[
         const SizedBox(height: 8),
         FFAlert(tone: FFAlertTone.error, message: _error!),
@@ -482,7 +503,9 @@ class _PushFormState extends State<_PushForm> {
         key: const Key('pcc-send-push'),
         label: pcc(context, 'bill.send'),
         loading: _busy,
-        onPressed: _busy || _phone.text.trim().length < 9 ? null : _send,
+        onPressed: _busy || _unknown || _phone.text.trim().length < 9
+            ? null
+            : _send,
       ),
     ],
   );
