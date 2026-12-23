@@ -285,10 +285,20 @@ class _OverviewTab extends StatelessWidget {
               value: tzs(unapplied['tzs'] as num?),
               sub: pcc(context, 'ov.unappliedSub'),
             ),
-          FFMetricCard(
-            label: pcc(context, 'ov.credit'),
-            value: tzs(money['accountCreditTzs'] as num?),
-            sub: pcc(context, 'ov.creditSub'),
+          Column(
+            key: const Key('pcc-credit'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FFMetricCard(
+                label: pcc(context, 'ov.credit'),
+                value: tzs(money['accountCreditTzs'] as num?),
+              ),
+              // Shown in full: credit is not cash and cannot be withdrawn.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
+                child: SmallText(pcc(context, 'ov.creditSub')),
+              ),
+            ],
           ),
           FFMetricCard(
             label: pcc(context, 'ov.renewal'),

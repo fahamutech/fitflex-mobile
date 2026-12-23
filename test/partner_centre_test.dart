@@ -1,7 +1,12 @@
 // Partner "Plans & billing" centre (partner monetisation P6): the 13 payment states, owner and staff
 // views, the switched-off state, the preview that cannot go ahead, and paying without nudging the
 // partner to pay twice. Screens are pumped with a fake repository: no network.
+import 'dart:io';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -11,6 +16,7 @@ import 'package:fitflexmobile/screens/partner/centre/partner_centre_page.dart';
 import 'package:fitflexmobile/screens/partner/centre/partner_centre_repository.dart';
 import 'package:fitflexmobile/shared/api_client.dart';
 import 'package:fitflexmobile/shared/auth_state.dart';
+import 'package:fitflexmobile/shared/design_tokens.dart';
 import 'package:fitflexmobile/shared/i18n.dart';
 import 'package:fitflexmobile/shared/partner_centre/partner_centre_flag.dart';
 import 'package:fitflexmobile/shared/partner_centre/partner_pay_state.dart';
@@ -41,6 +47,8 @@ Map<String, dynamic> _overview({
   'subscription': sub,
   'money': role == 'billing_owner' ? money : null,
 };
+
+final _shotKey = GlobalKey();
 
 class _FakeRepo extends PartnerCentreRepository {
   _FakeRepo({
@@ -118,6 +126,71 @@ class _FakeRepo extends PartnerCentreRepository {
   }
 
   @override
+  Future<Map<String, dynamic>> usage() async => {
+    'meters': [
+      {
+        'meter': {'key': 'sms.reminder', 'name': 'Reminder SMS (test)'},
+        'billable': false,
+        'unlimited': true,
+        'unlimitedBecause': 'default_plan',
+        'allowances': [],
+      },
+      {
+        'meter': {'key': 'sms.promo', 'name': 'Promotional SMS (test)'},
+        'billable': true,
+        'unlimited': false,
+        'allowances': [
+          {'used': 40, 'total': 100, 'remaining': 60},
+        ],
+        'rate': {'unitPriceTzs': 30},
+      },
+    ],
+    'disputes': [],
+  };
+  @override
+  Future<Map<String, dynamic>> addOnsMine() async => {
+    'addOns': [
+      {
+        'id': 'h1',
+        'status': 'active',
+        'quantity': 1,
+        'currentPeriodEnd': '2027-01-23T00:00:00Z',
+        'addOn': {'name': 'Extra staff seats (test)'},
+      },
+    ],
+  };
+  @override
+  Future<Map<String, dynamic>> enquiries() async => {
+    'enquiries': [
+      {
+        'id': 'e1',
+        'reference': 'ENQ-7K2Q9XA',
+        'category': 'invoice_discrepancy',
+        'status': 'answered',
+        'updatedAt': '2026-12-23T09:00:00Z',
+      },
+    ],
+  };
+  @override
+  Future<Map<String, dynamic>> notifications() async => {
+    'delivery': 'off',
+    'notifications': [
+      {
+        'id': 'n1',
+        'template': 'invoice_issued',
+        'createdAt': '2026-12-22T08:00:00Z',
+        'data': {},
+      },
+    ],
+  };
+  @override
+  Future<Map<String, dynamic>> terms() async => {
+    'legalStatus': 'draft_pending_counsel',
+    'acceptanceRequired': false,
+    'policy': {'trialDays': 14, 'invoiceDueDays': 7, 'graceDays': 7},
+  };
+
+  @override
   Future<Map<String, dynamic>> invoices() async =>
       invoices_ ?? {'creditTzs': 0, 'invoices': []};
   @override
@@ -143,7 +216,12 @@ class _FakeRepo extends PartnerCentreRepository {
   }
 }
 
-Future<Widget> _app(Widget home, {String userType = 'trainer'}) async {
+Future<Widget> _app(
+  Widget home, {
+  String userType = 'trainer',
+  String lang = 'en',
+  bool themed = false,
+}) async {
   SharedPreferences.setMockInitialValues({});
   final api = ApiClient(baseUrl: 'http://localhost:0');
   final auth = AuthState(api);
@@ -152,13 +230,17 @@ Future<Widget> _app(Widget home, {String userType = 'trainer'}) async {
     'userType': userType,
     'status': 'active',
   });
-  final locale = FFLocale()..set(const Locale('en'));
+  final locale = FFLocale()..set(Locale(lang));
   return AppScope(
     api: api,
     auth: auth,
     child: FFLocaleScope(
       notifier: locale,
-      child: MaterialApp(home: home),
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: themed ? buildTheme() : null,
+        home: RepaintBoundary(key: _shotKey, child: home),
+      ),
     ),
   );
 }
@@ -354,7 +436,7 @@ void main() {
       'paying: the whole balance, no prompt when unavailable, and no pay button while a payment is unresolved',
       (tester) async {
         _tall(tester);
-        final inv = (String id, String n) => {
+        Map<String, dynamic> inv(String id, String n) => {
           'id': id,
           'number': n,
           'status': 'issued',
@@ -431,4 +513,178 @@ void main() {
       expect(find.byKey(const Key('partner-centre-entry')), findsOneWidget);
     });
   });
+
+  // Screenshots of the mocked screens for the P6 report: run with PC_SHOTS=<folder>. MOCKED data only.
+  group(
+    'screenshots',
+    () {
+      final dir = Platform.environment['PC_SHOTS'];
+      setUpAll(() async {
+        if (dir == null) return;
+        Future<ByteData> f(String p) async =>
+            ByteData.sublistView(File(p).readAsBytesSync());
+        final inter = FontLoader('Inter');
+        for (final w in [400, 500, 600, 700]) {
+          inter.addFont(f('assets/fonts/Inter-$w.ttf'));
+        }
+        await inter.load();
+        final root = Platform.environment['FLUTTER_ROOT'];
+        final icons = File(
+          '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+        );
+        if (root != null && icons.existsSync()) {
+          await (FontLoader('MaterialIcons')..addFont(f(icons.path))).load();
+        }
+      });
+
+      Future<void> shot(WidgetTester tester, String name) async {
+        final boundary =
+            _shotKey.currentContext!.findRenderObject()!
+                as RenderRepaintBoundary;
+        await tester.runAsync(() async {
+          final img = await boundary.toImage(pixelRatio: 2);
+          final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
+          File('$dir/mobile-$name.png')
+            ..createSync(recursive: true)
+            ..writeAsBytesSync(bytes!.buffer.asUint8List());
+        });
+      }
+
+      void phone(WidgetTester tester) {
+        tester.view.physicalSize = const Size(780, 1688);
+        tester.view.devicePixelRatio = 2;
+        addTearDown(tester.view.reset);
+      }
+
+      final money = {
+        'payableNowTzs': 29500,
+        'openInvoices': 1,
+        'overdueInvoices': 0,
+        'nextDueAt': '2026-12-30T00:00:00Z',
+        'accountCreditTzs': 0,
+        'underReview': {'count': 1, 'tzs': 29500},
+        'outcomeUnknown': 0,
+        'paidNotApplied': {'count': 0, 'tzs': 0},
+        'nextRenewalAt': null,
+      };
+      final inv = {
+        'id': 'i1',
+        'number': 'TEST-GYM-0001',
+        'status': 'issued',
+        'totalTzs': 29500,
+        'balanceTzs': 29500,
+        'overdue': false,
+        'lapsedAt': null,
+        'dueAt': '2026-12-30T00:00:00Z',
+      };
+      String at(int m) => DateTime.utc(2026, 12, 23, 9, m).toIso8601String();
+      final attempts = [
+        for (final (i, st, rc) in [
+          (1, 'pending', 'none'),
+          (2, 'success_reported', 'none'),
+          (3, 'verified', 'under_review'),
+          (4, 'expired', 'none'),
+          (5, 'fulfilled', 'none'),
+          (6, 'failed', 'none'),
+        ])
+          {
+            'id': 'a$i',
+            'reference': 'mock$i',
+            'invoiceId': 'i9',
+            'invoiceNumber': 'TEST-MOCK-$i',
+            'amountTzs': 29500,
+            'operator': 'Airtel',
+            'phoneLast3': '123',
+            'stage': st,
+            'reconciliation': rc,
+            'createdAt': at(i),
+            'expiresAt': DateTime.now()
+                .add(const Duration(minutes: 5))
+                .toIso8601String(),
+          },
+      ];
+
+      for (final (name, tab, role, lang) in [
+        ('01-owner-overview', 'overview', 'billing_owner', 'en'),
+        ('02-owner-plan', 'plan', 'billing_owner', 'en'),
+        ('03-owner-billing-mocked-states', 'billing', 'billing_owner', 'en'),
+        ('04-owner-usage', 'usage', 'billing_owner', 'en'),
+        ('05-owner-addons', 'addons', 'billing_owner', 'en'),
+        ('06-owner-help', 'help', 'billing_owner', 'en'),
+        ('07-staff-plan', 'plan', 'staff', 'en'),
+        (
+          '08-owner-overview-sw-placeholders',
+          'overview',
+          'billing_owner',
+          'sw',
+        ),
+      ]) {
+        testWidgets(name, (tester) async {
+          phone(tester);
+          final repo = _FakeRepo(
+            over: _overview(role: role, money: money),
+            invoices_: {
+              'creditTzs': 0,
+              'invoices': [inv],
+            },
+            payments_: {'attempts': attempts},
+          );
+          await tester.pumpWidget(
+            await _app(
+              PartnerCentrePage(repository: repo, initialTab: tab),
+              lang: lang,
+              themed: true,
+            ),
+          );
+          await tester.pumpAndSettle();
+          await shot(tester, name);
+        });
+      }
+
+      testWidgets('09-owner-preview-setup-needed', (tester) async {
+        phone(tester);
+        final repo = _FakeRepo(
+          preview_: {
+            'action': 'subscribe',
+            'allowed': false,
+            'effective': 'not_possible',
+            'reason': 'account_setup_needed',
+          },
+        );
+        await tester.pumpWidget(
+          await _app(
+            PartnerCentrePage(repository: repo, initialTab: 'plan'),
+            themed: true,
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('pcc-choose-pro')));
+        await tester.pumpAndSettle();
+        await shot(tester, '09-owner-preview-setup-needed');
+      });
+
+      testWidgets('10-owner-pay-sheet-manual-only', (tester) async {
+        phone(tester);
+        final repo = _FakeRepo(
+          invoices_: {
+            'creditTzs': 0,
+            'invoices': [inv],
+          },
+        );
+        await tester.pumpWidget(
+          await _app(
+            PartnerCentrePage(repository: repo, initialTab: 'billing'),
+            themed: true,
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('pcc-pay-TEST-GYM-0001')));
+        await tester.pumpAndSettle();
+        await shot(tester, '10-owner-pay-sheet-manual-only');
+      });
+    },
+    skip: Platform.environment['PC_SHOTS'] == null
+        ? 'set PC_SHOTS=<folder> to save screenshots'
+        : false,
+  );
 }
