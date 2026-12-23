@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api_client.dart';
+import '../formatters.dart';
 import '../i18n.dart';
 import 'rewards.dart';
 
@@ -96,15 +97,8 @@ String campaignStamp(Object? v, String language) {
   return d == null ? '' : rewardStamp(d, language);
 }
 
-String formatTzs(num n) {
-  final s = n.round().toString();
-  final b = StringBuffer();
-  for (var i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) b.write(',');
-    b.write(s[i]);
-  }
-  return 'TZS $b';
-}
+/// "TSh 1,250,000": the app's own money format.
+String formatTzs(num n) => formatCurrency(n.round());
 
 // ── The form (M7-5B) ─────────────────────────────────────────────────────────
 

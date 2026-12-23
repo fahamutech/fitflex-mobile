@@ -268,10 +268,10 @@ void main() {
         await _type(t, 'pc-reward-sw', 'Smoothie ya bure');
         await _next(t);
         await _type(t, 'pc-cost', '5000');
-        expect(t.widget<Text>(_k('pc-calc-max')).data, 'TZS 250,000');
-        expect(t.widget<Text>(_k('pc-calc-expected')).data, 'TZS 125,000');
+        expect(t.widget<Text>(_k('pc-calc-max')).data, 'TSh 250,000');
+        expect(t.widget<Text>(_k('pc-calc-expected')).data, 'TSh 125,000');
         await _tap(t, find.text('75%'));
-        expect(t.widget<Text>(_k('pc-calc-expected')).data, 'TZS 187,500');
+        expect(t.widget<Text>(_k('pc-calc-expected')).data, 'TSh 187,500');
         await _next(t); // saves, then previews
         final sent = api.only('POST', '$cBase/campaigns').b;
         expect(sent['name'], {
@@ -291,7 +291,7 @@ void main() {
         expect(_k('pc-check-ok'), findsOneWidget);
         expect(_k('pc-member-card'), findsOneWidget);
         expect(
-          find.textContaining('TZS'),
+          find.textContaining('TSh'),
           findsNothing,
           reason: 'members never see the partner cost',
         );
