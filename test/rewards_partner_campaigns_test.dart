@@ -153,7 +153,7 @@ void main() {
       () {
         expect(eatDay(DateTime.parse('2027-01-09T21:00:00Z')), '2027-01-10');
         expect(lastDayOf(DateTime.parse('2027-04-09T21:00:00Z')), '2027-04-09');
-        expect(formatTzs(1250000), 'TZS 1,250,000');
+        expect(formatTzs(1250000), 'TSh 1,250,000');
       },
     );
 
@@ -660,7 +660,7 @@ void main() {
         expect(_k('pc-detail-running'), findsOneWidget);
         expect(_k('pc-l-status-active'), findsOneWidget);
         expect(_k('pc-l-terms'), findsOneWidget);
-        expect(find.text('TZS 5,000'), findsOneWidget);
+        expect(find.text('TSh 5,000'), findsOneWidget);
         await _tap(t, _k('pc-view-manage'));
         expect(
           _k('pc-o-warn-critical'),
