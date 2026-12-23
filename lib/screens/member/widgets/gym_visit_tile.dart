@@ -144,11 +144,12 @@ List<(MonthWeek, List<RecentEntry>)> groupByMonthWeek(
 Widget recentEntryTile(
   RecentEntry e, {
   Map<String, String> passNames = const {},
+  DateTime? now,
 }) => switch (e) {
   RecentActivityEntry(:final activity) => ActivityTimelineTile(
     activity: activity,
   ),
-  RecentVisitEntry() => GymVisitTile(entry: e, passNames: passNames),
+  RecentVisitEntry() => GymVisitTile(entry: e, passNames: passNames, now: now),
 };
 
 /// A gym visit in Recent activity. Tap to open it: what was logged during

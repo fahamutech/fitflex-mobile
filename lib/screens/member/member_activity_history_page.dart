@@ -224,7 +224,7 @@ class _MemberActivityHistoryPageState extends State<MemberActivityHistoryPage> {
           for (final (week, entries) in groups) ...[
             _WeekHeader(week: week),
             for (final e in entries)
-              recentEntryTile(e, passNames: data.gymPassNames),
+              recentEntryTile(e, passNames: data.gymPassNames, now: widget.now),
           ],
         const SizedBox(height: FFTokens.spacingMd),
         if (_failed)
