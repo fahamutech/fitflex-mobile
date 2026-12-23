@@ -49,6 +49,7 @@ import 'screens/owner/rewards/partner_redeem_page.dart';
 import 'screens/owner/rewards/partner_reward_cases_page.dart';
 import 'screens/owner/rewards/partner_reward_correction_page.dart';
 import 'screens/owner/rewards/partner_reward_history_page.dart';
+import 'screens/owner/campaigns/partner_campaign_builder_page.dart';
 import 'screens/owner/campaigns/partner_campaign_detail_page.dart';
 import 'screens/owner/campaigns/partner_campaign_notices_page.dart';
 import 'screens/owner/campaigns/partner_campaigns_page.dart';
@@ -284,11 +285,8 @@ abstract class AppRoutes {
       '${partnerCampaigns(gymId)}/new';
   static String partnerCampaign(String gymId, String id) =>
       '${partnerCampaigns(gymId)}/c/${Uri.encodeComponent(id)}';
-  static String partnerCampaignEdit(
-    String gymId,
-    String id, {
-    bool revise = false,
-  }) => '${partnerCampaign(gymId, id)}/edit${revise ? '?revise=1' : ''}';
+  static String partnerCampaignEdit(String gymId, String id) =>
+      '${partnerCampaign(gymId, id)}/edit';
   static const ownerEarnings = '/owner/earnings';
   static const ownerShop = '/owner/shop';
   static const ownerStaff = '/owner/staff';
@@ -1432,6 +1430,16 @@ GoRouter buildRouter(AuthState auth) {
                     ),
                   ),
                   GoRoute(
+                    path: 'new',
+                    name: 'partnerCampaignNew',
+                    builder: (context, state) => PartnerCampaignBuilderPage(
+                      key: ValueKey(
+                        'campaign-new-${state.pathParameters['gymId']}',
+                      ),
+                      gymId: state.pathParameters['gymId']!,
+                    ),
+                  ),
+                  GoRoute(
                     path: 'c/:campaignId',
                     name: 'partnerCampaign',
                     builder: (context, state) => PartnerCampaignDetailPage(
@@ -1441,6 +1449,19 @@ GoRouter buildRouter(AuthState auth) {
                       gymId: state.pathParameters['gymId']!,
                       campaignId: state.pathParameters['campaignId']!,
                     ),
+                    routes: [
+                      GoRoute(
+                        path: 'edit',
+                        name: 'partnerCampaignEdit',
+                        builder: (context, state) => PartnerCampaignBuilderPage(
+                          key: ValueKey(
+                            'campaign-edit-${state.pathParameters['campaignId']}',
+                          ),
+                          gymId: state.pathParameters['gymId']!,
+                          campaignId: state.pathParameters['campaignId']!,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

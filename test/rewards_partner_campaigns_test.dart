@@ -343,6 +343,42 @@ void main() {
       expect(find.text(h.tr('pc.you.manager')), findsOneWidget);
     });
 
+    apiTest('the first-campaign guide leads a manager to the wizard', (
+      t,
+      api,
+    ) async {
+      final seen = <String>[];
+      _seedDashboard(api, rows: [], owner: false);
+      await pumpPage(
+        t,
+        api,
+        const PartnerCampaignsPage(gymId: cGym),
+        user: cManager,
+        extraRoutes: _routes(seen),
+      );
+      await _tap(t, _k('pc-new'));
+      expect(seen.single, '/owner/rewards/gym_a/campaigns/new');
+    });
+
+    apiTest('someone who may only view gets no new-campaign control', (
+      t,
+      api,
+    ) async {
+      api.on('GET $cBase/campaign-settings', {
+        'settings': cSettings(owner: false, caps: ['campaign.view']),
+      });
+      api.on('GET $cBase/campaign-overview', cOverview([cRow()]));
+      api.on('GET $cBase/campaign-notices', cNotices([]));
+      await pumpPage(
+        t,
+        api,
+        const PartnerCampaignsPage(gymId: cGym),
+        user: cManager,
+      );
+      expect(_k('pc-dashboard'), findsOneWidget);
+      expect(_k('pc-new'), findsNothing);
+    });
+
     apiTest('no campaigns yet: the first-campaign guide', (t, api) async {
       _seedDashboard(api, rows: []);
       await pumpPage(
@@ -632,7 +668,7 @@ void main() {
             status: 'paused',
             extra: {
               'holdBy': 'partner',
-              'holdReasonCategory': 'stock',
+              'holdReasonCategory': 'reward_unavailable',
               'holdReason': 'Blender broken',
             },
           ),
@@ -758,7 +794,10 @@ void main() {
             total: 50,
             committed: 50,
             status: 'paused',
-            extra: {'holdBy': 'partner', 'holdReasonCategory': 'stock'},
+            extra: {
+              'holdBy': 'partner',
+              'holdReasonCategory': 'reward_unavailable',
+            },
           ),
         );
         await pumpPage(

@@ -30,9 +30,8 @@ bool canManageCampaigns(Map<String, dynamic>? user) {
   return acl.map((e) => '$e').contains(kLoyaltyManageScope);
 }
 
-/// The creation wizard is part of M7-5B; until then the dashboard offers no
-/// "new campaign" control (never a control that leads nowhere).
-const kCampaignWizardInApp = false;
+/// The creation wizard (M7-5B) is in the app.
+const kCampaignWizardInApp = true;
 
 typedef Json = Map<String, dynamic>;
 
@@ -113,24 +112,28 @@ const kCampaignTemplates = <String, Json>{
   'welcome_back': {
     'objective': 'retention',
     'stampsRequired': 4,
+    'rewardValidityDays': 30,
     'audience': 'direct',
     'days': 60,
   },
   'consistent_member': {
     'objective': 'member_loyalty',
     'stampsRequired': 12,
+    'rewardValidityDays': 30,
     'audience': 'direct',
     'days': 90,
   },
   'discover_classes': {
     'objective': 'service_discovery',
     'stampsRequired': 6,
+    'rewardValidityDays': 30,
     'audience': 'both',
     'days': 60,
   },
   'regular_visitors': {
     'objective': 'attendance',
     'stampsRequired': 10,
+    'rewardValidityDays': 30,
     'audience': 'both',
     'days': 90,
   },
@@ -220,16 +223,31 @@ class CampaignForm {
     (f) => bi(f, 'en').trim().isNotEmpty && bi(f, 'sw').trim().isEmpty,
   );
 
-  void applyTemplate(String key, {DateTime? today}) {
+  /// D-R88: a starter template only pre-fills existing fields; the campaign
+  /// still needs validation and FitFlex approval. An audience the gym may not
+  /// use falls back to direct members.
+  void applyTemplate(String key, Json? settings) {
     final t = kCampaignTemplates[key]!;
-    final start = (today ?? DateTime.now()).toUtc().add(
-      const Duration(days: 7),
-    );
+    final allowed = jstrings(settings?['availableCategories']);
+    final both =
+        allowed.contains('direct') && allowed.contains('platform_pass');
     set('objective', '${t['objective']}');
     set('stampsRequired', '${t['stampsRequired']}');
-    set('audience', '${t['audience']}');
-    set('startsAt', eatDay(start));
-    set('endsAt', eatDay(start.add(Duration(days: (t['days'] as int) - 1))));
+    set('rewardValidityDays', '${t['rewardValidityDays']}');
+    set(
+      'audience',
+      t['audience'] == 'both' && !both ? 'direct' : '${t['audience']}',
+    );
+    final start = DateTime.tryParse('${text('startsAt')}T00:00:00Z');
+    if (start != null) {
+      set(
+        'endsAt',
+        start
+            .add(Duration(days: (t['days'] as int) - 1))
+            .toIso8601String()
+            .substring(0, 10),
+      );
+    }
   }
 
   static int? _int(String s) =>
@@ -453,3 +471,29 @@ String fill(String template, Map<String, Object?> values) {
   values.forEach((k, v) => out = out.replaceAll('{$k}', '${v ?? ''}'));
   return out;
 }
+
+/// The label key for a server field path (for "what still needs fixing").
+String campaignFieldLabelKey(String path) => switch (path.split('.').first) {
+  'stampsRequired' => 'pc.f.stamps',
+  'rewardValidityDays' => 'pc.f.validity',
+  'inventoryTotal' => 'pc.f.inventory',
+  'estimatedCostTzs' => 'pc.f.cost',
+  'passVisitsRequired' => 'pc.f.passVisits',
+  'passWindowDays' => 'pc.f.passWindow',
+  'welcomeCredits' => 'pc.f.welcome',
+  'eligibleCategories' => 'pc.who.title',
+  'objective' => 'pc.start.goal',
+  final f => 'pc.f.$f',
+};
+
+/// The wizard step that holds a server field.
+String campaignStepOf(String path) => switch (path.split('.').first) {
+  'objective' => 'start',
+  'name' || 'description' => 'basics',
+  'eligibleCategories' ||
+  'passVisitsRequired' ||
+  'passWindowDays' ||
+  'welcomeCredits' => 'who',
+  'inventoryTotal' || 'startsAt' || 'endsAt' || 'estimatedCostTzs' => 'dates',
+  _ => 'reward',
+};
