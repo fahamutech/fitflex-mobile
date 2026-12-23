@@ -169,4 +169,53 @@ void main() {
       );
     },
   );
+
+  test('D-R118: on iOS a UAT build runs only as com.fitflexafrica.app.uat', () {
+    expect(
+      uatPackageProblem(
+        uatBuild: true,
+        android: false,
+        ios: true,
+        packageName: 'com.fitflexafrica.app.uat',
+      ),
+      isNull,
+    );
+    for (final wrong in [
+      'com.fitflexafrica.app',
+      'com.example.fitflexmobile',
+      '',
+    ]) {
+      expect(
+        uatPackageProblem(
+          uatBuild: true,
+          android: false,
+          ios: true,
+          packageName: wrong,
+        ),
+        'package',
+        reason: wrong,
+      );
+    }
+    // the App Store build is never stopped
+    expect(
+      uatPackageProblem(
+        uatBuild: false,
+        android: false,
+        ios: true,
+        packageName: 'com.fitflexafrica.app',
+      ),
+      isNull,
+    );
+  });
+
+  test(
+    'D-R118: iOS Firebase defaults stay production when nothing is defined',
+    () {
+      expect(DefaultFirebaseOptions.ios.projectId, 'fitflex-af-pilot');
+      expect(
+        DefaultFirebaseOptions.ios.appId,
+        '1:318978253903:ios:578eecbe0556347d45f63a',
+      );
+    },
+  );
 }

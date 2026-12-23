@@ -104,6 +104,7 @@ Future<void> main() async {
     uatProblem = uatPackageProblem(
       uatBuild: kUatBuild,
       android: defaultTargetPlatform == TargetPlatform.android,
+      ios: defaultTargetPlatform == TargetPlatform.iOS,
       packageName: (await PackageInfo.fromPlatform()).packageName,
     );
   }
