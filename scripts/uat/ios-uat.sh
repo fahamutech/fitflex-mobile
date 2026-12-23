@@ -11,6 +11,8 @@
 #   scripts/uat/ios-uat.sh build  <UAT_API_BASE> <GoogleService-Info-UAT.plist>
 #   scripts/uat/ios-uat.sh run    <UAT_API_BASE> <GoogleService-Info-UAT.plist> [simulator name or UDID]
 #   scripts/uat/ios-uat.sh clean
+# Partner Commercial Centre UAT (P6.1 §12): add UAT_PARTNER_COMMERCIAL_CENTRE=true to the environment to also turn on the
+# app's PARTNER_COMMERCIAL_CENTRE entry point (client switch only: the UAT backend decides what it serves).
 # The plist is the one the founder downloads for the UAT project's iOS app; keep it OUTSIDE the repository.
 set -euo pipefail
 
@@ -58,10 +60,11 @@ bundled='ios/Runner/GoogleService-Info.plist'
 # The Xcode project bundles this (git-ignored) file. Never overwrite one that is already there: it may be production's.
 [ ! -e "$bundled" ] || die "$bundled already exists (it may be the production file). Build from a clean worktree."
 defs=$(mktemp -t fitflex-ios-uat); trap 'rm -f "$defs" "$bundled"' EXIT
+case "${UAT_PARTNER_COMMERCIAL_CENTRE:-}" in true) pcc=',"PARTNER_COMMERCIAL_CENTRE":"true"'; pccs=',"PARTNER_COMMERCIAL_CENTRE"' ;; ''|false) pcc=''; pccs='' ;; *) die "UAT_PARTNER_COMMERCIAL_CENTRE must be true or false." ;; esac
 cp "$plist" "$bundled"
 cat > "$defs" <<JSON
 {"API_BASE":"$api","UAT_BUILD":"true",
- "LOYALTY_REWARDS":"true","LOYALTY_REDEMPTION":"true","LOYALTY_PARTNER_REDEMPTION":"true",
+ "LOYALTY_REWARDS":"true","LOYALTY_REDEMPTION":"true","LOYALTY_PARTNER_REDEMPTION":"true"$pcc,
  "FIREBASE_IOS_PROJECT_ID":"$p_id","FIREBASE_IOS_SENDER_ID":"$p_num","FIREBASE_IOS_APP_ID":"$app_id",
  "FIREBASE_IOS_API_KEY":"$key","FIREBASE_IOS_STORAGE_BUCKET":"$bucket","FIREBASE_IOS_BUNDLE_ID":"$UAT_BUNDLE"}
 JSON
@@ -86,7 +89,7 @@ done
 cat > "$OUT_DIR/uat-build-manifest.json" <<JSON
 {"commit":"$(git rev-parse HEAD)","branch":"$(git rev-parse --abbrev-ref HEAD)","built":"$(date -u +%FT%TZ)",
  "platform":"ios-simulator","bundle":"$UAT_BUNDLE","apiHost":"$(printf '%s' "$api" | sed -E 's#^https?://([^/]+).*#\1#')",
- "firebaseProject":"$p_id","switches":["LOYALTY_REWARDS","LOYALTY_REDEMPTION","LOYALTY_PARTNER_REDEMPTION"],"uatBuild":true}
+ "firebaseProject":"$p_id","switches":["LOYALTY_REWARDS","LOYALTY_REDEMPTION","LOYALTY_PARTNER_REDEMPTION"$pccs],"uatBuild":true}
 JSON
 echo "Built $OUT_DIR/Runner.app ($UAT_BUNDLE). Manifest: $OUT_DIR/uat-build-manifest.json"
 [ "$cmd" = build ] && exit 0
