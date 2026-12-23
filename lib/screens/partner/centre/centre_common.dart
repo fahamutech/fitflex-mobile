@@ -48,7 +48,10 @@ String refusal(BuildContext context, Object e) {
     if (e.status == 403) return pcc(context, 'err.forbidden');
     final code = e.code;
     if (code != null && pccHas(context, 'err.$code')) {
-      return pcc(context, 'err.$code');
+      return pcc(context, 'err.$code', {
+        'reference': b['reference'] ?? '',
+        'max': b['max'] ?? '',
+      });
     }
     if (code != null) return pcc(context, 'err.code', {'code': code});
   }

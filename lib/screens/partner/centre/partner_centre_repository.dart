@@ -20,6 +20,9 @@ class PartnerCentreRepository {
   Future<Map<String, dynamic>> notifications() =>
       _api.partnerCentreNotifications();
   Future<Map<String, dynamic>> terms() => _api.partnerCentreTerms();
+  Future<Map<String, dynamic>> billingSetup() => _api.partnerBillingSetup();
+  Future<Map<String, dynamic>> submitBillingSetup(Map<String, dynamic> body) =>
+      _api.submitPartnerBillingSetup(body);
   Future<Map<String, dynamic>> enquiries() => _api.partnerEnquiries();
   Future<Map<String, dynamic>> enquiry(String id) => _api.partnerEnquiry(id);
   Future<Map<String, dynamic>> openEnquiry(Map<String, dynamic> body) =>

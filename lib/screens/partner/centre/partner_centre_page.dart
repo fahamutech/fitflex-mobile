@@ -195,6 +195,12 @@ class _OverviewTab extends StatelessWidget {
       onRefresh: onRefresh,
       children: [
         if (!owner) FFAlert(message: pcc(context, 'ov.staffOnly')),
+        if (owner &&
+            asMap(overview['viewer'])['billingOwnerNotDesignated'] == true)
+          FFAlert(
+            key: const Key('pcc-not-designated'),
+            message: pcc(context, 'auth.notDesignated'),
+          ),
         FFCard(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -403,6 +409,9 @@ class PlanTab extends StatelessWidget {
               selfService: sections['subscriptionActions'] == true,
               billedElsewhere:
                   asMap(overview['viewer'])['gymBilledToAnotherOwner'] == true,
+              notDesignated:
+                  asMap(overview['viewer'])['billingOwnerNotDesignated'] ==
+                  true,
               onChanged: onChanged,
             ),
           ),
@@ -489,6 +498,7 @@ class _Catalogue extends StatefulWidget {
     required this.catalogue,
     required this.selfService,
     this.billedElsewhere = false,
+    this.notDesignated = false,
     required this.onChanged,
   });
   final PartnerCentreRepository repo;
@@ -497,6 +507,9 @@ class _Catalogue extends StatefulWidget {
 
   /// The gym is billed to another owner: plans are chosen on that owner's account.
   final bool billedElsewhere;
+
+  /// P6.1 §3: FitFlex has not yet recorded who pays for this gym.
+  final bool notDesignated;
   final Future<void> Function() onChanged;
 
   @override
@@ -529,6 +542,8 @@ class _CatalogueState extends State<_Catalogue> {
               context,
               widget.billedElsewhere
                   ? 'cat.billedElsewhere'
+                  : widget.notDesignated
+                  ? 'cat.notDesignated'
                   : 'cat.selfServiceOff',
             ),
           ),

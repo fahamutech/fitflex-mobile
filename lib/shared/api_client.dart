@@ -5262,6 +5262,16 @@ class ApiClient {
   Future<Map<String, dynamic>> partnerCentreTerms() async =>
       _pccMap(await _request('GET', '/partner/centre/terms'));
 
+  /// P6.1 §6: the account owner's billing details (setup) and their review state.
+  Future<Map<String, dynamic>> partnerBillingSetup() async =>
+      _pccMap(await _request('GET', '/partner/centre/billing-setup'));
+
+  Future<Map<String, dynamic>> submitPartnerBillingSetup(
+    Map<String, dynamic> body,
+  ) async => _pccMap(
+    await _request('POST', '/partner/centre/billing-setup', body: body),
+  );
+
   Future<Map<String, dynamic>> partnerEnquiries() async =>
       _pccMap(await _request('GET', '/partner/centre/enquiries'));
 

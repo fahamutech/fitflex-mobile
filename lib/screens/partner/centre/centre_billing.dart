@@ -14,6 +14,7 @@ import '../../../shared/components/components.dart';
 import '../../../shared/partner_centre/partner_pay_state.dart';
 import '../../vendor/documents/document_share_sheet.dart' show DocumentActions;
 import 'centre_common.dart';
+import 'centre_setup.dart';
 import 'centre_help.dart';
 import 'partner_centre_repository.dart';
 
@@ -146,6 +147,9 @@ class _BillingTabState extends State<BillingTab> {
               ),
             ),
           ],
+          // P6.1 §6: business billing details for finance review (after the invoices, which come first).
+          const SizedBox(height: 12),
+          BillingSetupCard(repo: widget.repo, onChanged: widget.onChanged),
         ],
       );
     },

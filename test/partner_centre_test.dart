@@ -62,7 +62,50 @@ class _FakeRepo extends PartnerCentreRepository {
     this.ordering = false,
     this.pushOn = false,
     this.checkoutTimesOut = false,
+    this.setup_,
   }) : super(ApiClient(baseUrl: 'http://localhost:0'));
+  Map<String, dynamic>? setup_;
+  final setupSent = <Map<String, dynamic>>[];
+
+  @override
+  Future<Map<String, dynamic>> billingSetup() async =>
+      setup_ ??
+      {
+        'state': 'not_started',
+        'current': null,
+        'approved': null,
+        'taxConfigured': false,
+        'jurisdictions': ['TZ-TEST'],
+        'operationalAccess': 'unchanged',
+        'canSubmit': true,
+      };
+
+  @override
+  Future<Map<String, dynamic>> submitBillingSetup(
+    Map<String, dynamic> body,
+  ) async {
+    setupSent.add(body);
+    setup_ = {
+      'state': 'pending_review',
+      'current': {
+        'id': 's1',
+        'reference': 'SET-ABC1234',
+        'state': 'pending_review',
+        'legalName': body['legalName'],
+        'addressLine': body['addressLine'],
+        'region': body['region'],
+        'requestedJurisdiction': body['requestedJurisdiction'],
+        'submittedAt': '2026-12-23T10:00:00Z',
+      },
+      'approved': null,
+      'taxConfigured': false,
+      'jurisdictions': ['TZ-TEST'],
+      'operationalAccess': 'unchanged',
+      'canSubmit': false,
+    };
+    return {'setup': setup_!['current']};
+  }
+
   final bool ordering;
   final bool pushOn;
   final bool checkoutTimesOut;
@@ -568,6 +611,95 @@ void main() {
         expect(repo.calls.contains('checkout'), isFalse);
       },
     );
+  });
+
+  group('billing details (P6.1)', () {
+    testWidgets(
+      'owner sends details; state moves to being reviewed; correction shows the reason',
+      (tester) async {
+        _tall(tester);
+        final repo = _FakeRepo();
+        await tester.pumpWidget(
+          await _app(
+            PartnerCentrePage(repository: repo, initialTab: 'billing'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('pcc-setup')), findsOneWidget);
+        expect(find.text('Not sent'), findsOneWidget);
+        await tester.enterText(
+          find.descendant(
+            of: find.byKey(const Key('pcc-setup-legal')),
+            matching: find.byType(TextField),
+          ),
+          'Spec Coaching Ltd',
+        );
+        await tester.enterText(
+          find.descendant(
+            of: find.byKey(const Key('pcc-setup-address')),
+            matching: find.byType(TextField),
+          ),
+          'Plot 2, Test Road',
+        );
+        await tester.enterText(
+          find.descendant(
+            of: find.byKey(const Key('pcc-setup-region')),
+            matching: find.byType(TextField),
+          ),
+          'Arusha',
+        );
+        await tester.pumpAndSettle();
+        final send = find.byKey(const Key('pcc-setup-send'));
+        await tester.ensureVisible(send);
+        await tester.pumpAndSettle();
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
+        await tester.pumpAndSettle();
+        await tester.tap(send);
+        await tester.pumpAndSettle();
+        expect(repo.setupSent.single['legalName'], 'Spec Coaching Ltd');
+        expect(
+          repo.setupSent.single.containsKey('requestedJurisdiction'),
+          isFalse,
+          reason: 'not sure is sent as nothing',
+        );
+        expect(find.text('Being reviewed'), findsOneWidget);
+        expect(find.byKey(const Key('pcc-setup-form')), findsNothing);
+      },
+    );
+
+    testWidgets('correction asked: reason shown and form open again', (
+      tester,
+    ) async {
+      _tall(tester);
+      final repo = _FakeRepo(
+        setup_: {
+          'state': 'correction_required',
+          'current': {
+            'id': 's1',
+            'reference': 'SET-ABC1234',
+            'state': 'correction_required',
+            'legalName': 'Old Name',
+            'addressLine': 'Plot 2',
+            'region': 'Arusha',
+            'submittedAt': '2026-12-23T10:00:00Z',
+            'correctionReason': 'Use the name on the TIN certificate.',
+          },
+          'taxConfigured': false,
+          'jurisdictions': <String>[],
+          'canSubmit': true,
+        },
+      );
+      await tester.pumpWidget(
+        await _app(PartnerCentrePage(repository: repo, initialTab: 'billing')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Use the name on the TIN certificate.'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('pcc-setup-form')), findsOneWidget);
+      expect(find.text('Send corrected details'), findsOneWidget);
+    });
   });
 
   group('invoice filter', () {
