@@ -1,3 +1,4 @@
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -29,6 +30,7 @@ import 'shared/push_banner.dart';
 import 'shared/splash/kinetic_splash.dart';
 import 'shared/theme_notifier.dart';
 import 'firebase_options.dart';
+import 'shared/uat/uat_build.dart';
 
 Future<void> main() async {
   // An organisation invitation link opened in the browser: take the token
@@ -86,6 +88,33 @@ Future<void> main() async {
     await dotenv.load(fileName: '.env');
   } catch (_) {
     // .env not bundled or unreadable; continue with defaults.
+  }
+
+  // D-R76: a UAT build that would reach production stops here, before
+  // Firebase or any API call.
+  var uatProblem = uatIsolationProblem(
+    uatBuild: kUatBuild,
+    apiBase: ApiClient.defaultBaseUrl(),
+    firebaseProject: defaultTargetPlatform == TargetPlatform.iOS
+        ? DefaultFirebaseOptions.ios.projectId
+        : DefaultFirebaseOptions.android.projectId,
+    liveApiBase: kLiveApiBase,
+  );
+  if (kUatBuild && uatProblem == null && !kIsWeb) {
+    uatProblem = uatPackageProblem(
+      uatBuild: kUatBuild,
+      android: defaultTargetPlatform == TargetPlatform.android,
+      packageName: (await PackageInfo.fromPlatform()).packageName,
+    );
+  }
+  if (kUatBuild &&
+      uatProblem == null &&
+      !await uatBackendDeclaresUat(ApiClient.defaultBaseUrl())) {
+    uatProblem = 'backend';
+  }
+  if (uatProblem != null) {
+    runApp(UatRefusedApp(problem: uatProblem));
+    return;
   }
 
   // Idempotent: avoids a duplicate-app crash if main() runs twice in one
@@ -375,10 +404,12 @@ class _FitFlexAppState extends State<FitFlexApp> with WidgetsBindingObserver {
                 builder: (context, child) => MediaQuery.withClampedTextScaling(
                   minScaleFactor: 1.0,
                   maxScaleFactor: 1.3,
-                  child: KineticSplashGate(
-                    tagline: splashTagline(widget.locale),
-                    child: RecoveryBannerHost(
-                      child: child ?? const SizedBox.shrink(),
+                  child: UatMark(
+                    child: KineticSplashGate(
+                      tagline: splashTagline(widget.locale),
+                      child: RecoveryBannerHost(
+                        child: child ?? const SizedBox.shrink(),
+                      ),
                     ),
                   ),
                 ),

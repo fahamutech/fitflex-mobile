@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UAT build ONLY (packaged only with -P fitflexUat=true; see android/app/build.gradle.kts).
+     The local UAT backend on the owner's Mac is reached over HTTPS through its gateway, signed by a private test
+     certificate authority that the owner installs on the dedicated test phones (scripts/uat/uat.mjs ca). This lets the
+     UAT app trust that user-installed authority. Plain HTTP is refused. Production builds never contain this file. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
