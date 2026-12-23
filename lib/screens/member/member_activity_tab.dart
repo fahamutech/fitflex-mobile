@@ -440,7 +440,7 @@ class _MemberActivityTabState extends State<MemberActivityTab> {
         FFEmptyState(title: context.tr('activity.noActivity'))
       else ...[
         for (final e in recent)
-          recentEntryTile(e, passNames: data.gymPassNames),
+          recentEntryTile(e, passNames: data.gymPassNames, now: widget.now),
         Align(
           alignment: Alignment.centerRight,
           child: FFButton(
