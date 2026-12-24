@@ -12,16 +12,26 @@ import '../../shared/widgets/staff_form_page.dart';
 import 'owner_shell.dart';
 import '../../shared/widgets/invitations.dart';
 
-String _staffApiErrorMessage(BuildContext context, ApiException e) {
+/// Message for a refused staff add or edit.
+String staffApiErrorMessage(BuildContext context, ApiException e) {
   final code = (e.body is Map) ? (e.body as Map)['error']?.toString() : null;
   switch (code) {
     case 'email_already_in_use':
       return context.tr('owner.errorEmailAlreadyInUse');
     case 'must_assign_to_at_least_one_owned_gym':
       return context.tr('staff.selectAtLeastOneGym');
+    case 'staff_shared_with_other_owner':
+      return context.tr('staff.errSharedWithOtherOwner');
     default:
       return context.tr('owner.errorGeneric');
   }
+}
+
+/// FBS-1.0b B1: POST /owner/staff answered by putting a released staff
+/// member back on their existing account (`staff.reinstated`).
+bool staffWasReinstated(Map<String, dynamic> created) {
+  final staff = created['staff'];
+  return staff is Map && staff['reinstated'] == true;
 }
 
 /// Message for a refused staff PIN reset (fitflex-functions#260).
@@ -125,16 +135,23 @@ class _OwnerStaffPageState extends State<OwnerStaffPage> {
     if (!mounted) return;
     final api = AppScope.of(context).api;
     try {
-      await api.ownerCreateStaff(payload);
+      final created = await api.ownerCreateStaff(payload);
+      // FBS-1.0b B1: someone a change of owner released comes back on their
+      // own account; the PIN typed in the form is not used.
+      final reinstated = staffWasReinstated(created);
       if (!mounted) return;
       await _refresh();
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.tr('staff.staffAdded'))));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.tr(reinstated ? 'staff.reinstated' : 'staff.staffAdded'),
+          ),
+        ),
+      );
     } on ApiException catch (e) {
       if (!mounted) return;
-      FFSnack.error(context, _staffApiErrorMessage(context, e));
+      FFSnack.error(context, staffApiErrorMessage(context, e));
     }
   }
 
@@ -158,7 +175,7 @@ class _OwnerStaffPageState extends State<OwnerStaffPage> {
       ).showSnackBar(SnackBar(content: Text(context.tr('staff.staffUpdated'))));
     } on ApiException catch (e) {
       if (!mounted) return;
-      FFSnack.error(context, _staffApiErrorMessage(context, e));
+      FFSnack.error(context, staffApiErrorMessage(context, e));
     }
   }
 
@@ -210,7 +227,7 @@ class _OwnerStaffPageState extends State<OwnerStaffPage> {
                 FFSnack.success(context, context.tr('staff.staffRemoved'));
               } on ApiException catch (e) {
                 if (!mounted) return;
-                FFSnack.error(context, _staffApiErrorMessage(context, e));
+                FFSnack.error(context, staffApiErrorMessage(context, e));
               }
             },
             child: Text(context.tr('staff.removeStaff')),

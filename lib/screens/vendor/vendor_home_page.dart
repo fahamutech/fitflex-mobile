@@ -68,6 +68,7 @@ import 'sales/sales_history_tab.dart';
 import 'sales/sales_widgets.dart';
 import '../../shared/wire_labels.dart';
 import '../../shared/feature_tour.dart';
+import '../partner/centre/partner_centre_entry_tile.dart';
 
 /// Bottom padding for vendor lists: the extended FAB (56) plus margins.
 const vendorFabClearance = 96.0;
@@ -2451,6 +2452,14 @@ class _VendorHomePageState extends State<VendorHomePage> {
                   AppScope.of(context).auth.user?['userType'] == 'vendor_staff',
             ),
           ),
+        // Partner monetisation P6 (PARTNER_COMMERCIAL_CENTRE): nothing with the switch off.
+        Padding(
+          padding: const EdgeInsets.only(top: FFTokens.spacingMd),
+          child: PartnerCentreEntryTile(
+            route: '/vendor/billing',
+            staff: AppScope.of(context).auth.user?['userType'] == 'vendor_staff',
+          ),
+        ),
         // Shop S3: no "Based in" yet (or guessed by the server): say why it
         // matters. Their products still sell; they just miss near-you.
         if (_areasNudge != null)

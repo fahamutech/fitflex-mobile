@@ -19,6 +19,7 @@ import '../pin_flows.dart';
 import '../partner/partner_media_entry_tile.dart';
 import '../../shared/partner_media/partner_media_flag.dart';
 import '../../shared/feature_tour.dart';
+import '../partner/centre/partner_centre_entry_tile.dart';
 
 /// Owner — profile view with account settings and sign-out.
 /// B9: this route lives OUTSIDE the owner shell, so [OwnerDataScope] is
@@ -174,6 +175,11 @@ class _OwnerProfilePageState extends State<OwnerProfilePage> {
           ),
           // PARTNER_MEDIA_UI (spec §41.1): the gym's home photo and logo.
           if (partnerMediaUi) _brandMediaTile(context, ownerData, user),
+          // Partner monetisation P6 (PARTNER_COMMERCIAL_CENTRE): nothing with the switch off.
+          PartnerCentreEntryTile(
+            route: '/owner/billing',
+            staff: ownerData?.isStaff ?? user['userType'] == 'gym_staff',
+          ),
           if (ownerData?.isStaff != true)
             FFActionTile(
               key: const Key('owner-verification'),
