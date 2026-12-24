@@ -45,12 +45,23 @@ esac
 case "$(cd "$(dirname "$plist")" && pwd)/" in "$(pwd)/"*) die "keep the UAT plist outside the repository." ;; esac
 pv() { /usr/libexec/PlistBuddy -c "Print :$1" "$plist" 2>/dev/null || true; }
 p_id=$(pv PROJECT_ID); p_num=$(pv GCM_SENDER_ID); app_id=$(pv GOOGLE_APP_ID); key=$(pv API_KEY); bucket=$(pv STORAGE_BUCKET); bundle=$(pv BUNDLE_ID)
-[ -n "$p_id" ] && [ -n "$p_num" ] && [ -n "$app_id" ] && [ -n "$key" ] || die "the plist lacks PROJECT_ID, GCM_SENDER_ID, GOOGLE_APP_ID or API_KEY."
+# D-P70-01: the Firebase SDK reads this plist natively at launch, before any app code, and aborts on a malformed
+# value; so the whole file is validated HERE, before it is bundled or launched. Format and consistency checks: these
+# prove the plist is well formed, internally consistent and not production's. They cannot prove Google accepts the key
+# (that would be a live call); the Simulator run against the UAT backend is that check. Values are never printed.
+plutil -lint "$plist" >/dev/null 2>&1 || die "the plist is not a valid property list."
+[ -n "$p_id" ] && [ -n "$p_num" ] && [ -n "$app_id" ] && [ -n "$key" ] && [ -n "$bucket" ] && [ -n "$bundle" ] \
+  || die "the plist lacks one of PROJECT_ID, GCM_SENDER_ID, GOOGLE_APP_ID, API_KEY, STORAGE_BUCKET, BUNDLE_ID."
 [ "$p_id" != "$PROD_PROJECT" ] || die "the plist is the production Firebase project."
 [ "$p_num" != "$PROD_SENDER" ] || die "the plist's project number is production's."
 grep -q "$p_id" lib/firebase_options.dart && die "the plist's project appears in the production options."
+grep -rqF -- "$key" lib android/app/google-services.json ios/Runner/GoogleService-Info.plist 2>/dev/null && die "the plist's API key is one the production app already uses."
 [ "$bundle" = "$UAT_BUNDLE" ] || die "the plist is for bundle '$bundle', not $UAT_BUNDLE."
-case "$app_id" in *:ios:*) ;; *) die "GOOGLE_APP_ID is not an iOS app id." ;; esac
+printf '%s' "$p_id" | grep -Eq '^[a-z][a-z0-9-]{4,28}[a-z0-9]$' || die "PROJECT_ID is not a Firebase project id."
+printf '%s' "$p_num" | grep -Eq '^[0-9]{6,15}$' || die "GCM_SENDER_ID is not a project number."
+printf '%s' "$key" | grep -Eq '^AIza[0-9A-Za-z_-]{35}$' || die "API_KEY is not a Google API key (AIza prefix, 39 characters of A-Z a-z 0-9 _ -)."
+printf '%s' "$app_id" | grep -Eq "^1:${p_num}:ios:[0-9a-f]{6,}\$" || die "GOOGLE_APP_ID is not an iOS app id of this plist's project number."
+case "$bucket" in "$p_id.appspot.com"|"$p_id.firebasestorage.app") ;; *) die "STORAGE_BUCKET does not belong to this plist's project." ;; esac
 echo "Isolation checks passed: API $(printf '%s' "$api" | sed -E 's#^(https?://[^/]+).*#\1#'), Firebase project $p_id, bundle $UAT_BUNDLE."
 [ "$cmd" = check ] && exit 0
 

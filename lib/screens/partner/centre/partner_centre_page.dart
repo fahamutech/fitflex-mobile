@@ -118,7 +118,13 @@ class _Centre extends StatelessWidget {
       if (owner)
         (
           'addons',
-          AddOnsTab(repo: repo, ordering: sections['addOnOrdering'] == true),
+          AddOnsTab(
+            repo: repo,
+            ordering: sections['addOnOrdering'] == true,
+            // P7.0 closure §3 (OD-1): server-decided usage-only ordering and its gym scope.
+            usageOrdering: sections['usagePackOrdering'] == true,
+            usageScope: asMap(asMap(overview['viewer'])['usageScope']),
+          ),
         ),
       if (owner && sections['billing'] == true)
         (

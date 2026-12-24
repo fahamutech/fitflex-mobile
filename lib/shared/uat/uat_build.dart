@@ -34,6 +34,41 @@ String? uatIsolationProblem({
   return null;
 }
 
+/// D-P70-01: a UAT build's Firebase options must be well formed and internally
+/// consistent before Firebase starts (a malformed value aborts the app at
+/// launch). Format checks only: they cannot prove Google accepts the key; the
+/// run against the UAT backend does that. Returns 'firebase' or null.
+String? uatFirebaseOptionsProblem({
+  required bool uatBuild,
+  required String apiKey,
+  required String appId,
+  required String senderId,
+  required String projectId,
+  required String storageBucket,
+  required String platform, // 'ios' | 'android'
+}) {
+  if (!uatBuild) return null;
+  final key = apiKey.trim();
+  final num = senderId.trim();
+  final proj = projectId.trim();
+  final bucket = storageBucket.trim();
+  if (!RegExp(r'^AIza[0-9A-Za-z_-]{35}$').hasMatch(key)) return 'firebase';
+  if (!RegExp(r'^[0-9]{6,15}$').hasMatch(num)) return 'firebase';
+  if (!RegExp(r'^[a-z][a-z0-9-]{4,28}[a-z0-9]$').hasMatch(proj)) {
+    return 'firebase';
+  }
+  if (proj == kProductionFirebaseProject) return 'firebase';
+  if (!RegExp(
+    '^1:${RegExp.escape(num)}:$platform:[0-9a-f]{6,}\$',
+  ).hasMatch(appId.trim())) {
+    return 'firebase';
+  }
+  if (bucket != '$proj.appspot.com' && bucket != '$proj.firebasestorage.app') {
+    return 'firebase';
+  }
+  return null;
+}
+
 /// D-R76 (amended 2026-12-22): the backend must PROVE it is an isolated UAT
 /// backend. A label alone is not enough: `GET /health` must say
 /// `"environment": "uat"` AND `uat` = { database: fitflex_uat_*,
