@@ -59,3 +59,27 @@ bool get loyaltyPartnerRedemptionEnabled =>
 @visibleForTesting
 set debugLoyaltyPartnerRedemptionOverride(bool? value) =>
     _partnerOverride = value;
+
+/// M7-5 build switch for partner campaign management in the app (dashboard,
+/// builder, handover, operations, staff permissions and notices;
+/// docs/design/rewards-m7-5-mobile-campaigns.md). Off by default:
+/// `--dart-define=LOYALTY_PARTNER_CAMPAIGNS=true` turns it on, and only
+/// together with [kLoyaltyRewards]. Independent of redemption
+/// ([kLoyaltyPartnerRedemption]). The server keeps its own switches
+/// (`LOYALTY`, `LOYALTY_CAMPAIGNS`) and its own permission checks; this one
+/// can never override them.
+const bool kLoyaltyPartnerCampaigns = bool.fromEnvironment(
+  'LOYALTY_PARTNER_CAMPAIGNS',
+);
+
+bool? _campaignsOverride;
+
+/// Whether the M7-5 partner campaign screens are on in this build.
+bool get loyaltyPartnerCampaignsEnabled =>
+    loyaltyRewardsEnabled && (_campaignsOverride ?? kLoyaltyPartnerCampaigns);
+
+/// Lets widget tests render both sides of the flag. Pass null to go back to
+/// the build-time value.
+@visibleForTesting
+set debugLoyaltyPartnerCampaignsOverride(bool? value) =>
+    _campaignsOverride = value;

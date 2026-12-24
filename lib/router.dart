@@ -45,10 +45,14 @@ import 'screens/member/rewards/member_reward_item_page.dart';
 import 'screens/member/rewards/member_reward_problem_page.dart';
 import 'screens/member/rewards/member_reward_visits_page.dart';
 import 'screens/member/rewards/member_rewards_page.dart';
-import 'screens/owner/rewards/partner_redeem_page.dart';
+import 'screens/owner/rewards/partner_redeem_gate.dart';
 import 'screens/owner/rewards/partner_reward_cases_page.dart';
 import 'screens/owner/rewards/partner_reward_correction_page.dart';
 import 'screens/owner/rewards/partner_reward_history_page.dart';
+import 'screens/owner/campaigns/partner_campaign_builder_page.dart';
+import 'screens/owner/campaigns/partner_campaign_detail_page.dart';
+import 'screens/owner/campaigns/partner_campaign_notices_page.dart';
+import 'screens/owner/campaigns/partner_campaigns_page.dart';
 import 'screens/owner/rewards/partner_rewards_hub_page.dart';
 import 'shared/rewards/rewards_flag.dart';
 import 'screens/member/events/event_team_page.dart';
@@ -272,6 +276,19 @@ abstract class AppRoutes {
       '/owner/rewards/${Uri.encodeComponent(gymId)}/cases${requestsOnly ? '?requests=1' : ''}';
   static String partnerRewardCase(String gymId, String caseId) =>
       '/owner/rewards/${Uri.encodeComponent(gymId)}/cases/${Uri.encodeComponent(caseId)}';
+
+  /// FitFlex Rewards M7-5 (LOYALTY_PARTNER_CAMPAIGNS): partner campaign
+  /// management. The routes exist only with the flag.
+  static String partnerCampaigns(String gymId) =>
+      '/owner/rewards/${Uri.encodeComponent(gymId)}/campaigns';
+  static String partnerCampaignNotices(String gymId) =>
+      '${partnerCampaigns(gymId)}/notices';
+  static String partnerCampaignNew(String gymId) =>
+      '${partnerCampaigns(gymId)}/new';
+  static String partnerCampaign(String gymId, String id) =>
+      '${partnerCampaigns(gymId)}/c/${Uri.encodeComponent(id)}';
+  static String partnerCampaignEdit(String gymId, String id, {String? field}) =>
+      '${partnerCampaign(gymId, id)}/edit${field == null ? '' : '?f=${Uri.encodeQueryComponent(field)}'}';
   static const ownerEarnings = '/owner/earnings';
   static const ownerShop = '/owner/shop';
   static const ownerStaff = '/owner/staff';
@@ -1062,7 +1079,8 @@ GoRouter buildRouter(AuthState auth) {
           GoRoute(
             path: '/$side/billing',
             name: '${side}PartnerCentre',
-            builder: (context, state) => PartnerCentrePage(initialTab: state.uri.queryParameters['tab']),
+            builder: (context, state) =>
+                PartnerCentrePage(initialTab: state.uri.queryParameters['tab']),
           ),
       ],
       // Shop home Phase 2 S1: the page checks the tool (merch.banners) and
@@ -1399,7 +1417,7 @@ GoRouter buildRouter(AuthState auth) {
         name: 'ownerQrScanner',
         builder: (context, state) => const OwnerQrScannerPage(),
       ),
-      if (loyaltyPartnerRedemptionEnabled)
+      if (loyaltyPartnerRedemptionEnabled || loyaltyPartnerCampaignsEnabled)
         GoRoute(
           path: AppRoutes.partnerRewards,
           name: 'partnerRewards',
@@ -1408,10 +1426,66 @@ GoRouter buildRouter(AuthState auth) {
             gymId: state.uri.queryParameters['gym'],
           ),
           routes: [
+            if (loyaltyPartnerCampaignsEnabled)
+              GoRoute(
+                path: ':gymId/campaigns',
+                name: 'partnerCampaigns',
+                builder: (context, state) => PartnerCampaignsPage(
+                  key: ValueKey('campaigns-${state.pathParameters['gymId']}'),
+                  gymId: state.pathParameters['gymId']!,
+                ),
+                routes: [
+                  GoRoute(
+                    path: 'notices',
+                    name: 'partnerCampaignNotices',
+                    builder: (context, state) => PartnerCampaignNoticesPage(
+                      gymId: state.pathParameters['gymId']!,
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'new',
+                    name: 'partnerCampaignNew',
+                    builder: (context, state) => PartnerCampaignBuilderPage(
+                      key: ValueKey(
+                        'campaign-new-${state.pathParameters['gymId']}',
+                      ),
+                      gymId: state.pathParameters['gymId']!,
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'c/:campaignId',
+                    name: 'partnerCampaign',
+                    builder: (context, state) => PartnerCampaignDetailPage(
+                      key: ValueKey(
+                        'campaign-${state.pathParameters['campaignId']}',
+                      ),
+                      gymId: state.pathParameters['gymId']!,
+                      campaignId: state.pathParameters['campaignId']!,
+                    ),
+                    routes: [
+                      GoRoute(
+                        path: 'edit',
+                        name: 'partnerCampaignEdit',
+                        builder: (context, state) => PartnerCampaignBuilderPage(
+                          key: ValueKey(
+                            'campaign-edit-${state.pathParameters['campaignId']}',
+                          ),
+                          gymId: state.pathParameters['gymId']!,
+                          campaignId: state.pathParameters['campaignId']!,
+                          focusField: state.uri.queryParameters['f'],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             GoRoute(
               path: ':gymId/redeem',
               name: 'partnerRewardRedeem',
-              builder: (context, state) => PartnerRedeemPage(
+              // D-R130: the gate checks the right to give rewards at this
+              // gym before any of the redeem screen (camera, code field)
+              // exists, however the address was reached.
+              builder: (context, state) => PartnerRedeemGate(
                 key: ValueKey('redeem-${state.uri}'),
                 gymId: state.pathParameters['gymId']!,
               ),
