@@ -5,6 +5,11 @@ name: UAT Rewards APK (manual, isolated backend)
 # LOYALTY_PARTNER_REDEMPTION) and visibly marked UAT, that talks to an ISOLATED UAT backend and signs in to a
 # SEPARATE Firebase UAT project. Production builds and their defaults are untouched.
 #
+# P7.0 §6 (owner approval, 24 Dec 2026, engineering rule 8): the same UAT build also turns on the client switch for the
+# Partner Commercial Centre (PARTNER_COMMERCIAL_CENTRE) so the 18 synthetic personas can be tested on Android. That is the
+# only change: the backend's commercial switches are set on the isolated UAT backend by the operator (runbook), provider
+# payments stay mocked/off there, and nothing here touches production switches. Rewards UAT is unchanged.
+#
 # How it starts (D-R76 branch prerequisite): GitHub only offers "Run workflow" (workflow_dispatch) for workflows that
 # exist on the default branch (main), and this file is not on main. Without merging to main, the owner starts it by
 # pushing any commit of release-candidate to the branch `uat/rewards-apk` (the push trigger below reads its settings
@@ -111,6 +116,7 @@ jobs:
           jq -n --arg api "$UAT_API_BASE" --arg pid "$p_id" --arg num "$p_num" --arg app "$app_id" --arg key "$api_key" --arg bucket "$bucket" '{
             API_BASE: $api, UAT_BUILD: "true",
             LOYALTY_REWARDS: "true", LOYALTY_REDEMPTION: "true", LOYALTY_PARTNER_REDEMPTION: "true",
+            PARTNER_COMMERCIAL_CENTRE: "true",
             FIREBASE_ANDROID_PROJECT_ID: $pid, FIREBASE_ANDROID_SENDER_ID: $num, FIREBASE_ANDROID_APP_ID: $app,
             FIREBASE_ANDROID_API_KEY: $key, FIREBASE_ANDROID_STORAGE_BUCKET: $bucket }' > "$defs"
           chmod 600 "$defs"
@@ -164,7 +170,8 @@ jobs:
             --arg sha "$(sha256sum build/app/outputs/flutter-apk/app-debug.apk | cut -d' ' -f1)" '{
               build: { commit: $commit, ref: $ref, run: $run, type: "debug", package: $pkg, apkSha256: $sha },
               uat: { marked: true, apiHost: $host, backendIdentity: "checked by the app at start-up (must be uat)", firebaseProject: $fb },
-              switches: { LOYALTY_REWARDS: true, LOYALTY_REDEMPTION: true, LOYALTY_PARTNER_REDEMPTION: true },
+              switches: { LOYALTY_REWARDS: true, LOYALTY_REDEMPTION: true, LOYALTY_PARTNER_REDEMPTION: true, PARTNER_COMMERCIAL_CENTRE: true },
+              serverSwitches: "set on the isolated UAT backend only (provider payments, attestation, notifications, enforcement and auto-issue off)",
               notChanged: ["production defaults", "Play/App Store workflows", "server flags (set on the UAT backend)"],
               secretsPrinted: false }' | tee uat-build-manifest.json
           rm -f "$RUNNER_TEMP/uat-defines.json" android/app/google-services.json
