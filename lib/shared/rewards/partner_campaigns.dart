@@ -610,3 +610,98 @@ String campaignStepOf(String path) => switch (path.split('.').first) {
   'inventoryTotal' || 'startsAt' || 'endsAt' || 'estimatedCostTzs' => 'dates',
   _ => 'reward',
 };
+
+/// D-R129: what FitFlex asked the gym to change on a rejected version.
+///
+/// The server sends `rejection` on a rejected version (category, the
+/// partner-facing explanation, each required change). An older server, or an
+/// older record, has only `requiredChanges`: then there is no category and no
+/// explanation that may be shown, and the screen says so with a safe
+/// sentence. FitFlex's private note is never in the answer this reads.
+class CampaignRejection {
+  const CampaignRejection({
+    required this.category,
+    required this.explanation,
+    required this.legacy,
+    required this.changes,
+  });
+  final String? category;
+  final String? explanation;
+  final bool legacy;
+  final List<({String? field, String message})> changes;
+}
+
+const kCampaignRejectionCategories = {
+  'information_unclear',
+  'reward_details',
+  'eligibility_rules',
+  'dates_duration',
+  'stock_or_cost',
+  'content_or_image',
+  'policy_compliance',
+  'other',
+};
+
+/// Fields the builder can open directly (a required change links to them).
+const kCampaignEditableFields = {
+  'name',
+  'description',
+  'rewardName',
+  'rewardDescription',
+  'terms',
+  'eligibleCategories',
+  'stampsRequired',
+  'rewardValidityDays',
+  'estimatedCostTzs',
+  'passVisitsRequired',
+  'passWindowDays',
+  'welcomeCredits',
+  'objective',
+  'startsAt',
+  'endsAt',
+  'inventoryTotal',
+  'rewardType',
+};
+
+List<({String? field, String message})> _rejectionChanges(Object? raw) => [
+  for (final r in jlist(raw))
+    if ('${r['message'] ?? ''}'.trim().isNotEmpty)
+      (
+        field: r['field'] is String && '${r['field']}'.isNotEmpty
+            ? '${r['field']}'.split('.').first
+            : null,
+        message: '${r['message']}',
+      ),
+];
+
+/// Null unless [terms] is a rejected version.
+CampaignRejection? campaignRejectionOf(Json? terms) {
+  if (terms == null || '${terms['status']}' != 'rejected') return null;
+  final sent = terms['rejection'];
+  if (sent is Map) {
+    final r = jmap(sent);
+    final category = '${r['category'] ?? ''}';
+    final explanation = '${r['explanation'] ?? ''}'.trim();
+    return CampaignRejection(
+      category: kCampaignRejectionCategories.contains(category)
+          ? category
+          : null,
+      explanation: explanation.isEmpty ? null : explanation,
+      legacy: r['legacy'] == true,
+      changes: _rejectionChanges(r['requiredChanges']),
+    );
+  }
+  return CampaignRejection(
+    category: null,
+    explanation: null,
+    legacy: true,
+    changes: _rejectionChanges(terms['requiredChanges']),
+  );
+}
+
+/// The wizard step a required change opens: its field's step, or the first
+/// editable step for a change about the whole campaign.
+String campaignStepOfChange(String? field) =>
+    field == null || field.isEmpty || field == 'campaign'
+    ? 'basics'
+    : campaignStepOf(field);

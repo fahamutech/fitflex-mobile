@@ -5,6 +5,7 @@ import '../../../shared/components/components.dart';
 import '../../../shared/design_tokens.dart';
 import '../../../shared/i18n.dart';
 import '../../../shared/rewards/partner_campaigns.dart';
+import 'campaign_rejection_feedback.dart';
 import 'campaign_widgets.dart';
 
 /// M7-5C: the approval path for a campaign that still has a draft. A manager
@@ -20,6 +21,7 @@ class CampaignApprovalSection extends StatefulWidget {
     required this.caps,
     required this.run,
     required this.onEdit,
+    this.onFix,
   });
   final String gymId;
   final Json campaign;
@@ -27,6 +29,9 @@ class CampaignApprovalSection extends StatefulWidget {
   final CampaignCaps caps;
   final Future<bool> Function(Future<void> Function() work, String doneKey) run;
   final VoidCallback onEdit;
+
+  /// D-R129: opens the builder at the field a required change names.
+  final ValueChanged<String?>? onFix;
 
   @override
   State<CampaignApprovalSection> createState() => _ApprovalState();
@@ -88,10 +93,12 @@ class _ApprovalState extends State<CampaignApprovalSection> {
         .where(
           (t) =>
               '${t['status']}' == 'rejected' &&
-              jlist(t['requiredChanges']).isNotEmpty,
+              (t['rejection'] is Map || jlist(t['requiredChanges']).isNotEmpty),
         )
         .firstOrNull;
+    final rejection = campaignRejectionOf(rejected);
     final showChanges =
+        rejection != null &&
         rejected != null &&
         draft != null &&
         ('${c['displayStatus']}' == 'rejected' ||
@@ -103,15 +110,11 @@ class _ApprovalState extends State<CampaignApprovalSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (showChanges) ...[
-          FFAlert(
-            key: const Key('pc-changes'),
-            tone: FFAlertTone.warning,
-            message: [
-              context.tr('pc.d.changes.title'),
-              for (final r in jlist(rejected['requiredChanges']))
-                '• ${r['message']}',
-              context.tr('pc.d.changes.hint'),
-            ].join('\n'),
+          CampaignRejectionFeedback(
+            rejection: rejection,
+            title: context.tr('pc.d.changes.title'),
+            next: context.tr('pc.d.changes.hint'),
+            onFix: caps.can('campaign.manage') ? widget.onFix : null,
           ),
           const SizedBox(height: FFTokens.spacingMd),
         ],
@@ -309,12 +312,16 @@ class CampaignTermsCompare extends StatefulWidget {
     required this.caps,
     required this.run,
     required this.onRevise,
+    this.onFix,
   });
   final String gymId;
   final Json campaign;
   final CampaignCaps caps;
   final Future<bool> Function(Future<void> Function() work, String doneKey) run;
   final VoidCallback onRevise;
+
+  /// D-R129: opens the change builder at the field a required change names.
+  final ValueChanged<String?>? onFix;
 
   @override
   State<CampaignTermsCompare> createState() => _CompareState();
@@ -470,20 +477,14 @@ class _CompareState extends State<CampaignTermsCompare> {
             }),
           ),
         if (rejectedShown != null)
-          FFAlert(
-            key: const Key('pc-l-rev-rejected'),
-            tone: FFAlertTone.warning,
-            message: [
-              fill(context.tr('pc.l.rev.rejected'), {
-                'date': campaignDay(rejectedShown['decidedAt'], lang),
-              }),
-              if (jlist(rejectedShown['requiredChanges']).isNotEmpty) ...[
-                context.tr('pc.l.rev.asked'),
-                for (final r in jlist(rejectedShown['requiredChanges']))
-                  '• ${r['message']}',
-              ],
-              context.tr('pc.l.rev.rejected.next'),
-            ].join('\n'),
+          CampaignRejectionFeedback(
+            keyPrefix: 'pc-l-rev-rejected',
+            rejection: campaignRejectionOf(rejectedShown)!,
+            title: fill(context.tr('pc.l.rev.rejected'), {
+              'date': campaignDay(rejectedShown['decidedAt'], lang),
+            }),
+            next: context.tr('pc.l.rev.rejected.next'),
+            onFix: canRevise ? widget.onFix : null,
           ),
         const SizedBox(height: FFTokens.spacingSm),
         for (final r in rows)

@@ -315,9 +315,17 @@ class PartnerCampaignDetailState extends State<PartnerCampaignDetailPage>
     ),
   ];
 
-  Future<void> _edit() async {
+  Future<void> _edit() => _editAt(null, general: false);
+
+  /// D-R129: [field] is the field a required change names (null with
+  /// [general]: a change about the whole campaign).
+  Future<void> _editAt(String? field, {bool general = true}) async {
     await context.push(
-      AppRoutes.partnerCampaignEdit(widget.gymId, widget.campaignId),
+      AppRoutes.partnerCampaignEdit(
+        widget.gymId,
+        widget.campaignId,
+        field: field ?? (general ? 'campaign' : null),
+      ),
     );
     if (mounted) await load();
   }
@@ -338,6 +346,7 @@ class PartnerCampaignDetailState extends State<PartnerCampaignDetailPage>
       caps: caps,
       run: run,
       onEdit: _edit,
+      onFix: _editAt,
     ),
     if (current == null && shown.isNotEmpty)
       CampaignTermsFacts(c, shown, title: context.tr('pc.d.preview')),
@@ -349,6 +358,7 @@ class PartnerCampaignDetailState extends State<PartnerCampaignDetailPage>
         caps: caps,
         run: run,
         onRevise: _edit,
+        onFix: _editAt,
       ),
     Text(
       context.tr('pc.d.cancelHint'),

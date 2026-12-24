@@ -287,8 +287,8 @@ abstract class AppRoutes {
       '${partnerCampaigns(gymId)}/new';
   static String partnerCampaign(String gymId, String id) =>
       '${partnerCampaigns(gymId)}/c/${Uri.encodeComponent(id)}';
-  static String partnerCampaignEdit(String gymId, String id) =>
-      '${partnerCampaign(gymId, id)}/edit';
+  static String partnerCampaignEdit(String gymId, String id, {String? field}) =>
+      '${partnerCampaign(gymId, id)}/edit${field == null ? '' : '?f=${Uri.encodeQueryComponent(field)}'}';
   static const ownerEarnings = '/owner/earnings';
   static const ownerShop = '/owner/shop';
   static const ownerStaff = '/owner/staff';
@@ -1079,7 +1079,8 @@ GoRouter buildRouter(AuthState auth) {
           GoRoute(
             path: '/$side/billing',
             name: '${side}PartnerCentre',
-            builder: (context, state) => PartnerCentrePage(initialTab: state.uri.queryParameters['tab']),
+            builder: (context, state) =>
+                PartnerCentrePage(initialTab: state.uri.queryParameters['tab']),
           ),
       ],
       // Shop home Phase 2 S1: the page checks the tool (merch.banners) and
@@ -1471,6 +1472,7 @@ GoRouter buildRouter(AuthState auth) {
                           ),
                           gymId: state.pathParameters['gymId']!,
                           campaignId: state.pathParameters['campaignId']!,
+                          focusField: state.uri.queryParameters['f'],
                         ),
                       ),
                     ],
