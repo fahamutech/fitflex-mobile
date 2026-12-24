@@ -899,6 +899,115 @@ void main() {
     );
   });
 
+  group('OD-1 usage-only owner (P7.0 closure §3)', () {
+    Map<String, dynamic> od1Overview() {
+      final o = _overview();
+      o['viewer'] = {
+        'role': 'billing_owner',
+        'partnerType': 'gym',
+        'billingAuthority': 'billing_owner_not_designated',
+        'billingOwnerNotDesignated': true,
+        'usagePurchasingOnly': true,
+        'usageScope': {
+          'eligibleGyms': [
+            {'id': 'g1', 'name': 'Kariakoo Fit (test)'},
+          ],
+          'excludedGyms': [
+            {
+              'id': 'g2',
+              'name': 'Mbezi Gym (test)',
+              'reason': 'billing_owner_not_designated',
+            },
+          ],
+        },
+      };
+      o['sections'] = {
+        ...Map<String, dynamic>.from(o['sections'] as Map),
+        'subscriptionActions': false,
+        'addOnOrdering': false,
+        'usagePackOrdering': true,
+      };
+      return o;
+    }
+
+    testWidgets(
+      'names the eligible and excluded gyms, marks each offer usage-only or account-wide, orders only the usage pack, and states the scope before confirming',
+      (tester) async {
+        _tall(tester);
+        final repo = _UsageRepo(over: od1Overview(), ordering: true);
+        await tester.pumpWidget(
+          await _app(PartnerCentrePage(repository: repo, initialTab: 'addons')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('pcc-usage-scope')), findsOneWidget);
+        expect(find.byKey(const Key('pcc-usage-eligible-g1')), findsOneWidget);
+        expect(find.byKey(const Key('pcc-usage-excluded-g2')), findsOneWidget);
+        expect(find.textContaining('Mbezi Gym (test)'), findsOneWidget);
+        expect(
+          find.textContaining('no billing owner decided yet'),
+          findsOneWidget,
+        );
+        // The account-wide add-on cannot be ordered; the usage pack can.
+        expect(find.byKey(const Key('pcc-ao-order-extra')), findsNothing);
+        expect(find.textContaining('every gym on this account'), findsWidgets);
+        expect(find.byKey(const Key('pcc-ao-order-pack')), findsOneWidget);
+        await tester.ensureVisible(find.byKey(const Key('pcc-ao-order-pack')));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.byKey(const Key('pcc-ao-order-pack')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('pcc-ao-order-pack')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('pcc-addon-order')), findsOneWidget);
+        final scope = find.byKey(const Key('pcc-ao-usage-scope'));
+        expect(scope, findsOneWidget);
+        expect(
+          find.descendant(
+            of: scope,
+            matching: find.textContaining('Kariakoo Fit (test)'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: scope,
+            matching: find.textContaining('Mbezi Gym (test)'),
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(find.byKey(const Key('pcc-ao-confirm')));
+        await tester.pumpAndSettle();
+        expect(repo.calls, ['addOnPreview', 'addOnOrder:pv1']);
+      },
+    );
+
+    testWidgets(
+      'a fully designated owner sees no scope card or scope statement',
+      (tester) async {
+        _tall(tester);
+        final o = _overview();
+        o['sections'] = {
+          ...Map<String, dynamic>.from(o['sections'] as Map),
+          'addOnOrdering': true,
+          'usagePackOrdering': true,
+        };
+        final repo = _UsageRepo(over: o, ordering: true);
+        await tester.pumpWidget(
+          await _app(PartnerCentrePage(repository: repo, initialTab: 'addons')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('pcc-usage-scope')), findsNothing);
+        expect(find.byKey(const Key('pcc-ao-order-extra')), findsOneWidget);
+        await tester.ensureVisible(find.byKey(const Key('pcc-ao-order-pack')));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.byKey(const Key('pcc-ao-order-pack')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('pcc-ao-order-pack')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('pcc-ao-usage-scope')), findsNothing);
+      },
+    );
+  });
+
   group('entry tile', () {
     tearDown(() => debugPartnerCommercialCentreOverride = null);
     testWidgets('nothing with the switch off; shown with it on', (
@@ -1098,4 +1207,28 @@ void main() {
         ? 'set PC_SHOTS=<folder> to save screenshots'
         : false,
   );
+}
+
+/// OD-1: the fake offers an account-wide add-on and a usage-only prepaid pack.
+class _UsageRepo extends _FakeRepo {
+  _UsageRepo({super.over, super.ordering});
+  @override
+  Future<Map<String, dynamic>> addOnOffers() async {
+    final base = await super.addOnOffers();
+    final offers = [
+      for (final o in base['addOns'] as List)
+        {...Map<String, dynamic>.from(o as Map), 'usageOnly': false},
+      {
+        'addOn': {'id': 'ao2', 'key': 'pack', 'name': 'Check-in pack (test)'},
+        'version': {'id': 'pv1', 'minQuantity': 1, 'maxQuantity': 1},
+        'prices': [
+          {'billingPeriod': 'one_time', 'priceTzs': 10000},
+        ],
+        'forSale': true,
+        'eligible': true,
+        'usageOnly': true,
+      },
+    ];
+    return {...base, 'addOns': offers};
+  }
 }

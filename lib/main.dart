@@ -100,6 +100,21 @@ Future<void> main() async {
         : DefaultFirebaseOptions.android.projectId,
     liveApiBase: kLiveApiBase,
   );
+  // D-P70-01: malformed or inconsistent Firebase options stop here too, before
+  // Firebase starts (the iOS build script checks the bundled plist first).
+  if (kUatBuild && uatProblem == null && !kIsWeb) {
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
+    final o = ios ? DefaultFirebaseOptions.ios : DefaultFirebaseOptions.android;
+    uatProblem = uatFirebaseOptionsProblem(
+      uatBuild: kUatBuild,
+      apiKey: o.apiKey,
+      appId: o.appId,
+      senderId: o.messagingSenderId,
+      projectId: o.projectId,
+      storageBucket: o.storageBucket ?? '',
+      platform: ios ? 'ios' : 'android',
+    );
+  }
   if (kUatBuild && uatProblem == null && !kIsWeb) {
     uatProblem = uatPackageProblem(
       uatBuild: kUatBuild,
