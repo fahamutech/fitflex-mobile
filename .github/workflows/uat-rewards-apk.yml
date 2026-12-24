@@ -34,6 +34,14 @@ on:
         description: 'UAT backend base URL (https, private LAN address or .local, host in UAT_API_ALLOWED_HOSTS; never live)'
         type: string
         required: true
+      rewards_campaigns:
+        # D-R137: optional campaign-enabled profile. Off = the M6f baseline, unchanged. On adds ONE app switch
+        # (LOYALTY_PARTNER_CAMPAIGNS) so partner campaign management shows; the isolated UAT backend must run its own
+        # campaign profile (UAT_REWARDS_CAMPAIGNS=true) for the screens to have anything to show. Nothing else differs:
+        # same isolation checks, same UAT package, same Firebase rules. A push to uat/rewards-apk always builds the baseline.
+        description: 'Also turn on partner campaign management in the app (LOYALTY_PARTNER_CAMPAIGNS). Leave off for the M6f baseline.'
+        type: boolean
+        default: false
   push:
     branches: ['uat/rewards-apk']
 
@@ -52,6 +60,8 @@ jobs:
     env:
       UAT_API_BASE: ${{ inputs.uat_api_base || vars.UAT_API_BASE }}
       UAT_API_ALLOWED_HOSTS: ${{ vars.UAT_API_ALLOWED_HOSTS }}
+      # 'true' only when the person starting the run ticked the box; empty on a push.
+      UAT_REWARDS_CAMPAIGNS: ${{ inputs.rewards_campaigns == true && 'true' || 'false' }}
       UAT_FIREBASE_PROJECT_ID: ${{ vars.UAT_FIREBASE_PROJECT_ID }}
       LIVE_API_BASE: https://fitflex-faas.bfast.smartstock.co.tz
       REPO_API_BASE: ${{ vars.API_BASE }}
@@ -113,7 +123,8 @@ jobs:
           [ -n "$api_key" ] || { echo "::error::No API key in the UAT Android client."; exit 1; }
           echo "::add-mask::$api_key"
           defs="$RUNNER_TEMP/uat-defines.json"
-          jq -n --arg api "$UAT_API_BASE" --arg pid "$p_id" --arg num "$p_num" --arg app "$app_id" --arg key "$api_key" --arg bucket "$bucket" '{
+          jq -n --arg api "$UAT_API_BASE" --arg pid "$p_id" --arg num "$p_num" --arg app "$app_id" --arg key "$api_key" --arg bucket "$bucket" \
+            --arg campaigns "$UAT_REWARDS_CAMPAIGNS" '(if $campaigns == "true" then { LOYALTY_PARTNER_CAMPAIGNS: "true" } else {} end) + {
             API_BASE: $api, UAT_BUILD: "true",
             LOYALTY_REWARDS: "true", LOYALTY_REDEMPTION: "true", LOYALTY_PARTNER_REDEMPTION: "true",
             PARTNER_COMMERCIAL_CENTRE: "true",
@@ -167,10 +178,13 @@ jobs:
           set -euo pipefail
           jq -n --arg commit "$GITHUB_SHA" --arg ref "$GITHUB_REF_NAME" --arg run "$GITHUB_RUN_NUMBER" \
             --arg host "$UAT_API_HOST" --arg fb "$UAT_FIREBASE_PROJECT" --arg pkg "$APP_PACKAGE" \
+            --arg campaigns "$UAT_REWARDS_CAMPAIGNS" \
             --arg sha "$(sha256sum build/app/outputs/flutter-apk/app-debug.apk | cut -d' ' -f1)" '{
+              profile: (if $campaigns == "true" then "rewards-campaigns (D-R137)" else "rewards-baseline (M6f)" end),
               build: { commit: $commit, ref: $ref, run: $run, type: "debug", package: $pkg, apkSha256: $sha },
               uat: { marked: true, apiHost: $host, backendIdentity: "checked by the app at start-up (must be uat)", firebaseProject: $fb },
-              switches: { LOYALTY_REWARDS: true, LOYALTY_REDEMPTION: true, LOYALTY_PARTNER_REDEMPTION: true, PARTNER_COMMERCIAL_CENTRE: true },
+              switches: ({ LOYALTY_REWARDS: true, LOYALTY_REDEMPTION: true, LOYALTY_PARTNER_REDEMPTION: true, PARTNER_COMMERCIAL_CENTRE: true }
+                + (if $campaigns == "true" then { LOYALTY_PARTNER_CAMPAIGNS: true } else {} end)),
               serverSwitches: "set on the isolated UAT backend only (provider payments, attestation, notifications, enforcement and auto-issue off)",
               notChanged: ["production defaults", "Play/App Store workflows", "server flags (set on the UAT backend)"],
               secretsPrinted: false }' | tee uat-build-manifest.json
