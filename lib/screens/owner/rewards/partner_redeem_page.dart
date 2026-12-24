@@ -60,9 +60,19 @@ class PartnerRedeemPage extends StatefulWidget {
     required this.gymId,
     this.clock,
     this.cameraBuilder,
+    this.authorise,
+    this.onRefused,
   });
 
   final String gymId;
+
+  /// D-R130: asked before the screen moves to another gym. False means the
+  /// person may not give rewards there; the screen then stays as it is and
+  /// the gate takes over.
+  final Future<bool> Function(String gymId)? authorise;
+
+  /// D-R130: the server refused an action for lack of permission.
+  final VoidCallback? onRefused;
 
   /// Injectable clock for tests.
   final DateTime Function()? clock;
@@ -300,6 +310,8 @@ class _PartnerRedeemPageState extends State<PartnerRedeemPage> {
       _startTick();
     } catch (e) {
       if (!mounted || gymId != _gymId) return;
+      // D-R130: refused for lack of permission → the gate checks again.
+      if (e is ApiException && e.status == 403) widget.onRefused?.call();
       String? reference;
       if (e is ApiException && e.body is Map) {
         reference = (e.body as Map)['reference']?.toString();
@@ -520,6 +532,7 @@ class _PartnerRedeemPageState extends State<PartnerRedeemPage> {
         await PartnerPendingStore.clear();
         if (!mounted) return;
         _noHandover('not_allowed');
+        widget.onRefused?.call();
         return;
       }
       if (code == 'validation_not_found') {
@@ -649,6 +662,10 @@ class _PartnerRedeemPageState extends State<PartnerRedeemPage> {
       builder: (ctx) => PartnerGymSheet(gyms: _gyms, selected: _gymId),
     );
     if (picked == null || picked == _gymId || !mounted) return;
+    // D-R130: the right to give rewards is per gym; ask before moving there.
+    final authorise = widget.authorise;
+    if (authorise != null && !await authorise(picked)) return;
+    if (!mounted) return;
     // An unanswered confirmation may have gone through: it is not cancelled,
     // never shown under the new gym, and offered again at its own gym.
     final unanswered =

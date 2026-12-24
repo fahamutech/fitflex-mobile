@@ -7,6 +7,7 @@ import '../../../shared/design_tokens.dart';
 import '../../../shared/formatters.dart';
 import '../../../shared/i18n.dart';
 import '../../../shared/rewards/rewards.dart';
+import 'reward_situation.dart';
 import 'reward_widgets.dart';
 
 /// One stamp card: progress, what its state means, its stamp history, its
@@ -158,7 +159,18 @@ class _MemberRewardCardPageState extends State<MemberRewardCardPage> {
     final terms = rewardText(context, card.terms);
     final description = rewardText(context, card.rewardDescription);
     return [
-      RewardStampCard(card: card, state: state),
+      RewardStampCard(
+        card: card,
+        state: state,
+        situationShown: card.situation != null,
+      ),
+      if (card.situation != null)
+        RewardSituationCard(
+          situation: card.situation!,
+          joined: true,
+          remaining: card.remaining,
+          completed: card.completed,
+        ),
       if (description.isNotEmpty)
         Text(description, style: theme.textTheme.bodyMedium),
       if (card.joinedAt != null)
