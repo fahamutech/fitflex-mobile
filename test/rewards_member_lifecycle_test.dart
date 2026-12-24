@@ -495,4 +495,43 @@ void main() {
       });
     }
   }
+  group('D-R131 one message on the member card', () {
+    for (final (status, code, note) in [
+      ('paused', 'emergency_suspension', 'rewards.note.paused'),
+      ('closing', 'terminated', 'rewards.note.closing'),
+    ]) {
+      apiTest('$status + $code: the situation is explained once', (
+        t,
+        api,
+      ) async {
+        final sit = _situation(code);
+        _seed(
+          api,
+          campaign: _campaign(situation: sit),
+          card: _card(campaignStatus: status, situation: sit),
+        );
+        final h = await _openCard(t, api);
+        expect(_k('reward-situation-$code'), findsOneWidget);
+        expect(
+          find.textContaining(h.tr(note)),
+          findsNothing,
+          reason: 'the card must not add a second, competing message',
+        );
+        _neverShown();
+      });
+    }
+
+    apiTest('a pause with no situation card still says the card is paused', (
+      t,
+      api,
+    ) async {
+      _seed(
+        api,
+        campaign: _campaign(),
+        card: _card(campaignStatus: 'paused'),
+      );
+      final h = await _openCard(t, api);
+      expect(find.textContaining(h.tr('rewards.note.paused')), findsOneWidget);
+    });
+  });
 }

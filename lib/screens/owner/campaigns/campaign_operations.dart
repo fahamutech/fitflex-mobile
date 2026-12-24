@@ -404,7 +404,12 @@ class _OpsState extends State<CampaignOperations> {
                 FFAlert(
                   key: const Key('pc-o-add-refusal'),
                   tone: FFAlertTone.warning,
-                  message: context.tr('pc.o.add.r.${pv['refusal']}'),
+                  message: campaignWord(
+                    context,
+                    'pc.o.add.r',
+                    pv['refusal'],
+                    fallback: 'pc.e.generic',
+                  ),
                 ),
             ],
           ),
@@ -653,7 +658,12 @@ class _OpsState extends State<CampaignOperations> {
             FFAlert(
               key: const Key('pc-o-close-refusal'),
               tone: FFAlertTone.warning,
-              message: context.tr('pc.o.close.refusal.${pv['refusal']}'),
+              message: campaignWord(
+                context,
+                'pc.o.close.refusal',
+                pv['refusal'],
+                fallback: 'pc.e.generic',
+              ),
             ),
           ],
           _gap(),
@@ -687,13 +697,14 @@ class _OpsState extends State<CampaignOperations> {
             style: theme.textTheme.titleSmall,
           ),
           for (final e in jstrings(pv['effects']))
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                '• ${context.tr('pc.o.fx.$e')}',
-                key: Key('pc-o-close-fx-$e'),
+            if (campaignHasWord(context, 'pc.o.fx', e))
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  '• ${context.tr('pc.o.fx.$e')}',
+                  key: Key('pc-o-close-fx-$e'),
+                ),
               ),
-            ),
           _gap(),
           FFAlert(
             key: const Key('pc-o-close-vs'),
@@ -811,10 +822,11 @@ class _OpsState extends State<CampaignOperations> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (final e in jstrings(pv['effects']))
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Text('• ${context.tr('pc.o.fx.$e')}'),
-                  ),
+                  if (campaignHasWord(context, 'pc.o.fx', e))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Text('• ${context.tr('pc.o.fx.$e')}'),
+                    ),
               ],
             ),
           ),

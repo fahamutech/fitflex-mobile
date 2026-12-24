@@ -347,7 +347,7 @@ class _CompareState extends State<CampaignTermsCompare> {
 
     String aud(Json t) => jstrings(
       t['eligibleCategories'],
-    ).map((x) => context.tr('pc.l.aud.$x')).join(' + ');
+    ).map((x) => campaignWord(context, 'pc.l.aud', x)).join(' + ');
     String money(Object? n) => n is num ? formatTzs(n) : '—';
     String endOf(Json? t) {
       final end = jdate(t?['proposedEndsAt'] ?? c['endsAt']);

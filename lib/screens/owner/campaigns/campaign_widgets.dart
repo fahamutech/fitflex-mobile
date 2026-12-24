@@ -37,6 +37,45 @@ class CampaignStatusBadge extends StatelessWidget {
   );
 }
 
+/// D-R131 / D-R133: the one badge for a campaign. Under a restriction it is
+/// the primary status (never the lifecycle word beside it, so "Ending" and
+/// "Ended" cannot appear together); otherwise the lifecycle status.
+class CampaignPrimaryBadge extends StatelessWidget {
+  const CampaignPrimaryBadge(this.c, {super.key});
+  final Json c;
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = campaignStanding(c).primary;
+    if (primary == null || primary == 'active') {
+      return CampaignStatusBadge('${c['displayStatus']}');
+    }
+    return FFBadge(
+      key: Key('pc-primary-$primary'),
+      label: context.tr('pc.ps.$primary'),
+      tone: primary == 'terminated'
+          ? FFBadgeTone.danger
+          : primary == 'enrolment_closed'
+          ? FFBadgeTone.info
+          : FFBadgeTone.warning,
+      wrap: true,
+    );
+  }
+}
+
+/// Attention chips that only repeat what the primary badge already says.
+const kCampaignAttentionOfPrimary = {
+  'terminated': {
+    'closing',
+    'held_by_fitflex',
+    'paused_by_gym',
+    'enrolment_closed',
+  },
+  'fitflex_restricted': {'held_by_fitflex'},
+  'gym_paused': {'paused_by_gym'},
+  'enrolment_closed': {'enrolment_closed'},
+};
+
 const kCampaignWarnAttention = {
   'changes_requested',
   'held_by_fitflex',
@@ -247,6 +286,24 @@ String campaignNoticeText(BuildContext context, Json n) {
     'name': by == null || '$by'.isEmpty ? context.tr('pc.notice.someone') : by,
   });
 }
+
+/// D-R134: the words for a code the server sent (a category, a reason, an
+/// effect). A code this build has no words for gets [fallback]'s words, never
+/// the code or the string key itself.
+String campaignWord(
+  BuildContext context,
+  String prefix,
+  Object? code, {
+  String fallback = 'pc.rj.cat.other',
+}) {
+  final key = '$prefix.$code';
+  final words = context.tr(key);
+  return words == key ? context.tr(fallback) : words;
+}
+
+/// True when this build has words for [code] under [prefix].
+bool campaignHasWord(BuildContext context, String prefix, Object? code) =>
+    context.tr('$prefix.$code') != '$prefix.$code';
 
 extension CampaignLang on BuildContext {
   /// 'en' or 'sw'.

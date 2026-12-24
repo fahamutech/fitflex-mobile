@@ -45,7 +45,7 @@ import 'screens/member/rewards/member_reward_item_page.dart';
 import 'screens/member/rewards/member_reward_problem_page.dart';
 import 'screens/member/rewards/member_reward_visits_page.dart';
 import 'screens/member/rewards/member_rewards_page.dart';
-import 'screens/owner/rewards/partner_redeem_page.dart';
+import 'screens/owner/rewards/partner_redeem_gate.dart';
 import 'screens/owner/rewards/partner_reward_cases_page.dart';
 import 'screens/owner/rewards/partner_reward_correction_page.dart';
 import 'screens/owner/rewards/partner_reward_history_page.dart';
@@ -1468,7 +1468,10 @@ GoRouter buildRouter(AuthState auth) {
             GoRoute(
               path: ':gymId/redeem',
               name: 'partnerRewardRedeem',
-              builder: (context, state) => PartnerRedeemPage(
+              // D-R130: the gate checks the right to give rewards at this
+              // gym before any of the redeem screen (camera, code field)
+              // exists, however the address was reached.
+              builder: (context, state) => PartnerRedeemGate(
                 key: ValueKey('redeem-${state.uri}'),
                 gymId: state.pathParameters['gymId']!,
               ),

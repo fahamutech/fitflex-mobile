@@ -159,7 +159,11 @@ class _MemberRewardCardPageState extends State<MemberRewardCardPage> {
     final terms = rewardText(context, card.terms);
     final description = rewardText(context, card.rewardDescription);
     return [
-      RewardStampCard(card: card, state: state),
+      RewardStampCard(
+        card: card,
+        state: state,
+        situationShown: card.situation != null,
+      ),
       if (card.situation != null)
         RewardSituationCard(
           situation: card.situation!,

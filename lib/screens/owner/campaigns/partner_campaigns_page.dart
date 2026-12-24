@@ -118,13 +118,14 @@ class _PartnerCampaignsPageState extends State<PartnerCampaignsPage> {
     final caps = CampaignCaps(settings);
     final overview = _overview ?? const {};
     final rows = jlist(overview['campaigns']);
+    // D-R133: a campaign FitFlex ended is listed with the ended ones.
     final current = [
       for (final r in rows)
-        if (!kCampaignEnded.contains('${r['status']}')) r,
+        if (!campaignIsOver(r)) r,
     ];
     final ended = [
       for (final r in rows)
-        if (kCampaignEnded.contains('${r['status']}')) r,
+        if (campaignIsOver(r)) r,
     ];
     final totals = jmap(overview['totals']);
     final notices = _notices ?? const {};
@@ -276,7 +277,26 @@ class _PartnerCampaignsPageState extends State<PartnerCampaignsPage> {
       'paused',
       'closing',
     }.contains('${r['status']}');
-    final attention = jstrings(r['attention']);
+    final flags = jstrings(r['attention']);
+    // D-R131: one primary status per row. A server that does not send the
+    // row's hold and closure fields still says them as attention flags.
+    final standingOf = <String, dynamic>{
+      ...r,
+      if (r['holdBy'] == null && flags.contains('held_by_fitflex'))
+        'holdBy': 'admin',
+      if (r['holdBy'] == null && flags.contains('paused_by_gym'))
+        'holdBy': 'owner',
+      if (r['enrolmentClosed'] == null && flags.contains('enrolment_closed'))
+        'enrolmentClosed': true,
+    };
+    final primary = campaignStanding(standingOf).primary;
+    final said = kCampaignAttentionOfPrimary[primary] ?? const <String>{};
+    final attention = [
+      for (final a in flags)
+        if (!said.contains(a) && campaignHasWord(context, 'pc.att', a)) a,
+    ];
+    final members = jint(r['activeMembers']);
+    final owed = r['terminated'] == true ? campaignOwed(r) : 0;
     final end = jdate(r['endsAt']);
     return Padding(
       padding: const EdgeInsets.only(bottom: FFTokens.spacingSm),
@@ -303,7 +323,7 @@ class _PartnerCampaignsPageState extends State<PartnerCampaignsPage> {
                     style: theme.textTheme.bodySmall,
                   ),
                 const SizedBox(height: FFTokens.spacingXs),
-                CampaignStatusBadge('${r['displayStatus']}'),
+                CampaignPrimaryBadge(standingOf),
                 const SizedBox(height: FFTokens.spacingXs),
                 Text(
                   fill(context.tr('pc.dash.dates'), {
@@ -314,8 +334,14 @@ class _PartnerCampaignsPageState extends State<PartnerCampaignsPage> {
                 ),
                 if (inv != null && live)
                   Text(
-                    '${fill(context.tr('pc.dash.members.count'), {'count': jint(r['activeMembers'])})} · '
+                    '${members == 1 ? context.tr('pc.dash.members.one') : fill(context.tr('pc.dash.members.count'), {'count': members})} · '
                     '${fill(context.tr('pc.dash.inventory'), {'committed': jint(inv['committed']), 'total': jint(inv['total'])})}',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                if (owed > 0)
+                  Text(
+                    fill(context.tr('pc.dash.owed'), {'count': owed}),
+                    key: Key('pc-row-owed-${r['id']}'),
                     style: theme.textTheme.bodySmall,
                   ),
                 if (attention.isNotEmpty) ...[

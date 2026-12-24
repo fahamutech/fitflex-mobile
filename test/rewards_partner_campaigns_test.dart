@@ -686,7 +686,7 @@ void main() {
           cCampaign(
             status: 'paused',
             extra: {
-              'holdBy': 'partner',
+              'holdBy': 'owner',
               'holdReasonCategory': 'reward_unavailable',
               'holdReason': 'Blender broken',
             },
@@ -814,7 +814,7 @@ void main() {
             committed: 50,
             status: 'paused',
             extra: {
-              'holdBy': 'partner',
+              'holdBy': 'owner',
               'holdReasonCategory': 'reward_unavailable',
             },
           ),
