@@ -13,6 +13,9 @@
 #   scripts/uat/ios-uat.sh clean
 # Partner Commercial Centre UAT (P6.1 §12): add UAT_PARTNER_COMMERCIAL_CENTRE=true to the environment to also turn on the
 # app's PARTNER_COMMERCIAL_CENTRE entry point (client switch only: the UAT backend decides what it serves).
+# Rewards campaign profile (D-R137): add UAT_REWARDS_CAMPAIGNS=true to the environment to also turn on partner campaign
+# management in the app (LOYALTY_PARTNER_CAMPAIGNS). Unset or false = the M6f baseline, unchanged. The isolated UAT
+# backend must run its own campaign profile (UAT_REWARDS_CAMPAIGNS=true in its uat.env) for the screens to show anything.
 # The plist is the one the founder downloads for the UAT project's iOS app; keep it OUTSIDE the repository.
 set -euo pipefail
 
@@ -61,10 +64,11 @@ bundled='ios/Runner/GoogleService-Info.plist'
 [ ! -e "$bundled" ] || die "$bundled already exists (it may be the production file). Build from a clean worktree."
 defs=$(mktemp -t fitflex-ios-uat); trap 'rm -f "$defs" "$bundled"' EXIT
 case "${UAT_PARTNER_COMMERCIAL_CENTRE:-}" in true) pcc=',"PARTNER_COMMERCIAL_CENTRE":"true"'; pccs=',"PARTNER_COMMERCIAL_CENTRE"' ;; ''|false) pcc=''; pccs='' ;; *) die "UAT_PARTNER_COMMERCIAL_CENTRE must be true or false." ;; esac
+case "${UAT_REWARDS_CAMPAIGNS:-}" in true) rcm=',"LOYALTY_PARTNER_CAMPAIGNS":"true"'; rcms=',"LOYALTY_PARTNER_CAMPAIGNS"' ;; ''|false) rcm=''; rcms='' ;; *) die "UAT_REWARDS_CAMPAIGNS must be true or false." ;; esac
 cp "$plist" "$bundled"
 cat > "$defs" <<JSON
 {"API_BASE":"$api","UAT_BUILD":"true",
- "LOYALTY_REWARDS":"true","LOYALTY_REDEMPTION":"true","LOYALTY_PARTNER_REDEMPTION":"true"$pcc,
+ "LOYALTY_REWARDS":"true","LOYALTY_REDEMPTION":"true","LOYALTY_PARTNER_REDEMPTION":"true"$rcm$pcc,
  "FIREBASE_IOS_PROJECT_ID":"$p_id","FIREBASE_IOS_SENDER_ID":"$p_num","FIREBASE_IOS_APP_ID":"$app_id",
  "FIREBASE_IOS_API_KEY":"$key","FIREBASE_IOS_STORAGE_BUCKET":"$bucket","FIREBASE_IOS_BUNDLE_ID":"$UAT_BUNDLE"}
 JSON
@@ -89,7 +93,7 @@ done
 cat > "$OUT_DIR/uat-build-manifest.json" <<JSON
 {"commit":"$(git rev-parse HEAD)","branch":"$(git rev-parse --abbrev-ref HEAD)","built":"$(date -u +%FT%TZ)",
  "platform":"ios-simulator","bundle":"$UAT_BUNDLE","apiHost":"$(printf '%s' "$api" | sed -E 's#^https?://([^/]+).*#\1#')",
- "firebaseProject":"$p_id","switches":["LOYALTY_REWARDS","LOYALTY_REDEMPTION","LOYALTY_PARTNER_REDEMPTION"$pccs],"uatBuild":true}
+ "firebaseProject":"$p_id","switches":["LOYALTY_REWARDS","LOYALTY_REDEMPTION","LOYALTY_PARTNER_REDEMPTION"$rcms$pccs],"uatBuild":true}
 JSON
 echo "Built $OUT_DIR/Runner.app ($UAT_BUNDLE). Manifest: $OUT_DIR/uat-build-manifest.json"
 [ "$cmd" = build ] && exit 0
