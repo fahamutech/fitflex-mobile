@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app_scope.dart';
+import '../../../router.dart';
 import '../../../shared/components/components.dart';
 import '../../../shared/design_tokens.dart';
 import '../../../shared/i18n.dart';
 import '../../../shared/rewards/partner_campaigns.dart';
+import 'campaign_approval_section.dart';
+import 'campaign_member_preview.dart';
 import 'campaign_status_section.dart';
 import 'campaign_widgets.dart';
 
@@ -36,6 +40,12 @@ class PartnerCampaignDetailState extends State<PartnerCampaignDetailPage>
   String view = 'overview';
   ({String text, FFAlertTone tone})? message;
   bool _started = false;
+  final _scroll = ScrollController();
+
+  /// The result of an action is shown at the top; bring it into view.
+  void _toTop() {
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
 
   CampaignCaps get caps => CampaignCaps(settings ?? const {});
 
@@ -48,6 +58,7 @@ class PartnerCampaignDetailState extends State<PartnerCampaignDetailPage>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -125,6 +136,7 @@ class PartnerCampaignDetailState extends State<PartnerCampaignDetailPage>
         ),
       );
       await load();
+      _toTop();
       return true;
     } catch (e) {
       if (!mounted) return false;
@@ -142,6 +154,7 @@ class PartnerCampaignDetailState extends State<PartnerCampaignDetailPage>
         ),
       );
       await load();
+      _toTop();
       return false;
     }
   }
@@ -196,6 +209,7 @@ class PartnerCampaignDetailState extends State<PartnerCampaignDetailPage>
     return CampaignBody(
       key: Key('pc-detail-$stage'),
       onRefresh: load,
+      controller: _scroll,
       children: [
         Text(
           biText(shown['name'], lang).isEmpty
@@ -287,9 +301,22 @@ class PartnerCampaignDetailState extends State<PartnerCampaignDetailPage>
     );
   }
 
-  /// Extra views later phases add (the member preview).
-  List<String> extraViews(Json c) => const [];
-  List<Widget> preview(BuildContext context, Json c) => const [];
+  /// The member preview (what members will read, and who can join).
+  List<String> extraViews(Json c) => const ['preview'];
+  List<Widget> preview(BuildContext context, Json c) => [
+    CampaignMemberPreview(
+      gymId: widget.gymId,
+      campaignId: widget.campaignId,
+      version: jint(c['version']),
+    ),
+  ];
+
+  Future<void> _edit() async {
+    await context.push(
+      AppRoutes.partnerCampaignEdit(widget.gymId, widget.campaignId),
+    );
+    if (mounted) await load();
+  }
 
   List<Widget> overview(
     BuildContext context,
@@ -298,28 +325,32 @@ class PartnerCampaignDetailState extends State<PartnerCampaignDetailPage>
     Json shown,
     bool ready,
   ) => [
-    if (current != null || '${c['status']}' == 'pending_approval')
-      CampaignStatusSection(c),
-    ...approval(context, c, ready),
-    if (shown.isNotEmpty && c['openTerms'] == null ||
-        current == null && shown.isNotEmpty)
-      CampaignTermsFacts(
-        c,
-        shown,
-        title: context.tr(
-          current == null ? 'pc.d.preview' : 'pc.l.terms.titleOnly',
-        ),
+    if (current != null) CampaignStatusSection(c),
+    // M7-5C: handover, submission, corrections (a draft or a first review).
+    CampaignApprovalSection(
+      gymId: widget.gymId,
+      campaign: c,
+      handover: handover ?? const {},
+      caps: caps,
+      run: run,
+      onEdit: _edit,
+    ),
+    if (current == null && shown.isNotEmpty)
+      CampaignTermsFacts(c, shown, title: context.tr('pc.d.preview')),
+    // M7-5C: approved terms beside any proposed change.
+    if (current != null)
+      CampaignTermsCompare(
+        gymId: widget.gymId,
+        campaign: c,
+        caps: caps,
+        run: run,
+        onRevise: _edit,
       ),
-    ...terms(context, c),
-    if (current != null && view == 'overview' && !hasManage)
-      CampaignStockSection(c),
+    Text(
+      context.tr('pc.d.cancelHint'),
+      style: Theme.of(context).textTheme.bodySmall,
+    ),
   ];
-
-  bool get hasManage => true;
-
-  /// Later phases: handover, submission and changes (M7-5C).
-  List<Widget> approval(BuildContext context, Json c, bool ready) => const [];
-  List<Widget> terms(BuildContext context, Json c) => const [];
 
   /// M7-5A: stock at a glance. M7-5D adds the actions.
   List<Widget> manage(BuildContext context, Json c) => [

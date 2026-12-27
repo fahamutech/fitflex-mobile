@@ -51,7 +51,9 @@ class CampaignBody extends StatelessWidget {
     required this.children,
     this.onRefresh,
     this.padBottom = 0,
+    this.controller,
   });
+  final ScrollController? controller;
   final List<Widget> children;
   final Future<void> Function()? onRefresh;
   final double padBottom;
@@ -59,6 +61,7 @@ class CampaignBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final list = ListView(
+      controller: controller,
       physics: const AlwaysScrollableScrollPhysics(),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.fromLTRB(
