@@ -272,10 +272,12 @@ Future<void> _shot(WidgetTester tester, String name) async {
 void main() {
   setUpAll(() async {
     await _loadFonts();
+    WidgetsApp.debugAllowBannerOverride = false;
     debugShopHomeV2Override = false;
     debugLoyaltyRewardsOverride = true;
   });
   tearDownAll(() {
+    WidgetsApp.debugAllowBannerOverride = true;
     debugShopHomeV2Override = null;
     debugLoyaltyRewardsOverride = null;
   });

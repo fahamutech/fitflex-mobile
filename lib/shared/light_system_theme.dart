@@ -251,7 +251,7 @@ ThemeData buildLightSystemDarkTheme() {
       style: TextButton.styleFrom(
         foregroundColor: primary,
         shape: _ffPill,
-        textStyle: _ffButtonLabel,
+        textStyle: _ffTextButtonLabel,
       ),
     ),
     // ── Input ─────────────────────────────────────────────────────────────────
@@ -634,7 +634,7 @@ ThemeData buildLightSystemTheme() {
       style: TextButton.styleFrom(
         foregroundColor: primary,
         shape: _ffPill,
-        textStyle: _ffButtonLabel,
+        textStyle: _ffTextButtonLabel,
       ),
     ),
     // ── Input ─────────────────────────────────────────────────────────────────
@@ -780,6 +780,15 @@ const TextStyle _ffButtonLabel = TextStyle(
   fontFamily: FFTokens.fontSans,
   fontWeight: FontWeight.w600,
   fontSize: 15,
+  letterSpacing: 0,
+);
+
+/// Text buttons sit beside other content, so they are a step smaller: at 320
+/// wide and 2x text a long Swahili label still fits.
+const TextStyle _ffTextButtonLabel = TextStyle(
+  fontFamily: FFTokens.fontSans,
+  fontWeight: FontWeight.w600,
+  fontSize: 14,
   letterSpacing: 0,
 );
 
