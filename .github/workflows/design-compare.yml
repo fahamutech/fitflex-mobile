@@ -1,0 +1,93 @@
+name: Design comparison
+
+# Review helper for the light system switch (LIGHT_SYSTEM_UI): analyze, run
+# every test with the switch on, and take the same screens in both looks. The
+# switch-off run of the tests is build-flutter.yml, as for any pull request.
+# Results go to the design/look-compare-results branch, which is never merged.
+# Remove this file, and that branch, once the look is decided.
+on:
+  push:
+    branches: ['design/light-system-switch*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: design-compare-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.2'
+          channel: stable
+          cache: true
+
+      - name: Prepare
+        run: |
+          echo "API_BASE=http://fixtures.local" > .env
+          flutter pub get
+
+      - name: Analyze
+        id: analyze
+        continue-on-error: true
+        run: flutter analyze > analyze.txt 2>&1
+
+      - name: Screens in both looks
+        id: shots
+        continue-on-error: true
+        run: |
+          set +e
+          flutter test test/design_compare_test.dart --update-goldens \
+            --dart-define=DESIGN_SHOTS=true > shots-today.txt 2>&1
+          a=$?
+          flutter test test/design_compare_test.dart --update-goldens \
+            --dart-define=DESIGN_SHOTS=true \
+            --dart-define=LIGHT_SYSTEM_UI=true > shots-light-system.txt 2>&1
+          b=$?
+          exit $((a + b))
+
+      - name: Tests with the switch on
+        id: tests
+        continue-on-error: true
+        run: |
+          flutter test --timeout=120s --reporter expanded \
+            --dart-define=LIGHT_SYSTEM_UI=true > test-on.txt 2>&1
+
+      - name: Save results
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          out="$RUNNER_TEMP/out"
+          mkdir -p "$out"
+          cp analyze.txt shots-*.txt "$out/" 2>/dev/null || true
+          grep -nE "\[E\]|EXCEPTION|overflowed|Expected:|Actual:|Which:|tests? passed|tests failed" test-on.txt \
+            | tail -n 600 > "$out/test-on-summary.txt" || true
+          tail -n 60 test-on.txt > "$out/test-on-tail.txt" || true
+          cp -r test/design_compare "$out/shots" 2>/dev/null || true
+          {
+            echo "commit=$GITHUB_SHA"
+            echo "analyze=${{ steps.analyze.outcome }}"
+            echo "shots=${{ steps.shots.outcome }}"
+            echo "tests_switch_on=${{ steps.tests.outcome }}"
+          } > "$out/summary.txt"
+          cd "$out"
+          git init -q -b design/look-compare-results
+          git config user.name "design-compare"
+          git config user.email "design-compare@users.noreply.github.com"
+          git add -A
+          git commit -qm "Design comparison for ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            HEAD:design/look-compare-results
+
+      - name: Result
+        if: ${{ steps.analyze.outcome != 'success' || steps.shots.outcome != 'success' || steps.tests.outcome != 'success' }}
+        run: exit 1

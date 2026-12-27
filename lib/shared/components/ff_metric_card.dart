@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../design_tokens.dart';
+import '../light_system_flag.dart';
 import '../tone_theme.dart';
 import 'ff_card.dart';
 
@@ -74,8 +75,12 @@ class FFMetricCard extends StatelessWidget {
               height: 44,
               decoration: BoxDecoration(
                 color: theme.colorScheme.surfaceContainerHighest,
-                border: Border.all(color: theme.colorScheme.outline),
-                borderRadius: BorderRadius.circular(FFTokens.radiusXl),
+                border: kLightSystemUi
+                    ? null
+                    : Border.all(color: theme.colorScheme.outline),
+                borderRadius: BorderRadius.circular(
+                  kLightSystemUi ? FFTokens.radiusFull : FFTokens.radiusXl,
+                ),
               ),
               child: Center(child: icon),
             ),

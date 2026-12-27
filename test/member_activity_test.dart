@@ -7,6 +7,7 @@ import 'package:fitflexmobile/shared/activity/goal.dart';
 import 'package:fitflexmobile/shared/activity/streaks.dart';
 import 'package:fitflexmobile/shared/design_tokens.dart';
 import 'package:fitflexmobile/shared/i18n.dart';
+import 'package:fitflexmobile/shared/light_system_flag.dart';
 import 'package:fitflexmobile/shared/models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -156,7 +157,10 @@ void main() {
       _wrap(TodayActivityCard(data: data, now: _now), data),
     );
 
-    expect(find.text("TODAY'S ACTIVITY"), findsOneWidget);
+    expect(
+      find.text(kLightSystemUi ? "Today's activity" : "TODAY'S ACTIVITY"),
+      findsOneWidget,
+    );
     expect(find.textContaining('6,240'), findsOneWidget);
     expect(find.text('52'), findsOneWidget); // active minutes
     expect(find.text('8'), findsOneWidget); // streak

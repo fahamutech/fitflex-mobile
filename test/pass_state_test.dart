@@ -4,6 +4,7 @@ import 'package:fitflexmobile/screens/member/widgets/pass_summary_card.dart';
 import 'package:fitflexmobile/shared/components/components.dart';
 import 'package:fitflexmobile/shared/design_tokens.dart';
 import 'package:fitflexmobile/shared/i18n.dart';
+import 'package:fitflexmobile/shared/light_system_flag.dart';
 import 'package:fitflexmobile/shared/models.dart';
 import 'package:fitflexmobile/shared/photo_hero_flag.dart';
 import 'package:flutter/material.dart';
@@ -154,6 +155,14 @@ void main() {
       // Not repeated as "11 left" / "11 visits" elsewhere. Matched on those
       // words, not on "11 ", which the end date can contain (e.g. 11 Dec).
       expect(find.textContaining(RegExp(r'\b11 (left|visit)')), findsNothing);
+      if (kLightSystemUi) {
+        // DS v1.0 lime card: "11" large, "of 18 visits left" beside it.
+        expect(find.text('of 18 visits left'), findsOneWidget);
+        expect(find.text('Check in'), findsOneWidget);
+        expect(find.textContaining('Active till'), findsOneWidget);
+        expect(find.byKey(const Key('pass-africa-motif')), findsOneWidget);
+        return;
+      }
       expect(find.text('left'), findsOneWidget);
       expect(find.text('7 of 18 used'), findsOneWidget);
       expect(find.text('Show my QR'), findsOneWidget);
@@ -174,13 +183,17 @@ void main() {
           lang: lang,
         );
         String tr(String k) => FFLocale.textOf(lang, k)!;
-        final used = tr(
-          'pass.state.usedOf',
-        ).replaceAll('{used}', '7').replaceAll('{total}', '18');
+        // Light system: the number is read with its words, "11 of 18 visits
+        // left", and there is no separate used count.
+        final used = kLightSystemUi
+            ? tr('pass.state.ofVisitsLeft').replaceAll('{total}', '18')
+            : tr(
+                'pass.state.usedOf',
+              ).replaceAll('{used}', '7').replaceAll('{total}', '18');
         // The ring is "11 left" only; the used count is the line beside it.
         expect(
           tester.getSemantics(find.byKey(const Key('pass-visits-ring'))).label,
-          '11 ${tr('pass.state.left')}',
+          kLightSystemUi ? '11 $used' : '11 ${tr('pass.state.left')}',
         );
         // Across the whole card the used count is announced once.
         expect(
@@ -210,6 +223,10 @@ void main() {
     ) async {
       await _pumpCard(tester, _data(subscription: _pass(), used: 0));
       expect(find.text('18'), findsOneWidget);
+      if (kLightSystemUi) {
+        expect(find.text('of 18 visits left'), findsOneWidget);
+        return;
+      }
       expect(find.text('left'), findsOneWidget);
       expect(find.text('0 of 18 used'), findsOneWidget);
     });
@@ -431,6 +448,17 @@ void main() {
     testWidgets('an active pass still reads Active', (tester) async {
       debugPhotoHeroUiOverride = false;
       await _pumpCard(tester, _data(subscription: _pass(), used: 7));
+      if (kLightSystemUi) {
+        // DS v1.0 lime card: a forest chip, "Active till 8 Nov".
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('pass-status-badge')),
+            matching: find.textContaining('Active'),
+          ),
+          findsOneWidget,
+        );
+        return;
+      }
       expect(badge(tester).label, 'Active');
     });
 

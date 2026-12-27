@@ -448,6 +448,8 @@ class FFLocale extends ChangeNotifier {
       'persona.switch': 'Switch role',
       'persona.roles': 'Roles',
       'persona.addTitle': 'Add a role',
+      'persona.addPrompt': 'Own a gym, train or sell?',
+      'persona.addPromptBody': 'Run it from this same account.',
       'persona.addMember': 'Use FitFlex as a member',
       'persona.addTrainer': 'Become a trainer',
       'persona.addOwner': 'Register a gym',
@@ -830,6 +832,22 @@ class FFLocale extends ChangeNotifier {
       'member.trainers': 'Trainers',
       'member.qr': 'My QR',
       'member.profile': 'Profile',
+      'member.prefs': 'Language and theme',
+      // Bottom-bar label of the central check-in action.
+      'member.checkInNav': 'Check in',
+      'member.since': 'Member since {date}',
+      'vendor.today.toPack': 'open orders to pack',
+      'qr.newCodeIn': 'New code in {n} s',
+      'trainer.bookPill': 'Book',
+      'activity.period.week': 'Week',
+      'activity.period.month': 'Month',
+      'activity.period.year': 'Year',
+      'activity.stat.activeDays': 'Active days',
+      'activity.stat.visits': 'Gym visits',
+      'activity.stat.minutes': 'Active minutes',
+      'activity.chart.summary': 'Active on {n} days in this period',
+      'member.findGym': 'Find your gym',
+      'gym.view': 'View',
       'member.yourPass': 'Your pass',
       'member.upgradePlan': 'Upgrade plan',
       'momo.title': 'Pay with mobile money',
@@ -2053,6 +2071,9 @@ class FFLocale extends ChangeNotifier {
       'member.level.advanced': 'Advanced',
       'home.qr': 'Show this code at the gym',
       'home.qr.refreshes': 'Refreshes every 60s for security',
+      'qr.visitOf': 'Visit {n} of {total}',
+      'qr.visitsLeft': 'visits left',
+      'qr.needsSignal': 'The code needs signal to refresh.',
       'home.qr.lockedTitle': 'Gym QR locked',
       'home.qr.lockedBody':
           'Choose a paid physical gym pass and wait for admin approval to unlock check-in QR.',
@@ -2893,6 +2914,16 @@ class FFLocale extends ChangeNotifier {
       'home.why.trainerRegular':
           "You've been training regularly. A coach can help plan what's next.",
       'home.streak.title': '{n}-day streak',
+      // Home board (FitFlex DS v1.0).
+      'home.week.title': 'This week',
+      'home.week.activeDays': '{n} active days',
+      'home.stat.streak': 'Streak',
+      'home.stat.days': 'days',
+      'home.stat.visitsMonth': 'Visits this month',
+      'home.stat.checkins': 'check-ins',
+      'home.nearest.title': 'Nearest gym',
+      'home.nearest.suggested': 'A gym to try',
+      'home.nearest.open': 'Open',
       'home.streak.endedTitle': 'Your {n}-day streak ended',
       'home.streak.atRisk':
           'Nothing counted yet today. Any activity keeps it going.',
@@ -2941,6 +2972,9 @@ class FFLocale extends ChangeNotifier {
       'pass.state.payAgain': 'Pay again',
       'pass.state.left': 'left',
       'pass.state.usedOf': '{used} of {total} used',
+      'pass.state.ofVisitsLeft': 'of {total} visits left',
+      'pass.activeTill': 'Active till {date}',
+      'pass.brand': 'FitFlex Pass',
       'pass.state.endsOn': 'Ends {date}',
       'pass.badge.endingSoon': 'Ending soon',
       'pass.gymAccess': 'Gym access',
@@ -10272,6 +10306,10 @@ class FFLocale extends ChangeNotifier {
       'persona.switch': 'Badilisha nafasi',
       'persona.roles': 'Nafasi',
       'persona.addTitle': 'Ongeza nafasi',
+      // TODO(sw-review)
+      'persona.addPrompt': 'Una gym, unafundisha au unauza?',
+      // TODO(sw-review)
+      'persona.addPromptBody': 'Endesha kwa akaunti hii hii.',
       'persona.addMember': 'Tumia FitFlex kama mwanachama',
       'persona.addTrainer': 'Kuwa trainer',
       'persona.addOwner': 'Sajili gym',
@@ -10715,6 +10753,34 @@ class FFLocale extends ChangeNotifier {
       'member.trainers': 'Ma-trainer',
       'member.qr': 'QR yangu',
       'member.profile': 'Wasifu',
+      'member.prefs': 'Lugha na mwonekano',
+      'member.checkInNav': 'Ingia',
+      // TODO(sw-review)
+      'member.since': 'Mwanachama tangu {date}',
+      // TODO(sw-review)
+      'vendor.today.toPack': 'oda za kufunga',
+      // TODO(sw-review)
+      'qr.newCodeIn': 'Msimbo mpya baada ya sekunde {n}',
+      // TODO(sw-review)
+      'trainer.bookPill': 'Weka',
+      // TODO(sw-review)
+      'activity.period.week': 'Wiki',
+      // TODO(sw-review)
+      'activity.period.month': 'Mwezi',
+      // TODO(sw-review)
+      'activity.period.year': 'Mwaka',
+      // TODO(sw-review)
+      'activity.stat.activeDays': 'Siku za mazoezi',
+      // TODO(sw-review)
+      'activity.stat.visits': 'Ziara za gym',
+      // TODO(sw-review)
+      'activity.stat.minutes': 'Dakika za mazoezi',
+      // TODO(sw-review)
+      'activity.chart.summary': 'Ulifanya mazoezi siku {n} katika kipindi hiki',
+      // TODO(sw-review)
+      'member.findGym': 'Tafuta gym yako',
+      // TODO(sw-review)
+      'gym.view': 'Tazama',
       'member.yourPass': 'Pasi yako',
       'member.upgradePlan': 'Boresha mpango',
       'momo.title': 'Lipa kwa mtandao wa simu',
@@ -11965,6 +12031,9 @@ class FFLocale extends ChangeNotifier {
       'member.level.advanced': 'Mzoefu',
       'home.qr': 'Onyesha msimbo huu kwenye gym',
       'home.qr.refreshes': 'Unabadilika kila sekunde 60 kwa usalama',
+      'qr.visitOf': 'Ziara ya {n} kati ya {total}', // TODO(sw-review)
+      'qr.visitsLeft': 'zimebaki',
+      'qr.needsSignal': 'Msimbo unahitaji mtandao ili kujisasisha.', // TODO(sw-review)
       'home.qr.lockedTitle': 'QR ya gym imefungwa',
       'home.qr.lockedBody':
           'Chagua pasi ya gym ya kulipia kisha subiri idhini ya admin ili QR ya kuingia ifunguke.',
@@ -12816,6 +12885,15 @@ class FFLocale extends ChangeNotifier {
       'home.why.trainerRegular':
           'Umekuwa ukifanya mazoezi mara kwa mara. Trainer anaweza kukusaidia kupanga hatua inayofuata.',
       'home.streak.title': 'Mfululizo wa siku {n}',
+      'home.week.title': 'Wiki hii',
+      'home.week.activeDays': 'Siku {n} za mazoezi', // TODO(sw-review)
+      'home.stat.streak': 'Mfululizo',
+      'home.stat.days': 'siku',
+      'home.stat.visitsMonth': 'Ziara za mwezi huu', // TODO(sw-review)
+      'home.stat.checkins': 'mara', // TODO(sw-review)
+      'home.nearest.title': 'Gym iliyo karibu',
+      'home.nearest.suggested': 'Gym ya kujaribu', // TODO(sw-review)
+      'home.nearest.open': 'Fungua',
       'home.streak.endedTitle': 'Mfululizo wako wa siku {n} umeisha',
       'home.streak.atRisk':
           'Bado hakuna kilichohesabiwa leo. Shughuli yoyote itaendeleza mfululizo.',
@@ -12877,6 +12955,9 @@ class FFLocale extends ChangeNotifier {
       'pass.state.payAgain': 'Lipa tena',
       'pass.state.left': 'zimebaki',
       'pass.state.usedOf': 'Umetumia {used} kati ya {total}',
+      'pass.state.ofVisitsLeft': 'kati ya {total} zimebaki', // TODO(sw-review)
+      'pass.activeTill': 'Inatumika hadi {date}', // TODO(sw-review)
+      'pass.brand': 'FitFlex Pass',
       'pass.state.endsOn': 'Inaisha {date}',
       'pass.badge.endingSoon': 'Inaisha karibuni',
       'pass.gymAccess': 'Ufikiaji wa gym',

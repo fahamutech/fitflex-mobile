@@ -12,6 +12,7 @@ import '../design_tokens.dart';
 import '../formatters.dart';
 import '../discovery_loader.dart';
 import '../i18n.dart';
+import '../light_system_flag.dart';
 import '../photo_footer_flag.dart';
 import '../product_categories.dart';
 import '../promotion.dart';
@@ -1998,7 +1999,9 @@ class _ShopBrowseBodyState extends State<ShopBrowseBody> {
           title: context.tr('member.featuredProducts'),
           count: featured.length,
           // Grows with the text size so the card text is never clipped.
-          height: 140 + MediaQuery.textScalerOf(context).scale(70),
+          height:
+              140 +
+              MediaQuery.textScalerOf(context).scale(kLightSystemUi ? 90 : 70),
           itemWidth: 160,
           itemBuilder: (context, i) => _FeaturedProductCard(
             key: Key('shop-featured-${featured[i].id}'),
@@ -2476,11 +2479,18 @@ class _FeaturedProductCard extends StatelessWidget {
                 width: double.infinity,
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
-                  color: colors.primary.withValues(alpha: 0.1),
+                  color: kLightSystemUi
+                      ? colors.surfaceContainerHighest
+                      : colors.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(FFTokens.radiusMd),
                 ),
                 child: product.images.isEmpty
-                    ? Icon(Icons.shopping_bag_outlined, color: colors.primary)
+                    ? Icon(
+                        Icons.shopping_bag_outlined,
+                        color: kLightSystemUi
+                            ? colors.onSurfaceVariant
+                            : colors.primary,
+                      )
                     : FFRemoteImage(
                         src: product.images.first,
                         width: double.infinity,

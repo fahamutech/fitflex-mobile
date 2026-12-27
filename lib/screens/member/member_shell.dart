@@ -28,6 +28,7 @@ import '../../shared/gym_passes/gym_passes_flag.dart';
 import '../../shared/rewards/rewards.dart';
 import '../../shared/rewards/rewards_flag.dart';
 import '../../shared/i18n.dart';
+import '../../shared/light_system_flag.dart';
 import '../../shared/models.dart';
 import '../../shared/root_back_navigation.dart';
 import '../../shared/inbox/inbox_pages.dart';
@@ -231,18 +232,40 @@ class MemberShellState extends State<MemberShell> with WidgetsBindingObserver {
   AuthState? _auth;
   String? _lastToken;
 
+  // Light system bottom bar: Home, Activity, the central Check in action,
+  // Gyms, Shop. Profile lives behind the avatar in the app bar.
+  static const _checkInSlot = 2;
+  static const _gymsSlot = kLightSystemUi ? 3 : 2;
+  static const _shopSlot = kLightSystemUi ? 4 : 3;
+
   int get _tabIndex {
     final loc = GoRouterState.of(context).matchedLocation;
     if (loc.startsWith('/member/activity')) return 1;
     // Event discovery is a section of Activity (events S2 spec §11.1).
     if (loc.startsWith('/member/events')) return 1;
+    if (kLightSystemUi && loc.startsWith(AppRoutes.memberQr)) {
+      return _checkInSlot;
+    }
     // Trainer discovery lives under Gyms now that Activity has the tab.
-    if (loc.startsWith('/member/gyms')) return 2;
-    if (loc.startsWith('/member/trainers')) return 2;
-    if (loc.startsWith('/member/shop')) return 3;
-    if (loc.startsWith('/member/profile')) return 4;
-    if (loc.startsWith('/member/privacy')) return 4;
+    if (loc.startsWith('/member/gyms')) return _gymsSlot;
+    if (loc.startsWith('/member/trainers')) return _gymsSlot;
+    if (loc.startsWith('/member/shop')) return _shopSlot;
+    if (!kLightSystemUi &&
+        (loc.startsWith('/member/profile') ||
+            loc.startsWith('/member/privacy'))) {
+      return 4;
+    }
     return 0;
+  }
+
+  /// True where no tab is current: Profile (and its pages) and the check-in
+  /// screen, which the central action shows without a tab highlight.
+  bool get _noTabSelected {
+    if (!kLightSystemUi) return false;
+    final loc = GoRouterState.of(context).matchedLocation;
+    return loc.startsWith('/member/profile') ||
+        loc.startsWith('/member/privacy') ||
+        loc.startsWith(AppRoutes.memberQr);
   }
 
   @override
@@ -822,9 +845,10 @@ class MemberShellState extends State<MemberShell> with WidgetsBindingObserver {
     final routes = [
       AppRoutes.memberHome,
       AppRoutes.memberActivity,
+      if (kLightSystemUi) AppRoutes.memberQr,
       AppRoutes.memberGyms,
       AppRoutes.memberShop,
-      AppRoutes.memberProfile,
+      if (!kLightSystemUi) AppRoutes.memberProfile,
     ];
     context.go(routes[index]);
   }
@@ -873,7 +897,11 @@ class MemberShellState extends State<MemberShell> with WidgetsBindingObserver {
             bar(
               const Row(
                 mainAxisSize: MainAxisSize.min,
-                children: [InboxBellButton(), AppPrefsButtons()],
+                children: [
+                  InboxBellButton(),
+                  AppPrefsButtons(),
+                  if (kLightSystemUi) _ProfileAvatarButton(),
+                ],
               ),
             ),
           ],
@@ -931,6 +959,7 @@ class MemberShellState extends State<MemberShell> with WidgetsBindingObserver {
       AppRoutes.memberTrainers,
       AppRoutes.memberShop,
       AppRoutes.memberProfile,
+      if (kLightSystemUi) AppRoutes.memberQr,
     }.contains(location);
     // PHOTO_HERO_UI: on Home, Activity and Profile at phone width the app
     // bar floats over the hero (spec C-7).
@@ -956,8 +985,18 @@ class MemberShellState extends State<MemberShell> with WidgetsBindingObserver {
               ? _heroAppBar(context)
               : AppBar(
                   automaticallyImplyLeading: false,
-                  title: Text(context.tr('app.title')),
-                  actions: const [InboxBellButton(), AppPrefsButtons()],
+                  title: kLightSystemUi
+                      ? const FFLimeWordmark()
+                      : Text(context.tr('app.title')),
+                  // Light system: bell and avatar only; language and theme
+                  // live in Profile.
+                  actions: const [
+                    InboxBellButton(),
+                    if (kLightSystemUi)
+                      _ProfileAvatarButton()
+                    else
+                      AppPrefsButtons(),
+                  ],
                 ),
           body: heroHome
               ? _heroHomeBody(context)
@@ -980,39 +1019,64 @@ class MemberShellState extends State<MemberShell> with WidgetsBindingObserver {
           // Out of the way while typing, so a form's submit button (the
           // payment page and plan sheets) is never half under it (M16).
           bottomNavigationBar: FFHideWhileTyping(
-            child: NavigationBar(
-              selectedIndex: _tabIndex,
-              onDestinationSelected: _onTab,
-              destinations: [
-                NavigationDestination(
-                  icon: const Icon(Icons.home_outlined),
-                  selectedIcon: const Icon(Icons.home),
-                  label: context.tr('member.home'),
-                ),
-                NavigationDestination(
-                  key: const Key('member-nav-activity'),
-                  icon: const Icon(Icons.directions_run_outlined),
-                  selectedIcon: const Icon(Icons.directions_run),
-                  label: context.tr('activity.title'),
-                ),
-                NavigationDestination(
-                  key: const Key('member-nav-gyms'),
-                  icon: const Icon(Icons.fitness_center_outlined),
-                  selectedIcon: const Icon(Icons.fitness_center),
-                  label: context.tr('member.gyms'),
-                ),
-                NavigationDestination(
-                  key: const Key('member-nav-shop'),
-                  icon: const Icon(Icons.storefront_outlined),
-                  selectedIcon: const Icon(Icons.storefront),
-                  label: context.tr('member.shop'),
-                ),
-                NavigationDestination(
-                  icon: const Icon(Icons.person_outline),
-                  selectedIcon: const Icon(Icons.person),
-                  label: context.tr('member.profile'),
-                ),
-              ],
+            child: _MemberNavTheme(
+              noneSelected: _noTabSelected,
+              child: NavigationBar(
+                selectedIndex: _tabIndex,
+                onDestinationSelected: _onTab,
+                destinations: [
+                  NavigationDestination(
+                    icon: const Icon(Icons.home_outlined),
+                    selectedIcon: const Icon(Icons.home),
+                    label: context.tr('member.home'),
+                  ),
+                  NavigationDestination(
+                    key: const Key('member-nav-activity'),
+                    icon: const Icon(
+                      kLightSystemUi
+                          ? Icons.monitor_heart_outlined
+                          : Icons.directions_run_outlined,
+                    ),
+                    selectedIcon: const Icon(
+                      kLightSystemUi
+                          ? Icons.monitor_heart
+                          : Icons.directions_run,
+                    ),
+                    label: context.tr('activity.title'),
+                  ),
+                  if (kLightSystemUi)
+                    NavigationDestination(
+                      key: const Key('member-nav-checkin'),
+                      icon: const _CheckInAction(),
+                      label: context.tr('member.checkInNav'),
+                      tooltip: context.tr('checkin.title'),
+                    ),
+                  NavigationDestination(
+                    key: const Key('member-nav-gyms'),
+                    icon: const Icon(Icons.fitness_center_outlined),
+                    selectedIcon: const Icon(Icons.fitness_center),
+                    label: context.tr('member.gyms'),
+                  ),
+                  NavigationDestination(
+                    key: const Key('member-nav-shop'),
+                    icon: const Icon(
+                      kLightSystemUi
+                          ? Icons.shopping_bag_outlined
+                          : Icons.storefront_outlined,
+                    ),
+                    selectedIcon: const Icon(
+                      kLightSystemUi ? Icons.shopping_bag : Icons.storefront,
+                    ),
+                    label: context.tr('member.shop'),
+                  ),
+                  if (!kLightSystemUi)
+                    NavigationDestination(
+                      icon: const Icon(Icons.person_outline),
+                      selectedIcon: const Icon(Icons.person),
+                      label: context.tr('member.profile'),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -1064,6 +1128,115 @@ class _OfflineBanner extends StatelessWidget {
               size: FFButtonSize.sm,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The member bar's centre slot: a raised round check-in button (forest with
+/// a lime QR icon in light, lime with a forest icon in dark). It takes a
+/// normal icon's space; the lift above the bar is visual only.
+class _CheckInAction extends StatelessWidget {
+  const _CheckInAction();
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final ring =
+        Theme.of(context).navigationBarTheme.backgroundColor ??
+        Theme.of(context).colorScheme.surface;
+    // Laid out as a normal 24dp icon so its label lines up with the other
+    // tabs; the 52dp circle overflows upwards out of the bar.
+    return SizedBox(
+      width: 60,
+      height: 24,
+      child: OverflowBox(
+        maxHeight: 60,
+        maxWidth: 60,
+        child: Transform.translate(
+          offset: const Offset(0, -18),
+          child: Container(
+            width: 60,
+            height: 60,
+            decoration: BoxDecoration(
+              color: dark ? FFTokens.volt : FFTokens.ink,
+              shape: BoxShape.circle,
+              border: Border.all(color: ring, width: 4),
+            ),
+            alignment: Alignment.center,
+            child: Icon(
+              Icons.qr_code_2,
+              size: 24,
+              color: dark ? FFTokens.onVolt : FFTokens.volt,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Hides the selected-tab treatment where no tab is current (Profile and
+/// the check-in screen), so the bar never points at the wrong tab.
+class _MemberNavTheme extends StatelessWidget {
+  const _MemberNavTheme({required this.noneSelected, required this.child});
+
+  final bool noneSelected;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!noneSelected) return child;
+    final base = NavigationBarTheme.of(context);
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return NavigationBarTheme(
+      data: base.copyWith(
+        indicatorColor: Colors.transparent,
+        iconTheme: WidgetStatePropertyAll(IconThemeData(color: muted)),
+        labelTextStyle: WidgetStatePropertyAll(
+          TextStyle(
+            fontFamily: FFTokens.fontSans,
+            color: muted,
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Profile, from the app bar: a round avatar with the member's initial.
+class _ProfileAvatarButton extends StatelessWidget {
+  const _ProfileAvatarButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final name =
+        AppScope.of(context).auth.user?['displayName']?.toString() ?? '';
+    final initial = name.trim().isEmpty ? '' : name.trim()[0].toUpperCase();
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 8),
+      child: IconButton(
+        key: const Key('member-nav-profile'),
+        tooltip: context.tr('member.profile'),
+        onPressed: () => context.go(AppRoutes.memberProfile),
+        icon: CircleAvatar(
+          radius: 20,
+          backgroundColor: dark ? FFTokens.volt : FFTokens.ink,
+          foregroundColor: dark ? FFTokens.onVolt : FFTokens.volt,
+          child: initial.isEmpty
+              ? const Icon(Icons.person, size: 18)
+              : Text(
+                  initial,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
         ),
       ),
     );

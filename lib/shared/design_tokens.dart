@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'light_system_flag.dart';
+import 'light_system_theme.dart';
 import 'tone_theme.dart';
 
 /// FitFlex design tokens — mirror `fitflex-portal/app/globals.css`.
@@ -49,7 +51,7 @@ class FFTokens {
 
   /// Error foreground on dark surfaces (>= 4.5:1 on slate-900/950).
   static const Color errorOnDark = Color(0xFFF97066);
-  static const Color danger = error500;
+  static const Color danger = kLightSystemUi ? Color(0xFFBA3434) : error500;
 
   // Success is teal-leaning so it is distinct from the brand green.
   static const Color success50 = Color(0xFFF0FDF9);
@@ -65,49 +67,81 @@ class FFTokens {
   static const Color warning700 = Color(0xFFB54708);
 
   // ── Foreground / text ── (dark-mode values)
-  static const Color fgPrimary = Color(0xFFF1F5F9);
-  static const Color fgSecondary = Color(0xFFCBD5E1);
-  static const Color fgTertiary = Color(0xFFAAB4C4);
-  static const Color fgQuaternary = Color(0xFF94A3B8);
-  static const Color fgDisabled = Color(0xFF55677A);
-  static const Color fgBrand = Color(0xFF17B26A);
+  static const Color fgPrimary = kLightSystemUi
+      ? Color(0xFFF4F5F2)
+      : Color(0xFFF1F5F9);
+  static const Color fgSecondary = kLightSystemUi
+      ? Color(0xFFD5DAD6)
+      : Color(0xFFCBD5E1);
+  static const Color fgTertiary = kLightSystemUi
+      ? Color(0xFFBAC1BC)
+      : Color(0xFFAAB4C4);
+  static const Color fgQuaternary = kLightSystemUi
+      ? Color(0xFFA3ABA6)
+      : Color(0xFF94A3B8);
+  static const Color fgDisabled = kLightSystemUi
+      ? Color(0xFF5E6662)
+      : Color(0xFF55677A);
+  static const Color fgBrand = kLightSystemUi ? volt : Color(0xFF17B26A);
 
   // Legacy aliases
   static const Color text = fgPrimary;
   static const Color textMuted = fgQuaternary;
 
   // ── Background / surface ── (dark-mode values)
-  static const Color bgPrimary = Color(0xFF020617);
-  static const Color bgSecondary = Color(0xFF0F172A);
-  static const Color bgTertiary = Color(0xFF0F172A);
+  static const Color bgPrimary = kLightSystemUi
+      ? Color(0xFF090A0A)
+      : Color(0xFF020617);
+  static const Color bgSecondary = kLightSystemUi
+      ? Color(0xFF151716)
+      : Color(0xFF0F172A);
+  static const Color bgTertiary = kLightSystemUi
+      ? Color(0xFF1F2221)
+      : Color(0xFF0F172A);
 
   // Legacy aliases
   static const Color surface = bgPrimary;
   static const Color surface2 = bgSecondary;
 
   // Form-control boundaries, >= 3:1 against their surface (WCAG 1.4.11).
-  static const Color inputBorderLight = Color(0xFF858D9D);
-  static const Color inputBorderDark = Color(0xFF64748B);
+  static const Color inputBorderLight = kLightSystemUi
+      ? Color(0xFF7F8A84)
+      : Color(0xFF858D9D);
+  static const Color inputBorderDark = kLightSystemUi
+      ? Color(0xFF6E7672)
+      : Color(0xFF64748B);
 
   // ── Borders ── (dark-mode values)
-  static const Color borderPrimary = Color(0xFF1E293B);
-  static const Color borderSecondary = Color(0xFF1E293B);
+  static const Color borderPrimary = kLightSystemUi
+      ? Color(0xFF2A2E2C)
+      : Color(0xFF1E293B);
+  static const Color borderSecondary = kLightSystemUi
+      ? Color(0xFF2A2E2C)
+      : Color(0xFF1E293B);
 
   // Legacy alias
   static const Color border = borderSecondary;
 
   // ── Gray scale ── (dark-mode values)
-  static const Color gray100 = Color(0xFF162438);
-  static const Color gray200 = Color(0xFF1F3350);
-  static const Color gray500 = Color(0xFF8899AA);
-  static const Color gray700 = Color(0xFFCDD5DF);
+  static const Color gray100 = kLightSystemUi
+      ? Color(0xFF1F2221)
+      : Color(0xFF162438);
+  static const Color gray200 = kLightSystemUi
+      ? Color(0xFF2A2E2C)
+      : Color(0xFF1F3350);
+  static const Color gray500 = kLightSystemUi
+      ? Color(0xFF8A928D)
+      : Color(0xFF8899AA);
+  static const Color gray700 = kLightSystemUi
+      ? Color(0xFFD5DAD6)
+      : Color(0xFFCDD5DF);
 
   // ── Radii ──
   static const double radiusXs = 6;
   static const double radiusSm = 8;
   static const double radiusMd = 12;
   static const double radiusLg = 16;
-  static const double radiusXl = 24;
+  static const double radiusXl = kLightSystemUi ? 20 : 24;
   static const double radiusFull = 999;
 
   // ── Spacing ──
@@ -130,18 +164,33 @@ class FFTokens {
   static const double iconBox = 40;
 
   // ── Type families (bundled in assets/fonts) ──
-  static const String fontSans = 'Inter';
+  static const String fontSans = kLightSystemUi ? 'Plus Jakarta Sans' : 'Inter';
   static const String fontMono = 'JetBrains Mono';
 
-  /// UPPERCASE, wide-tracked "telemetry" label: section eyebrows, data
-  /// tags, field labels. Never for sentences.
-  static TextStyle monoLabel(Color color, {double size = 11}) => TextStyle(
-    fontFamily: fontMono,
-    fontSize: size,
-    fontWeight: FontWeight.w500,
-    letterSpacing: size * 0.12,
-    color: color,
-  );
+  /// Small label for section eyebrows, data tags and field labels (never for
+  /// sentences). Today: uppercase, wide-tracked mono. Light system
+  /// (LIGHT_SYSTEM_UI): the one sans family, sentence case, no tracking;
+  /// pair it with [labelCase].
+  static TextStyle monoLabel(Color color, {double size = 11}) => kLightSystemUi
+      ? TextStyle(
+          fontFamily: fontSans,
+          fontSize: size + 1,
+          height: 1.2,
+          fontWeight: FontWeight.w600,
+          color: color,
+        )
+      : TextStyle(
+          fontFamily: fontMono,
+          fontSize: size,
+          fontWeight: FontWeight.w500,
+          letterSpacing: size * 0.12,
+          color: color,
+        );
+
+  /// The case of a [monoLabel]: UPPERCASE today, as written in the light
+  /// system.
+  static String labelCase(String text) =>
+      kLightSystemUi ? text : text.toUpperCase();
 
   // ── Motion (durations + curves) ──
   static const Duration motionFast = Duration(milliseconds: 100);
@@ -170,9 +219,15 @@ class FFTokens {
   // ── Dark mode surfaces (login-flow screens) ──
   // FitFlex Africa design system: slate-950 canvas, slate-900 cards,
   // slate-800 hairline borders.
-  static const Color darkBg = Color(0xFF020617);
-  static const Color darkSurface = Color(0xFF0F172A);
-  static const Color darkBorder = Color(0xFF1E293B);
+  static const Color darkBg = kLightSystemUi
+      ? Color(0xFF090A0A)
+      : Color(0xFF020617);
+  static const Color darkSurface = kLightSystemUi
+      ? Color(0xFF151716)
+      : Color(0xFF0F172A);
+  static const Color darkBorder = kLightSystemUi
+      ? Color(0xFF2A2E2C)
+      : Color(0xFF1E293B);
 
   // ── Vibrant brand green (dark-mode CTA + selection state) ──
   static const Color brandVibrant = Color(0xFF17B26A);
@@ -180,8 +235,10 @@ class FFTokens {
   // ── V2 accents (Design System V2, approved) ──
   // Volt is the member-app accent on the Pulse (dark) theme: primary CTAs,
   // selection and focus. Always pair it with [onVolt] text (15.4:1).
-  static const Color volt = Color(0xFFC8F04A);
-  static const Color onVolt = Color(0xFF020617);
+  static const Color volt = kLightSystemUi
+      ? Color(0xFFD4EF68)
+      : Color(0xFFC8F04A);
+  static const Color onVolt = kLightSystemUi ? ink : Color(0xFF020617);
   // Fuel is the warm "act soon" accent (expiring passes, streak heat).
   // [fuel] for light surfaces, [fuelOnDark] for text/icons on dark.
   static const Color fuel = Color(0xFFB8452C);
@@ -201,13 +258,19 @@ class FFTokens {
   // ── Map markers ──
   // Pins sit on light map tiles in both themes; brand-600 green (#067647)
   // is >= 5:1 on white/near-white tiles. Paired with a white halo.
-  static const Color mapPin = brand500;
+  static const Color mapPin = kLightSystemUi ? ink : brand500;
   static const Color mapPinHalo = Color(0xFFFFFFFF);
 
   // ── On-dark text ──
-  static const Color darkFgPrimary = Color(0xFFF1F5F9); // slate-100
-  static const Color darkFgSecondary = Color(0xFFCBD5E1); // slate-300
-  static const Color darkFgMuted = Color(0xFF94A3B8); // slate-400
+  static const Color darkFgPrimary = kLightSystemUi
+      ? Color(0xFFF4F5F2)
+      : Color(0xFFF1F5F9); // slate-100
+  static const Color darkFgSecondary = kLightSystemUi
+      ? Color(0xFFD5DAD6)
+      : Color(0xFFCBD5E1); // slate-300
+  static const Color darkFgMuted = kLightSystemUi
+      ? Color(0xFFA3ABA6)
+      : Color(0xFF94A3B8); // slate-400
 
   // ── Photo hero (docs/design/photo-hero-screens.md §3.3, §5) ──
   // The hero is an always-dark island: a photo under a slate-950 scrim with
@@ -215,7 +278,7 @@ class FFTokens {
   // photo pixel, so it holds for any photo. Owner 2026-10-20 ("lighter"):
   // the scrim is local. A band behind the status bar and app bar, the photo
   // clear in between, and a ramp into a dark zone that holds all text.
-  static const Color heroScrim = darkBg;
+  static const Color heroScrim = kLightSystemUi ? Color(0xFF040505) : darkBg;
 
   /// Behind the status bar, app bar icons and logo (no other text): held
   /// over the bar, then faded out. 0.46 is the lowest value that keeps
@@ -308,7 +371,9 @@ class FFTokens {
   static Color get heroChipFuelFill => heroScrim.withValues(alpha: 0.4);
 
   /// Shown before the photo decodes, under high contrast and on failure.
-  static const Color heroPlaceholder = Color(0xFF0B192C);
+  static const Color heroPlaceholder = kLightSystemUi
+      ? Color(0xFF151716)
+      : Color(0xFF0B192C);
 
   /// Partner logo plate on a band (spec §40.2): 40 tall, at most 120 wide,
   /// 6px side padding, the logo inside 108 x 28.
@@ -354,8 +419,13 @@ class FFTokens {
   static const double heroDisplayLineWide = 52;
 
   /// Hero eyebrow: uppercase mono label, tracking 0.18em.
-  static TextStyle heroEyebrow({Color color = heroText}) =>
-      monoLabel(color, size: 11).copyWith(letterSpacing: 11 * 0.18);
+  static TextStyle heroEyebrow({Color color = heroText}) => TextStyle(
+    fontFamily: fontMono,
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 11 * 0.18,
+    color: color,
+  );
 
   // ── Canon role colours (photo hero role tiles, F-6) ──
   static const Color roleMemberLight = Color(0xFF1F7A3A);
@@ -365,7 +435,9 @@ class FFTokens {
 
   // ── Muted text on light grounds ──
   // slate-600: 7.0:1 on the #EEF2F7 page, 7.6:1 on white.
-  static const Color lightFgMuted = Color(0xFF475569);
+  static const Color lightFgMuted = kLightSystemUi
+      ? Color(0xFF5B6B64)
+      : Color(0xFF475569);
 
   /// Muted secondary text (struck-through prices, hints) for the current
   /// theme: slate-600 on light, slate-400 on dark (6.96:1 on slate-900).
@@ -380,6 +452,20 @@ class FFTokens {
   static const Color iconAccentGreen = Color(0xFF17B26A);
   static const Color accentOrange = Color(0xFFF79009);
   static const Color accentIndigo = Color(0xFF6366F1);
+
+  // ── Light system only (LIGHT_SYSTEM_UI) ──
+
+  /// Hero cards (the pass) and sheet tops.
+  static const double radius2xl = 24;
+  static const Color darkRaised = Color(0xFF1F2221);
+
+  // ── Light mode surfaces (light system) ──
+  // A sage page, white cards, a raised step for chips and image tiles inside
+  // cards, and forest ink for text and the primary fill.
+  static const Color lightGround = Color(0xFFF3F5F0);
+  static const Color lightRaised = Color(0xFFEAF0E8);
+  static const Color lightLine = Color(0xFFE5EAE4);
+  static const Color ink = Color(0xFF102D24);
 }
 
 /// Keyboard focus ring for filled controls: a 2px ring drawn *outside* the
@@ -403,9 +489,12 @@ WidgetStateProperty<BorderSide?> ffFocusRing(Color color) =>
 const Color ffFocusRingDark = FFTokens.darkFgPrimary;
 
 /// Focus ring colour on the light ground (slate-900 on #EEF2F7: 15:1).
-const Color ffFocusRingLight = Color(0xFF0F172A);
+const Color ffFocusRingLight = kLightSystemUi
+    ? FFTokens.ink
+    : Color(0xFF0F172A);
 
 ThemeData buildDarkTheme() {
+  if (kLightSystemUi) return buildLightSystemDarkTheme();
   const bg = FFTokens.darkBg;
   const surface = FFTokens.darkSurface;
   const onSurface = FFTokens.darkFgPrimary;
@@ -756,6 +845,7 @@ ThemeData buildDarkTheme() {
 }
 
 ThemeData buildTheme() {
+  if (kLightSystemUi) return buildLightSystemTheme();
   // ── Light-mode palette ──
   const bg = Color(0xFFEEF2F7);
   const surface = Colors.white;
