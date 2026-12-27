@@ -93,7 +93,16 @@ class CampaignStatusSection extends StatelessWidget {
 /// M7-5A / M7-5D (D-R117): the server's stock breakdown, each reward counted
 /// once, with the 80 %, 95 % and 100 % warnings in words.
 class CampaignStockSection extends StatelessWidget {
-  const CampaignStockSection(this.c, {super.key, this.footer = const []});
+  const CampaignStockSection(
+    this.c, {
+    super.key,
+    this.footer = const [],
+    this.level,
+  });
+
+  /// The server's warning level once the overview has answered (D-R95).
+  /// Without it, the level is read from the stock figures themselves.
+  final ({bool known, String? level})? level;
   final Json c;
   final List<Widget> footer;
 
@@ -111,7 +120,9 @@ class CampaignStockSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final inv = jmap(c['inventory']);
     if (inv.isEmpty) return const SizedBox.shrink();
-    final level = warning(inv);
+    final level = this.level == null
+        ? warning(inv)
+        : (this.level!.known ? this.level!.level : null);
     final owed =
         jint(inv['reservedProgressing']) +
         jint(inv['issuedOutstanding']) +

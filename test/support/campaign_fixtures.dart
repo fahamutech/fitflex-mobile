@@ -217,7 +217,9 @@ Map<String, dynamic> cRow({
   int committed = 10,
   int members = 9,
   List<String> attention = const [],
+  String? warning,
 }) => {
+  'inventoryWarning': warning,
   'id': id,
   'status': status,
   'displayStatus': displayStatus ?? status,
