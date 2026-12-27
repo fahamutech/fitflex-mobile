@@ -993,7 +993,7 @@ class _State extends State<PartnerCampaignBuilderPage>
       ),
       _label(context, context.tr('pc.f.rewardType')),
       for (final rt in jstrings(settings['rewardTypes']))
-        Text('• ${context.tr('pc.rt.$rt')}'),
+        Text('• ${campaignWord(context, 'pc.rt', rt)}'),
       _hint(context, context.tr('pc.rewardType.rules')),
       ..._bi(
         context,

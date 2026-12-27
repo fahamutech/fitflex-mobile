@@ -9,6 +9,7 @@ import '../../../shared/design_tokens.dart';
 import '../../../shared/i18n.dart';
 import '../../../shared/rewards/rewards.dart';
 import '../../../shared/shop_checkout.dart' show newCheckoutKey;
+import 'reward_situation.dart';
 import 'reward_widgets.dart';
 
 /// One campaign: the reward, how it works in plain words, the terms, and
@@ -177,6 +178,15 @@ class _MemberRewardCampaignPageState extends State<MemberRewardCampaignPage> {
           ),
         ],
       ),
+      if (c.situation != null) ...[
+        const SizedBox(height: FFTokens.spacingMd),
+        RewardSituationCard(
+          situation: c.situation!,
+          joined: card != null,
+          remaining: card?.remaining,
+          completed: card?.completed ?? false,
+        ),
+      ],
       if (description.isNotEmpty) ...[
         const SizedBox(height: FFTokens.spacingMd),
         Text(description, style: theme.textTheme.bodyLarge),
@@ -259,7 +269,9 @@ class _MemberRewardCampaignPageState extends State<MemberRewardCampaignPage> {
             ),
           ),
         ),
-      if (c.canJoin) ...[
+      // M7-5F: a campaign closed to new members never offers joining, whatever
+      // an older answer said; the server refuses it too.
+      if (c.canJoin && !c.enrolmentClosed) ...[
         CheckboxListTile(
           key: const Key('reward-accept'),
           contentPadding: EdgeInsets.zero,
@@ -284,7 +296,7 @@ class _MemberRewardCampaignPageState extends State<MemberRewardCampaignPage> {
           loading: _joining,
           onPressed: _accepted && !_joining ? _join : null,
         ),
-      ] else if (c.eligibility == 'eligible')
+      ] else if (c.eligibility == 'eligible' && !c.enrolmentClosed)
         // Consent wording this build does not have.
         FFAlert(
           key: const Key('reward-update-app'),

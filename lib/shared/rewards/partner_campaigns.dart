@@ -375,6 +375,110 @@ String campaignStage(Json c, {required bool handoverReady}) {
   return 'ended';
 }
 
+// ── One primary status (D-R131) ──────────────────────────────────────────────
+
+/// Where a running or FitFlex-ended campaign stands, most serious first.
+const kCampaignPrimaryOrder = [
+  'terminated',
+  'fitflex_restricted',
+  'termination_review',
+  'gym_paused',
+  'enrolment_closed',
+  'active',
+];
+
+/// What members can do now. null = does not apply at this stage.
+typedef CampaignOperationsNow = ({
+  bool? enrolment,
+  bool? earning,
+  bool? redemption,
+});
+
+/// D-R131: the one primary status of a campaign plus everything else that is
+/// also in effect. The server's own answer is used when it sends one
+/// (`primaryStatus`, `restrictions`, `operations`); otherwise the same
+/// precedence is worked out from the fields every server sends. A review by
+/// FitFlex (D-R132) is known only from the server.
+({
+  String? primary,
+  List<String> restrictions,
+  CampaignOperationsNow operations,
+  bool underReview,
+})
+campaignStanding(Json c) {
+  bool? flag(Object? v) => v is bool ? v : null;
+  final status = '${c['status']}';
+  if (c['restrictions'] is List && c['operations'] is Map) {
+    final ops = jmap(c['operations']);
+    final known = [
+      for (final r in jstrings(c['restrictions']))
+        if (kCampaignPrimaryOrder.contains(r)) r,
+    ];
+    final primary = '${c['primaryStatus']}';
+    return (
+      primary: kCampaignPrimaryOrder.contains(primary)
+          ? primary
+          : (known.isEmpty ? null : known.first),
+      restrictions: known,
+      operations: (
+        enrolment: flag(ops['enrolment']),
+        earning: flag(ops['earning']),
+        redemption: flag(ops['redemption']),
+      ),
+      underReview: jmap(c['terminationReview'])['underReview'] == true,
+    );
+  }
+  final running = status == 'active' || status == 'paused';
+  final terminated = c['terminated'] == true;
+  final byGym = '${c['holdBy']}' == 'owner';
+  final restrictions = [
+    if (terminated) 'terminated',
+    if (status == 'paused' && c['holdBy'] != null && !byGym)
+      'fitflex_restricted',
+    if (status == 'paused' && byGym) 'gym_paused',
+    if (c['enrolmentClosed'] == true && running) 'enrolment_closed',
+  ];
+  final blocked =
+      status == 'paused' && '${c['redemptionWhileHeld']}' == 'blocked';
+  final CampaignOperationsNow operations = terminated
+      ? (
+          enrolment: false,
+          earning: false,
+          redemption: kCampaignEnded.contains(status) ? null : !blocked,
+        )
+      : running || status == 'closing'
+      ? (
+          enrolment: status == 'active' && c['enrolmentClosed'] != true,
+          earning: status == 'active',
+          redemption: !blocked,
+        )
+      : (enrolment: null, earning: null, redemption: null);
+  return (
+    primary: restrictions.isNotEmpty
+        ? restrictions.first
+        : (status == 'active' ? 'active' : null),
+    restrictions: restrictions,
+    operations: operations,
+    underReview: false,
+  );
+}
+
+/// D-R133: a campaign FitFlex ended belongs with the ended ones, whatever is
+/// still being settled for its members.
+bool campaignIsOver(Json c) =>
+    kCampaignEnded.contains('${c['status']}') || c['terminated'] == true;
+
+/// Rewards a gym still owes its members (reserved, issued or being checked).
+int campaignOwed(Json c) {
+  if (c['outstandingCommitments'] is num) {
+    return jint(c['outstandingCommitments']);
+  }
+  final inv = jmap(c['inventory']);
+  return jint(inv['reservedProgressing']) +
+      jint(inv['issuedOutstanding']) +
+      jint(inv['underReview']);
+}
+
 /// The open draft a gym user may change now (a new campaign's draft, or a
 /// revision draft).
 Json? editableTerms(Json? c) {
@@ -466,8 +570,19 @@ String fill(String template, Map<String, Object?> values) {
   return out;
 }
 
-/// The label key for a server field path (for "what still needs fixing").
+/// D-R134: the label key for a server field path (for "what still needs
+/// fixing" and for changes FitFlex asked for). Every field the server can
+/// name has its own label; a field this build does not know gets the general
+/// "Campaign details" label, never a raw field name.
 String campaignFieldLabelKey(String path) => switch (path.split('.').first) {
+  'name' => 'pc.f.name',
+  'description' => 'pc.f.description',
+  'rewardName' => 'pc.f.rewardName',
+  'rewardDescription' => 'pc.f.rewardDescription',
+  'rewardType' => 'pc.f.rewardType',
+  'terms' => 'pc.f.terms',
+  'startsAt' => 'pc.f.startsAt',
+  'endsAt' || 'proposedEndsAt' => 'pc.f.endsAt',
   'stampsRequired' => 'pc.f.stamps',
   'rewardValidityDays' => 'pc.f.validity',
   'inventoryTotal' => 'pc.f.inventory',
@@ -477,7 +592,11 @@ String campaignFieldLabelKey(String path) => switch (path.split('.').first) {
   'welcomeCredits' => 'pc.f.welcome',
   'eligibleCategories' => 'pc.who.title',
   'objective' => 'pc.start.goal',
-  final f => 'pc.f.$f',
+  'rewardImageUrl' => 'pc.fl.rewardImageUrl',
+  'qualifyingSources' => 'pc.fl.qualifyingSources',
+  'visibility' => 'pc.fl.visibility',
+  'version' => 'pc.fl.version',
+  _ => 'pc.fl.other',
 };
 
 /// The wizard step that holds a server field.

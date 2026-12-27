@@ -227,30 +227,33 @@ class PartnerCampaignDetailState extends State<PartnerCampaignDetailPage>
         const SizedBox(height: FFTokens.spacingSm),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: CampaignStatusBadge('${c['displayStatus']}'),
+          child: CampaignPrimaryBadge(c),
         ),
         const SizedBox(height: FFTokens.spacingSm),
-        Semantics(
-          container: true,
-          label:
-              '${context.tr('pc.d.stage')}: ${context.tr('pc.stage.$stage')}',
-          child: ExcludeSemantics(
-            child: Wrap(
-              key: const Key('pc-stages'),
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final s in stages)
-                  FFBadge(
-                    label: context.tr('pc.stage.$s'),
-                    tone: s == stage ? FFBadgeTone.brand : FFBadgeTone.gray,
-                    dot: s == stage,
-                    wrap: true,
-                  ),
-              ],
+        // D-R133: a campaign FitFlex ended shows its one primary status; the
+        // "Ended" stage chip (and its positive highlight) is not put beside it.
+        if (c['terminated'] != true)
+          Semantics(
+            container: true,
+            label:
+                '${context.tr('pc.d.stage')}: ${context.tr('pc.stage.$stage')}',
+            child: ExcludeSemantics(
+              child: Wrap(
+                key: const Key('pc-stages'),
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final s in stages)
+                    FFBadge(
+                      label: context.tr('pc.stage.$s'),
+                      tone: s == stage ? FFBadgeTone.brand : FFBadgeTone.gray,
+                      dot: s == stage,
+                      wrap: true,
+                    ),
+                ],
+              ),
             ),
           ),
-        ),
         const SizedBox(height: FFTokens.spacingMd),
         if (message != null) ...[
           Semantics(

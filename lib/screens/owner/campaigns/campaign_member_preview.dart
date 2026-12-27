@@ -314,7 +314,7 @@ class _State extends State<CampaignMemberPreview> {
                       _reasons.contains('${s['reason']}'))
                     Text(
                       fill(context.tr('pc.p.reason'), {
-                        'reason': context.tr('pc.r.${s['reason']}'),
+                        'reason': campaignWord(context, 'pc.r', s['reason']),
                       }),
                       style: theme.textTheme.bodySmall,
                     ),

@@ -5,6 +5,7 @@ import '../../../shared/design_tokens.dart';
 import '../../../shared/i18n.dart';
 import '../../../shared/rewards/redemption.dart';
 import '../../../shared/rewards/rewards.dart';
+import 'reward_situation.dart';
 import '../../../shared/rewards/rewards_flag.dart';
 import '../../../shared/tone_theme.dart';
 
@@ -44,8 +45,22 @@ FFBadgeTone rewardStateTone(RewardCardState s) => switch (s) {
 /// A3: an ended FitFlex Pass is worded for the member's situation and never
 /// implies a membership counts where only Pass visits do, or that earned
 /// rewards are affected.
-String? rewardStateNote(BuildContext context, RewardCard c, RewardCardState s) {
-  final base = _stateNote(context, c, s);
+///
+/// D-R131: when the campaign's situation is explained right beside the card
+/// ([situationShown]), the card does not repeat it with a second, competing
+/// "paused" or "ending" message.
+String? rewardStateNote(
+  BuildContext context,
+  RewardCard c,
+  RewardCardState s, {
+  bool situationShown = false,
+}) {
+  final base =
+      situationShown &&
+          c.situation != null &&
+          (s == RewardCardState.paused || s == RewardCardState.closing)
+      ? null
+      : _stateNote(context, c, s);
   final extra = <String>[
     if (c.membershipNotice == 'pass_ended_reward_kept' &&
         s == RewardCardState.ready)
@@ -224,8 +239,11 @@ class RewardStampCard extends StatelessWidget {
     required this.card,
     required this.state,
     this.onTap,
+    this.situationShown = false,
   });
 
+  /// D-R131: a [RewardSituationCard] follows this card on the same screen.
+  final bool situationShown;
   final RewardCard card;
   final RewardCardState state;
   final VoidCallback? onTap;
@@ -234,7 +252,12 @@ class RewardStampCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodySmall;
-    final note = rewardStateNote(context, card, state);
+    final note = rewardStateNote(
+      context,
+      card,
+      state,
+      situationShown: situationShown,
+    );
     final counting =
         state == RewardCardState.collecting ||
         state == RewardCardState.membershipExpired ||
@@ -319,6 +342,17 @@ class RewardStampCard extends StatelessWidget {
               FFBadgeTone.warning => FFAlertTone.warning,
               _ => FFAlertTone.info,
             },
+          ),
+        ],
+        // M7-5F: in a list, a campaign's situation is named; the card page
+        // explains it in full.
+        if (onTap != null && card.situation != null) ...[
+          const SizedBox(height: FFTokens.spacingSm),
+          FFBadge(
+            key: Key('reward-situation-badge-${card.situation!.code}'),
+            label: rewardSituationTitle(context, card.situation!),
+            tone: FFBadgeTone.warning,
+            wrap: true,
           ),
         ],
       ],

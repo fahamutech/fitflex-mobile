@@ -147,7 +147,7 @@ void main() {
           w.campaign = cCampaign(
             status: 'paused',
             version: 5,
-            extra: {'holdBy': 'partner'},
+            extra: {'holdBy': 'owner'},
           );
           return {'campaign': w.campaign};
         });
@@ -196,7 +196,7 @@ void main() {
         w.campaign = cCampaign(
           status: 'paused',
           version: 5,
-          extra: {'holdBy': 'partner'},
+          extra: {'holdBy': 'owner'},
         );
         await _tap(t, _k('pc-o-pause-go'));
         expect(find.text(h.tr('pc.e.version_conflict')), findsOneWidget);
@@ -310,7 +310,9 @@ void main() {
         await _tap(t, _k('pc-o-add-check'));
         expect(_k('pc-o-add-go'), findsNothing);
         expect(
-          find.text(h.tr('pc.o.add.r.commercial_review_required')),
+          // D-R134: a refusal this build has no words for is shown in plain
+          // general words, never as its code.
+          find.text(h.tr('pc.e.generic')),
           findsOneWidget,
         );
         await _type(t, 'pc-o-add-input', '60');
@@ -472,7 +474,10 @@ void main() {
       );
       await _tap(t, _k('pc-o-close-open'));
       expect(_k('pc-o-close-preview-no'), findsOneWidget);
-      expect(find.text(h.tr('pc.o.close.refusal.terminated')), findsOneWidget);
+      // D-R134: no words for this code → plain general words, not the code.
+      expect(find.text(h.tr('pc.e.generic')), findsOneWidget);
+      expect(find.textContaining('pc.o.close.refusal'), findsNothing);
+      expect(find.textContaining('terminated'), findsNothing);
       expect(_k('pc-o-close-go'), findsNothing);
     });
   });
