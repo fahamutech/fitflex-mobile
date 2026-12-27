@@ -4,6 +4,7 @@ import '../components/components.dart';
 import '../design_tokens.dart';
 import '../i18n.dart';
 import '../pin_credentials.dart';
+import '../rewards/rewards_flag.dart';
 import '../../screens/owner/owner_shell.dart';
 
 /// Fullscreen form for creating/editing a gym staff account (receptionist
@@ -246,6 +247,29 @@ class _StaffFormPageState extends State<StaffFormPage> {
                   onChanged: (v) => _togglePermission(scope, v ?? false),
                 ),
               ),
+              // FitFlex Rewards (D-R119): two separate permissions. Neither
+              // is ever ticked for the owner, and neither implies the other.
+              // Permissions not shown here are sent back unchanged.
+              if (staffRewardScopes().isNotEmpty) ...[
+                const SizedBox(height: FFTokens.spacingMd),
+                FFFieldLabel(context.tr('pcm.staff.rewards')),
+                ...staffRewardScopes().map(
+                  (scope) => CheckboxListTile(
+                    key: Key('staffPermission_$scope'),
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    title: Text(context.tr('om.staff.scope.$scope')),
+                    subtitle: Text(context.tr('om.staff.scope.$scope.hint')),
+                    value: _selectedPermissions.contains(scope),
+                    onChanged: (v) => _togglePermission(scope, v ?? false),
+                  ),
+                ),
+                Text(
+                  context.tr('om.staff.loyalty.note'),
+                  key: const Key('staff-rewards-note'),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
             ],
           ),
         ),
@@ -253,6 +277,14 @@ class _StaffFormPageState extends State<StaffFormPage> {
     );
   }
 }
+
+/// The Rewards permissions an owner may give from the app, by what is switched
+/// on: giving rewards at the counter (M6d) and managing campaigns (M7-5).
+List<String> staffRewardScopes() => [
+  if (loyaltyPartnerRedemptionEnabled || loyaltyPartnerCampaignsEnabled)
+    'loyalty_redeem',
+  if (loyaltyPartnerCampaignsEnabled) 'loyalty_manage',
+];
 
 Future<Map<String, dynamic>?> openStaffForm(
   BuildContext context, {

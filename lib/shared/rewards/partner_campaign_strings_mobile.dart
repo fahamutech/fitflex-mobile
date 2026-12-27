@@ -21,6 +21,7 @@ const Map<String, String> kCampaignStringsMobileEn = {
   'pcm.dash.pull': 'Pull down to refresh',
   'pcm.notice.actionRequired': 'Action needed',
   'pcm.notices.title': 'Campaign notices',
+  'pcm.notices.actions': '{count} need action',
   'pcm.notices.onlyYou':
       'Read marks are yours alone. Dealing with a notice closes it for everyone at the gym.',
   'pcm.disabled.title': 'Reward campaigns are not available right now',
@@ -88,6 +89,7 @@ const Map<String, String> kCampaignStringsMobileSw = {
   'pcm.dash.pull': 'Vuta chini ili kuonyesha upya',
   'pcm.notice.actionRequired': 'Hatua inahitajika',
   'pcm.notices.title': 'Taarifa za kampeni',
+  'pcm.notices.actions': '{count} zinahitaji hatua',
   'pcm.notices.onlyYou':
       'Alama za kusomwa ni zako peke yako. Kushughulikia taarifa huifunga kwa kila mtu wa gym.',
   'pcm.disabled.title': 'Kampeni za zawadi hazipatikani kwa sasa',
