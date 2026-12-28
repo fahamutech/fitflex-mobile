@@ -52,13 +52,12 @@ class _Api extends ApiClient {
     this.gatewayOn = true,
     this.offline = false,
     this.alreadySet = false,
-    this.refuse = false,
   }) : super(baseUrl: 'http://localhost:0');
 
   bool gatewayOn;
   bool offline;
   bool alreadySet;
-  bool refuse;
+  bool refuse = false;
 
   /// The server's one row for this account, once something is saved.
   bool rowExists = false;
