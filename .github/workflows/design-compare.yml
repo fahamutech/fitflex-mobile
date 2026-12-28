@@ -34,10 +34,9 @@ jobs:
           out="$RUNNER_TEMP/out"; mkdir -p "$out"
           t() { flutter test test/design_compare_test.dart --update-goldens $FLAGS "$@"; }
           flutter pub get
-          t > "$out/off.log" 2>&1 || true
-          mv test/design_compare/today "$out/off" || true
           t --dart-define=LIGHT_SYSTEM_UI=true > "$out/on.log" 2>&1 || true
           mv test/design_compare/light-system "$out/on" || true
+          flutter test --timeout=120s --reporter failures-only --dart-define=LIGHT_SYSTEM_UI=true test/photo_hero*_test.dart test/*home*_test.dart test/inbox_test.dart > "$out/focus.log" 2>&1 || true
       - name: Save
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
