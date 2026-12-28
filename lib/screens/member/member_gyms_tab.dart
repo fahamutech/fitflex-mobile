@@ -9,6 +9,8 @@ import '../../router.dart';
 import '../../shared/components/components.dart';
 import '../../shared/design_tokens.dart';
 import '../../shared/discovery_loader.dart';
+import '../../shared/gym_directory/gym_directory_flag.dart';
+import '../../shared/gym_directory/listed_gym.dart';
 import '../../shared/promotion_events.dart';
 import '../../shared/i18n.dart';
 import '../../shared/light_system_flag.dart';
@@ -16,6 +18,7 @@ import '../../shared/models.dart';
 import '../../shared/photo_footer_flag.dart';
 import '../../shared/photo_hero_flag.dart';
 import '../../shared/promotion.dart';
+import 'listed_gyms/listed_gym_card.dart';
 import 'member_shell.dart';
 import 'widgets/gym_card.dart';
 import 'widgets/directory_states.dart';
@@ -55,6 +58,10 @@ class _MemberGymsTabState extends State<MemberGymsTab> {
   /// cannot be reached, in which case the plain list is filtered on the phone.
   DiscoverResult<Gym>? _discovery;
   bool _discoveryLoading = false;
+
+  /// Gyms listed for information only (GYM_DIRECTORY_MEMBER). Empty until
+  /// they arrive, and for good while the server's own switch is off.
+  List<ListedGym> _listed = const [];
   late final DiscoveryLoader<Gym> _loader = DiscoveryLoader<Gym>(
     fetch: (q) async => DiscoverResult.fromJson<Gym>(
       await AppScope.of(
@@ -93,8 +100,56 @@ class _MemberGymsTabState extends State<MemberGymsTab> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _fetchLocation();
       _requestDiscovery(immediate: true);
+      _loadListed();
     });
   }
+
+  /// Extra to the page: if it fails, the partner gyms are shown as always.
+  Future<void> _loadListed() async {
+    if (!gymDirectoryMemberEnabled || !mounted) return;
+    try {
+      final answer = await AppScope.of(context).api.listedGyms();
+      if (!mounted) return;
+      setState(
+        () => _listed = [for (final g in answer) ?ListedGym.tryParse(g)],
+      );
+    } catch (_) {
+      // Nothing to show: off on the server, or no connection.
+    }
+  }
+
+  /// The listed gyms for the current search and filters. A price, tier,
+  /// verified or saved filter is about partner gyms, so it hides them.
+  List<ListedGym> _listedShown() {
+    if (_listed.isEmpty ||
+        !(_filter == 'all' || _filter == 'nearest') ||
+        _priceFilter != 'any' ||
+        _verifiedOnly) {
+      return const [];
+    }
+    final wanted = _amenityFilter.map((a) => a.toLowerCase()).toSet();
+    final shown = _listed
+        .where((g) => g.matches(_search))
+        .where(
+          (g) => g.amenities
+              .map((a) => a.toLowerCase())
+              .toSet()
+              .containsAll(wanted),
+        )
+        .toList();
+    final far = {for (final g in shown) g.id: _listedKm(g) ?? double.infinity};
+    return shown..sort((a, b) {
+      final byDistance = far[a.id]!.compareTo(far[b.id]!);
+      return byDistance != 0
+          ? byDistance
+          : a.name.toLowerCase().compareTo(b.name.toLowerCase());
+    });
+  }
+
+  double? _listedKm(ListedGym g) =>
+      _userLat == null || _userLng == null || !g.hasCoordinates
+      ? null
+      : haversineKm(_userLat!, _userLng!, g.latitude!, g.longitude!);
 
   @override
   void dispose() {
@@ -251,6 +306,7 @@ class _MemberGymsTabState extends State<MemberGymsTab> {
     final data = MemberDataScope.of(context);
     final gyms = _filtered(data.gyms, data.favoriteGymIds);
     final featured = _featured(data.favoriteGymIds);
+    final listed = _listedShown();
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
@@ -644,24 +700,14 @@ class _MemberGymsTabState extends State<MemberGymsTab> {
                 ),
               )
             else if (gyms.isEmpty && featured.isEmpty)
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: Padding(
-                  padding: const EdgeInsets.all(FFTokens.spacingLg),
-                  child: data.gyms.isNotEmpty && _filtersActive
-                      ? FFEmptyState(
-                          key: const Key('gym-no-match'),
-                          title: context.tr('member.gymsNoMatch'),
-                          action: FFButton(
-                            key: const Key('gym-clear-search'),
-                            label: context.tr('member.clearSearchFilters'),
-                            variant: FFButtonVariant.ghost,
-                            onPressed: _clearSearchAndFilters,
-                          ),
-                        )
-                      : FFEmptyState(title: context.tr('member.noData')),
-                ),
-              )
+              // With listed gyms below, the message takes only the room it
+              // needs, so they are not pushed off the screen.
+              listed.isEmpty
+                  ? SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: _noGyms(context, data),
+                    )
+                  : SliverToBoxAdapter(child: _noGyms(context, data))
             else if (heroFirst)
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(
@@ -699,6 +745,53 @@ class _MemberGymsTabState extends State<MemberGymsTab> {
                   ),
                 ),
               ),
+            // ── Listed for information only (not FitFlex partners) ───────
+            if (listed.isNotEmpty) ...[
+              SliverToBoxAdapter(
+                child: Padding(
+                  key: const Key('listed-gyms'),
+                  padding: const EdgeInsets.fromLTRB(
+                    FFTokens.spacingLg,
+                    FFTokens.spacingLg,
+                    FFTokens.spacingLg,
+                    12,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        context.tr('listedGym.section'),
+                        style: tt.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        context.tr('listedGym.sectionNote'),
+                        style: tt.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  FFTokens.spacingLg,
+                  0,
+                  FFTokens.spacingLg,
+                  FFTokens.spacingLg,
+                ),
+                sliver: SliverList.separated(
+                  itemCount: listed.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  itemBuilder: (context, i) => ListedGymCard(
+                    key: Key('listed-gym-card-${listed[i].id}'),
+                    gym: listed[i],
+                    distanceKm: _listedKm(listed[i]),
+                  ),
+                ),
+              ),
+            ],
             // PHOTO_FOOTER_UI (spec §33.6): once loaded, with results.
             if (photoFooterUi)
               FFPhotoFooter.sliver(
@@ -716,6 +809,23 @@ class _MemberGymsTabState extends State<MemberGymsTab> {
       },
     );
   }
+
+  /// No partner gym to show: nothing matches, or there are none yet.
+  Widget _noGyms(BuildContext context, MemberData data) => Padding(
+    padding: const EdgeInsets.all(FFTokens.spacingLg),
+    child: data.gyms.isNotEmpty && _filtersActive
+        ? FFEmptyState(
+            key: const Key('gym-no-match'),
+            title: context.tr('member.gymsNoMatch'),
+            action: FFButton(
+              key: const Key('gym-clear-search'),
+              label: context.tr('member.clearSearchFilters'),
+              variant: FFButtonVariant.ghost,
+              onPressed: _clearSearchAndFilters,
+            ),
+          )
+        : FFEmptyState(title: context.tr('member.noData')),
+  );
 }
 
 double? gymDisplayDistanceKm(
