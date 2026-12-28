@@ -13425,11 +13425,11 @@ class FFLocale extends ChangeNotifier {
       'staff.staffRemoved': 'Akaunti ya mfanyakazi imeondolewa',
       // TODO(sw-review): FBS-1.0b. [SW-PENDING] = English placeholder, no Swahili written (Engineering Rule 11).
       'staff.reinstated':
-          "[SW-PENDING] This person was added back on the FitFlex account they already had. They keep signing in with their own PIN, so the PIN you typed was not used.",
+          "Mtu huyu amerudishwa kwenye akaunti ya FitFlex aliyokuwa nayo tayari. Ataendelea kuingia kwa PIN yake mwenyewe, kwa hiyo PIN uliyoandika haikutumika.", // TODO(sw-review)
       'staff.errSharedWithOtherOwner':
-          "[SW-PENDING] This staff member also works at a gym owned by someone else. Their permissions and account status apply at both gyms, so you can't change them here. You can still change their name and which of your gyms they work at.",
+          "Mfanyakazi huyu pia anafanya kazi kwenye gym inayomilikiwa na mtu mwingine. Ruhusa zake na hali ya akaunti yake hutumika kwenye gym zote mbili, kwa hiyo huwezi kuzibadilisha hapa. Bado unaweza kubadilisha jina lake na gym zako anazofanyia kazi.", // TODO(sw-review)
       'owner.errTrainerNotAtYourGym':
-          "[SW-PENDING] This trainer no longer works at any of your gyms.",
+          "Trainer huyu hafanyi kazi tena kwenye gym yako yoyote.", // TODO(sw-review)
       'staff.noStaffTitle': 'Bado hakuna wafanyakazi',
       'staff.noStaffBody':
           'Ongeza wahudumu wa mapokezi au wafanyakazi wengine, kisha chagua wanachoweza kutumia.',
@@ -16945,36 +16945,36 @@ class FFLocale extends ChangeNotifier {
       'events.claim.verify': 'Thibitisha {masked} ili uchukue',
       'events.claim.emailNotYet':
           'Uthibitisho wa barua pepe bado haupatikani kwenye app; muombe {name} atumie namba yako ya simu badala yake.',
-      'events.handover.action': '[SW-PENDING] Change runner',
-      'events.handover.title': '[SW-PENDING] Change who runs',
+      'events.handover.action': 'Badilisha mkimbiaji', // TODO(sw-review)
+      'events.handover.title': 'Badilisha anayekimbia', // TODO(sw-review)
       'events.handover.intro':
-          '[SW-PENDING] Give {name}\'s place to someone else. Enter the new runner\'s details.',
+          'Mpe mtu mwingine tiketi ya {name}. Weka taarifa za mkimbiaji mpya.', // TODO(sw-review)
       'events.handover.left':
-          '[SW-PENDING] You can change the runner {n} more time(s) for this place ({max} in total).',
+          'Unaweza kubadilisha mkimbiaji mara {n} zaidi kwa tiketi hii (jumla mara {max}).', // TODO(sw-review)
       'events.handover.effects':
-          '[SW-PENDING] When you save, the old link and ticket QR stop working, and the new runner gets a new link by SMS. You can change the runner until registration closes, and not after the kit has been collected.',
-      'events.handover.submit': '[SW-PENDING] Save new runner',
-      'events.handover.confirm.title': '[SW-PENDING] Change the runner?',
+          'Ukihifadhi, kiungo cha zamani na QR ya tiketi vitaacha kufanya kazi, na mkimbiaji mpya atapata kiungo kipya kwa SMS. Unaweza kubadilisha mkimbiaji hadi usajili ufungwe, na si baada ya vifaa vya mbio kuchukuliwa.', // TODO(sw-review)
+      'events.handover.submit': 'Hifadhi mkimbiaji mpya', // TODO(sw-review)
+      'events.handover.confirm.title': 'Badilisha mkimbiaji?', // TODO(sw-review)
       'events.handover.confirm.body':
-          '[SW-PENDING] {old} will no longer be able to use this place. {new} gets a new link and ticket.',
-      'events.handover.confirm.go': '[SW-PENDING] Change runner',
+          '{old} hataweza tena kutumia tiketi hii. {new} atapata kiungo kipya na tiketi mpya.', // TODO(sw-review)
+      'events.handover.confirm.go': 'Badilisha mkimbiaji', // TODO(sw-review)
       'events.handover.done':
-          '[SW-PENDING] Runner changed. The new link was sent.',
+          'Mkimbiaji amebadilishwa. Kiungo kipya kimetumwa.', // TODO(sw-review)
       'events.handover.notSent':
-          '[SW-PENDING] Runner changed, but the new link couldn\'t be sent. Use Resend link.',
+          'Mkimbiaji amebadilishwa, lakini kiungo kipya hakikuweza kutumwa. Tuma kiungo tena.', // TODO(sw-review)
       'events.handover.consentNeeded':
-          '[SW-PENDING] Confirm you have their permission to register them.',
+          'Thibitisha kuwa una ruhusa yake ya kumsajili.', // TODO(sw-review)
       'events.handover.unavailable.title':
-          '[SW-PENDING] This place can\'t be changed',
+          'Tiketi hii haiwezi kubadilishwa', // TODO(sw-review)
       'events.handover.unavailable.body':
-          '[SW-PENDING] It may already be claimed, its kit collected, registration closed, or the change limit reached.',
-      'events.claim.linkTicket.title': '[SW-PENDING] Your ticket',
+          'Huenda tayari imechukuliwa, vifaa vyake vya mbio vimechukuliwa, usajili umefungwa, au kikomo cha mabadiliko kimefikiwa.', // TODO(sw-review)
+      'events.claim.linkTicket.title': 'Tiketi yako', // TODO(sw-review)
       'events.claim.linkTicket.once':
-          '[SW-PENDING] Show this QR code at kit collection. It can be used once.',
+          'Onyesha QR hii wakati wa kuchukua vifaa vya mbio. Inaweza kutumika mara moja tu.', // TODO(sw-review)
       'events.claim.linkTicket.optional':
-          '[SW-PENDING] Claiming the place is optional. Claim it to keep your results, badges and leaderboard places.',
+          'Kuchukua tiketi si lazima. Ichukue ili uhifadhi matokeo yako, beji na nafasi zako kwenye msimamo.', // TODO(sw-review)
       'events.claim.phoneNotYet':
-          '[SW-PENDING] Phone codes can\'t be sent right now. Try again later, or ask {name} for help.',
+          'Misimbo ya simu haiwezi kutumwa kwa sasa. Jaribu tena baadaye, au mwombe {name} msaada.', // TODO(sw-review)
       'events.claim.signIn': 'Ingia ili uchukue tiketi yako',
       'events.reg.title': 'Usajili',
       'events.reg.ticket': 'Tiketi',
@@ -17570,9 +17570,9 @@ class FFLocale extends ChangeNotifier {
       'events.invite.expiredAsk': 'Mwombe {name} atume mwaliko tena.',
       // TODO(sw-review): invalid-link help (15 Dec 2026). [SW-PENDING] = English placeholder.
       'events.claim.invalidAsk':
-          '[SW-PENDING] Text messages sometimes change a link on the way. Ask {name} to send the invitation again.',
+          'Ujumbe mfupi (SMS) wakati mwingine hubadilisha kiungo njiani. Mwombe {name} atume mwaliko tena.', // TODO(sw-review)
       'friendInvite.invalidBody':
-          '[SW-PENDING] Text messages sometimes change a link on the way. Ask the person who invited you to send it again.',
+          'Ujumbe mfupi (SMS) wakati mwingine hubadilisha kiungo njiani. Mwombe aliyekualika akitume tena.', // TODO(sw-review)
       'pay.product.eventOrder': 'Tiketi za tukio',
       'momo.successBody.eventOrder':
           'Asante. Usajili wako umethibitishwa na tiketi zako ziko kwenye Tiketi zangu.',
