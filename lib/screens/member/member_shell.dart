@@ -895,12 +895,12 @@ class MemberShellState extends State<MemberShell> with WidgetsBindingObserver {
           title: bar(Text(context.tr('app.title'))),
           actions: [
             bar(
-              const Row(
+              Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  InboxBellButton(),
-                  AppPrefsButtons(),
-                  if (kLightSystemUi) _ProfileAvatarButton(),
+                  InboxBellButton(onPhoto: !solid),
+                  const AppPrefsButtons(),
+                  if (kLightSystemUi) const _ProfileAvatarButton(),
                 ],
               ),
             ),

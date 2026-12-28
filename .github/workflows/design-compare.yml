@@ -38,13 +38,6 @@ jobs:
           mv test/design_compare/today "$out/off" || true
           t --dart-define=LIGHT_SYSTEM_UI=true > "$out/on.log" 2>&1 || true
           mv test/design_compare/light-system "$out/on" || true
-          cp lib/shared/light_system_flag.dart "$RUNNER_TEMP/flag.dart"
-          git rm -rqf lib pubspec.yaml
-          git checkout 6e402616 -- lib pubspec.yaml
-          cp "$RUNNER_TEMP/flag.dart" lib/shared/light_system_flag.dart
-          flutter pub get
-          t > "$out/live.log" 2>&1 || true
-          mv test/design_compare/today "$out/live" || true
       - name: Save
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
