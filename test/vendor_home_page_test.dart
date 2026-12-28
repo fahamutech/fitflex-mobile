@@ -19,6 +19,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:fitflexmobile/screens/vendor/vendor_home_page.dart';
 import 'package:fitflexmobile/shared/formatters.dart';
+import 'package:fitflexmobile/shared/ugc_reports_flag.dart';
+import 'package:fitflexmobile/shared/widgets/report_action.dart';
 
 import 'support/recording_api.dart';
 
@@ -828,6 +830,50 @@ void main() {
         find.text('${host.tr('vendor.reply')}: Checking stock'),
         findsOneWidget,
       );
+    });
+
+    // R8-C: Report on a customer conversation, only with UGC_REPORTS.
+    apiTest('an enquiry has no Report control by default', (tester, api) async {
+      _seed(api, enquiries: [enquiry]);
+      await _pump(tester, api);
+      await _tab(tester, 'enquiries');
+      expect(find.text('Is the mat available in blue?'), findsOneWidget);
+      expect(find.byType(ReportAction), findsNothing);
+    });
+
+    apiTest('with UGC_REPORTS on, the vendor reports an enquiry by its id', (
+      tester,
+      api,
+    ) async {
+      debugUgcReportsOverride = true;
+      addTearDown(() => debugUgcReportsOverride = null);
+      _seed(api, enquiries: [enquiry]);
+      api.on(
+        'POST /social/reports',
+        const RawResponse(201, '{"report":{"id":"rep1","status":"open"}}'),
+      );
+      final host = await _pump(tester, api);
+      await _tab(tester, 'enquiries');
+      await tapVisible(
+        tester,
+        find.byKey(const Key('report-action-shop_enquiry-e1')),
+      );
+      await tester.tap(find.byKey(const Key('report-action-item')));
+      await tester.pumpAndSettle();
+      // The vendor is told staff will be able to read the conversation.
+      expect(
+        find.text(host.tr('report.conversation.confirmBody')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('report-confirm')));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pumpAndSettle();
+      expect(api.only('POST', '/social/reports').body, {
+        'targetType': 'shop_enquiry',
+        'targetId': 'e1',
+      });
+      expect(host.snack(host.tr('community.reportedToast')), findsOneWidget);
     });
 
     apiTest('empty enquiry list shows the empty message', (tester, api) async {
