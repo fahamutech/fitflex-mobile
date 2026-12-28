@@ -14,17 +14,21 @@ void main() {
     },
   );
 
-  test(
-    'the invalid-link help has English and a marked Swahili placeholder',
-    () {
-      for (final k in ['events.claim.invalidAsk', 'friendInvite.invalidBody']) {
-        expect(FFLocale.textOf('en', k), isNot(k), reason: k);
-        expect(
-          FFLocale.textOf('sw', k),
-          '[SW-PENDING] ${FFLocale.textOf('en', k)}',
-          reason: k,
-        );
-      }
-    },
-  );
+  test('the invalid-link help has English and a written Swahili draft', () {
+    // Drafted 28 Dec 2026 and tagged TODO(sw-review) in i18n.dart; a native
+    // speaker has not reviewed these yet.
+    final slot = RegExp(r'\{[A-Za-z]+\}');
+    Set<String?> slots(String s) => slot.allMatches(s).map((m) => m[0]).toSet();
+    for (final k in ['events.claim.invalidAsk', 'friendInvite.invalidBody']) {
+      final en = FFLocale.textOf('en', k);
+      final sw = FFLocale.textOf('sw', k);
+      expect(en, isNotNull, reason: k);
+      expect(en, isNot(k), reason: k);
+      expect(sw, isNotNull, reason: k);
+      expect(sw!.trim(), isNotEmpty, reason: k);
+      expect(sw, isNot(contains('[SW')), reason: k);
+      expect(sw, isNot(en), reason: k);
+      expect(slots(sw), slots(en!), reason: k);
+    }
+  });
 }
