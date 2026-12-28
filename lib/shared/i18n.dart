@@ -9919,7 +9919,7 @@ class FFLocale extends ChangeNotifier {
     'sw': {
       ...kCampaignStringsSw,
       ...kCampaignStringsMobileSw,
-      // TODO(sw-review): Programmes P1 summary. [SW-PENDING] = English placeholder.
+      // TODO(sw-review): Programmes P1 summary. Swahili drafts (28 Dec 2026), pending native review.
       'programmes.seeSummary': "Angalia muhtasari wako", // TODO(sw-review)
       'programmes.finished': "Umemaliza {title}!", // TODO(sw-review)
       'programmes.ended': "{title} imeisha", // TODO(sw-review)
@@ -9930,7 +9930,7 @@ class FFLocale extends ChangeNotifier {
       'programmes.findNext': "Tafuta programu yako inayofuata", // TODO(sw-review)
       'programmes.backToTraining': "Rudi kwenye mazoezi", // TODO(sw-review)
       // TODO(sw-review): Programmes P1 (M2).
-      // [SW-PENDING] = English placeholder awaiting a native-speaker translation.
+      // Swahili drafts (28 Dec 2026), pending native review.
       'programmes.dayOf': "Siku {n} kati ya {N}", // TODO(sw-review)
       'programmes.progress': "Maendeleo ya programu", // TODO(sw-review)
       'programmes.doneSoFar':
@@ -9970,7 +9970,7 @@ class FFLocale extends ChangeNotifier {
       'workout.clipFailed': "Video haikuweza kufunguliwa.", // TODO(sw-review)
       'workout.stillAlt': "Picha ya {name}", // TODO(sw-review)
       // TODO(sw-review): Programmes P1 (M1).
-      // [SW-PENDING] = English placeholder awaiting a native-speaker translation.
+      // Swahili drafts (28 Dec 2026), pending native review.
       'programmes.title': "Programu", // TODO(sw-review)
       'programmes.tileSubtitle':
           "Mipango ya bure ya siku kwa siku, kwa nyumbani na gym", // TODO(sw-review)
@@ -10857,7 +10857,7 @@ class FFLocale extends ChangeNotifier {
       'error.reason.sponsoredPass':
           'Pasi yako inalipwa na kampuni yako, kwa hivyo haiwezi kuboreshwa hapa.',
       // TODO(sw-review): AzamPay wallet choice and scheduled renewals.
-      // [SW-PENDING] = English placeholder awaiting a native-speaker translation.
+      // Swahili drafts (28 Dec 2026), pending native review.
       // Wallet names are brand names, the same in both languages.
       'momo.wallet': 'Mtandao wa simu unaolipia', // TODO(sw-review)
       'error.reason.networkRequired':
@@ -10876,7 +10876,7 @@ class FFLocale extends ChangeNotifier {
       'momo.wallet.Halopesa': 'HaloPesa',
       'momo.wallet.Azampesa': 'AzamPesa',
       // TODO(sw-review): AzamPay only (fitflex-functions#360).
-      // [SW-PENDING] = English placeholder awaiting a native-speaker translation.
+      // Swahili drafts (28 Dec 2026), pending native review.
       'momo.endedTitle': 'Ombi la malipo limeisha', // TODO(sw-review)
       'momo.endedBody':
           'Halikukubaliwa kwenye simu yako, au muda wake uliisha. Unaweza kutuma ombi la malipo tena. Ikiwa pesa tayari imetoka kwenye akaunti yako, usilipe tena: wasiliana na msaada wa FitFlex.', // TODO(sw-review)
@@ -10888,7 +10888,7 @@ class FFLocale extends ChangeNotifier {
       'error.reason.orderAmountMismatch':
           'Kiasi cha malipo haya hakilingani na oda, kwa hiyo hakuna ombi la malipo lililotumwa. Tafadhali wasiliana na msaada wa FitFlex.', // TODO(sw-review)
       // TODO(sw-review): three ways to pay through AzamPay (fitflex-functions#361).
-      // [SW-PENDING] = English placeholder awaiting a native-speaker translation.
+      // Swahili drafts (28 Dec 2026), pending native review.
       'momo.method': 'Njia ya kulipa', // TODO(sw-review)
       'momo.method.mobile_money': 'Mtandao wa simu', // TODO(sw-review)
       'momo.method.bank': 'Akaunti ya benki', // TODO(sw-review)
@@ -13423,7 +13423,7 @@ class FFLocale extends ChangeNotifier {
       'staff.staffAdded': 'Akaunti ya mfanyakazi imefunguliwa',
       'staff.staffUpdated': 'Akaunti ya mfanyakazi imesasishwa',
       'staff.staffRemoved': 'Akaunti ya mfanyakazi imeondolewa',
-      // TODO(sw-review): FBS-1.0b. [SW-PENDING] = English placeholder, no Swahili written (Engineering Rule 11).
+      // TODO(sw-review): FBS-1.0b. Swahili drafts (28 Dec 2026), pending native review.
       'staff.reinstated':
           "Mtu huyu amerudishwa kwenye akaunti ya FitFlex aliyokuwa nayo tayari. Ataendelea kuingia kwa PIN yake mwenyewe, kwa hiyo PIN uliyoandika haikutumika.", // TODO(sw-review)
       'staff.errSharedWithOtherOwner':
@@ -17568,7 +17568,7 @@ class FFLocale extends ChangeNotifier {
       'events.refund.requestedOn': 'Imeombwa {date}',
       'events.refund.support': 'Wasiliana na msaada ukiwa na kumbukumbu {ref}.',
       'events.invite.expiredAsk': 'Mwombe {name} atume mwaliko tena.',
-      // TODO(sw-review): invalid-link help (15 Dec 2026). [SW-PENDING] = English placeholder.
+      // TODO(sw-review): invalid-link help (15 Dec 2026). Swahili drafts (28 Dec 2026), pending native review.
       'events.claim.invalidAsk':
           'Ujumbe mfupi (SMS) wakati mwingine hubadilisha kiungo njiani. Mwombe {name} atume mwaliko tena.', // TODO(sw-review)
       'friendInvite.invalidBody':
@@ -19694,426 +19694,426 @@ class FFLocale extends ChangeNotifier {
       'prewards.retry': "Jaribu tena", // TODO(sw-review)
       'prewards.case.noReverse':
           "FitFlex pekee ndiyo inaweza kurekebisha utoaji. Hakuna kinachobadilika hadi FitFlex ikubali.", // TODO(sw-review)
-      // TODO(sw-review): Partner monetisation P6 Plans & billing. [SW-PENDING] = English placeholder awaiting a native-speaker translation.
-      'pcc.nav': "[SW-PENDING] Plans & billing",
-      'pcc.title': "[SW-PENDING] Plans & billing",
-      'pcc.subtitle': "[SW-PENDING] Your plan, what it includes, add-ons, invoices, payments and usage. TEST data only: nothing here charges anyone.",
-      'pcc.subtitle.staff': "[SW-PENDING] What your workplace's FitFlex plan includes. Only the account owner sees prices, invoices and payments.",
-      'pcc.off.title': "[SW-PENDING] Plans & billing is not available yet",
-      'pcc.off.body': "[SW-PENDING] This area is switched off for now. Nothing about your access has changed.",
-      'pcc.testBanner': "[SW-PENDING] TEST data. Nothing here is a real charge, invoice or fiscal receipt, and FitFlex does not limit any feature based on it.",
-      'pcc.err.load': "[SW-PENDING] We could not load this. Check your connection and try again.",
-      'pcc.retry': "[SW-PENDING] Try again",
-      'pcc.refresh': "[SW-PENDING] Refresh",
-      'pcc.close': "[SW-PENDING] Close",
-      'pcc.cancel': "[SW-PENDING] Cancel",
-      'pcc.back': "[SW-PENDING] Back",
-      'pcc.confirm': "[SW-PENDING] Confirm",
-      'pcc.none': "[SW-PENDING] Nothing here yet.",
-      'pcc.err.generic': "[SW-PENDING] That did not work. Try again.",
-      'pcc.err.code': "[SW-PENDING] Refused: {code}",
-      'pcc.err.forbidden': "[SW-PENDING] Only the account owner can do this.",
-      'pcc.err.self_service_disabled': "[SW-PENDING] This change is not open to partners yet. Contact FitFlex to make it.",
-      'pcc.err.payment_already_pending': "[SW-PENDING] You already have a plan request waiting for payment.",
-      'pcc.err.trial_already_used': "[SW-PENDING] Your account has already used its free trial.",
-      'pcc.err.not_a_downgrade': "[SW-PENDING] That plan is not lower than your current one.",
-      'pcc.err.already_scheduled': "[SW-PENDING] This is already booked.",
-      'pcc.err.nothing_to_resume': "[SW-PENDING] There is nothing to resume.",
-      'pcc.err.invoice_already_issued': "[SW-PENDING] FitFlex has already issued the invoice, so the request cannot be withdrawn here. Send an enquiry instead.",
-      'pcc.err.reason_required': "[SW-PENDING] Please give a short reason (at least 5 characters).",
-      'pcc.err.too_many_open_enquiries': "[SW-PENDING] You have {max} open questions. Wait for an answer before opening another. Payment and invoice problems can still be reported.",
-      'pcc.err.enquiry_closed': "[SW-PENDING] This enquiry is closed. Open a new one if you need more help.",
-      'pcc.err.attempt_in_progress': "[SW-PENDING] A payment for this invoice is already in progress. Wait for it to finish.",
-      'pcc.err.previous_payment_unresolved': "[SW-PENDING] We do not know yet whether your last payment went through. Do not pay again: FitFlex will confirm it.",
-      'pcc.err.provider_payment_under_review': "[SW-PENDING] A payment for this invoice is being checked by FitFlex. Do not pay again.",
-      'pcc.err.manual_payment_pending': "[SW-PENDING] Your \"I have paid\" notice is being checked. Do not pay again.",
-      'pcc.err.rate_limited': "[SW-PENDING] Too many payment tries. Try again in {seconds} seconds.",
-      'pcc.err.nothing_to_pay': "[SW-PENDING] Nothing is owed on this invoice.",
-      'pcc.err.amount_above_provider_limit': "[SW-PENDING] This amount is above the mobile-money limit. Use \"I have paid\" instead.",
-      'pcc.err.invalid_phone': "[SW-PENDING] Check the mobile number.",
-      'pcc.tab.overview': "[SW-PENDING] Overview",
-      'pcc.tab.plan': "[SW-PENDING] Plan",
-      'pcc.tab.addons': "[SW-PENDING] Add-ons",
-      'pcc.tab.billing': "[SW-PENDING] Billing",
-      'pcc.tab.usage': "[SW-PENDING] Usage",
-      'pcc.tab.help': "[SW-PENDING] Help & terms",
-      'pcc.tabs': "[SW-PENDING] Plans & billing sections",
-      'pcc.ov.plan': "[SW-PENDING] Current plan",
-      'pcc.ov.default': "[SW-PENDING] FitFlex Free (operational plan)",
-      'pcc.ov.defaultNote': "[SW-PENDING] Every feature that exists today stays open on the Free plan.",
-      'pcc.ov.payable': "[SW-PENDING] To pay now",
-      'pcc.ov.payableSub': "[SW-PENDING] {count} open invoices",
-      'pcc.ov.overdue': "[SW-PENDING] {count} overdue",
-      'pcc.ov.nextDue': "[SW-PENDING] Next due {date}",
-      'pcc.ov.credit': "[SW-PENDING] Account credit",
-      'pcc.ov.creditSub': "[SW-PENDING] Not cash: it pays future FitFlex invoices only and cannot be withdrawn.",
-      'pcc.ov.review': "[SW-PENDING] Being checked",
-      'pcc.ov.reviewSub': "[SW-PENDING] {count} payments being checked by FitFlex",
-      'pcc.ov.unknown': "[SW-PENDING] {count} payments with no answer yet. Do not pay again: FitFlex will confirm what happened.",
-      'pcc.ov.unapplied': "[SW-PENDING] Paid, not yet applied",
-      'pcc.ov.unappliedSub': "[SW-PENDING] FitFlex received the money and will apply it.",
-      'pcc.ov.renewal': "[SW-PENDING] Next renewal",
-      'pcc.ov.noRenewal': "[SW-PENDING] No renewal booked",
-      'pcc.ov.included': "[SW-PENDING] {count} included",
-      'pcc.ov.limited': "[SW-PENDING] {count} with limits",
-      'pcc.ov.unlimited': "[SW-PENDING] {count} unlimited",
-      'pcc.ov.planned': "[SW-PENDING] {count} coming later",
-      'pcc.ov.protected': "[SW-PENDING] Some of your benefits are protected by an agreement with FitFlex.",
-      'pcc.ov.notices': "[SW-PENDING] Latest updates",
-      'pcc.ov.seePlan': "[SW-PENDING] See what your plan includes",
-      'pcc.ov.pending': "[SW-PENDING] Plan request: waiting for payment",
-      'pcc.ov.awaitingIssue': "[SW-PENDING] FitFlex is preparing your invoice. You can still withdraw the request.",
-      'pcc.ov.issued': "[SW-PENDING] Your invoice is ready to pay. The new plan starts once the payment is confirmed.",
-      'pcc.ov.staffOnly': "[SW-PENDING] You see what the plan includes. Prices, invoices and payments are for the account owner.",
-      'pcc.sub.status.trialing': "[SW-PENDING] Free trial",
-      'pcc.sub.status.payment_pending': "[SW-PENDING] Waiting for payment",
-      'pcc.sub.status.active': "[SW-PENDING] Active",
-      'pcc.sub.status.past_due': "[SW-PENDING] Payment overdue",
-      'pcc.sub.status.grace': "[SW-PENDING] Grace period",
-      'pcc.sub.status.cancelled': "[SW-PENDING] Cancelled",
-      'pcc.sub.status.expired': "[SW-PENDING] Ended",
-      'pcc.sub.period': "[SW-PENDING] {start} to {end}",
-      'pcc.sub.trialEnds': "[SW-PENDING] Trial ends {date}",
-      'pcc.sub.graceEnds': "[SW-PENDING] Grace ends {date}",
-      'pcc.sub.cancelBooked': "[SW-PENDING] Ends on {date}; you then return to the Free plan.",
-      'pcc.sub.changeBooked': "[SW-PENDING] Changes to {plan} on {date}.",
-      'pcc.period.monthly': "[SW-PENDING] Monthly",
-      'pcc.period.quarterly': "[SW-PENDING] Every 3 months",
-      'pcc.period.annual': "[SW-PENDING] Yearly",
-      'pcc.period.semiannual': "[SW-PENDING] Every 6 months",
-      'pcc.ent.title': "[SW-PENDING] What your plan includes",
-      'pcc.ent.feature': "[SW-PENDING] Feature",
-      'pcc.ent.status': "[SW-PENDING] Status",
-      'pcc.ent.from': "[SW-PENDING] From",
-      'pcc.ent.status.included': "[SW-PENDING] Included",
-      'pcc.ent.status.limited': "[SW-PENDING] Limit: {value}",
-      'pcc.ent.status.unlimited': "[SW-PENDING] Unlimited",
-      'pcc.ent.status.not_included': "[SW-PENDING] Not included",
-      'pcc.ent.status.planned': "[SW-PENDING] Coming later (not for sale)",
-      'pcc.ent.origin.plan': "[SW-PENDING] Plan",
-      'pcc.ent.origin.add_on': "[SW-PENDING] Add-on",
-      'pcc.ent.origin.arrangement': "[SW-PENDING] Agreement with FitFlex",
-      'pcc.ent.origin.adjusted': "[SW-PENDING] Set by FitFlex",
-      'pcc.ent.origin.default': "[SW-PENDING] Standard",
-      'pcc.ent.origin.none': "[SW-PENDING] —",
-      'pcc.ent.protectedUntil': "[SW-PENDING] Protected until {date}",
-      'pcc.ent.protected': "[SW-PENDING] Protected",
-      'pcc.ent.note': "[SW-PENDING] FitFlex does not block any feature based on this list while billing is in test.",
-      'pcc.cat.title': "[SW-PENDING] Plans",
-      'pcc.cat.current': "[SW-PENDING] Your plan",
-      'pcc.cat.perPeriod': "[SW-PENDING] {price} {period}",
-      'pcc.cat.withTax': "[SW-PENDING] incl. TEST tax {tax}: {total}",
-      'pcc.cat.trial': "[SW-PENDING] {days}-day free trial available",
-      'pcc.cat.notPriced': "[SW-PENDING] No price set yet",
-      'pcc.cat.notOffered': "[SW-PENDING] Not offered",
-      'pcc.cat.requestPending': "[SW-PENDING] You have a plan request in progress",
-      'pcc.cat.action.subscribe': "[SW-PENDING] Choose this plan",
-      'pcc.cat.action.schedule_downgrade': "[SW-PENDING] Move to this plan at renewal",
-      'pcc.cat.action.cancel_to_default': "[SW-PENDING] Return to Free at renewal",
-      'pcc.cat.action.trial': "[SW-PENDING] Start free trial",
-      'pcc.cat.rules': "[SW-PENDING] No part-period charges or refunds. A higher plan starts once its payment is confirmed. A lower plan or a cancellation starts at the end of your paid period.",
-      'pcc.cat.staffNote': "[SW-PENDING] Plans are chosen by the account owner.",
-      'pcc.cat.selfServiceOff': "[SW-PENDING] Changing plans here is not switched on yet. FitFlex can make the change for you: send an enquiry.",
-      'pcc.cat.features': "[SW-PENDING] Includes",
-      'pcc.cat.period': "[SW-PENDING] Billing period",
-      'pcc.pv.title': "[SW-PENDING] Check before you confirm",
-      'pcc.pv.from': "[SW-PENDING] From",
-      'pcc.pv.to': "[SW-PENDING] To",
-      'pcc.pv.changes': "[SW-PENDING] What changes",
-      'pcc.pv.noChanges': "[SW-PENDING] Nothing you use today changes.",
-      'pcc.pv.kept': "[SW-PENDING] kept by your {origin}",
-      'pcc.pv.overlap': "[SW-PENDING] These add-ons would no longer be needed. You keep them until {date}; they do not renew.",
-      'pcc.pv.price': "[SW-PENDING] Price",
-      'pcc.pv.discount': "[SW-PENDING] Discount",
-      'pcc.pv.tax': "[SW-PENDING] TEST tax",
-      'pcc.pv.total': "[SW-PENDING] Total",
-      'pcc.pv.credit': "[SW-PENDING] Account credit FitFlex may apply",
-      'pcc.pv.estimate': "[SW-PENDING] Estimated to pay",
-      'pcc.pv.estimateNote': "[SW-PENDING] An estimate. Nothing has been charged, invoiced or reserved.",
-      'pcc.pv.effective.now': "[SW-PENDING] Takes effect now.",
-      'pcc.pv.effective.period_end': "[SW-PENDING] Takes effect on {date}, the end of your paid period.",
-      'pcc.pv.effective.after_verified_payment': "[SW-PENDING] Starts once FitFlex confirms your payment. FitFlex issues the invoice first.",
-      'pcc.pv.effective.not_possible': "[SW-PENDING] This cannot be booked right now.",
-      'pcc.pv.nextRenewal': "[SW-PENDING] From then on: {price} {period}.",
-      'pcc.pv.trial': "[SW-PENDING] {days} days free, ending {date}. Nothing is charged.",
-      'pcc.pv.trialUsed': "[SW-PENDING] Your account has already used its trial.",
-      'pcc.pv.cancel': "[SW-PENDING] You keep everything you paid for until the end of the period, then return to the Free plan. Nothing is refunded.",
-      'pcc.pv.reason': "[SW-PENDING] Reason",
-      'pcc.pv.reasonHint': "[SW-PENDING] A few words for FitFlex (at least 5 characters).",
-      'pcc.pv.withdraw': "[SW-PENDING] Withdraw your plan request. Nothing has been charged.",
-      'pcc.pv.withdrawNotAllowed': "[SW-PENDING] FitFlex has already issued the invoice. Send an enquiry to change it.",
-      'pcc.pv.reviewNeeded': "[SW-PENDING] You already have a request in progress.",
-      'pcc.done.subscribe': "[SW-PENDING] Request sent. FitFlex will issue your invoice; the plan starts once the payment is confirmed.",
-      'pcc.done.trial': "[SW-PENDING] Your free trial has started.",
-      'pcc.done.schedule_change': "[SW-PENDING] Booked for the end of your paid period.",
-      'pcc.done.clear_scheduled_change': "[SW-PENDING] The booked change was removed.",
-      'pcc.done.cancel': "[SW-PENDING] Cancellation booked for the end of your paid period.",
-      'pcc.done.resume': "[SW-PENDING] Your plan will continue.",
-      'pcc.done.withdraw': "[SW-PENDING] Your request was withdrawn.",
-      'pcc.act.cancel': "[SW-PENDING] Cancel plan",
-      'pcc.act.resume': "[SW-PENDING] Keep my plan",
-      'pcc.act.clear': "[SW-PENDING] Remove booked change",
-      'pcc.act.withdraw': "[SW-PENDING] Withdraw request",
-      'pcc.ao.mine': "[SW-PENDING] Your add-ons",
-      'pcc.ao.available': "[SW-PENDING] Available add-ons",
-      'pcc.ao.qty': "[SW-PENDING] Quantity {qty}",
-      'pcc.ao.until': "[SW-PENDING] Until {date}",
-      'pcc.ao.status.active': "[SW-PENDING] Active",
-      'pcc.ao.status.payment_pending': "[SW-PENDING] Waiting for payment",
-      'pcc.ao.status.scheduled': "[SW-PENDING] Starts later",
-      'pcc.ao.status.grace': "[SW-PENDING] Grace period",
-      'pcc.ao.status.cancelled': "[SW-PENDING] Cancelled",
-      'pcc.ao.status.expired': "[SW-PENDING] Ended",
-      'pcc.ao.endsAtPeriodEnd': "[SW-PENDING] Ends at the end of the period",
-      'pcc.ao.redundant': "[SW-PENDING] Your plan now includes this; it will not renew.",
-      'pcc.ao.fulfil.pending': "[SW-PENDING] Service: to be delivered",
-      'pcc.ao.fulfil.in_progress': "[SW-PENDING] Service: being delivered",
-      'pcc.ao.fulfil.delivered': "[SW-PENDING] Service: delivered",
-      'pcc.ao.cancel': "[SW-PENDING] Stop at period end",
-      'pcc.ao.resume': "[SW-PENDING] Keep it",
-      'pcc.ao.notForSale': "[SW-PENDING] Not for sale yet",
-      'pcc.ao.notEligible': "[SW-PENDING] Not available for your account",
-      'pcc.ao.orderOff': "[SW-PENDING] Buying add-ons here is not switched on yet. Contact FitFlex through an enquiry.",
-      'pcc.ao.price': "[SW-PENDING] {price} {period}",
-      'pcc.ao.oneTime': "[SW-PENDING] one-time",
-      'pcc.bill.invoices': "[SW-PENDING] Invoices",
-      'pcc.bill.payments': "[SW-PENDING] Payments",
-      'pcc.bill.number': "[SW-PENDING] Invoice",
-      'pcc.bill.issued': "[SW-PENDING] Issued",
-      'pcc.bill.due': "[SW-PENDING] Due",
-      'pcc.bill.total': "[SW-PENDING] Total",
-      'pcc.bill.balance': "[SW-PENDING] Balance",
-      'pcc.bill.status': "[SW-PENDING] Status",
-      'pcc.bill.open': "[SW-PENDING] Open",
-      'pcc.bill.pdf': "[SW-PENDING] Download PDF (TEST)",
-      'pcc.bill.inv.issued': "[SW-PENDING] To pay",
-      'pcc.bill.inv.partially_paid': "[SW-PENDING] Partly paid",
-      'pcc.bill.inv.paid': "[SW-PENDING] Paid",
-      'pcc.bill.inv.void': "[SW-PENDING] Cancelled",
-      'pcc.bill.inv.credited': "[SW-PENDING] Credited",
-      'pcc.bill.inv.uncollectible': "[SW-PENDING] Closed",
-      'pcc.bill.overdue': "[SW-PENDING] Overdue",
-      'pcc.bill.lines': "[SW-PENDING] Lines",
-      'pcc.bill.subtotal': "[SW-PENDING] Subtotal",
-      'pcc.bill.tax': "[SW-PENDING] TEST tax",
-      'pcc.bill.paid': "[SW-PENDING] Paid",
-      'pcc.bill.credited': "[SW-PENDING] Credited",
-      'pcc.bill.notFiscal': "[SW-PENDING] TEST document. Not a fiscal receipt.",
-      'pcc.bill.pay': "[SW-PENDING] Pay",
-      'pcc.bill.payTitle': "[SW-PENDING] Pay invoice {number}",
-      'pcc.bill.payAmount': "[SW-PENDING] Amount to pay: {amount} (the whole balance)",
-      'pcc.bill.method.push': "[SW-PENDING] Mobile money (prompt on your phone)",
-      'pcc.bill.method.manual': "[SW-PENDING] I have already paid",
-      'pcc.bill.phone': "[SW-PENDING] Mobile number",
-      'pcc.bill.phoneHint': "[SW-PENDING] The number that will get the payment prompt. We keep only the last three digits.",
-      'pcc.bill.operator': "[SW-PENDING] Network",
-      'pcc.bill.send': "[SW-PENDING] Send payment prompt",
-      'pcc.bill.pushOff': "[SW-PENDING] Mobile-money prompts are not available right now. Use \"I have already paid\".",
-      'pcc.bill.sandbox': "[SW-PENDING] AzamPay SANDBOX: no real money moves.",
-      'pcc.bill.manual.amount': "[SW-PENDING] Amount you paid (TSh)",
-      'pcc.bill.manual.method': "[SW-PENDING] How you paid",
-      'pcc.bill.manual.reference': "[SW-PENDING] Payment reference",
-      'pcc.bill.manual.paidOn': "[SW-PENDING] Date paid",
-      'pcc.bill.manual.send': "[SW-PENDING] Send to FitFlex",
-      'pcc.bill.manual.note': "[SW-PENDING] FitFlex checks it, then a second person approves it. Nothing changes until then.",
-      'pcc.bill.manual.sent': "[SW-PENDING] Sent. FitFlex will check your payment.",
-      'pcc.bill.manual.m.mobile_money': "[SW-PENDING] Mobile money",
-      'pcc.bill.manual.m.bank_transfer': "[SW-PENDING] Bank transfer",
-      'pcc.bill.manual.m.cash_deposit': "[SW-PENDING] Cash deposit",
-      'pcc.bill.manual.m.cheque': "[SW-PENDING] Cheque",
-      'pcc.bill.manual.m.other': "[SW-PENDING] Other",
-      'pcc.bill.held': "[SW-PENDING] Until AzamPay confirms the amount in writing, every payment is checked by two FitFlex people before it counts. Your invoice shows as paid only after that.",
-      'pcc.bill.dontPayAgain': "[SW-PENDING] Do not pay again while this is open.",
-      'pcc.bill.receipt': "[SW-PENDING] Confirmation",
-      'pcc.bill.receipt.applied': "[SW-PENDING] Applied to invoice",
-      'pcc.bill.receipt.credit': "[SW-PENDING] Extra kept as account credit",
-      'pcc.bill.date': "[SW-PENDING] Date",
-      'pcc.bill.amount': "[SW-PENDING] Amount",
-      'pcc.bill.method': "[SW-PENDING] Method",
-      'pcc.bill.refresh': "[SW-PENDING] Check status",
-      'pcc.bill.nextCheck': "[SW-PENDING] Checking again in {seconds}s",
-      'pcc.bill.stopped': "[SW-PENDING] Automatic checks stopped to save data. Tap \"Check status\" to look again.",
-      'pcc.bill.creditTitle': "[SW-PENDING] Account credit",
-      'pcc.bill.creditBody': "[SW-PENDING] {amount}. Not cash: FitFlex applies it to future FitFlex invoices. It cannot be withdrawn.",
-      'pcc.pay.initiating': "[SW-PENDING] Starting payment",
-      'pcc.pay.initiating.d': "[SW-PENDING] Sending the payment prompt.",
-      'pcc.pay.waiting_authorisation': "[SW-PENDING] Waiting for you to approve",
-      'pcc.pay.waiting_authorisation.d': "[SW-PENDING] Approve the prompt on your phone with your PIN.",
-      'pcc.pay.pending_confirmation': "[SW-PENDING] Waiting for confirmation",
-      'pcc.pay.pending_confirmation.d': "[SW-PENDING] Waiting for AzamPay to confirm. This can take a few minutes.",
-      'pcc.pay.verification_pending': "[SW-PENDING] Payment reported, checking",
-      'pcc.pay.verification_pending.d': "[SW-PENDING] AzamPay reported a payment. FitFlex is checking it.",
-      'pcc.pay.under_review': "[SW-PENDING] Being checked by FitFlex",
-      'pcc.pay.under_review.d': "[SW-PENDING] Two FitFlex people check this payment before it counts. Do not pay again.",
-      'pcc.pay.outcome_unknown': "[SW-PENDING] No answer yet",
-      'pcc.pay.outcome_unknown.d': "[SW-PENDING] We do not know yet whether money moved. Do not pay again: FitFlex will confirm what happened.",
-      'pcc.pay.failed': "[SW-PENDING] Did not go through",
-      'pcc.pay.failed.d': "[SW-PENDING] No money was taken. You can try again.",
-      'pcc.pay.confirmed': "[SW-PENDING] Payment confirmed",
-      'pcc.pay.confirmed.d': "[SW-PENDING] FitFlex confirmed your payment and is applying it.",
-      'pcc.pay.partially_settled': "[SW-PENDING] Partly paid",
-      'pcc.pay.partially_settled.d': "[SW-PENDING] Part of the invoice is paid; the rest is still due.",
-      'pcc.pay.paid_not_applied': "[SW-PENDING] Paid, not yet applied",
-      'pcc.pay.paid_not_applied.d': "[SW-PENDING] FitFlex has your money and will apply it to your account.",
-      'pcc.pay.fulfilled': "[SW-PENDING] Paid and applied",
-      'pcc.pay.fulfilled.d': "[SW-PENDING] Applied to your invoice. Your plan or add-on is active once the invoice is paid.",
-      'pcc.pay.reversed': "[SW-PENDING] Reversed",
-      'pcc.pay.reversed.d': "[SW-PENDING] This payment was reversed. FitFlex will contact you if anything is owed.",
-      'pcc.pay.credited': "[SW-PENDING] Extra kept as credit",
-      'pcc.pay.credited.d': "[SW-PENDING] You paid more than the balance. The extra is account credit (not cash).",
-      'pcc.use.title': "[SW-PENDING] Usage this period",
-      'pcc.use.meter': "[SW-PENDING] What",
-      'pcc.use.included': "[SW-PENDING] Included",
-      'pcc.use.used': "[SW-PENDING] Used",
-      'pcc.use.left': "[SW-PENDING] Left",
-      'pcc.use.unlimited': "[SW-PENDING] Unlimited",
-      'pcc.use.unlimitedFree': "[SW-PENDING] Unlimited on the Free plan",
-      'pcc.use.operational': "[SW-PENDING] Operational (never charged)",
-      'pcc.use.billable': "[SW-PENDING] Chargeable",
-      'pcc.use.packs': "[SW-PENDING] Prepaid packs",
-      'pcc.use.packLeft': "[SW-PENDING] {left} left",
-      'pcc.use.expires': "[SW-PENDING] Expires {date}",
-      'pcc.use.budget': "[SW-PENDING] Authorised extra budget",
-      'pcc.use.budgetLeft': "[SW-PENDING] {left} of {cap} left",
-      'pcc.use.rate': "[SW-PENDING] Extra usage: {price} each",
-      'pcc.use.periods': "[SW-PENDING] Periods",
-      'pcc.use.disputes': "[SW-PENDING] Disputed usage",
-      'pcc.use.alerts': "[SW-PENDING] Alerts",
-      'pcc.use.essential': "[SW-PENDING] Security and essential account messages are never counted as chargeable usage.",
-      'pcc.use.none': "[SW-PENDING] No metered features on your plan.",
-      'pcc.use.dispute': "[SW-PENDING] Dispute",
-      'pcc.use.disputeSent': "[SW-PENDING] Dispute sent. FitFlex will review it.",
-      'pcc.use.period.open': "[SW-PENDING] Open",
-      'pcc.use.period.review': "[SW-PENDING] Being checked",
-      'pcc.use.period.closed': "[SW-PENDING] Closed",
-      'pcc.use.dispute.open': "[SW-PENDING] Open",
-      'pcc.use.dispute.under_review': "[SW-PENDING] Being checked",
-      'pcc.use.dispute.accepted': "[SW-PENDING] Accepted",
-      'pcc.use.dispute.rejected': "[SW-PENDING] Not accepted",
-      'pcc.help.enquiries': "[SW-PENDING] Your enquiries",
-      'pcc.help.new': "[SW-PENDING] Ask FitFlex",
-      'pcc.help.category': "[SW-PENDING] Topic",
-      'pcc.help.message': "[SW-PENDING] Message",
-      'pcc.help.messageHint': "[SW-PENDING] Tell us what happened (10 to 2000 characters). Do not include PINs or passwords.",
-      'pcc.help.about': "[SW-PENDING] About",
-      'pcc.help.send': "[SW-PENDING] Send",
-      'pcc.help.sent': "[SW-PENDING] Sent. Your reference is {ref}.",
-      'pcc.help.reply': "[SW-PENDING] Reply",
-      'pcc.help.you': "[SW-PENDING] You",
-      'pcc.help.fitflex': "[SW-PENDING] FitFlex",
-      'pcc.help.noEnquiries': "[SW-PENDING] No enquiries yet.",
-      'pcc.help.noEffect': "[SW-PENDING] An enquiry does not change any invoice or payment. FitFlex will answer here.",
-      'pcc.help.cat.unrecognised_payment': "[SW-PENDING] A payment I do not recognise",
-      'pcc.help.cat.payment_not_confirmed': "[SW-PENDING] My payment is not confirmed",
-      'pcc.help.cat.invoice_discrepancy': "[SW-PENDING] Something on an invoice looks wrong",
-      'pcc.help.cat.usage_dispute': "[SW-PENDING] Usage I disagree with",
-      'pcc.help.cat.missing_benefit': "[SW-PENDING] Something I paid for is missing",
-      'pcc.help.cat.account_credit': "[SW-PENDING] My account credit",
-      'pcc.help.cat.subscription_change': "[SW-PENDING] Changing my plan",
-      'pcc.help.cat.cancellation': "[SW-PENDING] Cancelling",
-      'pcc.help.status.open': "[SW-PENDING] Waiting for FitFlex",
-      'pcc.help.status.answered': "[SW-PENDING] Answered",
-      'pcc.help.status.closed': "[SW-PENDING] Closed",
-      'pcc.help.related.invoice': "[SW-PENDING] Invoice",
-      'pcc.help.related.payment_attempt': "[SW-PENDING] Payment",
-      'pcc.help.related.payment_notice': "[SW-PENDING] Payment notice",
-      'pcc.help.related.addon': "[SW-PENDING] Add-on",
-      'pcc.help.related.subscription': "[SW-PENDING] Plan",
-      'pcc.help.related.usage_event': "[SW-PENDING] Usage",
-      'pcc.notice.title': "[SW-PENDING] Updates",
-      'pcc.notice.deliveryOff': "[SW-PENDING] Shown here only. Nothing is sent by SMS, e-mail or push yet.",
-      'pcc.notice.invoice_issued': "[SW-PENDING] A new invoice is ready.",
-      'pcc.notice.payment_due': "[SW-PENDING] An invoice is due soon.",
-      'pcc.notice.payment_notice_received': "[SW-PENDING] We received your \"I have paid\" notice.",
-      'pcc.notice.payment_verified': "[SW-PENDING] Your payment was confirmed.",
-      'pcc.notice.payment_rejected': "[SW-PENDING] We could not confirm a payment notice.",
-      'pcc.notice.renewal_approaching': "[SW-PENDING] Your plan renews soon.",
-      'pcc.notice.trial_ending': "[SW-PENDING] Your free trial ends soon.",
-      'pcc.notice.grace_ending': "[SW-PENDING] Your grace period ends soon.",
-      'pcc.notice.subscription_changed': "[SW-PENDING] Your plan changed.",
-      'pcc.notice.subscription_expired': "[SW-PENDING] Your plan ended; you are on the Free plan.",
-      'pcc.notice.provider_payment_received': "[SW-PENDING] We received your mobile-money payment.",
-      'pcc.notice.provider_payment_held': "[SW-PENDING] We are checking a payment.",
-      'pcc.notice.provider_payment_failed': "[SW-PENDING] A payment did not go through. Nothing was taken.",
-      'pcc.notice.provider_payment_credit': "[SW-PENDING] Extra money was kept as account credit.",
-      'pcc.notice.usage_budget_warning': "[SW-PENDING] You are close to your usage budget.",
-      'pcc.notice.usage_pack_warning': "[SW-PENDING] A usage pack is running low or expiring.",
-      'pcc.terms.title': "[SW-PENDING] How billing works",
-      'pcc.terms.draft': "[SW-PENDING] These explanations are drafts pending review by Tanzanian counsel. You are not asked to accept anything here.",
-      'pcc.terms.trial': "[SW-PENDING] Free trial: {days} days, once per account.",
-      'pcc.terms.due': "[SW-PENDING] Invoices are due {days} days after they are issued.",
-      'pcc.terms.grace': "[SW-PENDING] If a payment is late you keep access for {days} more days.",
-      'pcc.terms.noProration': "[SW-PENDING] No part-period charges or refunds.",
-      'pcc.terms.downgrade': "[SW-PENDING] A lower plan or a cancellation starts at the end of the paid period.",
-      'pcc.terms.upgrade': "[SW-PENDING] A higher plan starts once its payment is confirmed.",
-      'pcc.terms.credit': "[SW-PENDING] Account credit is not cash. FitFlex applies it to future FitFlex invoices; it cannot be withdrawn.",
-      'pcc.terms.verify': "[SW-PENDING] Payments are checked by FitFlex finance and approved by a second person.",
-      'pcc.terms.disputes': "[SW-PENDING] Disagree with usage? Dispute it from the Usage tab. Anything else: send an enquiry. Only FitFlex changes financial records.",
-      'pcc.terms.documents': "[SW-PENDING] Invoices here are TEST documents, not fiscal receipts.",
-      'pcc.pv.accountSetup': "[SW-PENDING] FitFlex needs to finish setting up your billing account before a paid plan can start. Nothing has been charged.",
-      'pcc.err.tax_configuration_missing': "[SW-PENDING] FitFlex needs to finish setting up your billing account before a paid plan can start. Open an enquiry if you need help.",
-      'pcc.ao.choose': "[SW-PENDING] Add to my account",
-      'pcc.ao.previewTitle': "[SW-PENDING] Check before you order",
-      'pcc.ao.qtyLabel': "[SW-PENDING] Quantity",
-      'pcc.ao.order': "[SW-PENDING] Order",
-      'pcc.ao.ordered': "[SW-PENDING] Ordered. FitFlex will issue the invoice; the add-on starts once the payment is confirmed.",
-      'pcc.ao.orderNote': "[SW-PENDING] Nothing starts and nothing is charged until FitFlex issues the invoice and confirms your payment.",
-      'pcc.ao.redundantWarn': "[SW-PENDING] An add-on you already hold would no longer be needed. You keep it until its period ends; it does not renew.",
-      'pcc.err.addon_already_included': "[SW-PENDING] Your plan already includes this.",
-      'pcc.err.addon_already_unlimited': "[SW-PENDING] You already have this without a limit.",
-      'pcc.err.addon_not_eligible': "[SW-PENDING] This add-on is not available for your account.",
-      'pcc.err.addon_dependency_missing': "[SW-PENDING] This add-on needs another add-on first.",
-      'pcc.err.addon_incompatible': "[SW-PENDING] This add-on cannot be held together with one you already have.",
-      'pcc.err.addon_overlaps_pending': "[SW-PENDING] You already have an order for this waiting for payment.",
-      'pcc.err.addon_quantity_exceeded': "[SW-PENDING] That quantity is more than allowed.",
-      'pcc.err.addon_not_for_sale': "[SW-PENDING] This add-on is not on sale.",
-      'pcc.err.subscription_required': "[SW-PENDING] This add-on needs a paid plan first.",
-      'pcc.err.price_not_set': "[SW-PENDING] This has no price yet.",
-      'pcc.ao.qtyAdd': "[SW-PENDING] Add one",
-      'pcc.ao.qtyRemove': "[SW-PENDING] Remove one",
-      'pcc.cat.billedElsewhere': "[SW-PENDING] Your gym is billed to another owner, so plans are chosen on that owner's account. You can still see your own invoices and ask FitFlex.",
-      'pcc.err.billed_to_another_owner': "[SW-PENDING] Your gym is billed to another owner, so plans are chosen on that owner's account.",
-      'pcc.err.self_service_rate_limited': "[SW-PENDING] Too many plan requests today. Try again in {seconds} seconds.",
-      'pcc.err.awaiting_fitflex_reply': "[SW-PENDING] FitFlex has not answered yet. You can add more once FitFlex replies.",
-      'pcc.err.enquiry_message_limit': "[SW-PENDING] This conversation is full. Please start a new question.",
-      'pcc.err.billing_not_available': "[SW-PENDING] Billing questions open once FitFlex sets up billing for your account.",
-      'pcc.err.too_many_open_financial_enquiries': "[SW-PENDING] You have {max} open payment questions. To report a new payment problem, open it from the invoice or payment it is about, or add to one of your open questions.",
-      'pcc.err.duplicate_enquiry': "[SW-PENDING] You already asked this in {reference}. Add to that conversation instead.",
-      'pcc.err.billing_owner_not_designated': "[SW-PENDING] FitFlex has not yet recorded who pays for this gym, so plans and add-ons cannot be bought here. Your gym keeps everything it has now. Ask FitFlex to set the billing owner.",
-      'pcc.err.setup_under_review': "[SW-PENDING] Your billing details are being reviewed. You can change them if FitFlex asks for a correction.",
-      'pcc.auth.notDesignated': "[SW-PENDING] FitFlex has not yet recorded who pays for this gym. Until it does, plans and add-ons cannot be bought here. Your gym keeps all its current access, plans and benefits.",
-      'pcc.cat.notDesignated': "[SW-PENDING] Plans cannot be chosen until FitFlex records this gym's billing owner. You can still see your own invoices and ask FitFlex.",
-      'pcc.setup.title': "[SW-PENDING] Billing details",
-      'pcc.setup.intro': "[SW-PENDING] FitFlex finance needs your business details before it can bill you. This never changes what your account can do today.",
-      'pcc.setup.state.not_started': "[SW-PENDING] Not sent",
-      'pcc.setup.state.pending_review': "[SW-PENDING] Being reviewed",
-      'pcc.setup.state.correction_required': "[SW-PENDING] Correction needed",
-      'pcc.setup.state.approved': "[SW-PENDING] Approved",
-      'pcc.setup.legalName': "[SW-PENDING] Legal name",
-      'pcc.setup.tradingName': "[SW-PENDING] Trading name (optional)",
-      'pcc.setup.tin': "[SW-PENDING] TIN (9 digits, if registered)",
-      'pcc.setup.vrn': "[SW-PENDING] VRN (if VAT registered)",
-      'pcc.setup.address': "[SW-PENDING] Address",
-      'pcc.setup.region': "[SW-PENDING] Region",
-      'pcc.setup.jurisdiction': "[SW-PENDING] Tax configuration",
-      'pcc.setup.notSure': "[SW-PENDING] Not sure: let FitFlex decide",
-      'pcc.setup.jurisdictionHelp': "[SW-PENDING] Only configurations FitFlex has approved are listed. FitFlex never decides this from your location.",
-      'pcc.setup.send': "[SW-PENDING] Send for review",
-      'pcc.setup.resend': "[SW-PENDING] Send corrected details",
-      'pcc.setup.sent': "[SW-PENDING] Sent. FitFlex finance will review it.",
-      'pcc.setup.correction': "[SW-PENDING] FitFlex asked for a correction",
-      'pcc.setup.reference': "[SW-PENDING] Reference",
-      'pcc.setup.taxConfigured': "[SW-PENDING] A tax configuration applies to your account.",
-      'pcc.setup.taxNotConfigured': "[SW-PENDING] No tax configuration applies yet. FitFlex finance sets it after review, with a second person approving.",
-      'pcc.setup.edit': "[SW-PENDING] Change details",
-      'pcc.bill.filter': "[SW-PENDING] Show invoices",
-      'pcc.bill.filter.all': "[SW-PENDING] All",
-      'pcc.bill.filter.open': "[SW-PENDING] To pay",
-      'pcc.bill.filter.paid': "[SW-PENDING] Paid",
-      'pcc.bill.filter.void': "[SW-PENDING] Cancelled",
-      'pcc.entryHint': "[SW-PENDING] Your plan, invoices, payments and usage (TEST)",
-      'pcc.entryHintStaff': "[SW-PENDING] What your workplace's plan includes",
-      'pcc.mock.label': "[SW-PENDING] MOCKED for testing: not a real AzamPay answer",
+      // TODO(sw-review): Partner monetisation P6 Plans & billing. Swahili drafts (28 Dec 2026), pending native review.
+      'pcc.nav': "Mipango na bili", // TODO(sw-review)
+      'pcc.title': "Mipango na bili", // TODO(sw-review)
+      'pcc.subtitle': "Mpango wako, unachojumuisha, nyongeza, ankara, malipo na matumizi. Data ya MAJARIBIO tu: hakuna chochote hapa kinachomtoza mtu yeyote.", // TODO(sw-review)
+      'pcc.subtitle.staff': "Kile ambacho mpango wa FitFlex wa mahali pako pa kazi unajumuisha. Mmiliki wa akaunti pekee ndiye anayeona bei, ankara na malipo.", // TODO(sw-review)
+      'pcc.off.title': "Mipango na bili bado haipatikani", // TODO(sw-review)
+      'pcc.off.body': "Sehemu hii imezimwa kwa sasa. Hakuna kilichobadilika kuhusu ufikiaji wako.", // TODO(sw-review)
+      'pcc.testBanner': "Data ya MAJARIBIO. Hakuna chochote hapa ambacho ni tozo halisi, ankara halisi au risiti halisi ya kodi, na FitFlex haizuii kipengele chochote kwa kutegemea data hii.", // TODO(sw-review)
+      'pcc.err.load': "Hatukuweza kupakia hii. Angalia intaneti yako kisha ujaribu tena.", // TODO(sw-review)
+      'pcc.retry': "Jaribu tena", // TODO(sw-review)
+      'pcc.refresh': "Onyesha upya", // TODO(sw-review)
+      'pcc.close': "Funga", // TODO(sw-review)
+      'pcc.cancel': "Ghairi", // TODO(sw-review)
+      'pcc.back': "Rudi", // TODO(sw-review)
+      'pcc.confirm': "Thibitisha", // TODO(sw-review)
+      'pcc.none': "Bado hakuna kitu hapa.", // TODO(sw-review)
+      'pcc.err.generic': "Imeshindikana. Jaribu tena.", // TODO(sw-review)
+      'pcc.err.code': "Imekataliwa: {code}", // TODO(sw-review)
+      'pcc.err.forbidden': "Mmiliki wa akaunti pekee ndiye anayeweza kufanya hivi.", // TODO(sw-review)
+      'pcc.err.self_service_disabled': "Mabadiliko haya bado hayajafunguliwa kwa washirika. Wasiliana na FitFlex ili yafanyike.", // TODO(sw-review)
+      'pcc.err.payment_already_pending': "Tayari una ombi la mpango linalosubiri malipo.", // TODO(sw-review)
+      'pcc.err.trial_already_used': "Akaunti yako imeshatumia jaribio lake la bure.", // TODO(sw-review)
+      'pcc.err.not_a_downgrade': "Mpango huo si wa chini kuliko wako wa sasa.", // TODO(sw-review)
+      'pcc.err.already_scheduled': "Hili limeshapangwa.", // TODO(sw-review)
+      'pcc.err.nothing_to_resume': "Hakuna cha kuendeleza.", // TODO(sw-review)
+      'pcc.err.invoice_already_issued': "FitFlex imeshatoa ankara, kwa hiyo ombi haliwezi kuondolewa hapa. Tuma ulizo badala yake.", // TODO(sw-review)
+      'pcc.err.reason_required': "Tafadhali toa sababu fupi (angalau herufi 5).", // TODO(sw-review)
+      'pcc.err.too_many_open_enquiries': "Una maswali {max} yaliyo wazi. Subiri jibu kabla ya kufungua jingine. Matatizo ya malipo na ankara bado yanaweza kuripotiwa.", // TODO(sw-review)
+      'pcc.err.enquiry_closed': "Ulizo hili limefungwa. Fungua jipya ukihitaji msaada zaidi.", // TODO(sw-review)
+      'pcc.err.attempt_in_progress': "Malipo ya ankara hii tayari yanaendelea. Subiri yakamilike.", // TODO(sw-review)
+      'pcc.err.previous_payment_unresolved': "Bado hatujui kama malipo yako ya mwisho yalikamilika. Usilipe tena: FitFlex itathibitisha.", // TODO(sw-review)
+      'pcc.err.provider_payment_under_review': "Malipo ya ankara hii yanakaguliwa na FitFlex. Usilipe tena.", // TODO(sw-review)
+      'pcc.err.manual_payment_pending': 'Taarifa yako ya "Nimeshalipa" inakaguliwa. Usilipe tena.', // TODO(sw-review)
+      'pcc.err.rate_limited': "Majaribio ya malipo ni mengi mno. Jaribu tena baada ya sekunde {seconds}.", // TODO(sw-review)
+      'pcc.err.nothing_to_pay': "Hakuna kinachodaiwa kwenye ankara hii.", // TODO(sw-review)
+      'pcc.err.amount_above_provider_limit': 'Kiasi hiki kinazidi kikomo cha mtandao wa simu. Tumia "Nimeshalipa" badala yake.', // TODO(sw-review)
+      'pcc.err.invalid_phone': "Hakikisha namba ya simu.", // TODO(sw-review)
+      'pcc.tab.overview': "Muhtasari", // TODO(sw-review)
+      'pcc.tab.plan': "Mpango", // TODO(sw-review)
+      'pcc.tab.addons': "Nyongeza", // TODO(sw-review)
+      'pcc.tab.billing': "Bili", // TODO(sw-review)
+      'pcc.tab.usage': "Matumizi", // TODO(sw-review)
+      'pcc.tab.help': "Msaada na masharti", // TODO(sw-review)
+      'pcc.tabs': "Sehemu za Mipango na bili", // TODO(sw-review)
+      'pcc.ov.plan': "Mpango wa sasa", // TODO(sw-review)
+      'pcc.ov.default': "FitFlex Free (mpango wa uendeshaji)", // TODO(sw-review)
+      'pcc.ov.defaultNote': "Kila kipengele kilichopo leo kinabaki wazi kwenye mpango wa Free.", // TODO(sw-review)
+      'pcc.ov.payable': "Cha kulipa sasa", // TODO(sw-review)
+      'pcc.ov.payableSub': "Ankara {count} zilizo wazi", // TODO(sw-review)
+      'pcc.ov.overdue': "{count} zimechelewa", // TODO(sw-review)
+      'pcc.ov.nextDue': "Mwisho wa kulipa unaofuata: {date}", // TODO(sw-review)
+      'pcc.ov.credit': "Salio la akaunti", // TODO(sw-review)
+      'pcc.ov.creditSub': "Si pesa taslimu: linalipia ankara zijazo za FitFlex tu na haliwezi kutolewa.", // TODO(sw-review)
+      'pcc.ov.review': "Inakaguliwa", // TODO(sw-review)
+      'pcc.ov.reviewSub': "Malipo {count} yanakaguliwa na FitFlex", // TODO(sw-review)
+      'pcc.ov.unknown': "Malipo {count} bado hayana jibu. Usilipe tena: FitFlex itathibitisha kilichotokea.", // TODO(sw-review)
+      'pcc.ov.unapplied': "Imelipwa, bado haijaingizwa", // TODO(sw-review)
+      'pcc.ov.unappliedSub': "FitFlex imepokea pesa na itaiingiza.", // TODO(sw-review)
+      'pcc.ov.renewal': "Kuhuishwa kunakofuata", // TODO(sw-review)
+      'pcc.ov.noRenewal': "Hakuna kuhuishwa kulikopangwa", // TODO(sw-review)
+      'pcc.ov.included': "{count} vimejumuishwa", // TODO(sw-review)
+      'pcc.ov.limited': "{count} vina kikomo", // TODO(sw-review)
+      'pcc.ov.unlimited': "{count} bila kikomo", // TODO(sw-review)
+      'pcc.ov.planned': "{count} vinakuja baadaye", // TODO(sw-review)
+      'pcc.ov.protected': "Baadhi ya manufaa yako yanalindwa na makubaliano na FitFlex.", // TODO(sw-review)
+      'pcc.ov.notices': "Taarifa za hivi karibuni", // TODO(sw-review)
+      'pcc.ov.seePlan': "Angalia mpango wako unajumuisha nini", // TODO(sw-review)
+      'pcc.ov.pending': "Ombi la mpango: linasubiri malipo", // TODO(sw-review)
+      'pcc.ov.awaitingIssue': "FitFlex inaandaa ankara yako. Bado unaweza kuondoa ombi.", // TODO(sw-review)
+      'pcc.ov.issued': "Ankara yako iko tayari kulipwa. Mpango mpya utaanza malipo yakishathibitishwa.", // TODO(sw-review)
+      'pcc.ov.staffOnly': "Unaona kile ambacho mpango unajumuisha. Bei, ankara na malipo ni kwa mmiliki wa akaunti.", // TODO(sw-review)
+      'pcc.sub.status.trialing': "Jaribio la bure", // TODO(sw-review)
+      'pcc.sub.status.payment_pending': "Inasubiri malipo", // TODO(sw-review)
+      'pcc.sub.status.active': "Hai", // TODO(sw-review)
+      'pcc.sub.status.past_due': "Malipo yamechelewa", // TODO(sw-review)
+      'pcc.sub.status.grace': "Muda wa ziada", // TODO(sw-review)
+      'pcc.sub.status.cancelled': "Imeghairiwa", // TODO(sw-review)
+      'pcc.sub.status.expired': "Imeisha", // TODO(sw-review)
+      'pcc.sub.period': "{start} hadi {end}", // TODO(sw-review)
+      'pcc.sub.trialEnds': "Jaribio linaisha {date}", // TODO(sw-review)
+      'pcc.sub.graceEnds': "Muda wa ziada unaisha {date}", // TODO(sw-review)
+      'pcc.sub.cancelBooked': "Unaisha {date}; kisha utarudi kwenye mpango wa Free.", // TODO(sw-review)
+      'pcc.sub.changeBooked': "Utabadilika kuwa {plan} tarehe {date}.", // TODO(sw-review)
+      'pcc.period.monthly': "Kila mwezi", // TODO(sw-review)
+      'pcc.period.quarterly': "Kila miezi 3", // TODO(sw-review)
+      'pcc.period.annual': "Kila mwaka", // TODO(sw-review)
+      'pcc.period.semiannual': "Kila miezi 6", // TODO(sw-review)
+      'pcc.ent.title': "Mpango wako unajumuisha nini", // TODO(sw-review)
+      'pcc.ent.feature': "Kipengele", // TODO(sw-review)
+      'pcc.ent.status': "Hali", // TODO(sw-review)
+      'pcc.ent.from': "Chanzo", // TODO(sw-review)
+      'pcc.ent.status.included': "Kimejumuishwa", // TODO(sw-review)
+      'pcc.ent.status.limited': "Kikomo: {value}", // TODO(sw-review)
+      'pcc.ent.status.unlimited': "Bila kikomo", // TODO(sw-review)
+      'pcc.ent.status.not_included': "Hakijajumuishwa", // TODO(sw-review)
+      'pcc.ent.status.planned': "Kinakuja baadaye (hakiuzwi)", // TODO(sw-review)
+      'pcc.ent.origin.plan': "Mpango", // TODO(sw-review)
+      'pcc.ent.origin.add_on': "Nyongeza", // TODO(sw-review)
+      'pcc.ent.origin.arrangement': "Makubaliano na FitFlex", // TODO(sw-review)
+      'pcc.ent.origin.adjusted': "Kimewekwa na FitFlex", // TODO(sw-review)
+      'pcc.ent.origin.default': "Kawaida", // TODO(sw-review)
+      'pcc.ent.origin.none': "—", // TODO(sw-review)
+      'pcc.ent.protectedUntil': "Kinalindwa hadi {date}", // TODO(sw-review)
+      'pcc.ent.protected': "Kinalindwa", // TODO(sw-review)
+      'pcc.ent.note': "FitFlex haizuii kipengele chochote kwa kutegemea orodha hii wakati bili iko kwenye majaribio.", // TODO(sw-review)
+      'pcc.cat.title': "Mipango", // TODO(sw-review)
+      'pcc.cat.current': "Mpango wako", // TODO(sw-review)
+      'pcc.cat.perPeriod': "{price} {period}", // TODO(sw-review)
+      'pcc.cat.withTax': "pamoja na kodi ya MAJARIBIO {tax}: {total}", // TODO(sw-review)
+      'pcc.cat.trial': "Jaribio la bure la siku {days} linapatikana", // TODO(sw-review)
+      'pcc.cat.notPriced': "Bado hakuna bei iliyowekwa", // TODO(sw-review)
+      'pcc.cat.notOffered': "Hautolewi", // TODO(sw-review)
+      'pcc.cat.requestPending': "Una ombi la mpango linaloendelea", // TODO(sw-review)
+      'pcc.cat.action.subscribe': "Chagua mpango huu", // TODO(sw-review)
+      'pcc.cat.action.schedule_downgrade': "Hamia mpango huu wakati wa kuhuisha", // TODO(sw-review)
+      'pcc.cat.action.cancel_to_default': "Rudi kwenye Free wakati wa kuhuisha", // TODO(sw-review)
+      'pcc.cat.action.trial': "Anza jaribio la bure", // TODO(sw-review)
+      'pcc.cat.rules': "Hakuna tozo wala marejesho ya sehemu ya kipindi. Mpango wa juu zaidi huanza malipo yake yakishathibitishwa. Mpango wa chini zaidi au kughairi huanza mwishoni mwa kipindi ulicholipia.", // TODO(sw-review)
+      'pcc.cat.staffNote': "Mipango huchaguliwa na mmiliki wa akaunti.", // TODO(sw-review)
+      'pcc.cat.selfServiceOff': "Kubadilisha mipango hapa bado hakujawashwa. FitFlex inaweza kukufanyia mabadiliko: tuma ulizo.", // TODO(sw-review)
+      'pcc.cat.features': "Unajumuisha", // TODO(sw-review)
+      'pcc.cat.period': "Kipindi cha bili", // TODO(sw-review)
+      'pcc.pv.title': "Kagua kabla ya kuthibitisha", // TODO(sw-review)
+      'pcc.pv.from': "Kutoka", // TODO(sw-review)
+      'pcc.pv.to': "Kwenda", // TODO(sw-review)
+      'pcc.pv.changes': "Kinachobadilika", // TODO(sw-review)
+      'pcc.pv.noChanges': "Hakuna unachotumia leo kinachobadilika.", // TODO(sw-review)
+      'pcc.pv.kept': "kinabaki kupitia {origin}", // TODO(sw-review)
+      'pcc.pv.overlap': "Nyongeza hizi hazingehitajika tena. Utabaki nazo hadi {date}; hazitahuishwa.", // TODO(sw-review)
+      'pcc.pv.price': "Bei", // TODO(sw-review)
+      'pcc.pv.discount': "Punguzo", // TODO(sw-review)
+      'pcc.pv.tax': "Kodi ya MAJARIBIO", // TODO(sw-review)
+      'pcc.pv.total': "Jumla", // TODO(sw-review)
+      'pcc.pv.credit': "Salio la akaunti ambalo FitFlex inaweza kulitumia", // TODO(sw-review)
+      'pcc.pv.estimate': "Makadirio ya kulipa", // TODO(sw-review)
+      'pcc.pv.estimateNote': "Ni makadirio. Hakuna kilichotozwa, kilichotolewa ankara wala kilichotengwa.", // TODO(sw-review)
+      'pcc.pv.effective.now': "Yanaanza kutumika sasa.", // TODO(sw-review)
+      'pcc.pv.effective.period_end': "Yanaanza kutumika {date}, mwisho wa kipindi ulicholipia.", // TODO(sw-review)
+      'pcc.pv.effective.after_verified_payment': "Yanaanza FitFlex ikishathibitisha malipo yako. FitFlex hutoa ankara kwanza.", // TODO(sw-review)
+      'pcc.pv.effective.not_possible': "Hili haliwezi kupangwa kwa sasa.", // TODO(sw-review)
+      'pcc.pv.nextRenewal': "Kuanzia hapo: {price} {period}.", // TODO(sw-review)
+      'pcc.pv.trial': "Siku {days} bure, zinaisha {date}. Hakuna kinachotozwa.", // TODO(sw-review)
+      'pcc.pv.trialUsed': "Akaunti yako imeshatumia jaribio lake.", // TODO(sw-review)
+      'pcc.pv.cancel': "Utabaki na kila kitu ulicholipia hadi mwisho wa kipindi, kisha utarudi kwenye mpango wa Free. Hakuna kinachorejeshwa.", // TODO(sw-review)
+      'pcc.pv.reason': "Sababu", // TODO(sw-review)
+      'pcc.pv.reasonHint': "Maneno machache kwa FitFlex (angalau herufi 5).", // TODO(sw-review)
+      'pcc.pv.withdraw': "Ondoa ombi lako la mpango. Hakuna kilichotozwa.", // TODO(sw-review)
+      'pcc.pv.withdrawNotAllowed': "FitFlex imeshatoa ankara. Tuma ulizo ili kuibadilisha.", // TODO(sw-review)
+      'pcc.pv.reviewNeeded': "Tayari una ombi linaloendelea.", // TODO(sw-review)
+      'pcc.done.subscribe': "Ombi limetumwa. FitFlex itatoa ankara yako; mpango utaanza malipo yakishathibitishwa.", // TODO(sw-review)
+      'pcc.done.trial': "Jaribio lako la bure limeanza.", // TODO(sw-review)
+      'pcc.done.schedule_change': "Yamepangwa kwa mwisho wa kipindi ulicholipia.", // TODO(sw-review)
+      'pcc.done.clear_scheduled_change': "Mabadiliko yaliyopangwa yameondolewa.", // TODO(sw-review)
+      'pcc.done.cancel': "Kughairi kumepangwa kwa mwisho wa kipindi ulicholipia.", // TODO(sw-review)
+      'pcc.done.resume': "Mpango wako utaendelea.", // TODO(sw-review)
+      'pcc.done.withdraw': "Ombi lako limeondolewa.", // TODO(sw-review)
+      'pcc.act.cancel': "Ghairi mpango", // TODO(sw-review)
+      'pcc.act.resume': "Endelea na mpango wangu", // TODO(sw-review)
+      'pcc.act.clear': "Ondoa mabadiliko yaliyopangwa", // TODO(sw-review)
+      'pcc.act.withdraw': "Ondoa ombi", // TODO(sw-review)
+      'pcc.ao.mine': "Nyongeza zako", // TODO(sw-review)
+      'pcc.ao.available': "Nyongeza zinazopatikana", // TODO(sw-review)
+      'pcc.ao.qty': "Idadi {qty}", // TODO(sw-review)
+      'pcc.ao.until': "Hadi {date}", // TODO(sw-review)
+      'pcc.ao.status.active': "Hai", // TODO(sw-review)
+      'pcc.ao.status.payment_pending': "Inasubiri malipo", // TODO(sw-review)
+      'pcc.ao.status.scheduled': "Itaanza baadaye", // TODO(sw-review)
+      'pcc.ao.status.grace': "Muda wa ziada", // TODO(sw-review)
+      'pcc.ao.status.cancelled': "Imeghairiwa", // TODO(sw-review)
+      'pcc.ao.status.expired': "Imeisha", // TODO(sw-review)
+      'pcc.ao.endsAtPeriodEnd': "Inaisha mwishoni mwa kipindi", // TODO(sw-review)
+      'pcc.ao.redundant': "Mpango wako sasa unajumuisha hii; haitahuishwa.", // TODO(sw-review)
+      'pcc.ao.fulfil.pending': "Huduma: itatolewa", // TODO(sw-review)
+      'pcc.ao.fulfil.in_progress': "Huduma: inatolewa", // TODO(sw-review)
+      'pcc.ao.fulfil.delivered': "Huduma: imetolewa", // TODO(sw-review)
+      'pcc.ao.cancel': "Simamisha mwishoni mwa kipindi", // TODO(sw-review)
+      'pcc.ao.resume': "Endelea nayo", // TODO(sw-review)
+      'pcc.ao.notForSale': "Bado haiuzwi", // TODO(sw-review)
+      'pcc.ao.notEligible': "Haipatikani kwa akaunti yako", // TODO(sw-review)
+      'pcc.ao.orderOff': "Kununua nyongeza hapa bado hakujawashwa. Wasiliana na FitFlex kwa kutuma ulizo.", // TODO(sw-review)
+      'pcc.ao.price': "{price} {period}", // TODO(sw-review)
+      'pcc.ao.oneTime': "mara moja tu", // TODO(sw-review)
+      'pcc.bill.invoices': "Ankara", // TODO(sw-review)
+      'pcc.bill.payments': "Malipo", // TODO(sw-review)
+      'pcc.bill.number': "Ankara", // TODO(sw-review)
+      'pcc.bill.issued': "Imetolewa", // TODO(sw-review)
+      'pcc.bill.due': "Mwisho wa kulipa", // TODO(sw-review)
+      'pcc.bill.total': "Jumla", // TODO(sw-review)
+      'pcc.bill.balance': "Kiasi kinachodaiwa", // TODO(sw-review)
+      'pcc.bill.status': "Hali", // TODO(sw-review)
+      'pcc.bill.open': "Fungua", // TODO(sw-review)
+      'pcc.bill.pdf': "Pakua PDF (MAJARIBIO)", // TODO(sw-review)
+      'pcc.bill.inv.issued': "Ya kulipa", // TODO(sw-review)
+      'pcc.bill.inv.partially_paid': "Imelipwa kwa sehemu", // TODO(sw-review)
+      'pcc.bill.inv.paid': "Imelipwa", // TODO(sw-review)
+      'pcc.bill.inv.void': "Imeghairiwa", // TODO(sw-review)
+      'pcc.bill.inv.credited': "Imerejeshwa kwa hati ya marejesho", // TODO(sw-review)
+      'pcc.bill.inv.uncollectible': "Imefungwa", // TODO(sw-review)
+      'pcc.bill.overdue': "Imechelewa", // TODO(sw-review)
+      'pcc.bill.lines': "Vipengele vya ankara", // TODO(sw-review)
+      'pcc.bill.subtotal': "Jumla ndogo", // TODO(sw-review)
+      'pcc.bill.tax': "Kodi ya MAJARIBIO", // TODO(sw-review)
+      'pcc.bill.paid': "Kimelipwa", // TODO(sw-review)
+      'pcc.bill.credited': "Kilichorejeshwa", // TODO(sw-review)
+      'pcc.bill.notFiscal': "Hati ya MAJARIBIO. Si risiti ya kodi.", // TODO(sw-review)
+      'pcc.bill.pay': "Lipa", // TODO(sw-review)
+      'pcc.bill.payTitle': "Lipa ankara {number}", // TODO(sw-review)
+      'pcc.bill.payAmount': "Kiasi cha kulipa: {amount} (kiasi chote kinachodaiwa)", // TODO(sw-review)
+      'pcc.bill.method.push': "Mtandao wa simu (ombi kwenye simu yako)", // TODO(sw-review)
+      'pcc.bill.method.manual': "Nimeshalipa", // TODO(sw-review)
+      'pcc.bill.phone': "Namba ya simu", // TODO(sw-review)
+      'pcc.bill.phoneHint': "Namba itakayopokea ombi la malipo. Tunahifadhi tarakimu tatu za mwisho tu.", // TODO(sw-review)
+      'pcc.bill.operator': "Mtandao", // TODO(sw-review)
+      'pcc.bill.send': "Tuma ombi la malipo", // TODO(sw-review)
+      'pcc.bill.pushOff': 'Maombi ya malipo kwa mtandao wa simu hayapatikani kwa sasa. Tumia "Nimeshalipa".', // TODO(sw-review)
+      'pcc.bill.sandbox': "AzamPay SANDBOX: hakuna pesa halisi inayohamishwa.", // TODO(sw-review)
+      'pcc.bill.manual.amount': "Kiasi ulicholipa (TSh)", // TODO(sw-review)
+      'pcc.bill.manual.method': "Ulivyolipa", // TODO(sw-review)
+      'pcc.bill.manual.reference': "Namba ya kumbukumbu ya malipo", // TODO(sw-review)
+      'pcc.bill.manual.paidOn': "Tarehe ya kulipa", // TODO(sw-review)
+      'pcc.bill.manual.send': "Tuma kwa FitFlex", // TODO(sw-review)
+      'pcc.bill.manual.note': "FitFlex inakagua, kisha mtu wa pili anaidhinisha. Hakuna kinachobadilika hadi hapo.", // TODO(sw-review)
+      'pcc.bill.manual.sent': "Imetumwa. FitFlex itakagua malipo yako.", // TODO(sw-review)
+      'pcc.bill.manual.m.mobile_money': "Mtandao wa simu", // TODO(sw-review)
+      'pcc.bill.manual.m.bank_transfer': "Uhamisho wa benki", // TODO(sw-review)
+      'pcc.bill.manual.m.cash_deposit': "Kuweka taslimu benki", // TODO(sw-review)
+      'pcc.bill.manual.m.cheque': "Hundi", // TODO(sw-review)
+      'pcc.bill.manual.m.other': "Nyingine", // TODO(sw-review)
+      'pcc.bill.held': "Hadi AzamPay ithibitishe kiasi kwa maandishi, kila malipo hukaguliwa na watu wawili wa FitFlex kabla ya kuhesabiwa. Ankara yako itaonekana imelipwa baada ya hapo tu.", // TODO(sw-review)
+      'pcc.bill.dontPayAgain': "Usilipe tena wakati hili bado liko wazi.", // TODO(sw-review)
+      'pcc.bill.receipt': "Uthibitisho", // TODO(sw-review)
+      'pcc.bill.receipt.applied': "Kimeingizwa kwenye ankara", // TODO(sw-review)
+      'pcc.bill.receipt.credit': "Ziada imehifadhiwa kama salio la akaunti", // TODO(sw-review)
+      'pcc.bill.date': "Tarehe", // TODO(sw-review)
+      'pcc.bill.amount': "Kiasi", // TODO(sw-review)
+      'pcc.bill.method': "Njia", // TODO(sw-review)
+      'pcc.bill.refresh': "Angalia hali", // TODO(sw-review)
+      'pcc.bill.nextCheck': "Tutaangalia tena baada ya sek {seconds}", // TODO(sw-review)
+      'pcc.bill.stopped': 'Ukaguzi wa kujirudia umesimamishwa ili kuokoa data. Gusa "Angalia hali" ili kuangalia tena.', // TODO(sw-review)
+      'pcc.bill.creditTitle': "Salio la akaunti", // TODO(sw-review)
+      'pcc.bill.creditBody': "{amount}. Si pesa taslimu: FitFlex hulitumia kwenye ankara zijazo za FitFlex. Haliwezi kutolewa.", // TODO(sw-review)
+      'pcc.pay.initiating': "Malipo yanaanza", // TODO(sw-review)
+      'pcc.pay.initiating.d': "Tunatuma ombi la malipo.", // TODO(sw-review)
+      'pcc.pay.waiting_authorisation': "Tunasubiri ukubali", // TODO(sw-review)
+      'pcc.pay.waiting_authorisation.d': "Kubali ombi kwenye simu yako kwa PIN yako.", // TODO(sw-review)
+      'pcc.pay.pending_confirmation': "Tunasubiri uthibitisho", // TODO(sw-review)
+      'pcc.pay.pending_confirmation.d': "Tunasubiri AzamPay ithibitishe. Hii inaweza kuchukua dakika chache.", // TODO(sw-review)
+      'pcc.pay.verification_pending': "Malipo yameripotiwa, yanakaguliwa", // TODO(sw-review)
+      'pcc.pay.verification_pending.d': "AzamPay imeripoti malipo. FitFlex inayakagua.", // TODO(sw-review)
+      'pcc.pay.under_review': "Yanakaguliwa na FitFlex", // TODO(sw-review)
+      'pcc.pay.under_review.d': "Watu wawili wa FitFlex hukagua malipo haya kabla ya kuhesabiwa. Usilipe tena.", // TODO(sw-review)
+      'pcc.pay.outcome_unknown': "Bado hakuna jibu", // TODO(sw-review)
+      'pcc.pay.outcome_unknown.d': "Bado hatujui kama pesa ilihama. Usilipe tena: FitFlex itathibitisha kilichotokea.", // TODO(sw-review)
+      'pcc.pay.failed': "Hayakukamilika", // TODO(sw-review)
+      'pcc.pay.failed.d': "Hakuna pesa iliyokatwa. Unaweza kujaribu tena.", // TODO(sw-review)
+      'pcc.pay.confirmed': "Malipo yamethibitishwa", // TODO(sw-review)
+      'pcc.pay.confirmed.d': "FitFlex imethibitisha malipo yako na inayaingiza.", // TODO(sw-review)
+      'pcc.pay.partially_settled': "Imelipwa kwa sehemu", // TODO(sw-review)
+      'pcc.pay.partially_settled.d': "Sehemu ya ankara imelipwa; kilichobaki bado kinadaiwa.", // TODO(sw-review)
+      'pcc.pay.paid_not_applied': "Imelipwa, bado haijaingizwa", // TODO(sw-review)
+      'pcc.pay.paid_not_applied.d': "FitFlex ina pesa yako na itaiingiza kwenye akaunti yako.", // TODO(sw-review)
+      'pcc.pay.fulfilled': "Imelipwa na kuingizwa", // TODO(sw-review)
+      'pcc.pay.fulfilled.d': "Imeingizwa kwenye ankara yako. Mpango wako au nyongeza yako inakuwa hai ankara ikishalipwa.", // TODO(sw-review)
+      'pcc.pay.reversed': "Yamerudishwa", // TODO(sw-review)
+      'pcc.pay.reversed.d': "Malipo haya yamerudishwa. FitFlex itawasiliana nawe ikiwa kuna chochote kinachodaiwa.", // TODO(sw-review)
+      'pcc.pay.credited': "Ziada imehifadhiwa kama salio", // TODO(sw-review)
+      'pcc.pay.credited.d': "Umelipa zaidi ya kiasi kinachodaiwa. Ziada ni salio la akaunti (si pesa taslimu).", // TODO(sw-review)
+      'pcc.use.title': "Matumizi ya kipindi hiki", // TODO(sw-review)
+      'pcc.use.meter': "Nini", // TODO(sw-review)
+      'pcc.use.included': "Imejumuishwa", // TODO(sw-review)
+      'pcc.use.used': "Imetumika", // TODO(sw-review)
+      'pcc.use.left': "Imebaki", // TODO(sw-review)
+      'pcc.use.unlimited': "Bila kikomo", // TODO(sw-review)
+      'pcc.use.unlimitedFree': "Bila kikomo kwenye mpango wa Free", // TODO(sw-review)
+      'pcc.use.operational': "Ya uendeshaji (hayatozwi kamwe)", // TODO(sw-review)
+      'pcc.use.billable': "Yanayotozwa", // TODO(sw-review)
+      'pcc.use.packs': "Vifurushi vilivyolipiwa kabla", // TODO(sw-review)
+      'pcc.use.packLeft': "Vimebaki {left}", // TODO(sw-review)
+      'pcc.use.expires': "Kinaisha muda {date}", // TODO(sw-review)
+      'pcc.use.budget': "Bajeti ya ziada iliyoidhinishwa", // TODO(sw-review)
+      'pcc.use.budgetLeft': "Imebaki {left} kati ya {cap}", // TODO(sw-review)
+      'pcc.use.rate': "Matumizi ya ziada: {price} kwa kila moja", // TODO(sw-review)
+      'pcc.use.periods': "Vipindi", // TODO(sw-review)
+      'pcc.use.disputes': "Matumizi yaliyopingwa", // TODO(sw-review)
+      'pcc.use.alerts': "Tahadhari", // TODO(sw-review)
+      'pcc.use.essential': "Ujumbe wa usalama na ujumbe muhimu wa akaunti hauhesabiwi kamwe kama matumizi yanayotozwa.", // TODO(sw-review)
+      'pcc.use.none': "Hakuna vipengele vinavyopimwa kwenye mpango wako.", // TODO(sw-review)
+      'pcc.use.dispute': "Pinga", // TODO(sw-review)
+      'pcc.use.disputeSent': "Pingamizi limetumwa. FitFlex italikagua.", // TODO(sw-review)
+      'pcc.use.period.open': "Wazi", // TODO(sw-review)
+      'pcc.use.period.review': "Kinakaguliwa", // TODO(sw-review)
+      'pcc.use.period.closed': "Kimefungwa", // TODO(sw-review)
+      'pcc.use.dispute.open': "Wazi", // TODO(sw-review)
+      'pcc.use.dispute.under_review': "Linakaguliwa", // TODO(sw-review)
+      'pcc.use.dispute.accepted': "Limekubaliwa", // TODO(sw-review)
+      'pcc.use.dispute.rejected': "Halikukubaliwa", // TODO(sw-review)
+      'pcc.help.enquiries': "Maulizo yako", // TODO(sw-review)
+      'pcc.help.new': "Uliza FitFlex", // TODO(sw-review)
+      'pcc.help.category': "Mada", // TODO(sw-review)
+      'pcc.help.message': "Ujumbe", // TODO(sw-review)
+      'pcc.help.messageHint': "Tuambie kilichotokea (herufi 10 hadi 2000). Usiweke PIN wala nenosiri.", // TODO(sw-review)
+      'pcc.help.about': "Kuhusu", // TODO(sw-review)
+      'pcc.help.send': "Tuma", // TODO(sw-review)
+      'pcc.help.sent': "Imetumwa. Namba yako ya kumbukumbu ni {ref}.", // TODO(sw-review)
+      'pcc.help.reply': "Jibu", // TODO(sw-review)
+      'pcc.help.you': "Wewe", // TODO(sw-review)
+      'pcc.help.fitflex': "FitFlex", // TODO(sw-review)
+      'pcc.help.noEnquiries': "Bado hakuna maulizo.", // TODO(sw-review)
+      'pcc.help.noEffect': "Ulizo halibadilishi ankara wala malipo yoyote. FitFlex itajibu hapa.", // TODO(sw-review)
+      'pcc.help.cat.unrecognised_payment': "Malipo nisiyoyatambua", // TODO(sw-review)
+      'pcc.help.cat.payment_not_confirmed': "Malipo yangu hayajathibitishwa", // TODO(sw-review)
+      'pcc.help.cat.invoice_discrepancy': "Kuna kitu kwenye ankara kinaonekana si sahihi", // TODO(sw-review)
+      'pcc.help.cat.usage_dispute': "Matumizi nisiyokubaliana nayo", // TODO(sw-review)
+      'pcc.help.cat.missing_benefit': "Kitu nilicholipia hakipo", // TODO(sw-review)
+      'pcc.help.cat.account_credit': "Salio la akaunti yangu", // TODO(sw-review)
+      'pcc.help.cat.subscription_change': "Kubadilisha mpango wangu", // TODO(sw-review)
+      'pcc.help.cat.cancellation': "Kughairi", // TODO(sw-review)
+      'pcc.help.status.open': "Linasubiri FitFlex", // TODO(sw-review)
+      'pcc.help.status.answered': "Limejibiwa", // TODO(sw-review)
+      'pcc.help.status.closed': "Limefungwa", // TODO(sw-review)
+      'pcc.help.related.invoice': "Ankara", // TODO(sw-review)
+      'pcc.help.related.payment_attempt': "Malipo", // TODO(sw-review)
+      'pcc.help.related.payment_notice': "Taarifa ya malipo", // TODO(sw-review)
+      'pcc.help.related.addon': "Nyongeza", // TODO(sw-review)
+      'pcc.help.related.subscription': "Mpango", // TODO(sw-review)
+      'pcc.help.related.usage_event': "Matumizi", // TODO(sw-review)
+      'pcc.notice.title': "Taarifa", // TODO(sw-review)
+      'pcc.notice.deliveryOff': "Zinaonyeshwa hapa tu. Bado hakuna kinachotumwa kwa SMS, barua pepe wala arifa kwenye simu.", // TODO(sw-review)
+      'pcc.notice.invoice_issued': "Ankara mpya iko tayari.", // TODO(sw-review)
+      'pcc.notice.payment_due': "Mwisho wa kulipa ankara unakaribia.", // TODO(sw-review)
+      'pcc.notice.payment_notice_received': 'Tumepokea taarifa yako ya "Nimeshalipa".', // TODO(sw-review)
+      'pcc.notice.payment_verified': "Malipo yako yamethibitishwa.", // TODO(sw-review)
+      'pcc.notice.payment_rejected': "Hatukuweza kuthibitisha taarifa ya malipo.", // TODO(sw-review)
+      'pcc.notice.renewal_approaching': "Mpango wako utahuishwa hivi karibuni.", // TODO(sw-review)
+      'pcc.notice.trial_ending': "Jaribio lako la bure linaisha hivi karibuni.", // TODO(sw-review)
+      'pcc.notice.grace_ending': "Muda wako wa ziada unaisha hivi karibuni.", // TODO(sw-review)
+      'pcc.notice.subscription_changed': "Mpango wako umebadilika.", // TODO(sw-review)
+      'pcc.notice.subscription_expired': "Mpango wako umeisha; uko kwenye mpango wa Free.", // TODO(sw-review)
+      'pcc.notice.provider_payment_received': "Tumepokea malipo yako ya mtandao wa simu.", // TODO(sw-review)
+      'pcc.notice.provider_payment_held': "Tunakagua malipo.", // TODO(sw-review)
+      'pcc.notice.provider_payment_failed': "Malipo hayakukamilika. Hakuna kilichokatwa.", // TODO(sw-review)
+      'pcc.notice.provider_payment_credit': "Pesa ya ziada imehifadhiwa kama salio la akaunti.", // TODO(sw-review)
+      'pcc.notice.usage_budget_warning': "Unakaribia kufikia bajeti yako ya matumizi.", // TODO(sw-review)
+      'pcc.notice.usage_pack_warning': "Kifurushi cha matumizi kinakaribia kuisha au kuisha muda.", // TODO(sw-review)
+      'pcc.terms.title': "Jinsi bili inavyofanya kazi", // TODO(sw-review)
+      'pcc.terms.draft': "Maelezo haya ni rasimu zinazosubiri kukaguliwa na wakili wa Tanzania. Huombwi kukubali chochote hapa.", // TODO(sw-review)
+      'pcc.terms.trial': "Jaribio la bure: siku {days}, mara moja kwa kila akaunti.", // TODO(sw-review)
+      'pcc.terms.due': "Ankara zinapaswa kulipwa ndani ya siku {days} baada ya kutolewa.", // TODO(sw-review)
+      'pcc.terms.grace': "Malipo yakichelewa, unaendelea kuwa na ufikiaji kwa siku {days} zaidi.", // TODO(sw-review)
+      'pcc.terms.noProration': "Hakuna tozo wala marejesho ya sehemu ya kipindi.", // TODO(sw-review)
+      'pcc.terms.downgrade': "Mpango wa chini zaidi au kughairi huanza mwishoni mwa kipindi kilicholipiwa.", // TODO(sw-review)
+      'pcc.terms.upgrade': "Mpango wa juu zaidi huanza malipo yake yakishathibitishwa.", // TODO(sw-review)
+      'pcc.terms.credit': "Salio la akaunti si pesa taslimu. FitFlex hulitumia kwenye ankara zijazo za FitFlex; haliwezi kutolewa.", // TODO(sw-review)
+      'pcc.terms.verify': "Malipo hukaguliwa na idara ya fedha ya FitFlex na kuidhinishwa na mtu wa pili.", // TODO(sw-review)
+      'pcc.terms.disputes': "Hukubaliani na matumizi? Yapinge kwenye kichupo cha Matumizi. Jambo jingine lolote: tuma ulizo. FitFlex pekee ndiyo hubadilisha kumbukumbu za fedha.", // TODO(sw-review)
+      'pcc.terms.documents': "Ankara zilizopo hapa ni hati za MAJARIBIO, si risiti za kodi.", // TODO(sw-review)
+      'pcc.pv.accountSetup': "FitFlex inahitaji kumaliza kuandaa akaunti yako ya bili kabla mpango wa kulipia haujaanza. Hakuna kilichotozwa.", // TODO(sw-review)
+      'pcc.err.tax_configuration_missing': "FitFlex inahitaji kumaliza kuandaa akaunti yako ya bili kabla mpango wa kulipia haujaanza. Fungua ulizo ukihitaji msaada.", // TODO(sw-review)
+      'pcc.ao.choose': "Ongeza kwenye akaunti yangu", // TODO(sw-review)
+      'pcc.ao.previewTitle': "Kagua kabla ya kuagiza", // TODO(sw-review)
+      'pcc.ao.qtyLabel': "Idadi", // TODO(sw-review)
+      'pcc.ao.order': "Agiza", // TODO(sw-review)
+      'pcc.ao.ordered': "Imeagizwa. FitFlex itatoa ankara; nyongeza itaanza malipo yakishathibitishwa.", // TODO(sw-review)
+      'pcc.ao.orderNote': "Hakuna kinachoanza wala kinachotozwa hadi FitFlex itoe ankara na kuthibitisha malipo yako.", // TODO(sw-review)
+      'pcc.ao.redundantWarn': "Nyongeza uliyo nayo tayari haingehitajika tena. Utabaki nayo hadi kipindi chake kiishe; haitahuishwa.", // TODO(sw-review)
+      'pcc.err.addon_already_included': "Mpango wako tayari unajumuisha hii.", // TODO(sw-review)
+      'pcc.err.addon_already_unlimited': "Tayari una hii bila kikomo.", // TODO(sw-review)
+      'pcc.err.addon_not_eligible': "Nyongeza hii haipatikani kwa akaunti yako.", // TODO(sw-review)
+      'pcc.err.addon_dependency_missing': "Nyongeza hii inahitaji nyongeza nyingine kwanza.", // TODO(sw-review)
+      'pcc.err.addon_incompatible': "Nyongeza hii haiwezi kuwa pamoja na nyongeza uliyo nayo tayari.", // TODO(sw-review)
+      'pcc.err.addon_overlaps_pending': "Tayari una oda ya hii inayosubiri malipo.", // TODO(sw-review)
+      'pcc.err.addon_quantity_exceeded': "Idadi hiyo inazidi inayoruhusiwa.", // TODO(sw-review)
+      'pcc.err.addon_not_for_sale': "Nyongeza hii haiuzwi.", // TODO(sw-review)
+      'pcc.err.subscription_required': "Nyongeza hii inahitaji mpango wa kulipia kwanza.", // TODO(sw-review)
+      'pcc.err.price_not_set': "Hii bado haina bei.", // TODO(sw-review)
+      'pcc.ao.qtyAdd': "Ongeza moja", // TODO(sw-review)
+      'pcc.ao.qtyRemove': "Punguza moja", // TODO(sw-review)
+      'pcc.cat.billedElsewhere': "Bili ya gym yako inalipwa na mmiliki mwingine, kwa hiyo mipango huchaguliwa kwenye akaunti ya mmiliki huyo. Bado unaweza kuona ankara zako mwenyewe na kuuliza FitFlex.", // TODO(sw-review)
+      'pcc.err.billed_to_another_owner': "Bili ya gym yako inalipwa na mmiliki mwingine, kwa hiyo mipango huchaguliwa kwenye akaunti ya mmiliki huyo.", // TODO(sw-review)
+      'pcc.err.self_service_rate_limited': "Maombi ya mpango ni mengi mno leo. Jaribu tena baada ya sekunde {seconds}.", // TODO(sw-review)
+      'pcc.err.awaiting_fitflex_reply': "FitFlex bado haijajibu. Unaweza kuongeza zaidi FitFlex ikishajibu.", // TODO(sw-review)
+      'pcc.err.enquiry_message_limit': "Mazungumzo haya yamejaa. Tafadhali anzisha swali jipya.", // TODO(sw-review)
+      'pcc.err.billing_not_available': "Maswali ya bili yatafunguliwa FitFlex ikishaandaa bili ya akaunti yako.", // TODO(sw-review)
+      'pcc.err.too_many_open_financial_enquiries': "Una maswali {max} ya malipo yaliyo wazi. Ili kuripoti tatizo jipya la malipo, lifungue kutoka kwenye ankara au malipo linayohusu, au ongeza kwenye mojawapo ya maswali yako yaliyo wazi.", // TODO(sw-review)
+      'pcc.err.duplicate_enquiry': "Tayari uliuliza hili kwenye {reference}. Ongeza kwenye mazungumzo hayo badala yake.", // TODO(sw-review)
+      'pcc.err.billing_owner_not_designated': "FitFlex bado haijarekodi nani analipia gym hii, kwa hiyo mipango na nyongeza haziwezi kununuliwa hapa. Gym yako inabaki na kila kitu ilicho nacho sasa. Iombe FitFlex iweke mmiliki wa bili.", // TODO(sw-review)
+      'pcc.err.setup_under_review': "Taarifa zako za bili zinakaguliwa. Unaweza kuzibadilisha FitFlex ikiomba marekebisho.", // TODO(sw-review)
+      'pcc.auth.notDesignated': "FitFlex bado haijarekodi nani analipia gym hii. Hadi itakapofanya hivyo, mipango na nyongeza haziwezi kununuliwa hapa. Gym yako inabaki na ufikiaji, mipango na manufaa yake yote ya sasa.", // TODO(sw-review)
+      'pcc.cat.notDesignated': "Mipango haiwezi kuchaguliwa hadi FitFlex irekodi mmiliki wa bili wa gym hii. Bado unaweza kuona ankara zako mwenyewe na kuuliza FitFlex.", // TODO(sw-review)
+      'pcc.setup.title': "Taarifa za bili", // TODO(sw-review)
+      'pcc.setup.intro': "Idara ya fedha ya FitFlex inahitaji taarifa za biashara yako kabla ya kukutoza bili. Hili halibadilishi kamwe kile ambacho akaunti yako inaweza kufanya leo.", // TODO(sw-review)
+      'pcc.setup.state.not_started': "Hazijatumwa", // TODO(sw-review)
+      'pcc.setup.state.pending_review': "Zinakaguliwa", // TODO(sw-review)
+      'pcc.setup.state.correction_required': "Marekebisho yanahitajika", // TODO(sw-review)
+      'pcc.setup.state.approved': "Zimeidhinishwa", // TODO(sw-review)
+      'pcc.setup.legalName': "Jina la kisheria", // TODO(sw-review)
+      'pcc.setup.tradingName': "Jina la biashara (si lazima)", // TODO(sw-review)
+      'pcc.setup.tin': "TIN (tarakimu 9, ikiwa umesajiliwa)", // TODO(sw-review)
+      'pcc.setup.vrn': "VRN (ikiwa umesajiliwa VAT)", // TODO(sw-review)
+      'pcc.setup.address': "Anwani", // TODO(sw-review)
+      'pcc.setup.region': "Mkoa", // TODO(sw-review)
+      'pcc.setup.jurisdiction': "Mpangilio wa kodi", // TODO(sw-review)
+      'pcc.setup.notSure': "Sina uhakika: FitFlex iamue", // TODO(sw-review)
+      'pcc.setup.jurisdictionHelp': "Ni mipangilio iliyoidhinishwa na FitFlex pekee ndiyo imeorodheshwa. FitFlex haiamui hili kamwe kwa kutegemea mahali ulipo.", // TODO(sw-review)
+      'pcc.setup.send': "Tuma zikaguliwe", // TODO(sw-review)
+      'pcc.setup.resend': "Tuma taarifa zilizorekebishwa", // TODO(sw-review)
+      'pcc.setup.sent': "Zimetumwa. Idara ya fedha ya FitFlex itazikagua.", // TODO(sw-review)
+      'pcc.setup.correction': "FitFlex imeomba marekebisho", // TODO(sw-review)
+      'pcc.setup.reference': "Namba ya kumbukumbu", // TODO(sw-review)
+      'pcc.setup.taxConfigured': "Mpangilio wa kodi unatumika kwenye akaunti yako.", // TODO(sw-review)
+      'pcc.setup.taxNotConfigured': "Bado hakuna mpangilio wa kodi unaotumika. Idara ya fedha ya FitFlex huuweka baada ya ukaguzi, na mtu wa pili huidhinisha.", // TODO(sw-review)
+      'pcc.setup.edit': "Badilisha taarifa", // TODO(sw-review)
+      'pcc.bill.filter': "Onyesha ankara", // TODO(sw-review)
+      'pcc.bill.filter.all': "Zote", // TODO(sw-review)
+      'pcc.bill.filter.open': "Za kulipa", // TODO(sw-review)
+      'pcc.bill.filter.paid': "Zimelipwa", // TODO(sw-review)
+      'pcc.bill.filter.void': "Zimeghairiwa", // TODO(sw-review)
+      'pcc.entryHint': "Mpango wako, ankara, malipo na matumizi (MAJARIBIO)", // TODO(sw-review)
+      'pcc.entryHintStaff': "Kile ambacho mpango wa mahali pako pa kazi unajumuisha", // TODO(sw-review)
+      'pcc.mock.label': "JIBU LA KUIGIZA kwa majaribio: si jibu halisi la AzamPay", // TODO(sw-review)
     },
   };
 }
