@@ -6,6 +6,7 @@ import '../../shared/api_error_message.dart';
 import '../../shared/components/components.dart';
 import '../../shared/design_tokens.dart';
 import '../../shared/i18n.dart';
+import '../../shared/light_system_flag.dart';
 import '../../shared/widgets/gym_form_page.dart';
 import '../../shared/widgets/payout_owner_marker.dart';
 import 'owner_shell.dart';
@@ -226,8 +227,14 @@ class _OwnerGymGridCard extends StatelessWidget {
 
   static Widget _cover(ColorScheme cs, String? src) {
     final placeholder = Container(
-      color: cs.primary.withValues(alpha: 0.1),
-      child: Icon(Icons.fitness_center, size: 36, color: cs.primary),
+      color: kLightSystemUi
+          ? cs.surfaceContainerHighest
+          : cs.primary.withValues(alpha: 0.1),
+      child: Icon(
+        Icons.fitness_center,
+        size: 36,
+        color: kLightSystemUi ? cs.onSurfaceVariant : cs.primary,
+      ),
     );
     if (src == null) return placeholder;
     return FFRemoteImage(
@@ -313,9 +320,8 @@ class _OwnerGymGridCard extends StatelessWidget {
                       FFPill(label: tierLabel(context, tierKeyOf(gym['tier']))),
                       FFPill(
                         label: switch (gym['status']?.toString()) {
-                          null || 'active' => context.tr(
-                            'ownerReg.status_active',
-                          ),
+                          null ||
+                          'active' => context.tr('ownerReg.status_active'),
                           'inactive' => context.tr('ownerReg.status_inactive'),
                           final status => statusLabel(context, status),
                         },

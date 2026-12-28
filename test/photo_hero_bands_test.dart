@@ -10,6 +10,7 @@ import 'package:fitflexmobile/screens/email_auth_screen.dart';
 import 'package:fitflexmobile/screens/pin_flows.dart';
 import 'package:fitflexmobile/shared/components/components.dart';
 import 'package:fitflexmobile/shared/design_tokens.dart';
+import 'package:fitflexmobile/shared/light_system_flag.dart';
 import 'package:fitflexmobile/shared/photo_hero_flag.dart';
 import 'package:fitflexmobile/shared/shop_home.dart';
 import 'package:flutter/material.dart';
@@ -35,8 +36,9 @@ const _clear390 = <String, double?>{
 };
 
 /// Trainer home in Swahili: the longer text leaves too little clear photo
-/// under the cap, so the band keeps today's height.
-const _swNoClear = {'trainer-home'};
+/// under the cap, so the band keeps today's height. In the light system
+/// (Plus Jakarta Sans) it fits and gets the clear photo too.
+const _swNoClear = {if (!kLightSystemUi) 'trainer-home'};
 
 const _controlShare = FFTokens.heroBandControlShare;
 

@@ -6,6 +6,7 @@ import '../../shared/design_tokens.dart';
 import '../../shared/discovery_loader.dart';
 import '../../shared/promotion_events.dart';
 import '../../shared/i18n.dart';
+import '../../shared/light_system_flag.dart';
 import '../../shared/models.dart';
 import '../../shared/photo_footer_flag.dart';
 import '../../shared/photo_hero_flag.dart';
@@ -154,6 +155,13 @@ class _MemberTrainersTabState extends State<MemberTrainersTab> {
     _requestDiscovery(immediate: true);
   }
 
+  /// Search field outline of the light system.
+  static OutlineInputBorder _pill(Color color, [double width = 1]) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(999),
+        borderSide: BorderSide(color: color, width: width),
+      );
+
   @override
   Widget build(BuildContext context) {
     final data = MemberDataScope.of(context);
@@ -165,6 +173,8 @@ class _MemberTrainersTabState extends State<MemberTrainersTab> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final cols = ffCardGridColumns(context, constraints.maxWidth);
+        // DS v1.0 Trainers board: rows on phones (under 600 wide).
+        final rows = kLightSystemUi && constraints.maxWidth < 600;
 
         return CustomScrollView(
           key: const Key('trainer-page-scroll'),
@@ -221,11 +231,31 @@ class _MemberTrainersTabState extends State<MemberTrainersTab> {
                                     _requestDiscovery(immediate: true);
                                   },
                                 ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                              FFTokens.radiusLg,
-                            ),
-                          ),
+                          // DS v1.0: the search field is a white pill.
+                          filled: kLightSystemUi ? true : null,
+                          fillColor: kLightSystemUi
+                              ? Theme.of(context).colorScheme.surface
+                              : null,
+                          border: kLightSystemUi
+                              ? _pill(
+                                  Theme.of(context).colorScheme.outlineVariant,
+                                )
+                              : OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    FFTokens.radiusLg,
+                                  ),
+                                ),
+                          enabledBorder: kLightSystemUi
+                              ? _pill(
+                                  Theme.of(context).colorScheme.outlineVariant,
+                                )
+                              : null,
+                          focusedBorder: kLightSystemUi
+                              ? _pill(
+                                  Theme.of(context).colorScheme.onSurface,
+                                  1.5,
+                                )
+                              : null,
                         ),
                         onChanged: (v) {
                           setState(() => _search = v);
@@ -370,13 +400,14 @@ class _MemberTrainersTabState extends State<MemberTrainersTab> {
                 // ratio: a long name or a large text size makes the row
                 // taller instead of overflowing it.
                 sliver: SliverFFRowGrid(
-                  columns: cols,
+                  columns: rows ? 1 : cols,
                   itemCount: trainers.length,
                   itemBuilder: (context, i) => TrainerGridCard(
                     key: Key('trainer-card-${trainers[i].id}'),
                     trainer: trainers[i],
                     placement: _discovery?.placement,
                     imageAspectRatio: cols == 1 ? 4 / 3 : 1,
+                    row: rows,
                   ),
                 ),
               ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../design_tokens.dart';
+import '../light_system_flag.dart';
 
 /// Compact KPI tile — a tinted leading icon, a large value and a caption.
 /// Used in stat rows (e.g. Members dashboard: Total / Active / Expiring).
@@ -32,8 +33,12 @@ class FFStatTile extends StatelessWidget {
       padding: const EdgeInsets.all(FFTokens.spacingMd),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-        borderRadius: BorderRadius.circular(FFTokens.radiusLg),
+        border: kLightSystemUi
+            ? null
+            : Border.all(color: theme.colorScheme.outlineVariant),
+        borderRadius: BorderRadius.circular(
+          kLightSystemUi ? FFTokens.radiusXl : FFTokens.radiusLg,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

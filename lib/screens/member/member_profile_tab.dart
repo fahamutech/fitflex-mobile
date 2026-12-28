@@ -10,11 +10,14 @@ import '../../shared/components/components.dart';
 import '../../shared/design_tokens.dart';
 import '../../shared/firebase_auth_service.dart';
 import '../../shared/gym_passes/gym_passes_flag.dart';
+import '../../shared/formatters.dart';
 import '../../shared/i18n.dart';
+import '../../shared/light_system_flag.dart';
 import '../../shared/models.dart';
 import '../../shared/photo_footer_flag.dart';
 import '../../shared/photo_hero_flag.dart';
 import '../../shared/pin_credentials.dart';
+import '../../shared/tone_theme.dart';
 import 'member_shell.dart';
 import 'widgets/home_hero.dart';
 import 'widgets/membership_card.dart';
@@ -288,34 +291,93 @@ class _MemberProfileTabState extends State<MemberProfileTab> {
     return ListView(
       padding: const EdgeInsets.all(FFTokens.spacingLg),
       children: [
-        // Profile header
-        FFCard(
-          child: Row(
-            children: [
-              FFAvatar(
-                name: displayName,
-                src: me?.user.photoUrl,
-                size: FFAvatarSize.lg,
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      displayName,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    badge,
-                  ],
+        if (kLightSystemUi) ...[
+          FFPageHeader(title: context.tr('member.profile')),
+          // Profile card (DS v1.0): avatar, name, member ID, plan chip.
+          FFCard(
+            key: const Key('profile-card'),
+            padding: const EdgeInsets.all(20),
+            child: Row(
+              children: [
+                FFAvatar(
+                  name: displayName,
+                  src: me?.user.photoUrl,
+                  size: FFAvatarSize.xl,
                 ),
-              ),
-            ],
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        displayName,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      // "Member since Sep 2026 · FM664" (DS v1.0 profile card).
+                      if ([
+                            if (me?.user.createdAt case final c?)
+                              context
+                                  .tr('member.since')
+                                  .replaceAll(
+                                    '{date}',
+                                    formatMonthYear(
+                                      c,
+                                      locale: FFLocaleScope.of(
+                                        context,
+                                      ).locale.languageCode,
+                                    ),
+                                  ),
+                            ?me?.user.publicId,
+                          ].where((t) => t.isNotEmpty).join(' · ')
+                          case final line when line.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          line,
+                          key: const Key('profile-member-since'),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                      const SizedBox(height: 8),
+                      badge,
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
+        ] else
+          // Profile header
+          FFCard(
+            child: Row(
+              children: [
+                FFAvatar(
+                  name: displayName,
+                  src: me?.user.photoUrl,
+                  size: FFAvatarSize.lg,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        displayName,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 4),
+                      badge,
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         const SizedBox(height: 12),
 
         if (stateMessage != null) ...[
@@ -338,10 +400,44 @@ class _MemberProfileTabState extends State<MemberProfileTab> {
     );
   }
 
-  /// Account settings, the tiles and Sign out (the same in both layouts).
-  List<Widget> _settings(BuildContext context) => [
-    // Settings
-    FFSectionTitle(context.tr('member.accountSettings')),
+  /// Language and theme, first row of the light system's settings group
+  /// (they move here from the app bar): the toggles are its value.
+  Widget _prefsRow(BuildContext context) => Padding(
+    key: const Key('profile-prefs'),
+    padding: const EdgeInsets.fromLTRB(
+      FFTokens.spacingMd,
+      6,
+      FFTokens.spacingSm,
+      6,
+    ),
+    child: Row(
+      children: [
+        Container(
+          width: FFTokens.iconBox,
+          height: FFTokens.iconBox,
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            Icons.translate,
+            size: FFTokens.iconMd,
+            color: Theme.of(context).colorScheme.primary,
+          ),
+        ),
+        const SizedBox(width: FFTokens.spacingSm),
+        Expanded(
+          child: Text(
+            context.tr('member.prefs'),
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+        ),
+        const AppPrefsButtons(),
+      ],
+    ),
+  );
+
+  List<Widget> _accountTiles(BuildContext context) => [
     FFActionTile(
       key: const Key('profile-edit'),
       icon: Icons.edit,
@@ -398,6 +494,9 @@ class _MemberProfileTabState extends State<MemberProfileTab> {
         subtitle: context.tr('events.mine.empty.body'),
         onTap: () => context.push(AppRoutes.memberEventOrders),
       ),
+  ];
+
+  List<Widget> _settingsTiles(BuildContext context) => [
     FFActionTile(
       key: const Key('profile-privacy'),
       icon: Icons.privacy_tip_outlined,
@@ -418,16 +517,54 @@ class _MemberProfileTabState extends State<MemberProfileTab> {
     const TakeTourTile(),
     const InvitationsTile(),
     const ContactDetailsTile(),
-    const PersonaSwitcherTile(),
-    const SizedBox(height: 16),
-    OutlinedButton.icon(
-      onPressed: _confirmSignOut,
-      icon: Icon(Icons.logout, color: Theme.of(context).colorScheme.onSurface),
-      label: Text(
-        context.tr('home.signout'),
-        style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+  ];
+
+  /// Account settings, the tiles and Sign out (the same in both layouts).
+  List<Widget> _settings(BuildContext context) => [
+    // DS v1.0: the dark "Own a gym, train or sell?" card (or Switch role).
+    if (kLightSystemUi) const PersonaSwitcherTile(prominent: true),
+    // Settings
+    FFSectionTitle(context.tr('member.accountSettings')),
+    if (kLightSystemUi) ...[
+      FFTileGroup(
+        key: const Key('profile-group-account'),
+        children: [_prefsRow(context), ..._accountTiles(context)],
       ),
-    ),
+      FFTileGroup(
+        key: const Key('profile-group-settings'),
+        children: _settingsTiles(context),
+      ),
+    ] else ...[
+      ..._accountTiles(context),
+      ..._settingsTiles(context),
+      const PersonaSwitcherTile(),
+    ],
+    const SizedBox(height: 16),
+    if (!kLightSystemUi)
+      OutlinedButton.icon(
+        onPressed: _confirmSignOut,
+        icon: Icon(
+          Icons.logout,
+          color: Theme.of(context).colorScheme.onSurface,
+        ),
+        label: Text(
+          context.tr('home.signout'),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+        ),
+      )
+    else
+      // DS v1.0: Sign out is a soft red pill.
+      FilledButton.icon(
+        key: const Key('profile-signout'),
+        onPressed: _confirmSignOut,
+        style: FilledButton.styleFrom(
+          backgroundColor: FFToneTheme.of(context).danger.bg,
+          foregroundColor: FFToneTheme.of(context).danger.fg,
+          minimumSize: const Size.fromHeight(48),
+        ),
+        icon: const Icon(Icons.logout),
+        label: Text(context.tr('home.signout')),
+      ),
     const SizedBox(height: FFTokens.spacingXs),
     const DeleteAccountButton(),
   ];

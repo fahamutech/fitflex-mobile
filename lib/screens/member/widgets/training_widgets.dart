@@ -130,7 +130,7 @@ class TrainingPlanCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            context.tr('training.myPlan').toUpperCase(),
+            FFTokens.labelCase(context.tr('training.myPlan')),
             style: FFTokens.monoLabel(theme.colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: FFTokens.spacingXs),

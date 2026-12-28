@@ -5,6 +5,7 @@ import '../../shared/components/components.dart';
 import '../../shared/design_tokens.dart';
 import '../../shared/tone_theme.dart';
 import '../../shared/i18n.dart';
+import '../../shared/light_system_flag.dart';
 import '../../shared/photo_footer_flag.dart';
 import '../../shared/photo_hero_flag.dart';
 import '../../app_scope.dart';
@@ -200,6 +201,14 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
     }
 
     final periodVisits = (dashboard?['periodVisits'] as num?)?.toInt() ?? 0;
+    final scanIn = FFButton(
+      key: const Key('owner-checkin-primary'),
+      fullWidth: true,
+      size: FFButtonSize.lg,
+      icon: Icons.qr_code_scanner,
+      label: context.tr('owner.checkin'),
+      onPressed: () => context.push('/owner/scan'),
+    );
     final periodMembers = (dashboard?['periodMembers'] as num?)?.toInt() ?? 0;
     // Real registered-member count for the active gym (not period-scoped) —
     // matches the Members page's stats.totalMembers. Used for the summary
@@ -365,16 +374,21 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
         const SizedBox(height: FFTokens.spacingMd),
 
         // The daily job first; the rest are one tap away below it.
+        // Light system: the DS v1.0 owner "Today" card: check-ins for the chosen period on
+        // lime, and the day's job (scan a member in) as its button.
         if (!hero) ...[
-          FFButton(
-            key: const Key('owner-checkin-primary'),
-            fullWidth: true,
-            size: FFButtonSize.lg,
-            icon: Icons.qr_code_scanner,
-            label: context.tr('owner.checkin'),
-            onPressed: () => context.push('/owner/scan'),
-          ),
-          const SizedBox(height: FFTokens.spacingSm),
+          if (kLightSystemUi)
+            FFTodayCard(
+              key: const Key('owner-today'),
+              chipIcon: Icons.event_available,
+              chipLabel: _presetLabel(context),
+              value: '$periodVisits',
+              valueLabel: context.tr('owner.checkins'),
+              action: scanIn,
+            )
+          else
+            scanIn,
+          const SizedBox(height: kLightSystemUi ? 4 : FFTokens.spacingSm),
         ],
         FFCard(
           padding: const EdgeInsets.symmetric(vertical: 12),

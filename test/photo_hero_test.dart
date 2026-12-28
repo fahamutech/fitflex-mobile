@@ -13,6 +13,7 @@ import 'package:fitflexmobile/shared/auth_state.dart';
 import 'package:fitflexmobile/shared/components/components.dart';
 import 'package:fitflexmobile/shared/design_tokens.dart';
 import 'package:fitflexmobile/shared/i18n.dart';
+import 'package:fitflexmobile/shared/light_system_flag.dart';
 import 'package:fitflexmobile/shared/models.dart';
 import 'package:fitflexmobile/shared/photo_hero_flag.dart';
 import 'package:fitflexmobile/shared/theme_notifier.dart';
@@ -631,9 +632,17 @@ void main() {
     ) async {
       await _pump(tester, _home(_member()));
       expect(find.byType(FFPhotoHero), findsNothing);
-      expect(find.byType(FFPageHeader), findsOneWidget);
+      if (kLightSystemUi) {
+        // DS v1.0 Home board: the greeting block replaces the page header.
+        expect(find.byKey(const Key('home-greeting')), findsOneWidget);
+      } else {
+        expect(find.byType(FFPageHeader), findsOneWidget);
+      }
       expect(find.text('Amina'), findsOneWidget);
-      expect(find.text('Good evening'), findsOneWidget);
+      expect(
+        find.text(kLightSystemUi ? 'Good evening,' : 'Good evening'),
+        findsOneWidget,
+      );
       expect(find.text('No pass yet'), findsOneWidget);
       expect(find.byKey(const Key('home-how-it-works')), findsNothing);
     });
