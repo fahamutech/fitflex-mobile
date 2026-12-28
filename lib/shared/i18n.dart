@@ -9975,7 +9975,7 @@ class FFLocale extends ChangeNotifier {
       'programmes.ended': "{title} imeisha", // TODO(sw-review)
       'programmes.sum.days': "Siku zilizokamilika", // TODO(sw-review)
       'programmes.sum.workouts': "Mazoezi", // TODO(sw-review)
-      'programmes.sum.checkins': "Kuingia gym", // TODO(sw-review)
+      'programmes.sum.checkins': "Mara za kuingia gym", // TODO(sw-review)
       'programmes.sum.bestStreak': "Mfululizo bora zaidi", // TODO(sw-review)
       'programmes.findNext': "Tafuta programu yako inayofuata", // TODO(sw-review)
       'programmes.backToTraining': "Rudi kwenye mazoezi", // TODO(sw-review)
@@ -9992,13 +9992,13 @@ class FFLocale extends ChangeNotifier {
           "Siku ya gym: ingia kwenye gym yoyote ya FitFlex leo.", // TODO(sw-review)
       'programmes.seeSuggested': "Angalia mazoezi yaliyopendekezwa", // TODO(sw-review)
       'programmes.doneCheckin': "Imekamilika: umeingia gym", // TODO(sw-review)
-      'programmes.doneCheckinAt': "Imekamilika: umeingia gym, {time}", // TODO(sw-review)
+      'programmes.doneCheckinAt': "Imekamilika: umeingia gym saa {time}", // TODO(sw-review)
       'programmes.source.workout': "Mazoezi", // TODO(sw-review)
       'programmes.source.checkin': "Kuingia gym", // TODO(sw-review)
       'programmes.state.done': "Imekamilika", // TODO(sw-review)
       'programmes.state.today': "Leo", // TODO(sw-review)
       'programmes.state.upcoming': "Inakuja", // TODO(sw-review)
-      'programmes.state.missed': "Imekosekana", // TODO(sw-review)
+      'programmes.state.missed': "Haikufanyika", // TODO(sw-review)
       'programmes.state.rest': "Mapumziko", // TODO(sw-review)
       'programmes.stop': "Acha programu", // TODO(sw-review)
       'programmes.stopTitle': "Acha programu hii?", // TODO(sw-review)
@@ -10066,7 +10066,7 @@ class FFLocale extends ChangeNotifier {
       'programmes.startButton': "Anza", // TODO(sw-review)
       'programmes.replaceTitle': "Badilisha mpango wako wa sasa?", // TODO(sw-review)
       'programmes.replaceBody':
-          "Uko kwenye {plan}. Kuanza {programme} kutaumaliza. Mazoezi uliyomaliza yatabaki kwenye historia yako.", // TODO(sw-review)
+          "Uko kwenye {plan}. Kuanza {programme} kutausitisha. Mazoezi uliyomaliza yatabaki kwenye historia yako.", // TODO(sw-review)
       'programmes.replaceTrainer':
           "Mpango huu uliandaliwa na {trainer}.", // TODO(sw-review)
       'programmes.replace': "Badilisha mpango", // TODO(sw-review)
@@ -10078,7 +10078,7 @@ class FFLocale extends ChangeNotifier {
       'programmes.notAvailableBody':
           "Programu hazipatikani kwa sasa.", // TODO(sw-review)
       'programmes.startInPast':
-          "Tarehe ya kuanza haiwezi kuwa iliyopita.", // TODO(sw-review)
+          "Tarehe ya kuanza haiwezi kuwa siku iliyopita.", // TODO(sw-review)
       'programmes.startTooFar':
           "Chagua tarehe ya kuanza ndani ya siku 30 zijazo.", // TODO(sw-review)
       'programmes.failed':
@@ -10106,27 +10106,27 @@ class FFLocale extends ChangeNotifier {
       'tour.take': 'Peruzi',
       // ACQUISITION_SOURCE_PROMPT.
       // TODO(sw-review): Swahili drafts pending native review.
-      'acquisition.title': 'Ulisikiaje kuhusu FitFlex?',
+      'acquisition.title': 'Ulisikiaje kuhusu FitFlex?', // TODO(sw-review)
       'acquisition.body':
-          'Si lazima. Inatusaidia kujua ni gym, trainer na kampeni zipi zinazoleta watu FitFlex.',
-      'acquisition.via.instagram': 'Instagram',
-      'acquisition.via.facebook': 'Facebook',
-      'acquisition.via.whatsapp': 'WhatsApp',
-      'acquisition.via.tiktok': 'TikTok',
-      'acquisition.via.friend': 'Rafiki',
-      'acquisition.via.gym': 'Gym yangu',
-      'acquisition.via.trainer': 'Trainer wangu',
-      'acquisition.via.vendor': 'Duka/muuzaji',
-      'acquisition.via.employer': 'Mwajiri wangu',
-      'acquisition.via.hotel': 'Hoteli',
-      'acquisition.via.event': 'Tukio',
-      'acquisition.via.website': 'Tovuti ya FitFlex',
-      'acquisition.via.other': 'Nyingine',
-      'acquisition.code': 'Msimbo wa mwaliko (si lazima)',
+          'Si lazima. Inatusaidia kujua ni gym, ma-trainer na kampeni zipi zinazoleta watu FitFlex.', // TODO(sw-review)
+      'acquisition.via.instagram': 'Instagram', // TODO(sw-review)
+      'acquisition.via.facebook': 'Facebook', // TODO(sw-review)
+      'acquisition.via.whatsapp': 'WhatsApp', // TODO(sw-review)
+      'acquisition.via.tiktok': 'TikTok', // TODO(sw-review)
+      'acquisition.via.friend': 'Rafiki', // TODO(sw-review)
+      'acquisition.via.gym': 'Gym yangu', // TODO(sw-review)
+      'acquisition.via.trainer': 'Trainer wangu', // TODO(sw-review)
+      'acquisition.via.vendor': 'Duka/muuzaji', // TODO(sw-review)
+      'acquisition.via.employer': 'Mwajiri wangu', // TODO(sw-review)
+      'acquisition.via.hotel': 'Hoteli', // TODO(sw-review)
+      'acquisition.via.event': 'Tukio', // TODO(sw-review)
+      'acquisition.via.website': 'Tovuti ya FitFlex', // TODO(sw-review)
+      'acquisition.via.other': 'Nyingine', // TODO(sw-review)
+      'acquisition.code': 'Msimbo wa mwaliko (si lazima)', // TODO(sw-review)
       'acquisition.codeHint':
-          'Huu hauonekani kuwa msimbo wa mwaliko, kwa hiyo hautatumwa. Bado unaweza kutuma jibu lako.',
-      'acquisition.send': 'Tuma',
-      'acquisition.skip': 'Ruka',
+          'Huu hauonekani kuwa msimbo wa mwaliko, kwa hiyo hautatumwa. Bado unaweza kutuma jibu lako.', // TODO(sw-review)
+      'acquisition.send': 'Tuma', // TODO(sw-review)
+      'acquisition.skip': 'Ruka', // TODO(sw-review)
       'acquisition.saveFailed':
           'Hatukuweza kuhifadhi jibu lako. Angalia mtandao wako kisha ujaribu tena, au ruka.', // TODO(sw-review)
       'common.cancel': 'Ghairi',
@@ -10947,7 +10947,7 @@ class FFLocale extends ChangeNotifier {
       'error.reason.networkRequired':
           'Chagua mtandao wa simu unaolipia, kisha ujaribu tena.', // TODO(sw-review)
       'error.reason.renewalAlreadyScheduled':
-          'Tayari una malipo ya kuendeleza yanayosubiri. Yataanza mpango wako wa sasa utakapoisha.', // TODO(sw-review)
+          'Tayari una mpango unaofuata unaosubiri. Utaanza mpango wako wa sasa utakapoisha.', // TODO(sw-review)
       'renewal.nextPass':
           'Pasi yako inayofuata ({tier}) itaanza {date}', // TODO(sw-review)
       'renewal.nextGymPlan':
@@ -11022,7 +11022,7 @@ class FFLocale extends ChangeNotifier {
       'error.reason.bankAttemptsExhausted':
           'Benki imekataa malipo haya mara nyingi mno. Chagua njia nyingine ya kulipa.', // TODO(sw-review)
       'error.reason.upgradePlanNotActive':
-          'Pasi uliyokuwa ukiiboresha haifanyi kazi tena. Nunua pasi mpya badala yake.', // TODO(sw-review)
+          'Pasi uliyokuwa ukiiboresha si hai tena. Nunua pasi mpya badala yake.', // TODO(sw-review)
       'error.reason.pageUnavailable':
           "Ukurasa wa malipo wa AzamPay haupatikani kwa sasa. Chagua njia nyingine ya kulipa.", // TODO(sw-review)
       'shop.payNothingOpen':
@@ -17060,7 +17060,7 @@ class FFLocale extends ChangeNotifier {
       'events.handover.done':
           'Mkimbiaji amebadilishwa. Kiungo kipya kimetumwa.', // TODO(sw-review)
       'events.handover.notSent':
-          'Mkimbiaji amebadilishwa, lakini kiungo kipya hakikuweza kutumwa. Tuma kiungo tena.', // TODO(sw-review)
+          'Mkimbiaji amebadilishwa, lakini kiungo kipya hakikuweza kutumwa. Gusa Tuma mwaliko tena.', // TODO(sw-review)
       'events.handover.consentNeeded':
           'Thibitisha kuwa una ruhusa yake ya kumsajili.', // TODO(sw-review)
       'events.handover.unavailable.title':
@@ -19936,7 +19936,7 @@ class FFLocale extends ChangeNotifier {
       'pcc.pv.nextRenewal': "Kuanzia hapo: {price} {period}.", // TODO(sw-review)
       'pcc.pv.trial': "Siku {days} bure, zinaisha {date}. Hakuna kinachotozwa.", // TODO(sw-review)
       'pcc.pv.trialUsed': "Akaunti yako imeshatumia jaribio lake.", // TODO(sw-review)
-      'pcc.pv.cancel': "Utabaki na kila kitu ulicholipia hadi mwisho wa kipindi, kisha utarudi kwenye mpango wa Free. Hakuna kinachorejeshwa.", // TODO(sw-review)
+      'pcc.pv.cancel': "Utabaki na kila kitu ulicholipia hadi mwisho wa kipindi, kisha utarudi kwenye mpango wa Free. Hakuna pesa itakayorejeshwa.", // TODO(sw-review)
       'pcc.pv.reason': "Sababu", // TODO(sw-review)
       'pcc.pv.reasonHint': "Maneno machache kwa FitFlex (angalau herufi 5).", // TODO(sw-review)
       'pcc.pv.withdraw': "Ondoa ombi lako la mpango. Hakuna kilichotozwa.", // TODO(sw-review)
@@ -20056,8 +20056,8 @@ class FFLocale extends ChangeNotifier {
       'pcc.pay.paid_not_applied.d': "FitFlex ina pesa yako na itaiingiza kwenye akaunti yako.", // TODO(sw-review)
       'pcc.pay.fulfilled': "Imelipwa na kuingizwa", // TODO(sw-review)
       'pcc.pay.fulfilled.d': "Imeingizwa kwenye ankara yako. Mpango wako au nyongeza yako inakuwa hai ankara ikishalipwa.", // TODO(sw-review)
-      'pcc.pay.reversed': "Yamerudishwa", // TODO(sw-review)
-      'pcc.pay.reversed.d': "Malipo haya yamerudishwa. FitFlex itawasiliana nawe ikiwa kuna chochote kinachodaiwa.", // TODO(sw-review)
+      'pcc.pay.reversed': "Yamebatilishwa", // TODO(sw-review)
+      'pcc.pay.reversed.d': "Malipo haya yamebatilishwa. FitFlex itawasiliana nawe ikiwa kuna chochote kinachodaiwa.", // TODO(sw-review)
       'pcc.pay.credited': "Ziada imehifadhiwa kama salio", // TODO(sw-review)
       'pcc.pay.credited.d': "Umelipa zaidi ya kiasi kinachodaiwa. Ziada ni salio la akaunti (si pesa taslimu).", // TODO(sw-review)
       'pcc.use.title': "Matumizi ya kipindi hiki", // TODO(sw-review)

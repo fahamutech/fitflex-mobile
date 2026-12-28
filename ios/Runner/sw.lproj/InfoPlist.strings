@@ -1,9 +1,9 @@
 /* iOS permission prompts (Swahili). Draft: needs native review. */
 
-/* Still true; does not yet mention runs. Add that in the native Swahili review. */
-"NSLocationWhenInUseUsageDescription" = "FitFlex hutumia mahali ulipo kukuonyesha gym zilizo karibu nawe na njia za kufika huko, kuweka gym yako kwenye ramani na, ukichagua, kukadiria eneo lako kwa ajili ya duka na kupata gym za kuchukulia bidhaa zilizo karibu nawe.";
-/* PLACEHOLDER (English) pending native Swahili review: run recording on iPhone. */
-"NSLocationAlwaysAndWhenInUseUsageDescription" = "FitFlex uses your location while you are using the app, to show gyms near you and directions to them and to place your gym on the map. It uses it in the background only while recording a run you started, so the run keeps recording with your screen locked, and stops when you finish.";
+/* Draft, needs native review: now also says runs are recorded (distance and pace), as the English does. */
+"NSLocationWhenInUseUsageDescription" = "FitFlex hutumia mahali ulipo kukuonyesha gym zilizo karibu nawe na njia za kufika huko, kuweka gym yako kwenye ramani, kurekodi umbali na mwendo wa mbio unazozianzisha na, ukichagua, kukadiria eneo lako kwa ajili ya duka na kupata gym za kuchukulia bidhaa zilizo karibu nawe.";
+/* Draft, needs native review: run recording on iPhone. Translated from the English prompt. */
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "FitFlex hutumia mahali ulipo unapotumia app, kukuonyesha gym zilizo karibu nawe na njia za kufika huko na kuweka gym yako kwenye ramani. Hutumia mahali ulipo wakati hutumii app pale tu inaporekodi mbio ulizozianzisha, ili mbio ziendelee kurekodiwa skrini yako ikiwa imefungwa, na huacha unapomaliza.";
 "NSContactsUsageDescription" = "FitFlex hufungua mawasiliano yako ili uchague rafiki na umtafute kwenye FitFlex. Namba au barua pepe unayochagua ndiyo pekee inayotafutwa. Orodha yako ya mawasiliano haipakiwi.";
 "NSCameraUsageDescription" = "FitFlex hutumia kamera yako kuchanganua misimbo ya QR ya kuingia gym, kuskani misimbopau ya bidhaa ukiuza kwenye FitFlex, na kupiga picha unazochagua kuongeza, kama picha za wasifu, gym na uthibitisho.";
 "NSPhotoLibraryUsageDescription" = "FitFlex hufungua picha zako ili uchague za kupakia, kama picha za wasifu, gym, bidhaa na nyaraka za uthibitisho.";

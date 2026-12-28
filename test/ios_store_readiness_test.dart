@@ -60,17 +60,15 @@ void main() {
     }
   });
 
-  test('the changed Swahili prompt is marked for native review', () {
-    // The background-use prompt is an English placeholder (its old Swahili
-    // said nothing runs in the background). The While-Using one keeps its
-    // Swahili, which is still true.
-    expect(
-      'PLACEHOLDER (English) pending native Swahili review'
-          .allMatches(sw)
-          .length,
-      1,
-    );
+  test('the Swahili location prompts are drafts and mention runs', () {
+    // Both are Swahili drafts awaiting native review; neither is an English
+    // placeholder any more, and both mention runs as the English does.
+    expect(sw, isNot(contains('PLACEHOLDER (English)')));
+    expect(sw, isNot(contains('FitFlex uses your location')));
+    expect('Draft, needs native review'.allMatches(sw).length, 2);
     expect(sw, contains('kukadiria eneo lako kwa ajili ya duka'));
+    expect(sw, contains('kurekodi umbali na mwendo wa mbio unazozianzisha'));
+    expect(sw, contains('pale tu inaporekodi mbio ulizozianzisha'));
   });
 
   test('only keys the app needs are declared', () {

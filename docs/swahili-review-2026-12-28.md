@@ -6,7 +6,11 @@ Every line below is tagged `TODO(sw-review)` in `lib/shared/i18n.dart` (`grep -n
 
 How to review: correct the "Swahili draft" column in place, or write the key and the corrected line in a message. Part A is the priority: money, billing, tax and refusal wording, where a wrong word can mislead someone about a payment.
 
-Added later the same day (section A13): the 106 strings that showed a second marker, `[SW pending review]`, followed by English. These are the 105 gym-pass strings (`gymPass.*`) and `ownerScan.passUntil`. They are drafted and tagged the same way, which makes 692 drafts in this workbook. No string in the app's own Swahili now shows a pending marker.
+Added later the same day (section A13): the 106 strings that showed a second marker, `[SW pending review]`, followed by English. These are the 105 gym-pass strings (`gymPass.*`) and `ownerScan.passUntil`. They are drafted and tagged the same way, which makes 692 drafts in Parts A and B as first counted. No string in the app's own Swahili now shows a pending marker.
+
+Added after that, and counted separately: B4 (13 `report.*` keys), B5 (20 `acquisition.*` keys), B6 (3 iPhone-only keys) and A14 (2 iOS permission prompts, which live in `ios/Runner/sw.lproj/InfoPlist.strings`, not in `i18n.dart`). **The workbook now holds 728 app strings (572 in Part A, 156 in Part B) and 2 iOS permission prompts: 730 drafts.**
+
+Second pass, 28 Dec 2026: a non-native audit of these drafts changed 12 lines (`pcc.pay.reversed`, `pcc.pay.reversed.d`, `pcc.pv.cancel`, `error.reason.renewalAlreadyScheduled`, `error.reason.upgradePlanNotActive`, `programmes.state.missed`, `programmes.replaceBody`, `programmes.startInPast`, `programmes.sum.checkins`, `programmes.doneCheckinAt`, `events.handover.notSent`, `acquisition.body`) and the two iOS location prompts. The rows below show the new wording. They are still drafts.
 
 ## Terms used (taken from Swahili already in the app)
 
@@ -51,9 +55,9 @@ Added later the same day (section A13): the 106 strings that showed a second mar
 - **Add-on** is *nyongeza*. **Grace period** is *muda wa ziada* (not *nyongeza*, to keep the two apart).
 - **Billing** is *bili* ("Plans & billing" = *Mipango na bili*; billing details = *taarifa za bili*; billing owner = *mmiliki wa bili*). Alternative: *malipo ya huduma*.
 - **Account credit** is *salio la akaunti*; "not cash" is *si pesa taslimu*; "cannot be withdrawn" is *haliwezi kutolewa*.
-- **Credited** (invoice status and amount row) is *Imerejeshwa kwa hati ya marejesho* / *Kilichorejeshwa*. This assumes "credited" means a credit note was raised against the invoice. Please confirm against the finance meaning.
+- **Credited** (invoice status and amount row) is *Imerejeshwa kwa hati ya marejesho* / *Kilichorejeshwa*. This assumes "credited" means a credit note was raised against the invoice. **DO NOT SHIP WITHOUT FINANCE CONFIRMATION**: `pcc.bill.inv.credited` and `pcc.bill.credited` are left as first drafted until finance confirms what "credited" means here. If it means something else (for example, paid from account credit), both lines are wrong.
 - **Applied** (a payment applied to an invoice or account) uses *-ingiza* (*imeingizwa kwenye ankara*). Alternative: *-tumika*, as in `momo.heldBody`.
-- **Renewal / renews** (billing plan) uses *-huisha* (*kuhuishwa kunakofuata*, *haitahuishwa*). Member-side copy uses *kulipia tena* / *kuendeleza*; `error.reason.renewalAlreadyScheduled` follows that with *malipo ya kuendeleza*.
+- **Renewal / renews** (billing plan) uses *-huisha* (*kuhuishwa kunakofuata*, *haitahuishwa*). Member-side copy uses *kulipia tena* / *kuendeleza*. `error.reason.renewalAlreadyScheduled` now avoids the word: *Tayari una mpango unaofuata unaosubiri* ("you already have a next plan waiting"). See "Cross-product terms" below.
 - **Free trial** is *jaribio la bure*. **TEST** (data, tax, documents) is *MAJARIBIO*, kept in capitals. **SANDBOX** is left as AzamPay writes it.
 - **Fiscal receipt** is *risiti ya kodi*. Would *risiti ya EFD* be clearer to a Tanzanian business owner, and is it accurate?
 - **Tax configuration** is *mpangilio wa kodi*. **Legal name / trading name** are *jina la kisheria / jina la biashara*.
@@ -65,9 +69,25 @@ Added later the same day (section A13): the 106 strings that showed a second mar
 - **USSD menu names** in the CRDB and NMB steps ("7 Other services", "Link AzamPay Account", "8 More", "Register Sarafu", "Select Account No") are left exactly as in English. If the banks show these menus in Swahili, the steps need the Swahili menu names.
 - **Clip** (exercise video) is *video*; **video player** is *kicheza video*.
 - **Any** (filter value) is *Yoyote* for all four filters; Swahili agreement differs by noun (*lolote*, *chochote*, *popote*).
-- **Done / Missed** for a programme day are *Imekamilika / Imekosekana*.
-- `events.handover.notSent` ends "Use Resend link." in English; the draft says *Tuma kiungo tena* ("send the link again") without naming a button.
+- **Done / Missed** for a programme day are *Imekamilika / Haikufanyika* ("was not done"; changed from *Imekosekana*, which reads as "is missing").
+- `events.handover.notSent` ends "Use Resend link." in English. The button that sends the link again is `events.invite.resend`, which reads "Send invitation again" / *Tuma mwaliko tena*, so the draft now ends *Gusa Tuma mwaliko tena.* The English line still names a button ("Resend link") that does not exist under that name; it was left as it is.
+- **Reversed** (payment state) is *Yamebatilishwa* ("cancelled / made void"), changed from *Yamerudishwa* ("returned"), because a reversal is not a refund to the payer.
+- **"No longer active"** for a pass is *si hai tena*, using the status word *hai* (`status.active`).
+- **"Nothing is refunded"** in `pcc.pv.cancel` is now *Hakuna pesa itakayorejeshwa*, the same words as the gym-pass lines `gymPass.removeBody` and `gymPass.leaveBody` in A13.
+- `programmes.doneCheckinAt` is *umeingia gym saa {time}*: `{time}` is a clock time (hours and minutes, for example 14:30), so *saa* fits.
+- `pcc.bill.open` stays *Fungua*: it is the label of the button that opens an invoice, not an invoice status.
 - `pcc.mock.label` "MOCKED for testing" is *JIBU LA KUIGIZA kwa majaribio*.
+
+Cross-product terms to settle before native review (the app, the portal and the website should use one word each; these were left unchanged here):
+
+- **Mobile money**: *mtandao wa simu* in the app (`momo.title`); the website is reported to use *pesa ya simu*.
+- **Trainer**: *trainer* / *ma-trainer* in the app; the portal and website are reported to use *mkufunzi / wakufunzi*.
+- **Renew / renewal**: *-huisha* in Plans & billing (`pcc.*`), *kulipia tena* / *kuendeleza* in member copy.
+- **App**: *app* in the app's own copy (*ndani ya app*); *programu* is used here for a training programme, so it cannot also mean "app".
+- **Check in / check-in**: *ingia gym* / *kuingia gym* in member copy; *Mahudhurio* on the owner side (`tour.checkin`).
+- **Any** (`programmes.filter.any`): *Yoyote* for all four filters, left unchanged; see the agreement note above.
+
+The website and portal wording above is as reported by the audit; it was not re-checked from this repo.
 
 Gym passes (section A13):
 
@@ -89,7 +109,7 @@ Gym passes (section A13):
 
 Six values are the same in both languages on purpose: `programmes.more` (+{n}), `programmes.type.gym` (Gym), `pcc.ent.origin.none` (—), `pcc.cat.perPeriod` and `pcc.ao.price` ({price} {period}), `pcc.help.fitflex` (FitFlex).
 
-## Part A. Priority for native review: financial and legal wording (572 keys)
+## Part A. Priority for native review: financial and legal wording (572 keys, plus the 2 iOS permission prompts in A14)
 
 ### A1. Mobile money, bank, payment page, renewals and payment refusals (`momo.*`, `error.reason.*`, `renewal.*`, `shop.payNothingOpen`) — 47 keys
 
@@ -97,7 +117,7 @@ Six values are the same in both languages on purpose: `programmes.more` (+{n}), 
 |---|---|---|
 | `momo.wallet` | Mobile money wallet | Mtandao wa simu unaolipia |
 | `error.reason.networkRequired` | Choose the mobile money wallet you are paying from, then try again. | Chagua mtandao wa simu unaolipia, kisha ujaribu tena. |
-| `error.reason.renewalAlreadyScheduled` | You already have a renewal waiting. It starts when your current plan ends. | Tayari una malipo ya kuendeleza yanayosubiri. Yataanza mpango wako wa sasa utakapoisha. |
+| `error.reason.renewalAlreadyScheduled` | You already have a renewal waiting. It starts when your current plan ends. | Tayari una mpango unaofuata unaosubiri. Utaanza mpango wako wa sasa utakapoisha. |
 | `renewal.nextPass` | Your next pass ({tier}) starts on {date} | Pasi yako inayofuata ({tier}) itaanza {date} |
 | `renewal.nextGymPlan` | Your next plan at {gym} starts on {date} | Mpango wako unaofuata wa {gym} utaanza {date} |
 | `renewal.nextGymPlanGeneric` | Your next gym plan starts on {date} | Mpango wako unaofuata wa gym utaanza {date} |
@@ -139,7 +159,7 @@ Six values are the same in both languages on purpose: `programmes.more` (+{n}), 
 | `error.reason.invalidOtp` | Enter the one-time code from your bank (4 to 12 letters or digits). | Weka msimbo wa mara moja kutoka benki yako (herufi au tarakimu 4 hadi 12). |
 | `error.reason.amountOverBankLimit` | This amount is above the limit for paying from a bank account. Choose another way to pay. | Kiasi hiki kinazidi kikomo cha kulipa kutoka akaunti ya benki. Chagua njia nyingine ya kulipa. |
 | `error.reason.bankAttemptsExhausted` | The bank refused this payment too many times. Choose another way to pay. | Benki imekataa malipo haya mara nyingi mno. Chagua njia nyingine ya kulipa. |
-| `error.reason.upgradePlanNotActive` | The pass you were upgrading is no longer active. Buy a new pass instead. | Pasi uliyokuwa ukiiboresha haifanyi kazi tena. Nunua pasi mpya badala yake. |
+| `error.reason.upgradePlanNotActive` | The pass you were upgrading is no longer active. Buy a new pass instead. | Pasi uliyokuwa ukiiboresha si hai tena. Nunua pasi mpya badala yake. |
 | `error.reason.pageUnavailable` | AzamPay's payment page is not available right now. Choose another way to pay. | Ukurasa wa malipo wa AzamPay haupatikani kwa sasa. Chagua njia nyingine ya kulipa. |
 | `shop.payNothingOpen` | There is no payment waiting for this order. Check the payment to see where it stands. | Hakuna malipo yanayosubiri kwa oda hii. Angalia malipo ili uone yamefikia wapi. |
 
@@ -161,14 +181,14 @@ Six values are the same in both languages on purpose: `programmes.more` (+{n}), 
 | `pcc.bill.inv.partially_paid` | Partly paid | Imelipwa kwa sehemu |
 | `pcc.bill.inv.paid` | Paid | Imelipwa |
 | `pcc.bill.inv.void` | Cancelled | Imeghairiwa |
-| `pcc.bill.inv.credited` | Credited | Imerejeshwa kwa hati ya marejesho |
+| `pcc.bill.inv.credited` | Credited | Imerejeshwa kwa hati ya marejesho<br>**DO NOT SHIP WITHOUT FINANCE CONFIRMATION** (reviewer note, not part of the string; see "Points to decide") |
 | `pcc.bill.inv.uncollectible` | Closed | Imefungwa |
 | `pcc.bill.overdue` | Overdue | Imechelewa |
 | `pcc.bill.lines` | Lines | Vipengele vya ankara |
 | `pcc.bill.subtotal` | Subtotal | Jumla ndogo |
 | `pcc.bill.tax` | TEST tax | Kodi ya MAJARIBIO |
 | `pcc.bill.paid` | Paid | Kimelipwa |
-| `pcc.bill.credited` | Credited | Kilichorejeshwa |
+| `pcc.bill.credited` | Credited | Kilichorejeshwa<br>**DO NOT SHIP WITHOUT FINANCE CONFIRMATION** (reviewer note, not part of the string; see "Points to decide") |
 | `pcc.bill.notFiscal` | TEST document. Not a fiscal receipt. | Hati ya MAJARIBIO. Si risiti ya kodi. |
 | `pcc.bill.pay` | Pay | Lipa |
 | `pcc.bill.payTitle` | Pay invoice {number} | Lipa ankara {number} |
@@ -238,8 +258,8 @@ Six values are the same in both languages on purpose: `programmes.more` (+{n}), 
 | `pcc.pay.paid_not_applied.d` | FitFlex has your money and will apply it to your account. | FitFlex ina pesa yako na itaiingiza kwenye akaunti yako. |
 | `pcc.pay.fulfilled` | Paid and applied | Imelipwa na kuingizwa |
 | `pcc.pay.fulfilled.d` | Applied to your invoice. Your plan or add-on is active once the invoice is paid. | Imeingizwa kwenye ankara yako. Mpango wako au nyongeza yako inakuwa hai ankara ikishalipwa. |
-| `pcc.pay.reversed` | Reversed | Yamerudishwa |
-| `pcc.pay.reversed.d` | This payment was reversed. FitFlex will contact you if anything is owed. | Malipo haya yamerudishwa. FitFlex itawasiliana nawe ikiwa kuna chochote kinachodaiwa. |
+| `pcc.pay.reversed` | Reversed | Yamebatilishwa |
+| `pcc.pay.reversed.d` | This payment was reversed. FitFlex will contact you if anything is owed. | Malipo haya yamebatilishwa. FitFlex itawasiliana nawe ikiwa kuna chochote kinachodaiwa. |
 | `pcc.pay.credited` | Extra kept as credit | Ziada imehifadhiwa kama salio |
 | `pcc.pay.credited.d` | You paid more than the balance. The extra is account credit (not cash). | Umelipa zaidi ya kiasi kinachodaiwa. Ziada ni salio la akaunti (si pesa taslimu). |
 
@@ -444,7 +464,7 @@ Six values are the same in both languages on purpose: `programmes.more` (+{n}), 
 | `pcc.pv.nextRenewal` | From then on: {price} {period}. | Kuanzia hapo: {price} {period}. |
 | `pcc.pv.trial` | {days} days free, ending {date}. Nothing is charged. | Siku {days} bure, zinaisha {date}. Hakuna kinachotozwa. |
 | `pcc.pv.trialUsed` | Your account has already used its trial. | Akaunti yako imeshatumia jaribio lake. |
-| `pcc.pv.cancel` | You keep everything you paid for until the end of the period, then return to the Free plan. Nothing is refunded. | Utabaki na kila kitu ulicholipia hadi mwisho wa kipindi, kisha utarudi kwenye mpango wa Free. Hakuna kinachorejeshwa. |
+| `pcc.pv.cancel` | You keep everything you paid for until the end of the period, then return to the Free plan. Nothing is refunded. | Utabaki na kila kitu ulicholipia hadi mwisho wa kipindi, kisha utarudi kwenye mpango wa Free. Hakuna pesa itakayorejeshwa. |
 | `pcc.pv.reason` | Reason | Sababu |
 | `pcc.pv.reasonHint` | A few words for FitFlex (at least 5 characters). | Maneno machache kwa FitFlex (angalau herufi 5). |
 | `pcc.pv.withdraw` | Withdraw your plan request. Nothing has been charged. | Ondoa ombi lako la mpango. Hakuna kilichotozwa. |
@@ -730,7 +750,18 @@ Added after the first pass on 28 Dec 2026. Pass, price, payment and refund wordi
 | `gymPass.error.priceChangedGeneric` | The price changed. Check the new price and tap Buy again to confirm. | Bei imebadilika. Hakikisha bei mpya kisha uguse Nunua pasi tena ili kuthibitisha. |
 | `gymPass.invite.sentByMessage` | The invitation was sent by message. | Mwaliko umetumwa kwa ujumbe. |
 
-## Part B. Other modules (120 keys)
+### A14. iOS permission prompts for location (`ios/Runner/sw.lproj/InfoPlist.strings`) — 2 prompts — PRIORITY
+
+Added 28 Dec 2026. These are the texts iPhone shows when it asks for location, and App Store review reads them. They must say what the English says and nothing more. Before this pass the first one left out run recording and the second was still in English. They are not in `i18n.dart`, so they carry no `TODO(sw-review)` tag; the file has a "Draft, needs native review" comment above each. Not counted in the Part A total above.
+
+"In the background" is written *wakati hutumii app* ("while you are not using the app"), next to *unapotumia app* ("while you are using the app"). The usual technical word is *chinichini*; a test in the app (`test/ios_store_readiness_test.dart`) refuses that word in this file because an older text used it to say nothing runs in the background. If the reviewer prefers *chinichini*, that test has to change with the text. "Distance and pace" is *umbali na mwendo*, as in the run screen.
+
+| Key | English | Swahili draft |
+|---|---|---|
+| `NSLocationWhenInUseUsageDescription` | FitFlex uses your location to show gyms near you and directions to them, place your gym on the map, record the distance and pace of a run you start and, if you choose, find your approximate area for the shop and the pickup gyms closest to you. | FitFlex hutumia mahali ulipo kukuonyesha gym zilizo karibu nawe na njia za kufika huko, kuweka gym yako kwenye ramani, kurekodi umbali na mwendo wa mbio unazozianzisha na, ukichagua, kukadiria eneo lako kwa ajili ya duka na kupata gym za kuchukulia bidhaa zilizo karibu nawe. |
+| `NSLocationAlwaysAndWhenInUseUsageDescription` | FitFlex uses your location while you are using the app, to show gyms near you and directions to them and to place your gym on the map. It uses it in the background only while recording a run you started, so the run keeps recording with your screen locked, and stops when you finish. | FitFlex hutumia mahali ulipo unapotumia app, kukuonyesha gym zilizo karibu nawe na njia za kufika huko na kuweka gym yako kwenye ramani. Hutumia mahali ulipo wakati hutumii app pale tu inaporekodi mbio ulizozianzisha, ili mbio ziendelee kurekodiwa skrini yako ikiwa imefungwa, na huacha unapomaliza. |
+
+## Part B. Other modules (120 keys as first counted; 156 with B4, B5 and B6)
 
 ### B1. Programmes and workout rest timer / clips (`programmes.*`, `workout.*`) — 97 keys
 
@@ -741,7 +772,7 @@ Added after the first pass on 28 Dec 2026. Pass, price, payment and refund wordi
 | `programmes.ended` | {title} has ended | {title} imeisha |
 | `programmes.sum.days` | Days done | Siku zilizokamilika |
 | `programmes.sum.workouts` | Workouts | Mazoezi |
-| `programmes.sum.checkins` | Gym check-ins | Kuingia gym |
+| `programmes.sum.checkins` | Gym check-ins | Mara za kuingia gym |
 | `programmes.sum.bestStreak` | Best streak | Mfululizo bora zaidi |
 | `programmes.findNext` | Find your next programme | Tafuta programu yako inayofuata |
 | `programmes.backToTraining` | Back to training | Rudi kwenye mazoezi |
@@ -754,13 +785,13 @@ Added after the first pass on 28 Dec 2026. Pass, price, payment and refund wordi
 | `programmes.gymToday` | Gym day: check in at any FitFlex gym today. | Siku ya gym: ingia kwenye gym yoyote ya FitFlex leo. |
 | `programmes.seeSuggested` | See suggested workout | Angalia mazoezi yaliyopendekezwa |
 | `programmes.doneCheckin` | Done: checked in | Imekamilika: umeingia gym |
-| `programmes.doneCheckinAt` | Done: checked in at {time} | Imekamilika: umeingia gym, {time} |
+| `programmes.doneCheckinAt` | Done: checked in at {time} | Imekamilika: umeingia gym saa {time} |
 | `programmes.source.workout` | Workout | Mazoezi |
 | `programmes.source.checkin` | Check-in | Kuingia gym |
 | `programmes.state.done` | Done | Imekamilika |
 | `programmes.state.today` | Today | Leo |
 | `programmes.state.upcoming` | Upcoming | Inakuja |
-| `programmes.state.missed` | Missed | Imekosekana |
+| `programmes.state.missed` | Missed | Haikufanyika |
 | `programmes.state.rest` | Rest | Mapumziko |
 | `programmes.stop` | Stop programme | Acha programu |
 | `programmes.stopTitle` | Stop this programme? | Acha programu hii? |
@@ -820,7 +851,7 @@ Added after the first pass on 28 Dec 2026. Pass, price, payment and refund wordi
 | `programmes.endsOn` | Ends on {date}. | Inaisha {date}. |
 | `programmes.startButton` | Start | Anza |
 | `programmes.replaceTitle` | Replace your current plan? | Badilisha mpango wako wa sasa? |
-| `programmes.replaceBody` | You're on {plan}. Starting {programme} ends it. Workouts you've finished stay in your history. | Uko kwenye {plan}. Kuanza {programme} kutaumaliza. Mazoezi uliyomaliza yatabaki kwenye historia yako. |
+| `programmes.replaceBody` | You're on {plan}. Starting {programme} ends it. Workouts you've finished stay in your history. | Uko kwenye {plan}. Kuanza {programme} kutausitisha. Mazoezi uliyomaliza yatabaki kwenye historia yako. |
 | `programmes.replaceTrainer` | This plan was made by {trainer}. | Mpango huu uliandaliwa na {trainer}. |
 | `programmes.replace` | Replace plan | Badilisha mpango |
 | `programmes.keep` | Keep my plan | Endelea na mpango wangu |
@@ -828,7 +859,7 @@ Added after the first pass on 28 Dec 2026. Pass, price, payment and refund wordi
 | `programmes.unavailable` | This programme is no longer available | Programu hii haipatikani tena |
 | `programmes.notAvailable` | Not available | Haipatikani |
 | `programmes.notAvailableBody` | Programmes aren't available right now. | Programu hazipatikani kwa sasa. |
-| `programmes.startInPast` | The start date can't be in the past. | Tarehe ya kuanza haiwezi kuwa iliyopita. |
+| `programmes.startInPast` | The start date can't be in the past. | Tarehe ya kuanza haiwezi kuwa siku iliyopita. |
 | `programmes.startTooFar` | Pick a start date within the next 30 days. | Chagua tarehe ya kuanza ndani ya siku 30 zijazo. |
 | `programmes.failed` | Something went wrong. Please try again. | Hitilafu imetokea. Tafadhali jaribu tena. |
 | `programmes.loadFailed` | Programmes couldn't be loaded. | Imeshindikana kupakia programu. |
@@ -856,7 +887,7 @@ Added after the first pass on 28 Dec 2026. Pass, price, payment and refund wordi
 | `events.handover.confirm.body` | {old} will no longer be able to use this place. {new} gets a new link and ticket. | {old} hataweza tena kutumia tiketi hii. {new} atapata kiungo kipya na tiketi mpya. |
 | `events.handover.confirm.go` | Change runner | Badilisha mkimbiaji |
 | `events.handover.done` | Runner changed. The new link was sent. | Mkimbiaji amebadilishwa. Kiungo kipya kimetumwa. |
-| `events.handover.notSent` | Runner changed, but the new link couldn't be sent. Use Resend link. | Mkimbiaji amebadilishwa, lakini kiungo kipya hakikuweza kutumwa. Tuma kiungo tena. |
+| `events.handover.notSent` | Runner changed, but the new link couldn't be sent. Use Resend link. | Mkimbiaji amebadilishwa, lakini kiungo kipya hakikuweza kutumwa. Gusa Tuma mwaliko tena. |
 | `events.handover.consentNeeded` | Confirm you have their permission to register them. | Thibitisha kuwa una ruhusa yake ya kumsajili. |
 | `events.handover.unavailable.title` | This place can't be changed | Tiketi hii haiwezi kubadilishwa |
 | `events.handover.unavailable.body` | It may already be claimed, its kit collected, registration closed, or the change limit reached. | Huenda tayari imechukuliwa, vifaa vyake vya mbio vimechukuliwa, usajili umefungwa, au kikomo cha mabadiliko kimefikiwa. |
@@ -887,10 +918,39 @@ Added 28 Dec 2026 with the Report control on reviews and enquiry conversations (
 | `report.tooManyOpen` | You have several reports waiting for review. Please try again after we've looked at them. | Una ripoti kadhaa zinazosubiri kukaguliwa. Tafadhali jaribu tena baada ya sisi kuzikagua. |
 | `report.accountRequired` | Reports can't be sent from this account. | Ripoti haziwezi kutumwa kutoka kwenye akaunti hii. |
 
-### B5. "How did you hear about FitFlex?": answer not saved (`acquisition.saveFailed`) — 1 key
+### B5. "How did you hear about FitFlex?" (`acquisition.*`) — 20 keys
 
-Added 28 Dec 2026. Shown in the optional question's sheet when the answer could not be saved; the member can try again or skip. Only in builds with `ACQUISITION_SOURCE_PROMPT` on. "Skip" is *ruka*, as on the sheet's own button (`acquisition.skip`). Not counted in the totals above.
+Added 28 Dec 2026. The optional question asked once on the member home, only in builds with `ACQUISITION_SOURCE_PROMPT` on. `acquisition.saveFailed` is shown in the sheet when the answer could not be saved; the member can try again or skip. "Skip" is *ruka*, as on the sheet's own button (`acquisition.skip`). "Trainers" in the list is *ma-trainer*, the plural the app already uses. Instagram, Facebook, WhatsApp and TikTok are brand names, the same in both languages. Not counted in the first totals (see the note at the top).
 
 | Key | English | Swahili draft |
 |---|---|---|
+| `acquisition.title` | How did you hear about FitFlex? | Ulisikiaje kuhusu FitFlex? |
+| `acquisition.body` | Optional. It helps us know which gyms, trainers and campaigns bring people to FitFlex. | Si lazima. Inatusaidia kujua ni gym, ma-trainer na kampeni zipi zinazoleta watu FitFlex. |
+| `acquisition.via.instagram` | Instagram | Instagram |
+| `acquisition.via.facebook` | Facebook | Facebook |
+| `acquisition.via.whatsapp` | WhatsApp | WhatsApp |
+| `acquisition.via.tiktok` | TikTok | TikTok |
+| `acquisition.via.friend` | A friend | Rafiki |
+| `acquisition.via.gym` | My gym | Gym yangu |
+| `acquisition.via.trainer` | My trainer | Trainer wangu |
+| `acquisition.via.vendor` | A shop/vendor | Duka/muuzaji |
+| `acquisition.via.employer` | My employer | Mwajiri wangu |
+| `acquisition.via.hotel` | A hotel | Hoteli |
+| `acquisition.via.event` | An event | Tukio |
+| `acquisition.via.website` | FitFlex website | Tovuti ya FitFlex |
+| `acquisition.via.other` | Other | Nyingine |
+| `acquisition.code` | Invite code (optional) | Msimbo wa mwaliko (si lazima) |
+| `acquisition.codeHint` | That doesn't look like an invite code, so it will be left out. You can still send your answer. | Huu hauonekani kuwa msimbo wa mwaliko, kwa hiyo hautatumwa. Bado unaweza kutuma jibu lako. |
+| `acquisition.send` | Send | Tuma |
+| `acquisition.skip` | Skip | Ruka |
 | `acquisition.saveFailed` | We couldn't save your answer. Check your connection and try again, or skip. | Hatukuweza kuhifadhi jibu lako. Angalia mtandao wako kisha ujaribu tena, au ruka. |
+
+### B6. iPhone-only wording about steps and devices (`*.ios`) — 3 keys
+
+Added 28 Dec 2026. Shown on iPhone in place of the lines that mention Health Connect, because the iPhone app does not count steps yet. Not counted in the first totals (see the note at the top).
+
+| Key | English | Swahili draft |
+|---|---|---|
+| `activity.getStarted.body.ios` | Log an activity or finish a workout in FitFlex and it counts toward your goals, streaks and challenges. Step counting from this phone is not available on iPhone yet. You can still record runs and log workouts. | Rekodi shughuli au maliza mazoezi ndani ya FitFlex na yatahesabiwa kwenye malengo, mfululizo na challenge zako. Kuhesabu hatua kwa simu hii bado hakupatikani kwenye iPhone. Bado unaweza kurekodi mbio na mazoezi yako. |
+| `origin.deviceBody.ios` | Measured by a phone, watch or wearable. FitFlex only ever shows readings a connected device recorded. It never estimates or fills in device data. | Imepimwa na simu, saa au kifaa cha kuvaa. FitFlex huonyesha tu vipimo vilivyorekodiwa na kifaa kilichounganishwa. Haikadirii wala haijazi data ya kifaa. |
+| `origin.noDevicesYet.ios` | Step counting from this phone is not available on iPhone yet. You can still record runs and log workouts. Nothing here is device data. | Kuhesabu hatua kwa simu hii bado hakupatikani kwenye iPhone. Bado unaweza kurekodi mbio na mazoezi yako. Hakuna data ya kifaa hapa. |
