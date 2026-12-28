@@ -258,11 +258,14 @@ Future<void> _settle(WidgetTester tester, [int frames = 8]) async {
 }
 
 Future<void> _shot(WidgetTester tester, String name) async {
-  // Let asset images finish decoding first.
-  await tester.runAsync(
-    () => Future<void>.delayed(const Duration(milliseconds: 250)),
-  );
-  await tester.pump();
+  // Let asset images finish decoding, and fade in, first: a photo hero needs
+  // more than one round (load, decode, fade).
+  for (var i = 0; i < 4; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+  }
   await expectLater(
     find.byType(MaterialApp).first,
     matchesGoldenFile('design_compare/$_look/$name.png'),
