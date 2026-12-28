@@ -28,8 +28,14 @@ class PartnerCampaignBuilderPage extends StatefulWidget {
     required this.gymId,
     this.campaignId,
     this.now,
+    this.focusField,
   });
   final String gymId;
+
+  /// D-R129: the field a required change names ('campaign' for a change
+  /// about the whole campaign). The builder opens its step and repeats what
+  /// FitFlex asked there.
+  final String? focusField;
 
   /// Null for a new campaign.
   final String? campaignId;
@@ -68,6 +74,22 @@ class _State extends State<PartnerCampaignBuilderPage>
 
   bool get _firstTerms =>
       _campaign == null || '${_campaign!['status']}' == 'draft';
+
+  /// D-R129: what FitFlex asked for on the last rejected version, while it
+  /// is newer than anything approved.
+  List<({String? field, String message})> get _asked {
+    final c = _campaign;
+    if (c == null) return const [];
+    final r = jlist(
+      c['termsVersions'],
+    ).reversed.where((t) => '${t['status']}' == 'rejected').firstOrNull;
+    if (r == null ||
+        jint(r['version']) <= jint(jmap(c['currentTerms'])['version'])) {
+      return const [];
+    }
+    return campaignRejectionOf(r)?.changes ?? const [];
+  }
+
   bool get _dirty =>
       _form != null && (_server == null || !_form!.same(_server!));
 
@@ -75,7 +97,11 @@ class _State extends State<PartnerCampaignBuilderPage>
   void initState() {
     super.initState();
     _id = widget.campaignId;
-    if (_id != null) _step = 'basics';
+    if (_id != null) {
+      _step = widget.focusField == null
+          ? 'basics'
+          : campaignStepOfChange(widget.focusField);
+    }
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -516,6 +542,20 @@ class _State extends State<PartnerCampaignBuilderPage>
                   ),
                   const SizedBox(height: FFTokens.spacingMd),
                 ],
+                for (final (i, r) in _asked.indexed)
+                  if (campaignStepOfChange(r.field) == _step) ...[
+                    FFAlert(
+                      key: Key('pc-asked-$i'),
+                      tone: FFAlertTone.warning,
+                      message: fill(context.tr('pc.rj.focus'), {
+                        'field': r.field == null
+                            ? context.tr('pc.rj.scope.campaign')
+                            : context.tr(campaignFieldLabelKey(r.field!)),
+                        'message': r.message,
+                      }),
+                    ),
+                    const SizedBox(height: FFTokens.spacingMd),
+                  ],
                 if (_msg != null) ...[
                   Semantics(
                     liveRegion: true,
