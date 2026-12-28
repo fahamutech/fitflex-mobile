@@ -13,7 +13,7 @@ import '../../../../shared/i18n.dart';
 const registrationModes = ['self', 'selfOthers', 'others'];
 
 /// Where the corporate info card sends coordinators (portal org / HR login).
-const kFitFlexPortalUrl = 'https://fitflex-portal.web.app/';
+const kFitFlexPortalUrl = 'https://portal.fitflex.africa/';
 
 /// What step 2 holds.
 class RegistrationWho {
