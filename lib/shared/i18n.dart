@@ -10859,17 +10859,17 @@ class FFLocale extends ChangeNotifier {
       // TODO(sw-review): AzamPay wallet choice and scheduled renewals.
       // [SW-PENDING] = English placeholder awaiting a native-speaker translation.
       // Wallet names are brand names, the same in both languages.
-      'momo.wallet': '[SW-PENDING] Mobile money wallet',
+      'momo.wallet': 'Mtandao wa simu unaolipia', // TODO(sw-review)
       'error.reason.networkRequired':
-          '[SW-PENDING] Choose the mobile money wallet you are paying from, then try again.',
+          'Chagua mtandao wa simu unaolipia, kisha ujaribu tena.', // TODO(sw-review)
       'error.reason.renewalAlreadyScheduled':
-          '[SW-PENDING] You already have a renewal waiting. It starts when your current plan ends.',
+          'Tayari una malipo ya kuendeleza yanayosubiri. Yataanza mpango wako wa sasa utakapoisha.', // TODO(sw-review)
       'renewal.nextPass':
-          '[SW-PENDING] Your next pass ({tier}) starts on {date}',
+          'Pasi yako inayofuata ({tier}) itaanza {date}', // TODO(sw-review)
       'renewal.nextGymPlan':
-          '[SW-PENDING] Your next plan at {gym} starts on {date}',
+          'Mpango wako unaofuata wa {gym} utaanza {date}', // TODO(sw-review)
       'renewal.nextGymPlanGeneric':
-          '[SW-PENDING] Your next gym plan starts on {date}',
+          'Mpango wako unaofuata wa gym utaanza {date}', // TODO(sw-review)
       'momo.wallet.Mpesa': 'M-Pesa',
       'momo.wallet.Tigo': 'Tigo / Mixx',
       'momo.wallet.Airtel': 'Airtel Money',
@@ -10877,72 +10877,72 @@ class FFLocale extends ChangeNotifier {
       'momo.wallet.Azampesa': 'AzamPesa',
       // TODO(sw-review): AzamPay only (fitflex-functions#360).
       // [SW-PENDING] = English placeholder awaiting a native-speaker translation.
-      'momo.endedTitle': '[SW-PENDING] The payment request has ended',
+      'momo.endedTitle': 'Ombi la malipo limeisha', // TODO(sw-review)
       'momo.endedBody':
-          '[SW-PENDING] It was not approved on your phone, or it timed out. You can send the payment request again. If money has already left your account, do not pay again: contact FitFlex support.',
-      'momo.sendAgain': '[SW-PENDING] Send the payment request again',
+          'Halikukubaliwa kwenye simu yako, au muda wake uliisha. Unaweza kutuma ombi la malipo tena. Ikiwa pesa tayari imetoka kwenye akaunti yako, usilipe tena: wasiliana na msaada wa FitFlex.', // TODO(sw-review)
+      'momo.sendAgain': 'Tuma ombi la malipo tena', // TODO(sw-review)
       'momo.held.noOpenAttempt':
-          '[SW-PENDING] Your payment arrived after this payment request had ended, so our team will check it. You do not need to pay again.',
+          'Malipo yako yalifika baada ya ombi hili la malipo kuisha, kwa hiyo timu yetu itayakagua. Huhitaji kulipa tena.', // TODO(sw-review)
       'error.reason.orderBuyerMismatch':
-          '[SW-PENDING] This order belongs to another account, so it cannot be paid from here.',
+          'Oda hii ni ya akaunti nyingine, kwa hiyo haiwezi kulipiwa kutoka hapa.', // TODO(sw-review)
       'error.reason.orderAmountMismatch':
-          '[SW-PENDING] The amount of this payment does not match the order, so no payment request was sent. Please contact FitFlex support.',
+          'Kiasi cha malipo haya hakilingani na oda, kwa hiyo hakuna ombi la malipo lililotumwa. Tafadhali wasiliana na msaada wa FitFlex.', // TODO(sw-review)
       // TODO(sw-review): three ways to pay through AzamPay (fitflex-functions#361).
       // [SW-PENDING] = English placeholder awaiting a native-speaker translation.
-      'momo.method': '[SW-PENDING] How to pay',
-      'momo.method.mobile_money': '[SW-PENDING] Mobile money',
-      'momo.method.bank': '[SW-PENDING] Bank account',
-      'momo.method.page': '[SW-PENDING] AzamPay page',
-      'momo.checkNowPlain': '[SW-PENDING] Check now',
+      'momo.method': 'Njia ya kulipa', // TODO(sw-review)
+      'momo.method.mobile_money': 'Mtandao wa simu', // TODO(sw-review)
+      'momo.method.bank': 'Akaunti ya benki', // TODO(sw-review)
+      'momo.method.page': 'Ukurasa wa AzamPay', // TODO(sw-review)
+      'momo.checkNowPlain': 'Angalia sasa', // TODO(sw-review)
       'momo.bank.intro':
-          '[SW-PENDING] Pay from your bank account with a one-time code from your bank.',
-      'momo.bank.bank': '[SW-PENDING] Bank',
-      'momo.bank.chooseBank': '[SW-PENDING] Choose your bank.',
-      'momo.bank.stepsTitle': '[SW-PENDING] How to get the one-time code',
+          'Lipa kutoka akaunti yako ya benki kwa msimbo wa mara moja kutoka benki yako.', // TODO(sw-review)
+      'momo.bank.bank': 'Benki', // TODO(sw-review)
+      'momo.bank.chooseBank': 'Chagua benki yako.', // TODO(sw-review)
+      'momo.bank.stepsTitle': 'Jinsi ya kupata msimbo wa mara moja', // TODO(sw-review)
       'momo.bank.steps.CRDB':
-          '[SW-PENDING] Dial *150*03#, enter your SIM Banking PIN, choose 7 Other services, then 5 AzamPay, then Link AzamPay Account.',
+          'Piga *150*03#, weka PIN yako ya SIM Banking, chagua 7 Other services, kisha 5 AzamPay, kisha Link AzamPay Account.', // TODO(sw-review)
       'momo.bank.steps.NMB':
-          '[SW-PENDING] Dial *150*66#, choose 8 More, then 5 Register Sarafu, then 1 Select Account No.',
-      'momo.bank.account': '[SW-PENDING] Bank account number',
-      'momo.bank.phone': '[SW-PENDING] Mobile number registered with the bank',
-      'momo.bank.otp': '[SW-PENDING] One-time code from your bank',
+          'Piga *150*66#, chagua 8 More, kisha 5 Register Sarafu, kisha 1 Select Account No.', // TODO(sw-review)
+      'momo.bank.account': 'Namba ya akaunti ya benki', // TODO(sw-review)
+      'momo.bank.phone': 'Namba ya simu iliyosajiliwa benki', // TODO(sw-review)
+      'momo.bank.otp': 'Msimbo wa mara moja kutoka benki yako', // TODO(sw-review)
       'momo.bank.otpHelp':
-          '[SW-PENDING] We send it to AzamPay once and do not keep it.',
-      'momo.bank.pay': '[SW-PENDING] Pay {amount} from my bank account',
+          'Tunautuma AzamPay mara moja tu na hatuuhifadhi.', // TODO(sw-review)
+      'momo.bank.pay': 'Lipa {amount} kutoka akaunti yangu ya benki', // TODO(sw-review)
       'momo.bank.rejected':
-          '[SW-PENDING] The payment was not accepted. Check the account number, the mobile number and the one-time code. Get a new code from your bank, then try again.',
-      'momo.bank.waitingTitle': '[SW-PENDING] Waiting for your bank',
+          'Malipo hayakukubaliwa. Hakikisha namba ya akaunti, namba ya simu na msimbo wa mara moja. Pata msimbo mpya kutoka benki yako, kisha ujaribu tena.', // TODO(sw-review)
+      'momo.bank.waitingTitle': 'Tunasubiri benki yako', // TODO(sw-review)
       'momo.bank.waitingBody':
-          '[SW-PENDING] We asked your bank for the payment of {amount}. This page updates by itself.',
+          'Tumeiomba benki yako malipo ya {amount}. Ukurasa huu hujisasisha wenyewe.', // TODO(sw-review)
       'momo.bank.endedBody':
-          '[SW-PENDING] Your bank did not confirm this payment in time. You can try again with a new one-time code. If money has already left your account, do not pay again: contact FitFlex support.',
+          'Benki yako haikuthibitisha malipo haya kwa wakati. Unaweza kujaribu tena kwa msimbo mpya wa mara moja. Ikiwa pesa tayari imetoka kwenye akaunti yako, usilipe tena: wasiliana na msaada wa FitFlex.', // TODO(sw-review)
       'momo.page.intro':
-          "[SW-PENDING] You pay on AzamPay's payment page in your browser, then come back to this app.",
-      'momo.page.open': "[SW-PENDING] Open AzamPay's payment page",
-      'momo.page.reopen': '[SW-PENDING] Open the payment page again',
+          "Utalipa kwenye ukurasa wa malipo wa AzamPay katika kivinjari chako, kisha urudi kwenye app hii.", // TODO(sw-review)
+      'momo.page.open': "Fungua ukurasa wa malipo wa AzamPay", // TODO(sw-review)
+      'momo.page.reopen': 'Fungua ukurasa wa malipo tena', // TODO(sw-review)
       'momo.page.openFailed':
-          "[SW-PENDING] We couldn't open the payment page. Try again.",
-      'momo.page.waitingTitle': '[SW-PENDING] Finish paying in your browser',
+          "Hatukuweza kufungua ukurasa wa malipo. Jaribu tena.", // TODO(sw-review)
+      'momo.page.waitingTitle': 'Maliza kulipa kwenye kivinjari chako', // TODO(sw-review)
       'momo.page.waitingBody':
-          "[SW-PENDING] Pay {amount} on AzamPay's page, then come back here. Your payment shows here once AzamPay confirms it to us.",
+          "Lipa {amount} kwenye ukurasa wa AzamPay, kisha urudi hapa. Malipo yako yataonekana hapa AzamPay ikishatuthibitishia.", // TODO(sw-review)
       'momo.page.endedBody':
-          '[SW-PENDING] The payment page is no longer open and we did not get a payment. You can open it again. If money has already left your account, do not pay again: contact FitFlex support.',
+          'Ukurasa wa malipo hauko wazi tena na hatukupata malipo. Unaweza kuufungua tena. Ikiwa pesa tayari imetoka kwenye akaunti yako, usilipe tena: wasiliana na msaada wa FitFlex.', // TODO(sw-review)
       'error.reason.invalidBank':
-          '[SW-PENDING] That bank cannot be used here. Choose one of the banks shown.',
+          'Benki hiyo haiwezi kutumika hapa. Chagua mojawapo ya benki zilizoonyeshwa.', // TODO(sw-review)
       'error.reason.invalidAccountNumber':
-          '[SW-PENDING] Enter your bank account number (5 to 30 letters or digits).',
+          'Weka namba ya akaunti yako ya benki (herufi au tarakimu 5 hadi 30).', // TODO(sw-review)
       'error.reason.invalidOtp':
-          '[SW-PENDING] Enter the one-time code from your bank (4 to 12 letters or digits).',
+          'Weka msimbo wa mara moja kutoka benki yako (herufi au tarakimu 4 hadi 12).', // TODO(sw-review)
       'error.reason.amountOverBankLimit':
-          '[SW-PENDING] This amount is above the limit for paying from a bank account. Choose another way to pay.',
+          'Kiasi hiki kinazidi kikomo cha kulipa kutoka akaunti ya benki. Chagua njia nyingine ya kulipa.', // TODO(sw-review)
       'error.reason.bankAttemptsExhausted':
-          '[SW-PENDING] The bank refused this payment too many times. Choose another way to pay.',
+          'Benki imekataa malipo haya mara nyingi mno. Chagua njia nyingine ya kulipa.', // TODO(sw-review)
       'error.reason.upgradePlanNotActive':
-          '[SW-PENDING] The pass you were upgrading is no longer active. Buy a new pass instead.',
+          'Pasi uliyokuwa ukiiboresha haifanyi kazi tena. Nunua pasi mpya badala yake.', // TODO(sw-review)
       'error.reason.pageUnavailable':
-          "[SW-PENDING] AzamPay's payment page is not available right now. Choose another way to pay.",
+          "Ukurasa wa malipo wa AzamPay haupatikani kwa sasa. Chagua njia nyingine ya kulipa.", // TODO(sw-review)
       'shop.payNothingOpen':
-          '[SW-PENDING] There is no payment waiting for this order. Check the payment to see where it stands.',
+          'Hakuna malipo yanayosubiri kwa oda hii. Angalia malipo ili uone yamefikia wapi.', // TODO(sw-review)
       'member.showQr': 'Onyesha QR',
       'member.nearGyms': 'Gym zilizo karibu',
       'member.featuredTrainers': 'Ma-trainer waliopendekezwa',
