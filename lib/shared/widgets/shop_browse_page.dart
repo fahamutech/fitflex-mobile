@@ -20,9 +20,11 @@ import '../root_back_navigation.dart';
 import '../shop_checkout.dart';
 import '../shop_home.dart';
 import '../shop_near_you.dart';
+import '../ugc_reports_flag.dart';
 import '../../screens/member/widgets/mobile_money_pay.dart';
 import '../../screens/vendor/documents/document_view.dart'
     show buyerInvoiceRoute, documentIdPattern;
+import 'report_action.dart';
 import 'shop_home/shop_flash_sale.dart';
 import 'shop_home/shop_home_page.dart';
 import 'shop_home/shop_near_you_ui.dart' show ShopDeliversBadge;
@@ -3377,6 +3379,9 @@ class _ProductDetailsSheet extends StatelessWidget {
                         ? review['comment'].toString()
                         : context.tr('shop.ratingOnly'),
                   ),
+                  // R8-C: a signed-in reader can report a review. The
+                  // payload has its id and nothing about who wrote it.
+                  trailing: _productReviewReport(context, review['id']),
                 ),
               ),
             if (product.similarProducts.isNotEmpty) ...[
@@ -3639,6 +3644,9 @@ class _VendorStoreSheetState extends State<VendorStoreSheet> {
                   contentPadding: EdgeInsets.zero,
                   leading: _RatingLabel(rating: review['rating']),
                   title: Text(review['comment']?.toString() ?? ''),
+                  // R8-C: a signed-in reader can report a review. The
+                  // payload has its id and nothing about who wrote it.
+                  trailing: _productReviewReport(context, review['id']),
                 ),
               ),
           ],
@@ -3646,6 +3654,15 @@ class _VendorStoreSheetState extends State<VendorStoreSheet> {
       ),
     );
   }
+}
+
+/// The Report control of one product review, or null: the control is off in
+/// this build, nobody is signed in, or the review came without an id.
+Widget? _productReviewReport(BuildContext context, Object? reviewId) {
+  final id = reviewId?.toString() ?? '';
+  if (!ugcReportsEnabled || id.isEmpty) return null;
+  if (!AppScope.of(context).auth.isSignedIn) return null;
+  return ReportAction(target: ReportTarget.productReview, targetId: id);
 }
 
 class _RatingLabel extends StatelessWidget {

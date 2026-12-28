@@ -29,12 +29,14 @@ import '../../shared/photo_hero_flag.dart';
 import '../../shared/product_categories.dart';
 import '../../shared/shop_home.dart' show kTargetAgeBands, kTargetGenders;
 import '../../shared/tone_theme.dart';
+import '../../shared/ugc_reports_flag.dart';
 import '../../shared/widgets/product_category_picker.dart';
 import '../../shared/widgets/ff_photo_picker_field.dart';
 import '../../shared/widgets/partner_payouts_page.dart';
 import '../../shared/widgets/invitations.dart';
 import '../../shared/widgets/delete_account.dart';
 import '../../shared/widgets/persona_switcher.dart';
+import '../../shared/widgets/report_action.dart';
 import '../../shared/widgets/terms_agreement.dart';
 import '../pin_flows.dart';
 import '../../shared/shop_checkout.dart';
@@ -2348,6 +2350,13 @@ class _VendorHomePageState extends State<VendorHomePage> {
                         },
                         variant: FFButtonVariant.ghost,
                         size: FFButtonSize.sm,
+                      ),
+                    // R8-C: the vendor's side can report the conversation.
+                    if (ugcReportsEnabled &&
+                        (enquiry['id']?.toString() ?? '').isNotEmpty)
+                      ReportAction(
+                        target: ReportTarget.shopEnquiry,
+                        targetId: enquiry['id'].toString(),
                       ),
                   ],
                 ),
