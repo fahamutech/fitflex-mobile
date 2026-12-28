@@ -18,6 +18,11 @@ Future<void> _loadInter() async {
     ..addFont(rootBundle.load('assets/fonts/Inter-400.ttf'))
     ..addFont(rootBundle.load('assets/fonts/Inter-700.ttf'));
   await loader.load();
+  // The light system's family (LIGHT_SYSTEM_UI).
+  final jakarta = FontLoader('Plus Jakarta Sans')
+    ..addFont(rootBundle.load('assets/fonts/PlusJakartaSans-400.ttf'))
+    ..addFont(rootBundle.load('assets/fonts/PlusJakartaSans-700.ttf'));
+  await jakarta.load();
 }
 
 void main() {

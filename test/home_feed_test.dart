@@ -10,6 +10,7 @@ import 'package:fitflexmobile/shared/api_client.dart';
 import 'package:fitflexmobile/shared/auth_state.dart';
 import 'package:fitflexmobile/shared/design_tokens.dart';
 import 'package:fitflexmobile/shared/i18n.dart';
+import 'package:fitflexmobile/shared/light_system_flag.dart';
 import 'package:fitflexmobile/shared/models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -326,13 +327,36 @@ void main() {
     await tester.pump();
     final order = [
       // The pass (check-in QR) always leads; the rest keep their ranking.
-      for (final k in ['passport', 'streak', 'todayWorkout', 'todayActivity'])
+      for (final k in [
+        'passport',
+        'streak',
+        'todayWorkout',
+        if (!kLightSystemUi) 'todayActivity',
+      ])
         tester.getTopLeft(find.byKey(Key('home-card-$k'))).dy,
     ];
     expect(order, [...order]..sort());
-    expect(find.text('Good evening'), findsOneWidget);
-    expect(find.text('5-day streak'), findsOneWidget);
-    expect(find.textContaining('Any activity keeps it going'), findsOneWidget);
+    if (kLightSystemUi) {
+      // DS v1.0 Home board: This week and the stat tiles replace today's
+      // activity card, and the streak is the forest tile beside visits.
+      expect(find.byKey(const Key('home-card-todayActivity')), findsNothing);
+      expect(find.textContaining('Good evening'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('home-stat-streak')),
+          matching: find.text('5'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('home-week')), findsOneWidget);
+    } else {
+      expect(find.text('Good evening'), findsOneWidget);
+      expect(find.text('5-day streak'), findsOneWidget);
+      expect(
+        find.textContaining('Any activity keeps it going'),
+        findsOneWidget,
+      );
+    }
     // Its own cards exist, so the activity card drops those rows.
     expect(find.byKey(const Key('home-today-workout')), findsNothing);
     expect(find.text('Featured trainers'), findsNothing);

@@ -12,6 +12,7 @@ import '../design_tokens.dart';
 import '../formatters.dart';
 import '../friend_invites.dart';
 import '../i18n.dart';
+import '../light_system_flag.dart';
 import 'inbox_controller.dart';
 
 /// The bell with an unread count, opening the inbox.
@@ -28,6 +29,13 @@ class InboxBellButton extends StatelessWidget {
         key: const Key('inbox-bell'),
         tooltip: context.tr('inbox.title'),
         onPressed: () => context.push('/inbox'),
+        // DS v1.0 app bar: the bell sits in a 44px white circle.
+        style: kLightSystemUi
+            ? IconButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.surface,
+                minimumSize: const Size(44, 44),
+              )
+            : null,
         icon: Badge(
           isLabelVisible: inbox.unread > 0,
           label: Text(inbox.unread > 99 ? '99+' : '${inbox.unread}'),

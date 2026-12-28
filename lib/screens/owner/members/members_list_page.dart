@@ -12,6 +12,7 @@ import '../../../shared/api_client.dart';
 import '../../../shared/components/components.dart';
 import '../../../shared/design_tokens.dart';
 import '../../../shared/i18n.dart';
+import '../../../shared/light_system_flag.dart';
 import '../owner_shell.dart';
 import 'data/member_models.dart';
 import 'data/member_repository.dart';
@@ -422,8 +423,11 @@ class _Chip extends StatelessWidget {
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(horizontal: FFTokens.spacingMd),
         decoration: BoxDecoration(
+          // Light system: a selected filter is a solid primary pill.
           color: selected
-              ? theme.colorScheme.primary.withValues(alpha: 0.12)
+              ? theme.colorScheme.primary.withValues(
+                  alpha: kLightSystemUi ? 1 : 0.12,
+                )
               : theme.colorScheme.surface,
           border: Border.all(
             color: selected
@@ -436,9 +440,13 @@ class _Chip extends StatelessWidget {
           label,
           style: theme.textTheme.labelLarge?.copyWith(
             color: selected
-                ? theme.colorScheme.primary
+                ? (kLightSystemUi
+                      ? theme.colorScheme.onPrimary
+                      : theme.colorScheme.primary)
                 : theme.colorScheme.onSurface,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            fontWeight: selected
+                ? (kLightSystemUi ? FontWeight.w600 : FontWeight.w700)
+                : FontWeight.w500,
           ),
         ),
       ),

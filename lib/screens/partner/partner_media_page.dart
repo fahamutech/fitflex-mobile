@@ -13,6 +13,7 @@ import '../../shared/components/components.dart';
 import '../../shared/design_tokens.dart';
 import '../../shared/formatters.dart';
 import '../../shared/i18n.dart';
+import '../../shared/light_system_flag.dart';
 import '../../shared/partner_media/partner_hero_builder.dart';
 import '../../shared/partner_media/partner_media_image_check.dart';
 import '../../shared/partner_media/partner_media_models.dart';
@@ -501,16 +502,25 @@ class _PartnerMediaPageState extends State<PartnerMediaPage> {
           child: Semantics(
             header: true,
             child: LayoutBuilder(
-              builder: (context, c) => FittedBox(
-                key: const Key('partner-media-title'),
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: c.maxWidth),
-                  child: Text(
-                    context.tr('partnerMedia.title'),
-                    maxLines: 2,
-                    softWrap: true,
+              // Light system: never taller than the bar, so at 1.3x two
+              // lines are shrunk.
+              builder: (context, c) => ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxHeight: kLightSystemUi
+                      ? kToolbarHeight - 4
+                      : double.infinity,
+                ),
+                child: FittedBox(
+                  key: const Key('partner-media-title'),
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: c.maxWidth),
+                    child: Text(
+                      context.tr('partnerMedia.title'),
+                      maxLines: 2,
+                      softWrap: true,
+                    ),
                   ),
                 ),
               ),

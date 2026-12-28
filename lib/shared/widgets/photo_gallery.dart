@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../components/components.dart';
 import '../design_tokens.dart';
 import '../i18n.dart';
+import '../light_system_flag.dart';
 
 /// A swipeable row of photos; tapping one opens it full screen with zoom,
 /// previous / next and a counter. Used for gyms and for trainers.
@@ -142,7 +143,9 @@ class PhotoGallery extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 14),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+        color: kLightSystemUi
+            ? Theme.of(context).colorScheme.surfaceContainerHighest
+            : Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(FFTokens.radiusXl),
       ),
       child: images.isNotEmpty
@@ -162,7 +165,9 @@ class PhotoGallery extends StatelessWidget {
                       fallback: Center(
                         child: Icon(
                           emptyIcon,
-                          color: Theme.of(context).colorScheme.primary,
+                          color: kLightSystemUi
+                              ? Theme.of(context).colorScheme.onSurfaceVariant
+                              : Theme.of(context).colorScheme.primary,
                           size: 48,
                         ),
                       ),

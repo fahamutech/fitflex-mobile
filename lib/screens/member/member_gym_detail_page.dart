@@ -11,6 +11,7 @@ import '../../shared/design_tokens.dart';
 import '../../shared/tone_theme.dart';
 import '../../shared/formatters.dart';
 import '../../shared/i18n.dart';
+import '../../shared/light_system_flag.dart';
 import '../../shared/models.dart';
 import '../../shared/widgets/reviews_section.dart';
 import 'member_shell.dart';
@@ -188,7 +189,7 @@ class _MemberGymDetailPageState extends State<MemberGymDetailPage> {
               const SizedBox(width: 6),
               FFBadge(
                 label: gymTierLabel(context, gym),
-                tone: FFBadgeTone.brand,
+                tone: kLightSystemUi ? FFBadgeTone.gray : FFBadgeTone.brand,
               ),
               if (gym.isFreeOnline) ...[
                 const SizedBox(width: 6),

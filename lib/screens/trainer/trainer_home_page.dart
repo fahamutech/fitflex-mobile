@@ -9,6 +9,7 @@ import '../../shared/components/components.dart';
 import '../../shared/design_tokens.dart';
 import '../../shared/formatters.dart';
 import '../../shared/i18n.dart';
+import '../../shared/light_system_flag.dart';
 import '../../shared/inbox/inbox_pages.dart';
 import '../../shared/models.dart';
 import '../../shared/photo_footer_flag.dart';
@@ -326,7 +327,11 @@ class _TrainerHomePageState extends State<TrainerHomePage> {
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
-          title: Text(context.tr('trainer.dashboard')),
+          // Light system app bar: wordmark left; language and theme moved to the
+          // Trainer profile tab.
+          title: kLightSystemUi
+              ? const FFLimeWordmark()
+              : Text(context.tr('trainer.dashboard')),
           // Bookings, pass approvals, and FitFlex promotions and news.
           actions: [
             IconButton(
@@ -336,7 +341,10 @@ class _TrainerHomePageState extends State<TrainerHomePage> {
               icon: const Icon(Icons.qr_code_2),
             ),
             const InboxBellButton(),
-            const AppPrefsButtons(),
+            if (kLightSystemUi)
+              const SizedBox(width: 8)
+            else
+              const AppPrefsButtons(),
           ],
         ),
         body: RefreshIndicator(
@@ -478,7 +486,7 @@ class _TrainerHomePageState extends State<TrainerHomePage> {
         // Partner date of birth: a dismissible ask, never blocking.
         const PartnerDobPromptCard(canEditGender: false),
         // Quick gym access: show the check-in QR, or scan the gym's QR.
-        if (!photoHeroUi)
+        if (!photoHeroUi && !kLightSystemUi)
           FFCard(
             key: const Key('trainer-checkin-card'),
             child: Column(
@@ -526,6 +534,46 @@ class _TrainerHomePageState extends State<TrainerHomePage> {
                       ),
                     ),
                   ],
+                ),
+              ],
+            ),
+          ),
+        // Light system: the DS v1.0 trainer "Today" card, the gym door on
+        // lime.
+        if (!photoHeroUi && kLightSystemUi)
+          FFTodayCard(
+            key: const Key('trainer-checkin-card'),
+            chipIcon: Icons.door_front_door_outlined,
+            chipLabel: formatDayMonth(
+              DateTime.now(),
+              locale: FFLocaleScope.of(context).locale.languageCode,
+            ),
+            title: context.tr('checkin.title'),
+            body: context.tr('checkin.body'),
+            action: Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    key: const Key('trainer-checkin-qr'),
+                    onPressed: _showMyQr,
+                    icon: const Icon(Icons.qr_code_2, size: 18),
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(context.tr('checkin.showQr')),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    key: const Key('trainer-checkin-scan'),
+                    onPressed: _scanGymQr,
+                    icon: const Icon(Icons.qr_code_scanner, size: 18),
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(context.tr('checkin.scan')),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -655,6 +703,21 @@ class _TrainerHomePageState extends State<TrainerHomePage> {
       style: Theme.of(context).textTheme.headlineSmall,
     ),
     const SizedBox(height: 12),
+    if (kLightSystemUi)
+      FFCard(
+        key: const Key('trainer-prefs'),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                context.tr('member.prefs'),
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+            ),
+            const AppPrefsButtons(),
+          ],
+        ),
+      ),
     FFActionTile(
       key: const Key('trainer-tile-professional'),
       icon: Icons.edit_outlined,

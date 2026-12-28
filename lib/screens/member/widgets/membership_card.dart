@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/components/components.dart';
+import '../../../shared/formatters.dart';
 import '../../../shared/i18n.dart';
+import '../../../shared/light_system_flag.dart';
 import '../../../shared/models.dart';
 
 /// A2/A3 — Membership card shown on the member profile:
@@ -21,6 +23,10 @@ class MembershipCard extends StatelessWidget {
     return '${local.day.toString().padLeft(2, '0')}/'
         '${local.month.toString().padLeft(2, '0')}/${local.year}';
   }
+
+  /// "24/09/2026" today, "24 Sep 2026" in the light system.
+  String _date(BuildContext context, String? iso) =>
+      kLightSystemUi ? context.localDate(iso) : _formatDate(iso);
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +55,8 @@ class MembershipCard extends StatelessWidget {
     final expired = sub.isExpired;
     final planLabel = sub.isDirect
         ? sub.directLabel(FFLocaleScope.of(context))
+        : kLightSystemUi
+        ? _titleCase(sub.tier ?? '-')
         : (sub.tier ?? '-').toUpperCase();
     final statusTone = expired
         ? FFBadgeTone.danger
@@ -83,12 +91,12 @@ class MembershipCard extends StatelessWidget {
           ),
           _MembershipRow(
             label: context.tr('member.membershipStart'),
-            value: _formatDate(sub.startedAt),
+            value: _date(context, sub.startedAt),
           ),
           _MembershipRow(
             key: const Key('membership-expiry'),
             label: context.tr('member.membershipExpiry'),
-            value: _formatDate(sub.expiresAt),
+            value: _date(context, sub.expiresAt),
           ),
           if (daysLeft != null && !expired)
             _MembershipRow(
@@ -168,3 +176,7 @@ class _MembershipRow extends StatelessWidget {
     );
   }
 }
+
+/// "premium" → "Premium" (DS v1.0: sentence case, no capitals).
+String _titleCase(String s) =>
+    s.isEmpty ? s : s[0].toUpperCase() + s.substring(1).toLowerCase();
