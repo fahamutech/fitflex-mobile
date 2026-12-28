@@ -754,6 +754,49 @@ void main() {
     expect(_key('report-action-product_review-rev2'), findsOneWidget);
   });
 
+  apiTest('with UGC_REPORTS on, the reader\'s own product review (mine) has '
+      'no Report control', (tester, api) async {
+    debugUgcReportsOverride = true;
+    addTearDown(() => debugUgcReportsOverride = null);
+    _seed(api);
+    api.on('GET /shop/products/p1', {
+      ..._catalogue[0],
+      'description': 'Fast absorbing isolate',
+      'reviewCount': 2,
+      'vendor': {'businessName': 'FitFlex Performance Store'},
+      'reviews': [
+        {'id': 'rev1', 'rating': 5, 'comment': 'My own words', 'mine': true},
+        {'id': 'rev3', 'rating': 4, 'comment': 'Someone else', 'mine': false},
+      ],
+    });
+    api.on('GET /shop/vendors/v1', {
+      'businessName': 'FitFlex Performance Store',
+      'description': 'Equipment and nutrition',
+      'rating': '4.80',
+      'reviewCount': 3,
+      'products': [_catalogue[0]],
+      'reviews': [
+        {'id': 'rev2', 'rating': 5, 'comment': 'My store words', 'mine': true},
+        {'id': 'rev5', 'rating': 4, 'comment': 'Another buyer', 'mine': false},
+        // An older server sends no `mine`: as before, it can be reported.
+        {'id': 'rev4', 'rating': 3, 'comment': 'No mine field'},
+      ],
+    });
+    await _pump(tester, api);
+    await _openDetail(tester, 'Whey Protein');
+    // The review itself is still shown; only the control is left out.
+    expect(find.text('My own words'), findsOneWidget);
+    expect(_key('report-action-product_review-rev1'), findsNothing);
+    expect(_key('report-action-product_review-rev3'), findsOneWidget);
+
+    await tapVisible(tester, _key('shop-visit-store'));
+    expect(find.text('My store words'), findsOneWidget);
+    expect(_key('report-action-product_review-rev2'), findsNothing);
+    expect(_key('report-action-product_review-rev5'), findsOneWidget);
+    expect(_key('report-action-product_review-rev4'), findsOneWidget);
+    expect(api.sent('POST', '/social/reports'), isFalse);
+  });
+
   apiTest('a store with no reviews says so instead of "★ 0.0 (0)"', (
     tester,
     api,

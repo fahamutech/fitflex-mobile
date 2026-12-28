@@ -176,6 +176,10 @@ void main() {
 
     for (final (status, code, key) in const [
       (429, 'rate_limited', 'report.tooMany'),
+      // Too many still waiting is not "slow down": it has its own words.
+      (429, 'too_many_open_reports', 'report.tooManyOpen'),
+      (400, 'own_content', 'report.ownContent'),
+      (403, 'reporter_account_required', 'report.accountRequired'),
       (404, 'not_found', 'report.gone'),
       // The server's own flag is off: the new types are unknown to it.
       (400, 'invalid_report', 'report.failed'),
@@ -332,11 +336,70 @@ void main() {
     );
   });
 
+  test('each refusal with its own reason has its own words, in both '
+      'languages', () {
+    final sw = FFLocale()..set(const Locale('sw'));
+    final en = FFLocale();
+    String say(FFLocale l, int status, Object? body) =>
+        reportErrorMessage(l, ApiException(status, body));
+
+    expect(
+      say(en, 400, {'error': 'own_content'}),
+      "You can't report your own review.",
+    );
+    expect(
+      say(sw, 400, {'error': 'own_content'}),
+      'Huwezi kuripoti maoni yako mwenyewe.',
+    );
+    expect(
+      say(en, 429, {'error': 'too_many_open_reports', 'limit': 20}),
+      'You have several reports waiting for review. Please try again after '
+      "we've looked at them.",
+    );
+    expect(
+      say(sw, 429, {'error': 'too_many_open_reports', 'limit': 20}),
+      FFLocale.textOf('sw', 'report.tooManyOpen'),
+    );
+    expect(
+      say(en, 403, {'error': 'reporter_account_required'}),
+      "Reports can't be sent from this account.",
+    );
+    expect(
+      say(sw, 403, {'error': 'reporter_account_required'}),
+      FFLocale.textOf('sw', 'report.accountRequired'),
+    );
+    // The two 429s are told apart; a 429 with no reason is "slow down".
+    expect(
+      say(en, 429, {'error': 'too_many_open_reports', 'limit': 20}),
+      isNot(say(en, 429, {'error': 'rate_limited', 'retryAfterSeconds': 30})),
+    );
+    expect(say(en, 429, null), en.t('report.tooMany'));
+    // A reason on another status is not trusted to mean the same thing.
+    expect(say(en, 500, {'error': 'own_content'}), en.t('report.failed'));
+    expect(say(en, 403, {'error': 'forbidden'}), en.t('report.failed'));
+    expect(
+      say(en, 403, {'error': 'vendor_staff_inactive'}),
+      en.t('report.failed'),
+    );
+    // Drafts replace the English in Swahili; the limit is never quoted.
+    for (final key in [
+      'report.ownContent',
+      'report.tooManyOpen',
+      'report.accountRequired',
+    ]) {
+      expect(
+        FFLocale.textOf('sw', key),
+        isNot(FFLocale.textOf('en', key)),
+        reason: key,
+      );
+    }
+  });
+
   test('every report string is in both languages and promises no time', () {
     final en = FFLocale.keysOf('en').where((k) => k.startsWith('report.'));
     final sw = FFLocale.keysOf('sw').where((k) => k.startsWith('report.'));
     expect(en.toSet(), sw.toSet());
-    expect(en, hasLength(10));
+    expect(en, hasLength(13));
     // The owner has not decided a response time: none is stated.
     final time = RegExp(
       r'\d|hour|day|week|soon|saa|siku|wiki',
@@ -346,6 +409,9 @@ void main() {
       'report.confirmBody',
       'report.conversation.confirmBody',
       'community.reportedToast',
+      'report.ownContent',
+      'report.tooManyOpen',
+      'report.accountRequired',
     ]) {
       for (final lang in ['en', 'sw']) {
         expect(FFLocale.textOf(lang, key), isNot(matches(time)), reason: key);
