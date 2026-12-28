@@ -235,6 +235,8 @@ class FFLocale extends ChangeNotifier {
           "That doesn't look like an invite code, so it will be left out. You can still send your answer.",
       'acquisition.send': 'Send',
       'acquisition.skip': 'Skip',
+      'acquisition.saveFailed':
+          "We couldn't save your answer. Check your connection and try again, or skip.",
       'common.cancel': 'Cancel',
       'common.confirm': 'Confirm',
       'common.close': 'Close',
@@ -10125,6 +10127,8 @@ class FFLocale extends ChangeNotifier {
           'Huu hauonekani kuwa msimbo wa mwaliko, kwa hiyo hautatumwa. Bado unaweza kutuma jibu lako.',
       'acquisition.send': 'Tuma',
       'acquisition.skip': 'Ruka',
+      'acquisition.saveFailed':
+          'Hatukuweza kuhifadhi jibu lako. Angalia mtandao wako kisha ujaribu tena, au ruka.', // TODO(sw-review)
       'common.cancel': 'Ghairi',
       'common.confirm': 'Thibitisha',
       'common.close': 'Funga',

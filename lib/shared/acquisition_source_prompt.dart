@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../app_scope.dart';
+import 'components/ff_alert.dart';
 import 'components/ff_button.dart';
 import 'components/ff_filter_chip.dart';
 import 'components/ff_sheet.dart';
@@ -59,10 +60,17 @@ String? normaliseInviteCode(String input) {
 /// one was typed, the invite code.
 typedef AcquisitionAnswer = ({String heardVia, String? ref});
 
+/// Sends one answer; true once the server has it (or already had one).
+typedef AcquisitionSend = Future<bool> Function(AcquisitionAnswer answer);
+
 /// Mounted over the member home. Asks a signed-in member once, after the
-/// home is showing, how they heard about FitFlex. Never during sign-up, and
-/// never an error: a failed or disabled (404) request shows nothing and the
-/// member is asked on a later visit instead.
+/// home is showing, how they heard about FitFlex. Never during sign-up. A
+/// failed or disabled (404) status request shows nothing and the member is
+/// asked on a later visit instead.
+///
+/// "Asked on this device" is remembered when the member skips or closes the
+/// sheet, or once their answer is saved. An answer that could not be saved
+/// is not remembered as asked: the sheet stays open to retry or skip.
 class AcquisitionSourceArrival extends StatefulWidget {
   const AcquisitionSourceArrival({
     super.key,
@@ -115,19 +123,34 @@ class _AcquisitionSourceArrivalState extends State<AcquisitionSourceArrival> {
           ModalRoute.isCurrentOf(context) != true) {
         return;
       }
-      final answer = await showFFSheet<AcquisitionAnswer>(
+      final saved = await showFFSheet<bool>(
         context,
         title: context.tr('acquisition.title'),
-        child: const AcquisitionSourceForm(),
+        child: AcquisitionSourceForm(
+          onSend: (answer) async {
+            try {
+              // {saved: true}, or {saved: false, reason: 'already_set'}:
+              // either way the server has an answer for this account.
+              await api.saveAcquisitionSource(
+                heardVia: answer.heardVia,
+                ref: answer.ref,
+              );
+            } catch (error) {
+              debugPrint('Acquisition source not saved: $error');
+              return false;
+            }
+            try {
+              await prefs.setBool(key, true);
+            } catch (error) {
+              // The server says `set` next time, which marks it then.
+              debugPrint('Acquisition source saved, not remembered: $error');
+            }
+            return true;
+          },
+        ),
       );
-      // Sent, skipped or dismissed: asked once on this device either way.
-      await prefs.setBool(key, true);
-      if (answer != null) {
-        await api.saveAcquisitionSource(
-          heardVia: answer.heardVia,
-          ref: answer.ref,
-        );
-      }
+      // Skipped or closed: their choice not to answer, so never ask again.
+      if (saved != true) await prefs.setBool(key, true);
     } catch (error) {
       debugPrint('Acquisition source prompt unavailable: $error');
     }
@@ -137,10 +160,13 @@ class _AcquisitionSourceArrivalState extends State<AcquisitionSourceArrival> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// The sheet's content. Pops with an [AcquisitionAnswer] on Send and with
-/// nothing on Skip.
+/// The sheet's content. Send hands the answer to [onSend] and pops with
+/// `true` once it is saved; if it is not, the sheet stays open with what was
+/// picked and a line saying so. Skip pops with nothing.
 class AcquisitionSourceForm extends StatefulWidget {
-  const AcquisitionSourceForm({super.key});
+  const AcquisitionSourceForm({super.key, required this.onSend});
+
+  final AcquisitionSend onSend;
 
   @override
   State<AcquisitionSourceForm> createState() => _AcquisitionSourceFormState();
@@ -149,11 +175,37 @@ class AcquisitionSourceForm extends StatefulWidget {
 class _AcquisitionSourceFormState extends State<AcquisitionSourceForm> {
   final _code = TextEditingController();
   String? _heardVia;
+  bool _sending = false;
+  bool _failed = false;
 
   @override
   void dispose() {
     _code.dispose();
     super.dispose();
+  }
+
+  Future<void> _send(AcquisitionAnswer answer) async {
+    if (_sending) return;
+    setState(() {
+      _sending = true;
+      _failed = false;
+    });
+    var saved = false;
+    try {
+      saved = await widget.onSend(answer);
+    } catch (error) {
+      debugPrint('Acquisition source not saved: $error');
+    }
+    // Closed while it was being sent: nothing left to update.
+    if (!mounted) return;
+    if (saved) {
+      Navigator.pop<bool>(context, true);
+      return;
+    }
+    setState(() {
+      _sending = false;
+      _failed = true;
+    });
   }
 
   @override
@@ -200,16 +252,25 @@ class _AcquisitionSourceFormState extends State<AcquisitionSourceForm> {
           onChanged: (_) => setState(() {}),
         ),
         const SizedBox(height: FFTokens.spacingMd),
+        if (_failed) ...[
+          Semantics(
+            liveRegion: true,
+            child: FFAlert(
+              key: const Key('acquisition-error'),
+              message: context.tr('acquisition.saveFailed'),
+              tone: FFAlertTone.error,
+            ),
+          ),
+          const SizedBox(height: FFTokens.spacingMd),
+        ],
         FFButton(
           key: const Key('acquisition-send'),
           label: context.tr('acquisition.send'),
           fullWidth: true,
+          loading: _sending,
           onPressed: heardVia == null
               ? null
-              : () => Navigator.pop<AcquisitionAnswer>(context, (
-                  heardVia: heardVia,
-                  ref: ref,
-                )),
+              : () => _send((heardVia: heardVia, ref: ref)),
         ),
         const SizedBox(height: FFTokens.spacingSm),
         FFButton(

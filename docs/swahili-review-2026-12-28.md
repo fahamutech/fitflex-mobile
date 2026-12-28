@@ -886,3 +886,11 @@ Added 28 Dec 2026 with the Report control on reviews and enquiry conversations (
 | `report.ownContent` | You can't report your own review. | Huwezi kuripoti maoni yako mwenyewe. |
 | `report.tooManyOpen` | You have several reports waiting for review. Please try again after we've looked at them. | Una ripoti kadhaa zinazosubiri kukaguliwa. Tafadhali jaribu tena baada ya sisi kuzikagua. |
 | `report.accountRequired` | Reports can't be sent from this account. | Ripoti haziwezi kutumwa kutoka kwenye akaunti hii. |
+
+### B5. "How did you hear about FitFlex?": answer not saved (`acquisition.saveFailed`) — 1 key
+
+Added 28 Dec 2026. Shown in the optional question's sheet when the answer could not be saved; the member can try again or skip. Only in builds with `ACQUISITION_SOURCE_PROMPT` on. "Skip" is *ruka*, as on the sheet's own button (`acquisition.skip`). Not counted in the totals above.
+
+| Key | English | Swahili draft |
+|---|---|---|
+| `acquisition.saveFailed` | We couldn't save your answer. Check your connection and try again, or skip. | Hatukuweza kuhifadhi jibu lako. Angalia mtandao wako kisha ujaribu tena, au ruka. |
