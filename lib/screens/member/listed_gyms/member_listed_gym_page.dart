@@ -38,9 +38,9 @@ class _MemberListedGymPageState extends State<MemberListedGymPage> {
   }
 
   @override
-  void didUpdateWidget(MemberListedGymPage old) {
-    super.didUpdateWidget(old);
-    if (old.gymId != widget.gymId) {
+  void didUpdateWidget(MemberListedGymPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.gymId != widget.gymId) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _load());
     }
   }
