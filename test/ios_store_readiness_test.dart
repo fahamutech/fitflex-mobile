@@ -78,4 +78,40 @@ void main() {
     expect(plist, isNot(contains('NSMicrophoneUsageDescription')));
     expect(plist, contains('NSPhotoLibraryAddUsageDescription'));
   });
+
+  test('no motion prompt: steps are counted on Android only', () {
+    // A purpose text for something the iPhone app does not do misleads
+    // review (guidelines 5.1.1, 2.3). Without the text, iOS ends an app that
+    // reads motion data, so the sensor must stay unreachable off Android.
+    for (final text in [plist, en, sw]) {
+      expect(text, isNot(contains('NSMotionUsageDescription"')));
+      expect(text, isNot(contains('<key>NSMotionUsageDescription</key>')));
+      expect(text, isNot(contains('counts your steps')));
+    }
+    final counter = File(
+      'lib/shared/activity/providers/phone_step_counter.dart',
+    ).readAsStringSync();
+    expect(
+      counter,
+      contains('!kIsWeb && defaultTargetPlatform == TargetPlatform.android'),
+    );
+    // The only read of the sensor comes after the platform check.
+    expect('Pedometer.'.allMatches(counter).length, 1);
+    final read = counter.substring(counter.indexOf('readSinceBoot()'));
+    expect(
+      read.indexOf('if (!isSupported) return null;'),
+      inInclusiveRange(0, read.indexOf('Pedometer.') - 1),
+    );
+  });
+
+  test('every purpose text has an English and a Swahili prompt', () {
+    final keys = RegExp(
+      r'<key>(NS\w+UsageDescription)</key>',
+    ).allMatches(plist).map((m) => m.group(1)!).toList();
+    expect(keys, isNotEmpty);
+    for (final key in keys) {
+      expect(en, contains('"$key" = "'), reason: key);
+      expect(sw, contains('"$key" = "'), reason: key);
+    }
+  });
 }

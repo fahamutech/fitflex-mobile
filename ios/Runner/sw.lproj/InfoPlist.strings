@@ -4,7 +4,6 @@
 "NSLocationWhenInUseUsageDescription" = "FitFlex hutumia mahali ulipo kukuonyesha gym zilizo karibu nawe na njia za kufika huko, kuweka gym yako kwenye ramani na, ukichagua, kukadiria eneo lako kwa ajili ya duka na kupata gym za kuchukulia bidhaa zilizo karibu nawe.";
 /* PLACEHOLDER (English) pending native Swahili review: run recording on iPhone. */
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "FitFlex uses your location while you are using the app, to show gyms near you and directions to them and to place your gym on the map. It uses it in the background only while recording a run you started, so the run keeps recording with your screen locked, and stops when you finish.";
-"NSMotionUsageDescription" = "FitFlex huhesabu hatua zako kufuatilia malengo na changamoto za shughuli zako.";
 "NSContactsUsageDescription" = "FitFlex hufungua mawasiliano yako ili uchague rafiki na umtafute kwenye FitFlex. Namba au barua pepe unayochagua ndiyo pekee inayotafutwa. Orodha yako ya mawasiliano haipakiwi.";
 "NSCameraUsageDescription" = "FitFlex hutumia kamera yako kuchanganua misimbo ya QR ya kuingia gym, kuskani misimbopau ya bidhaa ukiuza kwenye FitFlex, na kupiga picha unazochagua kuongeza, kama picha za wasifu, gym na uthibitisho.";
 "NSPhotoLibraryUsageDescription" = "FitFlex hufungua picha zako ili uchague za kupakia, kama picha za wasifu, gym, bidhaa na nyaraka za uthibitisho.";
