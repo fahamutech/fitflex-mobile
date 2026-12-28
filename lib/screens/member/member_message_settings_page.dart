@@ -3,6 +3,7 @@
 // app or by push. WhatsApp and SMS offers need the member's agreement; SMS
 // reminders can be switched off.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../app_scope.dart';
@@ -10,6 +11,12 @@ import '../../shared/api_error_message.dart';
 import '../../shared/components/components.dart';
 import '../../shared/design_tokens.dart';
 import '../../shared/i18n.dart';
+
+/// Whether the "Offer notifications" switch is shown. Push reaches Android
+/// only (`PushService.supported`), so on iPhone the switch would change
+/// nothing the member can see; Android and web keep it as it was.
+bool get showPushOffersSwitch =>
+    kIsWeb || defaultTargetPlatform != TargetPlatform.iOS;
 
 class MemberMessageSettingsPage extends StatefulWidget {
   const MemberMessageSettingsPage({super.key});
@@ -122,14 +129,16 @@ class _MemberMessageSettingsPageState extends State<MemberMessageSettingsPage> {
                         p['inAppMarketing'] == true,
                         (v) => _set('inAppMarketing', v),
                       ),
-                      const Divider(height: 1),
-                      _switch(
-                        'prefs-push-offers',
-                        'msgPrefs.pushOffers',
-                        'msgPrefs.pushOffers.body',
-                        p['pushMarketing'] == true,
-                        (v) => _set('pushMarketing', v),
-                      ),
+                      if (showPushOffersSwitch) ...[
+                        const Divider(height: 1),
+                        _switch(
+                          'prefs-push-offers',
+                          'msgPrefs.pushOffers',
+                          'msgPrefs.pushOffers.body',
+                          p['pushMarketing'] == true,
+                          (v) => _set('pushMarketing', v),
+                        ),
+                      ],
                       const Divider(height: 1),
                       _switch(
                         'prefs-whatsapp-offers',
