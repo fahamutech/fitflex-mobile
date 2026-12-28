@@ -9920,121 +9920,121 @@ class FFLocale extends ChangeNotifier {
       ...kCampaignStringsSw,
       ...kCampaignStringsMobileSw,
       // TODO(sw-review): Programmes P1 summary. [SW-PENDING] = English placeholder.
-      'programmes.seeSummary': "[SW-PENDING] See your summary",
-      'programmes.finished': "[SW-PENDING] You finished {title}!",
-      'programmes.ended': "[SW-PENDING] {title} has ended",
-      'programmes.sum.days': "[SW-PENDING] Days done",
-      'programmes.sum.workouts': "[SW-PENDING] Workouts",
-      'programmes.sum.checkins': "[SW-PENDING] Gym check-ins",
-      'programmes.sum.bestStreak': "[SW-PENDING] Best streak",
-      'programmes.findNext': "[SW-PENDING] Find your next programme",
-      'programmes.backToTraining': "[SW-PENDING] Back to training",
+      'programmes.seeSummary': "Angalia muhtasari wako", // TODO(sw-review)
+      'programmes.finished': "Umemaliza {title}!", // TODO(sw-review)
+      'programmes.ended': "{title} imeisha", // TODO(sw-review)
+      'programmes.sum.days': "Siku zilizokamilika", // TODO(sw-review)
+      'programmes.sum.workouts': "Mazoezi", // TODO(sw-review)
+      'programmes.sum.checkins': "Kuingia gym", // TODO(sw-review)
+      'programmes.sum.bestStreak': "Mfululizo bora zaidi", // TODO(sw-review)
+      'programmes.findNext': "Tafuta programu yako inayofuata", // TODO(sw-review)
+      'programmes.backToTraining': "Rudi kwenye mazoezi", // TODO(sw-review)
       // TODO(sw-review): Programmes P1 (M2).
       // [SW-PENDING] = English placeholder awaiting a native-speaker translation.
-      'programmes.dayOf': "[SW-PENDING] Day {n} of {N}",
-      'programmes.progress': "[SW-PENDING] Programme progress",
+      'programmes.dayOf': "Siku {n} kati ya {N}", // TODO(sw-review)
+      'programmes.progress': "Maendeleo ya programu", // TODO(sw-review)
       'programmes.doneSoFar':
-          "[SW-PENDING] {n} of {total} training days done so far",
-      'programmes.streak': "[SW-PENDING] {n}-day streak",
-      'programmes.todayTitle': "[SW-PENDING] Today",
-      'programmes.restDay': "[SW-PENDING] Rest day",
+          "Siku {n} kati ya {total} za mazoezi zimekamilika hadi sasa", // TODO(sw-review)
+      'programmes.streak': "Mfululizo wa siku {n}", // TODO(sw-review)
+      'programmes.todayTitle': "Leo", // TODO(sw-review)
+      'programmes.restDay': "Siku ya mapumziko", // TODO(sw-review)
       'programmes.gymToday':
-          "[SW-PENDING] Gym day: check in at any FitFlex gym today.",
-      'programmes.seeSuggested': "[SW-PENDING] See suggested workout",
-      'programmes.doneCheckin': "[SW-PENDING] Done: checked in",
-      'programmes.doneCheckinAt': "[SW-PENDING] Done: checked in at {time}",
-      'programmes.source.workout': "[SW-PENDING] Workout",
-      'programmes.source.checkin': "[SW-PENDING] Check-in",
-      'programmes.state.done': "[SW-PENDING] Done",
-      'programmes.state.today': "[SW-PENDING] Today",
-      'programmes.state.upcoming': "[SW-PENDING] Upcoming",
-      'programmes.state.missed': "[SW-PENDING] Missed",
-      'programmes.state.rest': "[SW-PENDING] Rest",
-      'programmes.stop': "[SW-PENDING] Stop programme",
-      'programmes.stopTitle': "[SW-PENDING] Stop this programme?",
+          "Siku ya gym: ingia kwenye gym yoyote ya FitFlex leo.", // TODO(sw-review)
+      'programmes.seeSuggested': "Angalia mazoezi yaliyopendekezwa", // TODO(sw-review)
+      'programmes.doneCheckin': "Imekamilika: umeingia gym", // TODO(sw-review)
+      'programmes.doneCheckinAt': "Imekamilika: umeingia gym, {time}", // TODO(sw-review)
+      'programmes.source.workout': "Mazoezi", // TODO(sw-review)
+      'programmes.source.checkin': "Kuingia gym", // TODO(sw-review)
+      'programmes.state.done': "Imekamilika", // TODO(sw-review)
+      'programmes.state.today': "Leo", // TODO(sw-review)
+      'programmes.state.upcoming': "Inakuja", // TODO(sw-review)
+      'programmes.state.missed': "Imekosekana", // TODO(sw-review)
+      'programmes.state.rest': "Mapumziko", // TODO(sw-review)
+      'programmes.stop': "Acha programu", // TODO(sw-review)
+      'programmes.stopTitle': "Acha programu hii?", // TODO(sw-review)
       'programmes.stopBody':
-          "[SW-PENDING] Workouts you haven't started are removed. Ones you've finished stay in your history.",
-      'workout.rest': "[SW-PENDING] Rest {time}",
-      'workout.addRest': "[SW-PENDING] +15 s",
-      'workout.addRestLabel': "[SW-PENDING] Add 15 seconds of rest",
-      'workout.skipRest': "[SW-PENDING] Skip",
-      'workout.skipRestLabel': "[SW-PENDING] Skip the rest",
-      'workout.nextSet': "[SW-PENDING] Next set",
-      'workout.restLeft': "[SW-PENDING] {n} seconds of rest left",
-      'workout.watchClip': "[SW-PENDING] Watch clip",
-      'workout.clipTitle': "[SW-PENDING] Opens in your video player",
+          "Mazoezi ambayo hujaanza yataondolewa. Yale uliyomaliza yatabaki kwenye historia yako.", // TODO(sw-review)
+      'workout.rest': "Mapumziko {time}", // TODO(sw-review)
+      'workout.addRest': "+sek 15", // TODO(sw-review)
+      'workout.addRestLabel': "Ongeza sekunde 15 za mapumziko", // TODO(sw-review)
+      'workout.skipRest': "Ruka", // TODO(sw-review)
+      'workout.skipRestLabel': "Ruka mapumziko", // TODO(sw-review)
+      'workout.nextSet': "Seti inayofuata", // TODO(sw-review)
+      'workout.restLeft': "Zimebaki sekunde {n} za mapumziko", // TODO(sw-review)
+      'workout.watchClip': "Tazama video", // TODO(sw-review)
+      'workout.clipTitle': "Itafunguka kwenye kicheza video chako", // TODO(sw-review)
       'workout.clipBody':
-          "[SW-PENDING] Clips use mobile data. Use Wi-Fi if you can.",
-      'workout.clipDontShow': "[SW-PENDING] Don't show again",
-      'workout.clipOpen': "[SW-PENDING] Open clip",
-      'workout.clipFailed': "[SW-PENDING] The clip couldn't be opened.",
-      'workout.stillAlt': "[SW-PENDING] Picture of {name}",
+          "Video hutumia data ya simu. Tumia Wi-Fi ukiweza.", // TODO(sw-review)
+      'workout.clipDontShow': "Usionyeshe tena", // TODO(sw-review)
+      'workout.clipOpen': "Fungua video", // TODO(sw-review)
+      'workout.clipFailed': "Video haikuweza kufunguliwa.", // TODO(sw-review)
+      'workout.stillAlt': "Picha ya {name}", // TODO(sw-review)
       // TODO(sw-review): Programmes P1 (M1).
       // [SW-PENDING] = English placeholder awaiting a native-speaker translation.
-      'programmes.title': "[SW-PENDING] Programmes",
+      'programmes.title': "Programu", // TODO(sw-review)
       'programmes.tileSubtitle':
-          "[SW-PENDING] Free day-by-day plans for home and gym",
-      'programmes.browse': "[SW-PENDING] Browse programmes",
-      'programmes.back': "[SW-PENDING] Training",
-      'programmes.emptyTitle': "[SW-PENDING] No programmes yet",
-      'programmes.emptyBody': "[SW-PENDING] New programmes are on the way.",
-      'programmes.noMatch': "[SW-PENDING] No programmes match",
-      'programmes.clearFilters': "[SW-PENDING] Clear filters",
-      'programmes.clear': "[SW-PENDING] Clear",
-      'programmes.filter.goal': "[SW-PENDING] Goal",
-      'programmes.filter.level': "[SW-PENDING] Level",
-      'programmes.filter.length': "[SW-PENDING] Length",
-      'programmes.filter.where': "[SW-PENDING] Where",
-      'programmes.filter.any': "[SW-PENDING] Any",
-      'programmes.length.28': "[SW-PENDING] 28+ days",
-      'programmes.days': "[SW-PENDING] {n} days",
-      'programmes.free': "[SW-PENDING] Free",
+          "Mipango ya bure ya siku kwa siku, kwa nyumbani na gym", // TODO(sw-review)
+      'programmes.browse': "Tazama programu", // TODO(sw-review)
+      'programmes.back': "Mazoezi", // TODO(sw-review)
+      'programmes.emptyTitle': "Bado hakuna programu", // TODO(sw-review)
+      'programmes.emptyBody': "Programu mpya zinakuja.", // TODO(sw-review)
+      'programmes.noMatch': "Hakuna programu zinazolingana", // TODO(sw-review)
+      'programmes.clearFilters': "Ondoa vichujio", // TODO(sw-review)
+      'programmes.clear': "Ondoa", // TODO(sw-review)
+      'programmes.filter.goal': "Lengo", // TODO(sw-review)
+      'programmes.filter.level': "Kiwango", // TODO(sw-review)
+      'programmes.filter.length': "Muda", // TODO(sw-review)
+      'programmes.filter.where': "Mahali", // TODO(sw-review)
+      'programmes.filter.any': "Yoyote", // TODO(sw-review)
+      'programmes.length.28': "Siku 28+", // TODO(sw-review)
+      'programmes.days': "Siku {n}", // TODO(sw-review)
+      'programmes.free': "Bure", // TODO(sw-review)
       'programmes.dayMix':
-          "[SW-PENDING] {gym} gym days, {home} home days, {rest} rest days",
-      'programmes.more': "[SW-PENDING] +{n}",
+          "Siku {gym} za gym, {home} za nyumbani, {rest} za mapumziko", // TODO(sw-review)
+      'programmes.more': "+{n}", // TODO(sw-review)
       'programmes.onProgramme':
-          "[SW-PENDING] You're on {title} · Day {n} of {N}",
-      'programmes.stat.gym': "[SW-PENDING] Gym days",
-      'programmes.stat.home': "[SW-PENDING] Home days",
-      'programmes.stat.rest': "[SW-PENDING] Rest days",
-      'programmes.needs': "[SW-PENDING] What you'll need",
-      'programmes.noEquipment': "[SW-PENDING] No equipment",
-      'programmes.week': "[SW-PENDING] Week {n}",
-      'programmes.day': "[SW-PENDING] Day {n}",
-      'programmes.type.gym': "[SW-PENDING] Gym",
-      'programmes.type.home': "[SW-PENDING] Home",
-      'programmes.type.rest': "[SW-PENDING] Rest",
-      'programmes.gymAnyGym': "[SW-PENDING] Check in at any FitFlex gym",
-      'programmes.minutes': "[SW-PENDING] ~{n} min",
-      'programmes.start': "[SW-PENDING] Start programme",
-      'programmes.goToMine': "[SW-PENDING] Go to my programme",
-      'programmes.startWhen': "[SW-PENDING] When do you want to start?",
-      'programmes.today': "[SW-PENDING] Today",
-      'programmes.tomorrow': "[SW-PENDING] Tomorrow",
-      'programmes.pickDate': "[SW-PENDING] Pick a date",
-      'programmes.endsOn': "[SW-PENDING] Ends on {date}.",
-      'programmes.startButton': "[SW-PENDING] Start",
-      'programmes.replaceTitle': "[SW-PENDING] Replace your current plan?",
+          "Uko kwenye {title} · Siku {n} kati ya {N}", // TODO(sw-review)
+      'programmes.stat.gym': "Siku za gym", // TODO(sw-review)
+      'programmes.stat.home': "Siku za nyumbani", // TODO(sw-review)
+      'programmes.stat.rest': "Siku za mapumziko", // TODO(sw-review)
+      'programmes.needs': "Utakachohitaji", // TODO(sw-review)
+      'programmes.noEquipment': "Bila vifaa", // TODO(sw-review)
+      'programmes.week': "Wiki {n}", // TODO(sw-review)
+      'programmes.day': "Siku {n}", // TODO(sw-review)
+      'programmes.type.gym': "Gym", // TODO(sw-review)
+      'programmes.type.home': "Nyumbani", // TODO(sw-review)
+      'programmes.type.rest': "Mapumziko", // TODO(sw-review)
+      'programmes.gymAnyGym': "Ingia kwenye gym yoyote ya FitFlex", // TODO(sw-review)
+      'programmes.minutes': "~Dak {n}", // TODO(sw-review)
+      'programmes.start': "Anza programu", // TODO(sw-review)
+      'programmes.goToMine': "Nenda kwenye programu yangu", // TODO(sw-review)
+      'programmes.startWhen': "Unataka kuanza lini?", // TODO(sw-review)
+      'programmes.today': "Leo", // TODO(sw-review)
+      'programmes.tomorrow': "Kesho", // TODO(sw-review)
+      'programmes.pickDate': "Chagua tarehe", // TODO(sw-review)
+      'programmes.endsOn': "Inaisha {date}.", // TODO(sw-review)
+      'programmes.startButton': "Anza", // TODO(sw-review)
+      'programmes.replaceTitle': "Badilisha mpango wako wa sasa?", // TODO(sw-review)
       'programmes.replaceBody':
-          "[SW-PENDING] You're on {plan}. Starting {programme} ends it. Workouts you've finished stay in your history.",
+          "Uko kwenye {plan}. Kuanza {programme} kutaumaliza. Mazoezi uliyomaliza yatabaki kwenye historia yako.", // TODO(sw-review)
       'programmes.replaceTrainer':
-          "[SW-PENDING] This plan was made by {trainer}.",
-      'programmes.replace': "[SW-PENDING] Replace plan",
-      'programmes.keep': "[SW-PENDING] Keep my plan",
-      'programmes.started': "[SW-PENDING] Programme started",
+          "Mpango huu uliandaliwa na {trainer}.", // TODO(sw-review)
+      'programmes.replace': "Badilisha mpango", // TODO(sw-review)
+      'programmes.keep': "Endelea na mpango wangu", // TODO(sw-review)
+      'programmes.started': "Programu imeanza", // TODO(sw-review)
       'programmes.unavailable':
-          "[SW-PENDING] This programme is no longer available",
-      'programmes.notAvailable': "[SW-PENDING] Not available",
+          "Programu hii haipatikani tena", // TODO(sw-review)
+      'programmes.notAvailable': "Haipatikani", // TODO(sw-review)
       'programmes.notAvailableBody':
-          "[SW-PENDING] Programmes aren't available right now.",
+          "Programu hazipatikani kwa sasa.", // TODO(sw-review)
       'programmes.startInPast':
-          "[SW-PENDING] The start date can't be in the past.",
+          "Tarehe ya kuanza haiwezi kuwa iliyopita.", // TODO(sw-review)
       'programmes.startTooFar':
-          "[SW-PENDING] Pick a start date within the next 30 days.",
+          "Chagua tarehe ya kuanza ndani ya siku 30 zijazo.", // TODO(sw-review)
       'programmes.failed':
-          "[SW-PENDING] Something went wrong. Please try again.",
-      'programmes.loadFailed': "[SW-PENDING] Programmes couldn't be loaded.",
-      'programmes.retry': "[SW-PENDING] Try again",
+          "Hitilafu imetokea. Tafadhali jaribu tena.", // TODO(sw-review)
+      'programmes.loadFailed': "Imeshindikana kupakia programu.", // TODO(sw-review)
+      'programmes.retry': "Jaribu tena", // TODO(sw-review)
       'app.title': 'FitFlex',
       'tour.welcome': 'Karibu FitFlex',
       'tour.return': 'Karibu tena',
