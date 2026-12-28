@@ -89,6 +89,9 @@ jobs:
       # BUILD ONLY and off unless its variable is true. The Play release and
       # the web deploy never read it (test/listed_gyms_test.dart).
       GYM_DIRECTORY_MEMBER: ${{ vars.TESTERS_GYM_DIRECTORY_MEMBER || 'false' }}
+      # Asking for a listed gym and reporting a mistake on one, TESTER BUILD
+      # ONLY; needs the switch above and the server's GYM_DEMAND.
+      GYM_DEMAND_MEMBER: ${{ vars.TESTERS_GYM_DEMAND_MEMBER || 'false' }}
       # Hosts the /storage photo addresses may redirect to (the backend's
       # ZEBRA_BASE_URL host), comma-separated. Empty: only the API host, so
       # every redirected photo falls back to the bundled one.
@@ -173,7 +176,7 @@ jobs:
             --build-number=$((100 + ${{ github.run_number }})) \
             --dart-define=API_BASE="$API_BASE" --dart-define=SHOP_HOME_V2="$SHOP_HOME_V2" --dart-define=PHOTO_HERO_UI="$PHOTO_HERO_UI" --dart-define=PHOTO_FOOTER_UI="$PHOTO_FOOTER_UI" --dart-define=HERO_IMAGES_REMOTE="$HERO_IMAGES_REMOTE" --dart-define=HERO_IMAGES_ALLOWED_HOSTS="$HERO_IMAGES_ALLOWED_HOSTS" --dart-define=PARTNER_MEDIA_UI="$PARTNER_MEDIA_UI" --dart-define=GYM_CUSTOM_PASSES="$GYM_CUSTOM_PASSES" --dart-define=EVENTS_DISCOVERY="$EVENTS_DISCOVERY" \
             --dart-define=LOYALTY_REWARDS="$LOYALTY_REWARDS" --dart-define=LOYALTY_REDEMPTION="$LOYALTY_REDEMPTION" --dart-define=LOYALTY_PARTNER_REDEMPTION="$LOYALTY_PARTNER_REDEMPTION" --dart-define=LOYALTY_PARTNER_CAMPAIGNS="$LOYALTY_PARTNER_CAMPAIGNS" \
-            --dart-define=LIGHT_SYSTEM_UI="$LIGHT_SYSTEM_UI" --dart-define=GYM_DIRECTORY_MEMBER="$GYM_DIRECTORY_MEMBER"
+            --dart-define=LIGHT_SYSTEM_UI="$LIGHT_SYSTEM_UI" --dart-define=GYM_DIRECTORY_MEMBER="$GYM_DIRECTORY_MEMBER" --dart-define=GYM_DEMAND_MEMBER="$GYM_DEMAND_MEMBER"
 
       # Testers first: nothing after this may stop a build reaching them.
       - name: Distribute to testers
