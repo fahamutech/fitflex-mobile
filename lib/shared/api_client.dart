@@ -791,6 +791,24 @@ class ApiClient {
 
   Future<List<dynamic>> listGyms() async => await _request('GET', '/gyms');
 
+  /// Gyms listed for information only (not FitFlex partners):
+  /// `{ gyms: [...] }`. 404 `feature_disabled` while the server's switch is
+  /// off.
+  Future<List<dynamic>> listedGyms() async {
+    final out = await _request('GET', '/directory/gyms');
+    return out is Map && out['gyms'] is List
+        ? List<dynamic>.from(out['gyms'] as List)
+        : const [];
+  }
+
+  /// One listed gym: `{ gym }`, or `{ movedTo: { id, kind } }` when its record
+  /// was merged into another. 404 when it is not listed (any more).
+  Future<Map<String, dynamic>> listedGym(String id) async =>
+      Map<String, dynamic>.from(
+        await _request('GET', '/directory/gyms/${Uri.encodeComponent(id)}')
+            as Map,
+      );
+
   /// Ranked discovery with promotion: `/discover/gyms`, `/discover/trainers` or
   /// `/discover/products`. A promotion only ever moves a result that already
   /// matches the search and filters; the answer says which cards are promoted.

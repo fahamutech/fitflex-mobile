@@ -38,6 +38,7 @@ import 'screens/member/member_record_run_page.dart';
 import 'screens/member/member_run_detail_page.dart';
 import 'screens/member/events/event_claim_page.dart';
 import 'screens/member/gym_passes/member_gym_passes_page.dart';
+import 'screens/member/listed_gyms/member_listed_gym_page.dart';
 import 'screens/member/rewards/member_reward_campaign_page.dart';
 import 'screens/member/rewards/member_reward_card_page.dart';
 import 'screens/member/rewards/member_reward_cases_page.dart';
@@ -76,6 +77,7 @@ import 'screens/member/events/member_event_registration_page.dart';
 import 'screens/member/events/member_events_page.dart';
 import 'screens/member/events/register/member_event_register_page.dart';
 import 'shared/events/event_claim_link.dart';
+import 'shared/gym_directory/gym_directory_flag.dart';
 import 'shared/events_flag.dart';
 import 'screens/trainer/trainer_registration_page.dart';
 import 'screens/trainer/trainer_home_page.dart';
@@ -320,6 +322,10 @@ abstract class AppRoutes {
   static const memberChallenge = '/member/activity/challenges/:challengeId';
   static const memberGyms = '/member/gyms';
   static const memberGymDetail = '/member/gyms/:gymId';
+
+  /// A gym listed for information only (GYM_DIRECTORY_MEMBER).
+  static String memberListedGym(String id) =>
+      '/member/gyms/listed/${Uri.encodeComponent(id)}';
 
   /// Running events (events S2 spec §11.1). Only registered with the
   /// `EVENTS_DISCOVERY` build flag on; off, they fall through to Not found.
@@ -2160,6 +2166,14 @@ GoRouter buildRouter(AuthState auth) {
                   return MemberGymDetailPage(gymId: gymId);
                 },
               ),
+              if (gymDirectoryMemberEnabled)
+                GoRoute(
+                  path: 'listed/:listedGymId',
+                  name: 'memberListedGym',
+                  builder: (context, state) => MemberListedGymPage(
+                    gymId: state.pathParameters['listedGymId']!,
+                  ),
+                ),
             ],
           ),
           GoRoute(

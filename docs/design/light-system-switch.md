@@ -23,6 +23,10 @@ and every other flag work as before.
   in the app bar with language and theme inside it. Home, Check in, Activity,
   Gyms, Trainers and Profile follow the boards.
 - **Partners:** a lime Today card on the owner, trainer and seller home.
+- **With the photo heroes on (`PHOTO_HERO_UI`, as in the testers' build):** the
+  photo stays on top and the Home board (pass, this week, streak and visits,
+  nearest gym) follows under it. The partner homes keep their photo hero in
+  place of the Today card.
 
 Rewards, events, programmes and the other newer pages have no boards of their
 own. They follow the shared tokens and components.

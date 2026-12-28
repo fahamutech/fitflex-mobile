@@ -7,7 +7,7 @@ name: Design comparison
 # Remove this file, and that branch, once the look is decided.
 on:
   push:
-    branches: ['design/light-system-switch*']
+    branches: ['design/light-system-*']
   workflow_dispatch:
 
 permissions:
@@ -16,6 +16,17 @@ permissions:
 concurrency:
   group: design-compare-${{ github.ref }}
   cancel-in-progress: true
+
+# What the testers' build has on (distribute-android.yml with the repository
+# variables): the pictures must show the app as testers see it, photos included.
+env:
+  TESTER_FLAGS: >-
+    --dart-define=SHOP_HOME_V2=true --dart-define=PHOTO_HERO_UI=true
+    --dart-define=PHOTO_FOOTER_UI=true --dart-define=PARTNER_MEDIA_UI=true
+    --dart-define=GYM_CUSTOM_PASSES=true --dart-define=EVENTS_DISCOVERY=true
+    --dart-define=LOYALTY_REWARDS=true --dart-define=LOYALTY_REDEMPTION=true
+    --dart-define=LOYALTY_PARTNER_REDEMPTION=true
+    --dart-define=LOYALTY_PARTNER_CAMPAIGNS=true
 
 jobs:
   compare:
@@ -46,9 +57,11 @@ jobs:
         run: |
           set +e
           flutter test test/design_compare_test.dart --update-goldens \
+            $TESTER_FLAGS \
             --dart-define=DESIGN_SHOTS=true > shots-today.txt 2>&1
           a=$?
           flutter test test/design_compare_test.dart --update-goldens \
+            $TESTER_FLAGS \
             --dart-define=DESIGN_SHOTS=true \
             --dart-define=LIGHT_SYSTEM_UI=true > shots-light-system.txt 2>&1
           b=$?
