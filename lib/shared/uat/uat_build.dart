@@ -83,13 +83,22 @@ bool uatHealthProvesIsolation(Object? body) {
 /// com.fitflexafrica.mobile.uat ("FitFlex UAT"), beside the Play app. A UAT
 /// build running under the production package is refused ('package').
 const String kUatAndroidPackage = 'com.fitflexafrica.mobile.uat';
+
+/// D-R118: the iOS UAT app is its own app too, com.fitflexafrica.app.uat
+/// ("FitFlex UAT"), never the App Store bundle com.fitflexafrica.app. The
+/// Simulator build gets this identifier from scripts/uat/ios-uat.sh; a UAT
+/// build running under any other bundle is refused ('package').
+const String kUatIosBundle = 'com.fitflexafrica.app.uat';
 String? uatPackageProblem({
   required bool uatBuild,
   required bool android,
   required String packageName,
+  bool ios = false,
 }) {
-  if (!uatBuild || !android) return null;
-  return packageName == kUatAndroidPackage ? null : 'package';
+  if (!uatBuild) return null;
+  if (android) return packageName == kUatAndroidPackage ? null : 'package';
+  if (ios) return packageName == kUatIosBundle ? null : 'package';
+  return null;
 }
 
 /// A corner ribbon on every screen of a UAT build (not translated: "UAT" is a

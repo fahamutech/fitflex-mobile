@@ -1072,6 +1072,106 @@ class ApiClient {
   );
 
   // ── FitFlex Rewards M6d: giving rewards at the gym (partner) ──────────────
+  // ── FitFlex Rewards M7-5: partner campaign management ────────────────────
+  // The M7-1 partner campaign API (same routes as the portal). The server
+  // decides who may do what; nothing here adds a rule.
+  String _pc(String gymId, String id) => '${_pr(gymId)}/campaigns/${_e(id)}';
+  Future<Map<String, dynamic>> _pcOne(
+    String method,
+    String path,
+    String key, {
+    Object? body,
+  }) async => Map<String, dynamic>.from(
+    (await _map(method, path, body: body))[key] as Map,
+  );
+
+  Future<Map<String, dynamic>> campaignSettings(String gymId) =>
+      _pcOne('GET', '${_pr(gymId)}/campaign-settings', 'settings');
+  Future<Map<String, dynamic>> campaignOverview(String gymId) =>
+      _pcOne('GET', '${_pr(gymId)}/campaign-overview', 'overview');
+  Future<Map<String, dynamic>> campaignNotices(String gymId) =>
+      _pcOne('GET', '${_pr(gymId)}/campaign-notices?limit=50', 'notices');
+  Future<void> campaignNoticeRead(String gymId, String id) =>
+      _map('POST', '${_pr(gymId)}/campaign-notices/${_e(id)}/read', body: {});
+  Future<void> campaignNoticeResolve(String gymId, String id) => _map(
+    'POST',
+    '${_pr(gymId)}/campaign-notices/${_e(id)}/resolve',
+    body: {'resolution': 'acknowledged'},
+  );
+  Future<Map<String, dynamic>> campaignDetail(String gymId, String id) =>
+      _pcOne('GET', _pc(gymId, id), 'campaign');
+  Future<Map<String, dynamic>> campaignCreate(
+    String gymId,
+    Map<String, dynamic> body,
+  ) => _pcOne('POST', '${_pr(gymId)}/campaigns', 'campaign', body: body);
+  Future<Map<String, dynamic>> campaignEdit(
+    String gymId,
+    String id,
+    Map<String, dynamic> body,
+  ) => _pcOne('PUT', '${_pc(gymId, id)}/draft', 'campaign', body: body);
+
+  /// `{valid, fields: [{path, code}]}`.
+  Future<Map<String, dynamic>> campaignValidate(String gymId, String id) =>
+      _map('POST', '${_pc(gymId, id)}/validate', body: {});
+  Future<Map<String, dynamic>> campaignMemberPreview(String gymId, String id) =>
+      _pcOne('POST', '${_pc(gymId, id)}/member-preview', 'preview', body: {});
+
+  /// One of the versioned campaign actions (`submit`, `withdraw`, `pause`,
+  /// `resume`, `inventory`, `close-enrolment`, `cancel`): `{campaign}`.
+  Future<Map<String, dynamic>> campaignAct(
+    String gymId,
+    String id,
+    String action,
+    Map<String, dynamic> body,
+  ) => _pcOne('POST', '${_pc(gymId, id)}/$action', 'campaign', body: body);
+
+  /// Starts a change to approved terms: `{campaign, changed, material}`.
+  Future<Map<String, dynamic>> campaignRevise(
+    String gymId,
+    String id,
+    Map<String, dynamic> body,
+  ) => _map('POST', '${_pc(gymId, id)}/revisions', body: body);
+
+  /// A read-only preview (`inventory-preview?inventoryTotal=…`,
+  /// `closure-preview`, `cancel-preview`). Writes nothing.
+  Future<Map<String, dynamic>> campaignPreview(
+    String gymId,
+    String id,
+    String preview,
+  ) => _pcOne('GET', '${_pc(gymId, id)}/$preview', 'preview');
+  Future<List<Map<String, dynamic>>> campaignHistory(
+    String gymId,
+    String id,
+  ) async => [
+    for (final h
+        in (await _map('GET', '${_pc(gymId, id)}/history'))['history']
+                as List? ??
+            const [])
+      if (h is Map) Map<String, dynamic>.from(h),
+  ];
+  Future<Map<String, dynamic>> campaignHandover(String gymId, String id) =>
+      _pcOne('GET', '${_pc(gymId, id)}/handover', 'handover');
+  Future<Map<String, dynamic>> campaignHandoverPrepare(
+    String gymId,
+    String id, {
+    required int version,
+    String note = '',
+  }) => _map(
+    'POST',
+    '${_pc(gymId, id)}/handover',
+    body: {'version': version, if (note.trim().isNotEmpty) 'note': note.trim()},
+  );
+  Future<Map<String, dynamic>> campaignHandoverReturn(
+    String gymId,
+    String id, {
+    required String handoverId,
+    required String reason,
+  }) => _map(
+    'POST',
+    '${_pc(gymId, id)}/handover/return',
+    body: {'handoverId': handoverId, 'reason': reason},
+  );
+
   // Every call names the gym on screen (D-R64). Tokens and codes are sent once
   // and never logged or stored.
   String _pr(String gymId) => '/owner/loyalty/gyms/${_e(gymId)}';
@@ -4920,6 +5020,28 @@ class ApiClient {
   }
 
   /// The stored file of one of my own documents, as bytes.
+  /// The partner's own invoice as a PDF (TEST document; not a fiscal invoice).
+  Future<Uint8List> partnerInvoicePdf(String id) async {
+    final uri = Uri.parse(
+      '$baseUrl/partner/billing/invoices/${Uri.encodeComponent(id)}/pdf',
+    );
+    final res = await http
+        .get(
+          uri,
+          headers: {if (_token != null) 'authorization': 'Bearer $_token'},
+        )
+        .timeout(const Duration(seconds: 30));
+    if (res.statusCode >= 200 && res.statusCode < 300) return res.bodyBytes;
+    if (res.statusCode == 401 && onUnauthorized != null) onUnauthorized!();
+    dynamic body;
+    try {
+      body = res.body.isEmpty ? null : jsonDecode(res.body);
+    } catch (_) {
+      body = null;
+    }
+    throw ApiException(res.statusCode, body);
+  }
+
   Future<Uint8List> myKycDocumentFile(String documentId) async {
     final uri = Uri.parse(
       '$baseUrl/me/kyc/documents/${Uri.encodeComponent(documentId)}/file',
@@ -5197,6 +5319,184 @@ class ApiClient {
     final res = await _request('DELETE', '/partner/media/${_seg(id)}');
     return res is Map ? Map<String, dynamic>.from(res) : <String, dynamic>{};
   }
+
+  // ── Partner monetisation P6: Plans & billing (TEST data; nothing charges anyone) ──
+  // fitflex-functions docs/partner-centre-api.md. The server decides who sees what: the
+  // billing-account owner sees money and actions; staff see what the plan includes.
+
+  Map<String, dynamic> _pccMap(dynamic r) =>
+      r is Map ? Map<String, dynamic>.from(r) : <String, dynamic>{};
+
+  Future<Map<String, dynamic>> partnerCentre() async =>
+      _pccMap(await _request('GET', '/partner/centre'));
+
+  Future<Map<String, dynamic>> partnerCentreEntitlements() async =>
+      _pccMap(await _request('GET', '/partner/centre/entitlements'));
+
+  Future<Map<String, dynamic>> partnerCentrePlans() async =>
+      _pccMap(await _request('GET', '/partner/centre/plans'));
+
+  /// What one plan action would do. Writes nothing.
+  Future<Map<String, dynamic>> partnerCentrePreview(
+    Map<String, dynamic> body,
+  ) async => _pccMap(
+    await _request('POST', '/partner/centre/subscription/preview', body: body),
+  );
+
+  /// subscribe | trial | schedule_change | clear_scheduled_change | cancel |
+  /// resume | withdraw, through the existing billing lifecycle.
+  Future<Map<String, dynamic>> partnerCentreAct(
+    String action,
+    Map<String, dynamic> body,
+  ) async => _pccMap(
+    await _request(
+      'POST',
+      '/partner/centre/subscription/${action.replaceAll('_', '-')}',
+      body: body,
+    ),
+  );
+
+  Future<Map<String, dynamic>> partnerCentreNotifications() async =>
+      _pccMap(await _request('GET', '/partner/centre/notifications'));
+
+  Future<Map<String, dynamic>> partnerCentreTerms() async =>
+      _pccMap(await _request('GET', '/partner/centre/terms'));
+
+  /// P6.1 §6: the account owner's billing details (setup) and their review state.
+  Future<Map<String, dynamic>> partnerBillingSetup() async =>
+      _pccMap(await _request('GET', '/partner/centre/billing-setup'));
+
+  Future<Map<String, dynamic>> submitPartnerBillingSetup(
+    Map<String, dynamic> body,
+  ) async => _pccMap(
+    await _request('POST', '/partner/centre/billing-setup', body: body),
+  );
+
+  Future<Map<String, dynamic>> partnerEnquiries() async =>
+      _pccMap(await _request('GET', '/partner/centre/enquiries'));
+
+  Future<Map<String, dynamic>> partnerEnquiry(String id) async => _pccMap(
+    await _request(
+      'GET',
+      '/partner/centre/enquiries/${Uri.encodeComponent(id)}',
+    ),
+  );
+
+  Future<Map<String, dynamic>> openPartnerEnquiry(
+    Map<String, dynamic> body,
+  ) async =>
+      _pccMap(await _request('POST', '/partner/centre/enquiries', body: body));
+
+  Future<Map<String, dynamic>> replyPartnerEnquiry(
+    String id,
+    String message,
+  ) async => _pccMap(
+    await _request(
+      'POST',
+      '/partner/centre/enquiries/${Uri.encodeComponent(id)}/messages',
+      body: {'message': message},
+    ),
+  );
+
+  Future<Map<String, dynamic>> partnerOwnInvoices() async =>
+      _pccMap(await _request('GET', '/partner/billing/invoices'));
+
+  Future<Map<String, dynamic>> partnerOwnInvoice(String id) async => _pccMap(
+    await _request(
+      'GET',
+      '/partner/billing/invoices/${Uri.encodeComponent(id)}',
+    ),
+  );
+
+  /// The confirmation of one verified payment. Not a fiscal receipt.
+  Future<Map<String, dynamic>> partnerPaymentReceipt(
+    String attemptId,
+  ) async => _pccMap(
+    await _request(
+      'GET',
+      '/partner/billing/payment-attempts/${Uri.encodeComponent(attemptId)}/receipt',
+    ),
+  );
+
+  Future<Map<String, dynamic>> partnerPaymentMethods() async =>
+      _pccMap(await _request('GET', '/partner/billing/payment-methods'));
+
+  Future<Map<String, dynamic>> partnerPayments() async =>
+      _pccMap(await _request('GET', '/partner/billing/payments'));
+
+  /// "I have paid" against the caller's own invoice; FitFlex checks it.
+  Future<Map<String, dynamic>> partnerPaymentNotice(
+    String invoiceId,
+    Map<String, dynamic> body,
+  ) async => _pccMap(
+    await _request(
+      'POST',
+      '/partner/billing/invoices/${Uri.encodeComponent(invoiceId)}/payment-notices',
+      body: body,
+    ),
+  );
+
+  /// Mobile-money prompt for the WHOLE balance (the server sets the amount).
+  /// The same [idempotencyKey] for a retried tap returns the same attempt.
+  Future<Map<String, dynamic>> partnerCheckout(
+    String invoiceId, {
+    required String phone,
+    String? operator,
+    required String idempotencyKey,
+  }) async => _pccMap(
+    await _request(
+      'POST',
+      '/partner/billing/invoices/${Uri.encodeComponent(invoiceId)}/checkout',
+      body: {'phone': phone, 'operator': ?operator},
+      extraHeaders: {'Idempotency-Key': idempotencyKey},
+    ),
+  );
+
+  Future<Map<String, dynamic>> partnerPaymentAttempt(String id) async =>
+      _pccMap(
+        await _request(
+          'GET',
+          '/partner/billing/payment-attempts/${Uri.encodeComponent(id)}',
+        ),
+      );
+
+  Future<Map<String, dynamic>> partnerAddOnOffers() async =>
+      _pccMap(await _request('GET', '/partner/addons'));
+
+  /// What ordering would change and cost. Writes nothing.
+  Future<Map<String, dynamic>> partnerAddOnPreview(
+    List<Map<String, dynamic>> items,
+  ) async => _pccMap(
+    await _request('POST', '/partner/addons/preview', body: {'items': items}),
+  );
+
+  /// Order intent for the caller's own account (PARTNER_ADDONS_SELF_SERVICE).
+  /// Never active before a verified payment.
+  Future<Map<String, dynamic>> partnerAddOnOrder(
+    Map<String, dynamic> body,
+  ) async =>
+      _pccMap(await _request('POST', '/partner/addons/orders', body: body));
+
+  Future<Map<String, dynamic>> partnerAddOnCancel(
+    String id,
+    String reason,
+  ) async => _pccMap(
+    await _request(
+      'POST',
+      '/partner/addons/${Uri.encodeComponent(id)}/cancel',
+      body: {'reason': reason},
+    ),
+  );
+
+  Future<Map<String, dynamic>> partnerAddOnResume(String id) async => _pccMap(
+    await _request('POST', '/partner/addons/${Uri.encodeComponent(id)}/resume'),
+  );
+
+  Future<Map<String, dynamic>> partnerAddOnsMine() async =>
+      _pccMap(await _request('GET', '/partner/addons/mine'));
+
+  Future<Map<String, dynamic>> partnerUsage() async =>
+      _pccMap(await _request('GET', '/partner/usage'));
 }
 
 /// A request whose body is handed over in 32 KB pieces, each counted once

@@ -45,6 +45,7 @@ import '../../shared/widgets/verify_identifier.dart';
 import '../pin_flows.dart';
 import '../security/security_activity_tile.dart';
 import '../../shared/feature_tour.dart';
+import '../partner/centre/partner_centre_entry_tile.dart';
 
 /// PHOTO_HERO_UI (owner 2026-10-22, bands "too dark"): the band grows for
 /// [FFTokens.heroBandClearPhoto] of clear photo above its text, but no taller
@@ -663,6 +664,8 @@ class _TrainerHomePageState extends State<TrainerHomePage> {
     ),
     // PARTNER_MEDIA_UI (spec §41.1): nothing with the flag off.
     if (partnerMediaUi) const PartnerMediaEntryTile(side: 'trainer'),
+    // Partner monetisation P6 (PARTNER_COMMERCIAL_CENTRE): nothing with the switch off.
+    const PartnerCentreEntryTile(route: '/trainer/billing'),
     // The trainer's social profiles, as members see them (tap to open).
     if (!SocialLinks.fromJson(_myProfile?['socialLinks']).isEmpty)
       Padding(

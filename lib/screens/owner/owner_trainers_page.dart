@@ -14,12 +14,15 @@ import '../../shared/widgets/trainer_form_page.dart';
 import 'owner_shell.dart';
 import '../../shared/widgets/invitations.dart';
 
-String _apiErrorMessage(BuildContext context, ApiException e) {
+/// Message for a refused trainer action on the owner's trainer screen.
+String ownerTrainerApiErrorMessage(BuildContext context, ApiException e) {
   final code = (e.body is Map) ? (e.body as Map)['error']?.toString() : null;
   switch (code) {
     case 'email_already_in_use':
     case 'email_already_used_for_trainer':
       return context.tr('owner.errorEmailAlreadyInUse');
+    case 'trainer_not_at_your_gym':
+      return context.tr('owner.errTrainerNotAtYourGym');
     // A refused trainer photo (fitflex-functions#273).
     case 'invalid_media_src':
     case 'too_many_images':
@@ -176,9 +179,9 @@ class OwnerTrainersPage extends StatelessWidget {
       ).showSnackBar(SnackBar(content: Text(context.tr('owner.trainerAdded'))));
     } on ApiException catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(_apiErrorMessage(context, e))));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(ownerTrainerApiErrorMessage(context, e))),
+      );
     }
   }
 
@@ -227,7 +230,7 @@ class OwnerTrainersPage extends StatelessWidget {
                 ).showSnackBar(SnackBar(content: Text(message)));
               } on ApiException catch (e) {
                 if (!context.mounted) return;
-                FFSnack.error(context, _apiErrorMessage(context, e));
+                FFSnack.error(context, ownerTrainerApiErrorMessage(context, e));
               }
             },
             child: Text(context.tr('owner.removeTrainer')),
@@ -614,9 +617,9 @@ class _PendingTrainerCardState extends State<_PendingTrainerCard> {
       ).showSnackBar(SnackBar(content: Text(message)));
     } on ApiException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(_apiErrorMessage(context, e))));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(ownerTrainerApiErrorMessage(context, e))),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
