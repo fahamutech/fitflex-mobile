@@ -867,9 +867,9 @@ Added after the first pass on 28 Dec 2026. Pass, price, payment and refund wordi
 | `events.claim.invalidAsk` | Text messages sometimes change a link on the way. Ask {name} to send the invitation again. | Ujumbe mfupi (SMS) wakati mwingine hubadilisha kiungo njiani. Mwombe {name} atume mwaliko tena. |
 | `friendInvite.invalidBody` | Text messages sometimes change a link on the way. Ask the person who invited you to send it again. | Ujumbe mfupi (SMS) wakati mwingine hubadilisha kiungo njiani. Mwombe aliyekualika akitume tena. |
 
-### B4. Reporting a review or a conversation (`report.*`) — 10 keys
+### B4. Reporting a review or a conversation (`report.*`) — 13 keys
 
-Added 28 Dec 2026 with the Report control on reviews and enquiry conversations (App Store guideline 1.2). Shown only in builds with `UGC_REPORTS` on. "Review" is *maoni*, as in the existing `reviews.*` copy. Not counted in the totals above.
+Added 28 Dec 2026 with the Report control on reviews and enquiry conversations (App Store guideline 1.2). Shown only in builds with `UGC_REPORTS` on. "Review" is *maoni*, as in the existing `reviews.*` copy. Not counted in the totals above. The last three were added the same day for the refusals the server gained (your own review; too many reports still waiting; an account that cannot file reports).
 
 | Key | English | Swahili draft |
 |---|---|---|
@@ -883,3 +883,6 @@ Added 28 Dec 2026 with the Report control on reviews and enquiry conversations (
 | `report.tooMany` | You have sent several reports in a short time. Try again shortly. | Umetuma ripoti kadhaa kwa muda mfupi. Jaribu tena baada ya muda mfupi. |
 | `report.gone` | This is no longer available, so it can't be reported. | Hili halipatikani tena, kwa hiyo haliwezi kuripotiwa. |
 | `report.failed` | We couldn't send your report. Try again later. | Hatukuweza kutuma ripoti yako. Jaribu tena baadaye. |
+| `report.ownContent` | You can't report your own review. | Huwezi kuripoti maoni yako mwenyewe. |
+| `report.tooManyOpen` | You have several reports waiting for review. Please try again after we've looked at them. | Una ripoti kadhaa zinazosubiri kukaguliwa. Tafadhali jaribu tena baada ya sisi kuzikagua. |
+| `report.accountRequired` | Reports can't be sent from this account. | Ripoti haziwezi kutumwa kutoka kwenye akaunti hii. |

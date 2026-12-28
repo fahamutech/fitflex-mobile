@@ -29,9 +29,14 @@ enum ReportTarget {
 /// What to tell someone whose report was not taken. Never the raw error.
 String reportErrorMessage(FFLocale locale, Object error) {
   if (error is ApiException) {
-    return switch (error.status) {
-      429 => locale.t('report.tooMany'),
-      404 => locale.t('report.gone'),
+    // The refusals with a reason of their own come first: a 429 is either
+    // "slow down" or "too many still waiting", and they read differently.
+    return switch ((error.status, error.code)) {
+      (400, 'own_content') => locale.t('report.ownContent'),
+      (429, 'too_many_open_reports') => locale.t('report.tooManyOpen'),
+      (403, 'reporter_account_required') => locale.t('report.accountRequired'),
+      (429, _) => locale.t('report.tooMany'),
+      (404, _) => locale.t('report.gone'),
       _ => locale.t('report.failed'),
     };
   }

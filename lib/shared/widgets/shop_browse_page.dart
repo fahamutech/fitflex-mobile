@@ -3389,9 +3389,10 @@ class _ProductDetailsSheet extends StatelessWidget {
                         ? review['comment'].toString()
                         : context.tr('shop.ratingOnly'),
                   ),
-                  // R8-C: a signed-in reader can report a review. The
-                  // payload has its id and nothing about who wrote it.
-                  trailing: _productReviewReport(context, review['id']),
+                  // R8-C: a signed-in reader can report a review that is
+                  // not their own. The payload has its id and `mine`, and
+                  // nothing else about who wrote it.
+                  trailing: _productReviewReport(context, review),
                 ),
               ),
             if (product.similarProducts.isNotEmpty) ...[
@@ -3654,9 +3655,10 @@ class _VendorStoreSheetState extends State<VendorStoreSheet> {
                   contentPadding: EdgeInsets.zero,
                   leading: _RatingLabel(rating: review['rating']),
                   title: Text(review['comment']?.toString() ?? ''),
-                  // R8-C: a signed-in reader can report a review. The
-                  // payload has its id and nothing about who wrote it.
-                  trailing: _productReviewReport(context, review['id']),
+                  // R8-C: a signed-in reader can report a review that is
+                  // not their own. The payload has its id and `mine`, and
+                  // nothing else about who wrote it.
+                  trailing: _productReviewReport(context, review),
                 ),
               ),
           ],
@@ -3667,10 +3669,15 @@ class _VendorStoreSheetState extends State<VendorStoreSheet> {
 }
 
 /// The Report control of one product review, or null: the control is off in
-/// this build, nobody is signed in, or the review came without an id.
-Widget? _productReviewReport(BuildContext context, Object? reviewId) {
-  final id = reviewId?.toString() ?? '';
+/// this build, nobody is signed in, the review came without an id, or it is
+/// the reader's own (`mine: true`; the server refuses that with `own_content`).
+Widget? _productReviewReport(
+  BuildContext context,
+  Map<dynamic, dynamic> review,
+) {
+  final id = review['id']?.toString() ?? '';
   if (!ugcReportsEnabled || id.isEmpty) return null;
+  if (review['mine'] == true) return null;
   if (!AppScope.of(context).auth.isSignedIn) return null;
   return ReportAction(target: ReportTarget.productReview, targetId: id);
 }

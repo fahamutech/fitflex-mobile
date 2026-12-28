@@ -9960,6 +9960,9 @@ class FFLocale extends ChangeNotifier {
       'report.tooMany': "You have sent several reports in a short time. Try again shortly.",
       'report.gone': "This is no longer available, so it can't be reported.",
       'report.failed': "We couldn't send your report. Try again later.",
+      'report.ownContent': "You can't report your own review.",
+      'report.tooManyOpen': "You have several reports waiting for review. Please try again after we've looked at them.",
+      'report.accountRequired': "Reports can't be sent from this account.",
     },
     'sw': {
       ...kCampaignStringsSw,
@@ -20217,6 +20220,9 @@ class FFLocale extends ChangeNotifier {
       'report.tooMany': "Umetuma ripoti kadhaa kwa muda mfupi. Jaribu tena baada ya muda mfupi.", // TODO(sw-review)
       'report.gone': "Hili halipatikani tena, kwa hiyo haliwezi kuripotiwa.", // TODO(sw-review)
       'report.failed': "Hatukuweza kutuma ripoti yako. Jaribu tena baadaye.", // TODO(sw-review)
+      'report.ownContent': "Huwezi kuripoti maoni yako mwenyewe.", // TODO(sw-review)
+      'report.tooManyOpen': "Una ripoti kadhaa zinazosubiri kukaguliwa. Tafadhali jaribu tena baada ya sisi kuzikagua.", // TODO(sw-review)
+      'report.accountRequired': "Ripoti haziwezi kutumwa kutoka kwenye akaunti hii.", // TODO(sw-review)
     },
   };
 }
