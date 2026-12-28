@@ -213,6 +213,28 @@ class FFLocale extends ChangeNotifier {
       'tour.messages': 'Tap the bell to read account updates. Open a message to see the details.',
       'tour.getStarted': 'Get started',
       'tour.take': 'Take a tour',
+      // ACQUISITION_SOURCE_PROMPT: optional, asked once on the member home.
+      'acquisition.title': 'How did you hear about FitFlex?',
+      'acquisition.body':
+          'Optional. It helps us know which gyms, trainers and campaigns bring people to FitFlex.',
+      'acquisition.via.instagram': 'Instagram',
+      'acquisition.via.facebook': 'Facebook',
+      'acquisition.via.whatsapp': 'WhatsApp',
+      'acquisition.via.tiktok': 'TikTok',
+      'acquisition.via.friend': 'A friend',
+      'acquisition.via.gym': 'My gym',
+      'acquisition.via.trainer': 'My trainer',
+      'acquisition.via.vendor': 'A shop/vendor',
+      'acquisition.via.employer': 'My employer',
+      'acquisition.via.hotel': 'A hotel',
+      'acquisition.via.event': 'An event',
+      'acquisition.via.website': 'FitFlex website',
+      'acquisition.via.other': 'Other',
+      'acquisition.code': 'Invite code (optional)',
+      'acquisition.codeHint':
+          "That doesn't look like an invite code, so it will be left out. You can still send your answer.",
+      'acquisition.send': 'Send',
+      'acquisition.skip': 'Skip',
       'common.cancel': 'Cancel',
       'common.confirm': 'Confirm',
       'common.close': 'Close',
@@ -2857,11 +2879,15 @@ class FFLocale extends ChangeNotifier {
       'activity.getStarted.title': 'Your activity will show here',
       'activity.getStarted.body':
           'Log an activity or finish a workout in FitFlex and it counts toward your goals, streaks and challenges. Connecting Health Connect is coming.',
+      'activity.getStarted.body.ios':
+          'Log an activity or finish a workout in FitFlex and it counts toward your goals, streaks and challenges. Step counting from this phone is not available on iPhone yet. You can still record runs and log workouts.',
       'origin.link': 'Data sources',
       'origin.title': 'Where your activity data comes from',
       'origin.device': 'Device',
       'origin.deviceBody':
           'Measured by your phone, watch or wearable through Health Connect. FitFlex only ever shows readings a connected device recorded. It never estimates or fills in device data.',
+      'origin.deviceBody.ios':
+          'Measured by a phone, watch or wearable. FitFlex only ever shows readings a connected device recorded. It never estimates or fills in device data.',
       'origin.fitflex': 'FitFlex',
       'origin.fitflexBody':
           'Created by FitFlex itself, for example when you finish a workout in the app.',
@@ -2873,6 +2899,8 @@ class FFLocale extends ChangeNotifier {
       'origin.sample': 'Sample',
       'origin.noDevicesYet':
           'Connecting Health Connect is coming. Until then, nothing here is device data.',
+      'origin.noDevicesYet.ios':
+          'Step counting from this phone is not available on iPhone yet. You can still record runs and log workouts. Nothing here is device data.',
       'origin.platform.apple_health': 'Apple Health',
       'origin.platform.health_connect': 'Health Connect',
       'origin.platform.fitbit': 'Fitbit',
@@ -10026,6 +10054,29 @@ class FFLocale extends ChangeNotifier {
       'tour.messages': 'Gusa kengele kusoma taarifa za akaunti yako. Fungua ujumbe kuona maelezo zaidi.',
       'tour.getStarted': 'Anza',
       'tour.take': 'Peruzi',
+      // ACQUISITION_SOURCE_PROMPT.
+      // TODO(sw-review): Swahili drafts pending native review.
+      'acquisition.title': 'Ulisikiaje kuhusu FitFlex?',
+      'acquisition.body':
+          'Si lazima. Inatusaidia kujua ni gym, trainer na kampeni zipi zinazoleta watu FitFlex.',
+      'acquisition.via.instagram': 'Instagram',
+      'acquisition.via.facebook': 'Facebook',
+      'acquisition.via.whatsapp': 'WhatsApp',
+      'acquisition.via.tiktok': 'TikTok',
+      'acquisition.via.friend': 'Rafiki',
+      'acquisition.via.gym': 'Gym yangu',
+      'acquisition.via.trainer': 'Trainer wangu',
+      'acquisition.via.vendor': 'Duka/muuzaji',
+      'acquisition.via.employer': 'Mwajiri wangu',
+      'acquisition.via.hotel': 'Hoteli',
+      'acquisition.via.event': 'Tukio',
+      'acquisition.via.website': 'Tovuti ya FitFlex',
+      'acquisition.via.other': 'Nyingine',
+      'acquisition.code': 'Msimbo wa mwaliko (si lazima)',
+      'acquisition.codeHint':
+          'Huu hauonekani kuwa msimbo wa mwaliko, kwa hiyo hautatumwa. Bado unaweza kutuma jibu lako.',
+      'acquisition.send': 'Tuma',
+      'acquisition.skip': 'Ruka',
       'common.cancel': 'Ghairi',
       'common.confirm': 'Thibitisha',
       'common.close': 'Funga',
@@ -12782,11 +12833,15 @@ class FFLocale extends ChangeNotifier {
       'activity.getStarted.title': 'Shughuli zako zitaonekana hapa',
       'activity.getStarted.body':
           'Rekodi shughuli au maliza mazoezi ndani ya FitFlex na yatahesabiwa kwenye malengo, mfululizo na challenge zako. Kuunganisha Health Connect kunakuja hivi karibuni.',
+      'activity.getStarted.body.ios': // TODO(sw-review)
+          'Rekodi shughuli au maliza mazoezi ndani ya FitFlex na yatahesabiwa kwenye malengo, mfululizo na challenge zako. Kuhesabu hatua kwa simu hii bado hakupatikani kwenye iPhone. Bado unaweza kurekodi mbio na mazoezi yako.',
       'origin.link': 'Vyanzo vya data',
       'origin.title': 'Data yako ya shughuli inatoka wapi',
       'origin.device': 'Kifaa',
       'origin.deviceBody':
           'Imepimwa na simu, saa au kifaa chako cha kuvaa kupitia Health Connect. FitFlex huonyesha tu vipimo vilivyorekodiwa na kifaa kilichounganishwa. Haikadirii wala haijazi data ya kifaa.',
+      'origin.deviceBody.ios': // TODO(sw-review)
+          'Imepimwa na simu, saa au kifaa cha kuvaa. FitFlex huonyesha tu vipimo vilivyorekodiwa na kifaa kilichounganishwa. Haikadirii wala haijazi data ya kifaa.',
       'origin.fitflex': 'FitFlex',
       'origin.fitflexBody':
           'Imetengenezwa na FitFlex yenyewe, kwa mfano unapomaliza mazoezi ndani ya app.',
@@ -12797,6 +12852,8 @@ class FFLocale extends ChangeNotifier {
       'origin.sample': 'Mfano',
       'origin.noDevicesYet':
           'Kuunganisha Health Connect kunakuja hivi karibuni. Hadi hapo, hakuna data ya kifaa hapa.',
+      'origin.noDevicesYet.ios': // TODO(sw-review)
+          'Kuhesabu hatua kwa simu hii bado hakupatikani kwenye iPhone. Bado unaweza kurekodi mbio na mazoezi yako. Hakuna data ya kifaa hapa.',
       'origin.platform.apple_health': 'Apple Health',
       'origin.platform.health_connect': 'Health Connect',
       'origin.platform.fitbit': 'Fitbit',

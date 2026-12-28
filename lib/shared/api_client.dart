@@ -598,6 +598,25 @@ class ApiClient {
     return await _request('POST', '/me/recovery/cancel', body: const {});
   }
 
+  /// Has this member already said how they heard about FitFlex? Answers
+  /// `{set}`; 404 `feature_disabled` while ACQUISITION_GATEWAY is off.
+  Future<Map<String, dynamic>> myAcquisitionSource() async {
+    return await _request('GET', '/me/acquisition-source');
+  }
+
+  /// The member's own answer, kept once: `{saved: true}`, or `{saved: false,
+  /// reason: 'already_set'}`. [ref] is an invite code, already normalised.
+  Future<Map<String, dynamic>> saveAcquisitionSource({
+    required String heardVia,
+    String? ref,
+  }) async {
+    return await _request(
+      'POST',
+      '/me/acquisition-source',
+      body: {'method': 'self_reported', 'heardVia': heardVia, 'ref': ?ref},
+    );
+  }
+
   /// Open invitations addressed to the signed-in Person.
   Future<Map<String, dynamic>> myInvitations() async {
     return await _request('GET', '/me/invitations');

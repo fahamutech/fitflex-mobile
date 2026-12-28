@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'shared/auth_state.dart';
+import 'shared/acquisition_source_prompt.dart';
 import 'shared/feature_tour.dart';
 import 'shared/held_nav_extras.dart';
 import 'shared/inbox/inbox_controller.dart'
@@ -1830,7 +1831,14 @@ GoRouter buildRouter(AuthState auth) {
           GoRoute(
             path: AppRoutes.memberHome,
             name: 'memberHome',
-            builder: (context, state) => home(state, const MemberHomeTab()),
+            // ACQUISITION_SOURCE_PROMPT: off by default; asks nothing then.
+            builder: (context, state) => home(
+              state,
+              AcquisitionSourceArrival(
+                deepLink: state.uri.hasQuery || state.uri.hasFragment,
+                child: const MemberHomeTab(),
+              ),
+            ),
           ),
           GoRoute(
             path: AppRoutes.memberActivity,
