@@ -5,10 +5,13 @@
 
 import 'package:fitflexmobile/app_scope.dart';
 import 'package:fitflexmobile/screens/member/member_shell.dart';
+import 'package:fitflexmobile/screens/member/widgets/home_board.dart';
 import 'package:fitflexmobile/shared/api_client.dart';
 import 'package:fitflexmobile/shared/auth_state.dart';
 import 'package:fitflexmobile/shared/design_tokens.dart';
 import 'package:fitflexmobile/shared/i18n.dart';
+import 'package:fitflexmobile/shared/inbox/inbox_controller.dart';
+import 'package:fitflexmobile/shared/light_system_flag.dart';
 import 'package:fitflexmobile/shared/photo_hero_flag.dart';
 import 'package:fitflexmobile/shared/theme_notifier.dart';
 import 'package:flutter/material.dart';
@@ -81,6 +84,7 @@ Future<void> _pumpShellHome(
     AppScope(
       api: api,
       auth: auth,
+      inbox: InboxController(api),
       child: ThemeScope(
         notifier: ThemeNotifier(),
         child: FFLocaleScope(
@@ -193,6 +197,35 @@ void main() {
       expect(_barMaterial(tester).color?.a, 0);
     });
   }
+
+  testWidgets('the bell is a plain icon over the photo, in both looks', (
+    tester,
+  ) async {
+    await _pumpShellHome(tester, dark: false);
+    IconButton bell() =>
+        tester.widget<IconButton>(find.byKey(const Key('inbox-bell')));
+    expect(bell().style, isNull);
+
+    await tester.drag(
+      find.byKey(const Key('member-home')),
+      const Offset(0, -900),
+    );
+    await tester.pumpAndSettle();
+    expect(bell().style, kLightSystemUi ? isNotNull : isNull);
+  });
+
+  testWidgets('the light system keeps its Home board under the photo', (
+    tester,
+  ) async {
+    await _pumpShellHome(tester, dark: false);
+    final board = kLightSystemUi ? findsOneWidget : findsNothing;
+    expect(find.byType(HomeWeekCard, skipOffstage: false), board);
+    expect(find.byType(HomeStatsRow, skipOffstage: false), board);
+    expect(
+      find.byKey(const Key('home-card-todayActivity'), skipOffstage: false),
+      kLightSystemUi ? findsNothing : findsOneWidget,
+    );
+  });
 
   testWidgets('AC-B10: reduced motion turns the bar solid instantly', (
     tester,

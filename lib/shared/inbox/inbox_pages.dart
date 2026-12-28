@@ -17,7 +17,11 @@ import 'inbox_controller.dart';
 
 /// The bell with an unread count, opening the inbox.
 class InboxBellButton extends StatelessWidget {
-  const InboxBellButton({super.key});
+  const InboxBellButton({super.key, this.onPhoto = false});
+
+  /// Over a photo hero the bell is a plain white icon, as the other app bar
+  /// icons are: a filled circle would hide it in the light theme.
+  final bool onPhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +34,7 @@ class InboxBellButton extends StatelessWidget {
         tooltip: context.tr('inbox.title'),
         onPressed: () => context.push('/inbox'),
         // DS v1.0 app bar: the bell sits in a 44px white circle.
-        style: kLightSystemUi
+        style: kLightSystemUi && !onPhoto
             ? IconButton.styleFrom(
                 backgroundColor: Theme.of(context).colorScheme.surface,
                 minimumSize: const Size(44, 44),
