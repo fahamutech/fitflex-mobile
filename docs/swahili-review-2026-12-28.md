@@ -866,3 +866,20 @@ Added after the first pass on 28 Dec 2026. Pass, price, payment and refund wordi
 | `events.claim.phoneNotYet` | Phone codes can't be sent right now. Try again later, or ask {name} for help. | Misimbo ya simu haiwezi kutumwa kwa sasa. Jaribu tena baadaye, au mwombe {name} msaada. |
 | `events.claim.invalidAsk` | Text messages sometimes change a link on the way. Ask {name} to send the invitation again. | Ujumbe mfupi (SMS) wakati mwingine hubadilisha kiungo njiani. Mwombe {name} atume mwaliko tena. |
 | `friendInvite.invalidBody` | Text messages sometimes change a link on the way. Ask the person who invited you to send it again. | Ujumbe mfupi (SMS) wakati mwingine hubadilisha kiungo njiani. Mwombe aliyekualika akitume tena. |
+
+### B4. Reporting a review or a conversation (`report.*`) — 10 keys
+
+Added 28 Dec 2026 with the Report control on reviews and enquiry conversations (App Store guideline 1.2). Shown only in builds with `UGC_REPORTS` on. "Review" is *maoni*, as in the existing `reviews.*` copy. Not counted in the totals above.
+
+| Key | English | Swahili draft |
+|---|---|---|
+| `report.review.action` | Report this review | Ripoti maoni haya |
+| `report.review.confirmTitle` | Report this review? | Ripoti maoni haya? |
+| `report.conversation.action` | Report this conversation | Ripoti mazungumzo haya |
+| `report.conversation.confirmTitle` | Report this conversation? | Ripoti mazungumzo haya? |
+| `report.conversation.confirmBody` | FitFlex staff will be able to read this conversation to review it. | Wafanyakazi wa FitFlex wataweza kusoma mazungumzo haya ili kuyakagua. |
+| `report.confirmBody` | Our team will review this report. | Timu yetu itakagua ripoti hii. |
+| `report.already` | You have already reported this. | Umesharipoti hili. |
+| `report.tooMany` | You have sent several reports in a short time. Try again shortly. | Umetuma ripoti kadhaa kwa muda mfupi. Jaribu tena baada ya muda mfupi. |
+| `report.gone` | This is no longer available, so it can't be reported. | Hili halipatikani tena, kwa hiyo haliwezi kuripotiwa. |
+| `report.failed` | We couldn't send your report. Try again later. | Hatukuweza kutuma ripoti yako. Jaribu tena baadaye. |

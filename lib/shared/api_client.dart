@@ -98,6 +98,7 @@ class ApiClient {
     Object? body,
     Map<String, String>? extraHeaders,
     void Function(Map<String, String> headers)? onHeaders,
+    void Function(int status)? onStatus,
     Duration timeout = const Duration(seconds: 12),
   }) => _doRequest(
     method,
@@ -105,6 +106,7 @@ class ApiClient {
     body: body,
     extraHeaders: extraHeaders,
     onHeaders: onHeaders,
+    onStatus: onStatus,
     timeout: timeout,
     attempt: 0,
   );
@@ -115,6 +117,7 @@ class ApiClient {
     Object? body,
     Map<String, String>? extraHeaders,
     void Function(Map<String, String> headers)? onHeaders,
+    void Function(int status)? onStatus,
     Duration timeout = const Duration(seconds: 12),
     required int attempt,
   }) async {
@@ -175,6 +178,7 @@ class ApiClient {
           body: body,
           extraHeaders: extraHeaders,
           onHeaders: onHeaders,
+          onStatus: onStatus,
           timeout: timeout,
           attempt: attempt + 1,
         );
@@ -193,6 +197,7 @@ class ApiClient {
         : _decodeErrorBody(res.body);
     if (ok) {
       onHeaders?.call(res.headers);
+      onStatus?.call(res.statusCode);
       for (final l in List.of(_successListeners)) {
         try {
           l(method, path);
@@ -2009,6 +2014,24 @@ class ApiClient {
     '/social/reports',
     body: {'targetType': targetType, 'targetId': targetId, 'reason': ?reason},
   );
+
+  /// Reports a review or an enquiry conversation: the same request as
+  /// [report], for the target types that answer 201 for a new report and 200
+  /// when this person has already reported it. True when the report is new.
+  Future<bool> reportContent(
+    String targetType,
+    String targetId, {
+    String? reason,
+  }) async {
+    int? status;
+    await _request(
+      'POST',
+      '/social/reports',
+      body: {'targetType': targetType, 'targetId': targetId, 'reason': ?reason},
+      onStatus: (code) => status = code,
+    );
+    return status != 200;
+  }
 
   // ── Member usernames (feature flag on the server) ──
   Future<Map<String, dynamic>> usernameAvailable(String handle) => _map(
@@ -5132,6 +5155,7 @@ class ApiClient {
     return MyReviewState(
       eligible: can['eligible'] == true,
       reason: can['reason']?.toString(),
+      id: (mine?['id'] ?? can['existingReviewId'])?.toString(),
       rating: (mine?['rating'] as num?)?.toInt(),
       text: mine?['text'] as String?,
     );

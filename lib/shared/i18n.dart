@@ -9915,6 +9915,17 @@ class FFLocale extends ChangeNotifier {
       'pcc.entryHint': "Your plan, invoices, payments and usage (TEST)",
       'pcc.entryHintStaff': "What your workplace's plan includes",
       'pcc.mock.label': "MOCKED for testing: not a real AzamPay answer",
+      // Report a review or a conversation (R8-C, behind UGC_REPORTS).
+      'report.review.action': "Report this review",
+      'report.review.confirmTitle': "Report this review?",
+      'report.conversation.action': "Report this conversation",
+      'report.conversation.confirmTitle': "Report this conversation?",
+      'report.conversation.confirmBody': "FitFlex staff will be able to read this conversation to review it.",
+      'report.confirmBody': "Our team will review this report.",
+      'report.already': "You have already reported this.",
+      'report.tooMany': "You have sent several reports in a short time. Try again shortly.",
+      'report.gone': "This is no longer available, so it can't be reported.",
+      'report.failed': "We couldn't send your report. Try again later.",
     },
     'sw': {
       ...kCampaignStringsSw,
@@ -20114,6 +20125,17 @@ class FFLocale extends ChangeNotifier {
       'pcc.entryHint': "Mpango wako, ankara, malipo na matumizi (MAJARIBIO)", // TODO(sw-review)
       'pcc.entryHintStaff': "Kile ambacho mpango wa mahali pako pa kazi unajumuisha", // TODO(sw-review)
       'pcc.mock.label': "JIBU LA KUIGIZA kwa majaribio: si jibu halisi la AzamPay", // TODO(sw-review)
+      // TODO(sw-review): Report a review or a conversation (R8-C). Swahili drafts (28 Dec 2026), pending native review.
+      'report.review.action': "Ripoti maoni haya", // TODO(sw-review)
+      'report.review.confirmTitle': "Ripoti maoni haya?", // TODO(sw-review)
+      'report.conversation.action': "Ripoti mazungumzo haya", // TODO(sw-review)
+      'report.conversation.confirmTitle': "Ripoti mazungumzo haya?", // TODO(sw-review)
+      'report.conversation.confirmBody': "Wafanyakazi wa FitFlex wataweza kusoma mazungumzo haya ili kuyakagua.", // TODO(sw-review)
+      'report.confirmBody': "Timu yetu itakagua ripoti hii.", // TODO(sw-review)
+      'report.already': "Umesharipoti hili.", // TODO(sw-review)
+      'report.tooMany': "Umetuma ripoti kadhaa kwa muda mfupi. Jaribu tena baada ya muda mfupi.", // TODO(sw-review)
+      'report.gone': "Hili halipatikani tena, kwa hiyo haliwezi kuripotiwa.", // TODO(sw-review)
+      'report.failed': "Hatukuweza kutuma ripoti yako. Jaribu tena baadaye.", // TODO(sw-review)
     },
   };
 }
