@@ -6,7 +6,6 @@ import 'dart:io';
 
 import 'package:fitflexmobile/screens/member/listed_gyms/listed_gym_card.dart';
 import 'package:fitflexmobile/screens/member/listed_gyms/member_listed_gym_page.dart';
-import 'package:fitflexmobile/screens/member/member_gyms_tab.dart';
 import 'package:fitflexmobile/screens/member/member_shell.dart';
 import 'package:fitflexmobile/shared/gym_directory/gym_directory_flag.dart';
 import 'package:fitflexmobile/shared/gym_directory/listed_gym.dart';
