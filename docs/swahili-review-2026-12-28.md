@@ -6,7 +6,7 @@ Every line below is tagged `TODO(sw-review)` in `lib/shared/i18n.dart` (`grep -n
 
 How to review: correct the "Swahili draft" column in place, or write the key and the corrected line in a message. Part A is the priority: money, billing, tax and refusal wording, where a wrong word can mislead someone about a payment.
 
-Not covered here: 106 gym-pass strings (`gymPass.*`) still show a different marker, `[SW pending review]`, followed by English. They were outside the 28 Dec decision and are unchanged.
+Added later the same day (section A13): the 106 strings that showed a second marker, `[SW pending review]`, followed by English. These are the 105 gym-pass strings (`gymPass.*`) and `ownerScan.passUntil`. They are drafted and tagged the same way, which makes 692 drafts in this workbook. No string in the app's own Swahili now shows a pending marker.
 
 ## Terms used (taken from Swahili already in the app)
 
@@ -36,6 +36,14 @@ Not covered here: 106 gym-pass strings (`gymPass.*`) still show a different mark
 | staff member / owner | mfanyakazi / mmiliki | existing |
 | support | msaada wa FitFlex | existing |
 | feature | kipengele | existing |
+| membership | uanachama | existing (`member.membership`) |
+| valid until | inatumika hadi | existing (`benefits.validUntil`) |
+| price / terms | bei / masharti | existing |
+| transaction ID | namba ya muamala | existing (`manualPay.idLabel`) |
+| invite / invitation | alika / mwaliko | existing (`friendInvite.*`) |
+| pause | sitisha | existing (`goal.pause`) |
+| active / expired / cancelled (status) | hai / imeisha muda / imeghairiwa | existing (`status.active`, `invite.status.*`) |
+| tap | gusa | existing |
 
 ## Points to decide (new terms with no precedent in the app)
 
@@ -61,9 +69,27 @@ Not covered here: 106 gym-pass strings (`gymPass.*`) still show a different mark
 - `events.handover.notSent` ends "Use Resend link." in English; the draft says *Tuma kiungo tena* ("send the link again") without naming a button.
 - `pcc.mock.label` "MOCKED for testing" is *JIBU LA KUIGIZA kwa majaribio*.
 
+Gym passes (section A13):
+
+- **Gym pass** is *pasi ya gym*, and **FitFlex Pass** keeps its product name, as elsewhere in the app. The section title "Gym Membership Plans" is *Mipango ya Uanachama wa Gym*, while the items in it are called *pasi*. Is the mix of *mpango* and *pasi* clear to a member?
+- **Individual / Couples / Group** are *Binafsi (mtu 1) / Wawili (watu 2) / Kikundi (hadi watu {n})*. Alternatives for couples: *Wenzi*, *Watu wawili*.
+- **Durations** put the number after the noun: *Siku {n}*, *Wiki {n}*, *Mwezi {n}* (one) and *Miezi {n}* (more than one). Day and week have the same Swahili for one and many.
+- **"This pass covers you" / "Passes I'm covered by"** use *-jumuisha* (*Pasi hii inakujumuisha wewe*, *Pasi zinazonijumuisha*). Alternative: *Pasi nilizoongezwa*.
+- **The buyer** is *mnunuzi (wa pasi)*; "the person who bought the pass" is *aliyenunua pasi*.
+- **Place** (a seat on a shared pass) is *nafasi*. Events uses *tiketi* for "place", which does not fit here.
+- **Active** for a person on a pass is *Hai*, following `member.status_active`. For a person, would *Anaruhusiwa* or *Anatumia* read better? **Suspended / Removed** for a person are *Amesimamishwa / Ameondolewa*.
+- **Pause entry / Let back in** are *Sitisha kuingia / Ruhusu kuingia tena*.
+- **Leave this pass** is *Jitoe kwenye pasi hii*. **"This is permanent"** is *Hatua hii ni ya kudumu*.
+- **"Nothing is refunded"** is *Hakuna pesa itakayorejeshwa*. This is refund wording and should be checked with the terms.
+- **"People you add are told, not asked to approve"** is *wanajulishwa tu, hawaombwi kukubali*.
+- **"Check the contacts" / "a valid contact"** are written out as *namba au barua pepe*, because *anwani* or *mawasiliano* alone is unclear.
+- **"tap Buy again"** (`gymPass.error.priceChanged*`) names the button as it is written in Swahili: *uguse Nunua pasi tena*.
+- **Wait times** (`gymPass.wait.*`) are lower case (*sekunde {n}*, *dakika {n}*) because the app puts them inside "Jaribu tena baada ya {time}."
+- `gymPass.payLater` names the page *Pasi zangu za gym*, the same as its title `gymPass.mineTitle`.
+
 Six values are the same in both languages on purpose: `programmes.more` (+{n}), `programmes.type.gym` (Gym), `pcc.ent.origin.none` (—), `pcc.cat.perPeriod` and `pcc.ao.price` ({price} {period}), `pcc.help.fitflex` (FitFlex).
 
-## Part A. Priority for native review: financial and legal wording (466 keys)
+## Part A. Priority for native review: financial and legal wording (572 keys)
 
 ### A1. Mobile money, bank, payment page, renewals and payment refusals (`momo.*`, `error.reason.*`, `renewal.*`, `shop.payNothingOpen`) — 47 keys
 
@@ -590,6 +616,119 @@ Six values are the same in both languages on purpose: `programmes.more` (+{n}), 
 | `pcc.entryHint` | Your plan, invoices, payments and usage (TEST) | Mpango wako, ankara, malipo na matumizi (MAJARIBIO) |
 | `pcc.entryHintStaff` | What your workplace's plan includes | Kile ambacho mpango wa mahali pako pa kazi unajumuisha |
 | `pcc.mock.label` | MOCKED for testing: not a real AzamPay answer | JIBU LA KUIGIZA kwa majaribio: si jibu halisi la AzamPay |
+
+### A13. Gym passes: prices, buying, people on a pass, refusals (`gymPass.*`, `ownerScan.passUntil`) — 106 keys
+
+Added after the first pass on 28 Dec 2026. Pass, price, payment and refund wording here is a priority for native review.
+
+| Key | English | Swahili draft |
+|---|---|---|
+| `ownerScan.passUntil` | Valid until {date} | Inatumika hadi {date} |
+| `gymPass.sectionTitle` | Gym Membership Plans | Mipango ya Uanachama wa Gym |
+| `gymPass.sectionNote` | Passes set by this gym. They are separate from FitFlex Pass and the daily, weekly and monthly plans. | Pasi zilizowekwa na gym hii. Ni tofauti na FitFlex Pass na mipango ya siku, wiki na mwezi. |
+| `gymPass.category.individual` | Individual (1 person) | Binafsi (mtu 1) |
+| `gymPass.category.couples` | Couples (2 people) | Wawili (watu 2) |
+| `gymPass.category.group` | Group (up to {n} people) | Kikundi (hadi watu {n}) |
+| `gymPass.duration.day` | {n} day | Siku {n} |
+| `gymPass.duration.days` | {n} days | Siku {n} |
+| `gymPass.duration.week` | {n} week | Wiki {n} |
+| `gymPass.duration.weeks` | {n} weeks | Wiki {n} |
+| `gymPass.duration.month` | {n} month | Mwezi {n} |
+| `gymPass.duration.months` | {n} months | Miezi {n} |
+| `gymPass.genericLabel` | Gym pass | Pasi ya gym |
+| `gymPass.buyTitle` | Buy a gym pass | Nunua pasi ya gym |
+| `gymPass.buyAction` | Buy pass | Nunua pasi |
+| `gymPass.price` | Price | Bei |
+| `gymPass.priceNote` | The gym set this price. You pay once for everyone on the pass. | Bei hii imewekwa na gym. Unalipa mara moja kwa ajili ya watu wote walio kwenye pasi. |
+| `gymPass.coversYou` | This pass covers you. | Pasi hii inakujumuisha wewe. |
+| `gymPass.othersHint` | Who else is on this pass? Enter a phone number or email for each person (up to {max} besides you). | Nani mwingine yumo kwenye pasi hii? Weka namba ya simu au barua pepe ya kila mtu (hadi watu {max} mbali na wewe). |
+| `gymPass.notifyNote` | People you add are told, not asked to approve. Anyone without a FitFlex account gets an invite link and joins the pass when they sign up and verify that contact. | Watu unaowaongeza wanajulishwa tu, hawaombwi kukubali. Asiye na akaunti ya FitFlex atapata kiungo cha mwaliko, na atajiunga na pasi akishajisajili na kuthibitisha namba au barua pepe hiyo. |
+| `gymPass.personLabel` | Person {n} | Mtu {n} |
+| `gymPass.personHint` | Phone number or email | Namba ya simu au barua pepe |
+| `gymPass.personLabelAdd` | Phone number or email | Namba ya simu au barua pepe |
+| `gymPass.removeField` | Remove this person | Mwondoe mtu huyu |
+| `gymPass.addAnother` | Add another person | Ongeza mtu mwingine |
+| `gymPass.terms` | Terms | Masharti |
+| `gymPass.acceptTerms` | I accept these terms | Nakubali masharti haya |
+| `gymPass.buyFailed` | Could not start this purchase. Try again. | Imeshindikana kuanza ununuzi huu. Jaribu tena. |
+| `gymPass.bought` | Pass requested. It starts once the payment is approved. | Ombi la pasi limetumwa. Itaanza malipo yakikubaliwa. |
+| `gymPass.error.termsNeeded` | Accept the terms to continue. | Kubali masharti ili uendelee. |
+| `gymPass.error.invalidBeneficiaries` | One of the people you entered can't be added to this pass. Check the contacts or choose someone else. | Mmoja wa watu uliowaweka hawezi kuongezwa kwenye pasi hii. Hakikisha namba au barua pepe, au chagua mtu mwingine. |
+| `gymPass.error.cannotAddPerson` | This person can't be added to this pass. | Mtu huyu hawezi kuongezwa kwenye pasi hii. |
+| `gymPass.error.rateLimited` | Too many attempts. Try again later. | Umejaribu mara nyingi mno. Jaribu tena baadaye. |
+| `gymPass.error.rateLimitedSeconds` | Too many attempts. Try again in {time}. | Umejaribu mara nyingi mno. Jaribu tena baada ya {time}. |
+| `gymPass.error.tooSoon` | An invite was sent a moment ago. Try again later. | Mwaliko umetumwa muda mfupi uliopita. Jaribu tena baadaye. |
+| `gymPass.error.removedByOwner` | The gym removed this person from this pass, so you can't add them again. | Gym imemwondoa mtu huyu kwenye pasi hii, kwa hiyo huwezi kumwongeza tena. |
+| `gymPass.error.suspendedByOther` | Only the gym can let this person back in. | Ni gym pekee inayoweza kumruhusu mtu huyu kuingia tena. |
+| `gymPass.error.replacementLimit` | You can't replace any more people on this pass. | Huwezi kubadilisha watu wengine zaidi kwenye pasi hii. |
+| `gymPass.error.limitExceeded` | This pass has no free place. | Pasi hii haina nafasi iliyo wazi. |
+| `gymPass.error.contactProblem` | Check the phone number or email. Each person needs a different, valid contact. | Hakikisha namba ya simu au barua pepe. Kila mtu anahitaji namba au barua pepe sahihi na tofauti. |
+| `gymPass.error.headcount` | This pass needs a different number of people. | Pasi hii inahitaji idadi tofauti ya watu. |
+| `gymPass.error.planUnavailable` | This pass isn't available any more. | Pasi hii haipatikani tena. |
+| `gymPass.error.termsChanged` | The terms changed. Close this and open the pass again. | Masharti yamebadilika. Funga hapa kisha ufungue pasi tena. |
+| `gymPass.error.paymentPending` | You already have a payment waiting for this gym. Finish or cancel it first. | Tayari una malipo yanayosubiri kwa gym hii. Yamalize au yaghairi kwanza. |
+| `gymPass.error.passNotActive` | This pass isn't running yet. | Pasi hii bado haijaanza kutumika. |
+| `gymPass.error.invalidTransition` | That can't be done right now. | Hilo haliwezi kufanyika kwa sasa. |
+| `gymPass.error.cannotRemoveBuyer` | The person who bought the pass can't be removed. | Aliyenunua pasi hawezi kuondolewa. |
+| `gymPass.error.unavailable` | Gym passes aren't available right now. | Pasi za gym hazipatikani kwa sasa. |
+| `gymPass.wait.seconds` | {n} seconds | sekunde {n} |
+| `gymPass.wait.minutes` | {n} minutes | dakika {n} |
+| `gymPass.mineTitle` | My gym passes | Pasi zangu za gym |
+| `gymPass.mineTile` | Passes you bought or share | Pasi ulizonunua au unazoshiriki |
+| `gymPass.mineEmpty` | No gym passes yet | Bado huna pasi za gym |
+| `gymPass.mineEmptyBody` | When you buy a pass, or someone adds you to one, it shows here. | Ukinunua pasi, au mtu akikuongeza kwenye pasi yake, itaonekana hapa. |
+| `gymPass.unavailable` | Gym passes aren't available right now. | Pasi za gym hazipatikani kwa sasa. |
+| `gymPass.bought.title` | Passes I bought | Pasi nilizonunua |
+| `gymPass.covered.title` | Passes I'm covered by | Pasi zinazonijumuisha |
+| `gymPass.status.pending_payment` | Waiting for payment | Inasubiri malipo |
+| `gymPass.status.active` | Active | Hai |
+| `gymPass.status.expired` | Expired | Imeisha muda |
+| `gymPass.status.cancelled` | Cancelled | Imeghairiwa |
+| `gymPass.person.awaiting_payment` | Waiting for payment | Inasubiri malipo |
+| `gymPass.person.invited` | Invited | Amealikwa |
+| `gymPass.person.pending_registration` | Invited | Amealikwa |
+| `gymPass.person.active` | Active | Hai |
+| `gymPass.person.suspended` | Suspended | Amesimamishwa |
+| `gymPass.person.removed` | Removed | Ameondolewa |
+| `gymPass.person.you` | You | Wewe |
+| `gymPass.person.buyer` | Bought the pass | Mnunuzi wa pasi |
+| `gymPass.person.slot` | Person {n} | Mtu {n} |
+| `gymPass.person.added` | Person added. They are being told. | Mtu ameongezwa. Anajulishwa. |
+| `gymPass.awaitingPayment` | Starts once the payment is approved. | Itaanza malipo yakikubaliwa. |
+| `gymPass.sharedExpiry` | Everyone on this pass: valid until {date} | Wote walio kwenye pasi hii: inatumika hadi {date} |
+| `gymPass.slots` | {used} of {limit} places used | Nafasi {used} kati ya {limit} zimetumika |
+| `gymPass.addPerson` | Add a person | Ongeza mtu |
+| `gymPass.addPersonConfirm` | Add | Ongeza |
+| `gymPass.personMenu` | Person options | Chaguo za mtu huyu |
+| `gymPass.action.suspend` | Pause entry | Sitisha kuingia |
+| `gymPass.action.resume` | Let back in | Ruhusu kuingia tena |
+| `gymPass.action.remove` | Remove from pass | Ondoa kwenye pasi |
+| `gymPass.action.invite` | Share invite link | Shiriki kiungo cha mwaliko |
+| `gymPass.invite.none` | No invite link to share for this person right now. | Hakuna kiungo cha mwaliko cha kushiriki kwa mtu huyu kwa sasa. |
+| `gymPass.removeTitle` | Remove this person? | Umwondoe mtu huyu? |
+| `gymPass.removeBody` | They lose access to this pass. Nothing is refunded and the pass keeps running. You can add someone else in their place. | Atapoteza ruhusa ya kutumia pasi hii. Hakuna pesa itakayorejeshwa na pasi itaendelea kutumika. Unaweza kumwongeza mtu mwingine mahali pake. |
+| `gymPass.removeConfirm` | Remove | Ondoa |
+| `gymPass.cancelTitle` | Cancel this purchase? | Ughairi ununuzi huu? |
+| `gymPass.cancelBody` | The pass has not been paid for yet. Its payment request is cancelled with it. | Pasi bado haijalipiwa. Ombi lake la malipo litaghairiwa pamoja nayo. |
+| `gymPass.cancelConfirm` | Cancel purchase | Ghairi ununuzi |
+| `gymPass.cancelAction` | Cancel purchase | Ghairi ununuzi |
+| `gymPass.leaveAction` | Leave this pass | Jitoe kwenye pasi hii |
+| `gymPass.leaveTitle` | Leave this pass? | Ujitoe kwenye pasi hii? |
+| `gymPass.leaveBody` | This is permanent. You lose access, nothing is refunded, and neither the buyer nor the gym can add you again to this pass or to any other pass this buyer buys. | Hatua hii ni ya kudumu. Utapoteza ruhusa ya kuitumia, hakuna pesa itakayorejeshwa, na mnunuzi wala gym hawataweza kukuongeza tena kwenye pasi hii au kwenye pasi nyingine yoyote atakayonunua mnunuzi huyu. |
+| `gymPass.leaveConfirm` | Leave pass | Jitoe kwenye pasi |
+| `gymPass.showQr` | Show my QR | Onyesha QR yangu |
+| `gymPass.error.referenceDuplicate` | This transaction ID was already used. Check it and try again. | Namba hii ya muamala ilishatumika. Ihakikishe kisha ujaribu tena. |
+| `gymPass.error.alreadyBeneficiary` | This person is already on this pass. | Mtu huyu tayari yumo kwenye pasi hii. |
+| `gymPass.error.tooManyAttempts` | Too many attempts. Wait a while and try again. | Umejaribu mara nyingi mno. Subiri kidogo kisha ujaribu tena. |
+| `gymPass.error.cannotModifyBuyer` | The person who bought the pass can't be changed. | Aliyenunua pasi hawezi kubadilishwa. |
+| `gymPass.error.notAllowed` | You can't do this. | Huwezi kufanya hivi. |
+| `gymPass.status.unknown` | Unknown | Haijulikani |
+| `gymPass.person.unknown` | Unknown | Haijulikani |
+| `gymPass.payLater` | Your pass was requested, but the payment did not finish. Finish the payment from My gym passes. | Ombi la pasi yako limetumwa, lakini malipo hayakukamilika. Kamilisha malipo kutoka Pasi zangu za gym. |
+| `gymPass.closeSheet` | Close | Funga |
+| `gymPass.error.priceChanged` | The price changed to {amount}. Check it and tap Buy again to confirm. | Bei imebadilika kuwa {amount}. Ihakikishe kisha uguse Nunua pasi tena ili kuthibitisha. |
+| `gymPass.error.priceChangedGeneric` | The price changed. Check the new price and tap Buy again to confirm. | Bei imebadilika. Hakikisha bei mpya kisha uguse Nunua pasi tena ili kuthibitisha. |
+| `gymPass.invite.sentByMessage` | The invitation was sent by message. | Mwaliko umetumwa kwa ujumbe. |
 
 ## Part B. Other modules (120 keys)
 
