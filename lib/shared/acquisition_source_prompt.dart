@@ -9,6 +9,7 @@ import 'components/ff_sheet.dart';
 import 'components/ff_text_field.dart';
 import 'design_tokens.dart';
 import 'i18n.dart';
+import 'install_referrer_attribution.dart';
 
 /// Build-time switch for the optional "How did you hear about FitFlex?"
 /// question. Off by default: `--dart-define=ACQUISITION_SOURCE_PROMPT=true`
@@ -68,6 +69,12 @@ typedef AcquisitionSend = Future<bool> Function(AcquisitionAnswer answer);
 /// failed or disabled (404) status request shows nothing and the member is
 /// asked on a later visit instead.
 ///
+/// Before that, on Android builds with `ACQUISITION_INSTALL_REFERRER` on,
+/// the campaign codes of the link the app was installed from are saved once
+/// ([sendInstallReferrerOnce]). The server keeps one answer per account,
+/// whichever arrives first, so a member whose link was saved is told `set`
+/// by the status request and is not asked the question.
+///
 /// "Asked on this device" is remembered when the member skips or closes the
 /// sheet, or once their answer is saved. An answer that could not be saved
 /// is not remembered as asked: the sheet stays open to retry or skip.
@@ -92,7 +99,8 @@ class _AcquisitionSourceArrivalState extends State<AcquisitionSourceArrival> {
   @override
   void initState() {
     super.initState();
-    if (!acquisitionSourcePromptEnabled || widget.deepLink) return;
+    final ask = acquisitionSourcePromptEnabled && !widget.deepLink;
+    if (!ask && !acquisitionInstallReferrerEnabled) return;
     WidgetsBinding.instance.addPostFrameCallback((_) => _check());
   }
 
@@ -107,6 +115,12 @@ class _AcquisitionSourceArrivalState extends State<AcquisitionSourceArrival> {
       return;
     }
     if ((user['userType']?.toString() ?? auth.role) != 'member') return;
+    // First, so the status request below already knows about a saved link.
+    if (acquisitionInstallReferrerEnabled) {
+      await sendInstallReferrerOnce(api: api, auth: auth);
+      if (!mounted) return;
+    }
+    if (!acquisitionSourcePromptEnabled || widget.deepLink) return;
     final key = 'ff.acquisition.asked.$id';
     try {
       final prefs = await SharedPreferences.getInstance();

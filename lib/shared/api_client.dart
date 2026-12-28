@@ -622,6 +622,32 @@ class ApiClient {
     );
   }
 
+  /// The campaign codes of the link this install came from (Android, Play
+  /// install referrer), already cleaned; a null is left out. Same endpoint
+  /// and rule as [saveAcquisitionSource]: kept once, `{saved: true}` or
+  /// `{saved: false, reason: 'already_set'}`; 404 `feature_disabled` while
+  /// ACQUISITION_GATEWAY is off.
+  Future<Map<String, dynamic>> saveLinkAcquisitionSource({
+    String? source,
+    String? medium,
+    String? campaign,
+    String? partner,
+    String? ref,
+  }) async {
+    return await _request(
+      'POST',
+      '/me/acquisition-source',
+      body: {
+        'method': 'link',
+        'source': ?source,
+        'medium': ?medium,
+        'campaign': ?campaign,
+        'partner': ?partner,
+        'ref': ?ref,
+      },
+    );
+  }
+
   /// Open invitations addressed to the signed-in Person.
   Future<Map<String, dynamic>> myInvitations() async {
     return await _request('GET', '/me/invitations');
