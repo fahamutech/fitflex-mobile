@@ -625,7 +625,7 @@ class FFLocale extends ChangeNotifier {
           '4. PRIVACY\nWe collect personal information to deliver gym access services. Your data will not be sold to third parties. See our Privacy Policy for full details.\n\n'
           '5. ACCOUNT TERMINATION\nFitFlex reserves the right to suspend accounts that violate these Terms.\n\n'
           '6. CHANGES\nWe may update these Terms from time to time. Continued use after changes constitutes acceptance.\n\n'
-          'For questions contact: support@fitflexaf.co.tz',
+          'For questions contact: support@fitflex.africa',
       'auth.acceptTermsRequired':
           'Accept the Terms and Conditions to create an account.',
       'auth.passwordMin': 'Password must be at least 6 characters.',
@@ -10592,7 +10592,7 @@ class FFLocale extends ChangeNotifier {
       'auth.termsTitle': 'Vigezo na Masharti',
       'auth.acceptAndClose': 'Kubali',
       'auth.termsContent':
-          'Karibu FitFlex.\n\n1. MATUMIZI YA HUDUMA\nKwa kuunda akaunti unakubali kutumia FitFlex kwa mujibu wa sheria husika na Masharti haya.\n\n2. UANACHAMA\nPasi yako ya uanachama wa gym ni ya kibinafsi na haiwezi kuhamishiwa mtu mwingine. Kila kuingia kunathibitishwa kwa msimbo wa QR.\n\n3. MALIPO\nMalipo yanafanywa kulingana na mpango wa usajili uliochaguliwa. Marejesho yanategemea sera ya mmiliki wa gym.\n\n4. FARAGHA\nTunakusanya taarifa binafsi ili kutoa huduma za ufikiaji wa gym. Taarifa zako hazitauzwa kwa watu wengine. Angalia Sera yetu ya Faragha kwa maelezo kamili.\n\n5. KUSIMAMISHWA KWA AKAUNTI\nFitFlex ina haki ya kusimamisha akaunti zinazokiuka Masharti haya.\n\n6. MABADILIKO\nTunaweza kusasisha Masharti haya mara kwa mara. Kuendelea kutumia baada ya mabadiliko kunamaanisha umeyakubali.\n\nKwa maswali wasiliana: support@fitflexaf.co.tz',
+          'Karibu FitFlex.\n\n1. MATUMIZI YA HUDUMA\nKwa kuunda akaunti unakubali kutumia FitFlex kwa mujibu wa sheria husika na Masharti haya.\n\n2. UANACHAMA\nPasi yako ya uanachama wa gym ni ya kibinafsi na haiwezi kuhamishiwa mtu mwingine. Kila kuingia kunathibitishwa kwa msimbo wa QR.\n\n3. MALIPO\nMalipo yanafanywa kulingana na mpango wa usajili uliochaguliwa. Marejesho yanategemea sera ya mmiliki wa gym.\n\n4. FARAGHA\nTunakusanya taarifa binafsi ili kutoa huduma za ufikiaji wa gym. Taarifa zako hazitauzwa kwa watu wengine. Angalia Sera yetu ya Faragha kwa maelezo kamili.\n\n5. KUSIMAMISHWA KWA AKAUNTI\nFitFlex ina haki ya kusimamisha akaunti zinazokiuka Masharti haya.\n\n6. MABADILIKO\nTunaweza kusasisha Masharti haya mara kwa mara. Kuendelea kutumia baada ya mabadiliko kunamaanisha umeyakubali.\n\nKwa maswali wasiliana: support@fitflex.africa',
       'auth.acceptTermsRequired':
           'Kubali Vigezo na Masharti ili kufungua akaunti.',
       'auth.passwordMin': 'Nenosiri lazima liwe na herufi angalau 6.',
