@@ -809,6 +809,41 @@ class ApiClient {
             as Map,
       );
 
+  /// The listed gyms this member asked for: `[{ gymId, interests, notify }]`.
+  /// 404 `feature_disabled` while the server's GYM_DEMAND is off.
+  Future<List<dynamic>> myGymRequests() async {
+    final out = await _request('GET', '/me/gym-requests');
+    return out is Map && out['requests'] is List
+        ? List<dynamic>.from(out['requests'] as List)
+        : const [];
+  }
+
+  /// "I want this gym on FitFlex". One per member and gym; asking again
+  /// changes it. `{ request }`.
+  Future<Map<String, dynamic>> requestListedGym(
+    String id, {
+    List<String> interests = const [],
+    bool notify = false,
+  }) => _map(
+    'PUT',
+    '/directory/gyms/${Uri.encodeComponent(id)}/request',
+    body: {'interests': interests, 'notify': notify},
+  );
+
+  Future<Map<String, dynamic>> withdrawListedGymRequest(String id) =>
+      _map('DELETE', '/directory/gyms/${Uri.encodeComponent(id)}/request');
+
+  /// Something on a listing is wrong. 409 `too_many_reports`.
+  Future<Map<String, dynamic>> reportListedGym(
+    String id, {
+    required String kind,
+    String message = '',
+  }) => _map(
+    'POST',
+    '/directory/gyms/${Uri.encodeComponent(id)}/report',
+    body: {'kind': kind, if (message.isNotEmpty) 'message': message},
+  );
+
   /// Ranked discovery with promotion: `/discover/gyms`, `/discover/trainers` or
   /// `/discover/products`. A promotion only ever moves a result that already
   /// matches the search and filters; the answer says which cards are promoted.

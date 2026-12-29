@@ -148,7 +148,10 @@ Future<PageHost> _page(
 void main() {
   setUpAll(loadAppFonts);
   setUp(() => debugGymDirectoryMemberOverride = true);
-  tearDown(() => debugGymDirectoryMemberOverride = null);
+  tearDown(() {
+    debugGymDirectoryMemberOverride = null;
+    debugGymDemandMemberOverride = null;
+  });
 
   group('the switch', () {
     test('is off in an ordinary build', () {
@@ -189,6 +192,10 @@ void main() {
           contains(
             '--dart-define=GYM_DIRECTORY_MEMBER="\$GYM_DIRECTORY_MEMBER"',
           ),
+          contains(
+            "GYM_DEMAND_MEMBER: \${{ vars.TESTERS_GYM_DEMAND_MEMBER || 'false' }}\n",
+          ),
+          contains('--dart-define=GYM_DEMAND_MEMBER="\$GYM_DEMAND_MEMBER"'),
         ),
       );
       for (final f in [
@@ -197,6 +204,7 @@ void main() {
         'build-flutter.yml',
       ]) {
         expect(read(f), isNot(contains('GYM_DIRECTORY')), reason: f);
+        expect(read(f), isNot(contains('GYM_DEMAND')), reason: f);
       }
     });
   });
@@ -366,6 +374,148 @@ void main() {
           size: const Size(320, 5000),
         );
         expect(find.text('Njiro Barbell House'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
+  group('asking for a gym and reporting a mistake', () {
+    const ask = 'PUT /directory/gyms/l1/request';
+
+    apiTest('off in the build: nothing is asked or shown', (tester, api) async {
+      api.on('GET /directory/gyms/l1', {'gym': _full});
+      api.on('GET /me/gym-requests', {'requests': <Object>[]});
+      await _page(tester, api);
+      expect(api.sent('GET', '/me/gym-requests'), isFalse);
+      expect(find.byKey(const Key('listed-gym-voice')), findsNothing);
+    });
+
+    apiTest('on, but the server says no: the page as before', (
+      tester,
+      api,
+    ) async {
+      debugGymDemandMemberOverride = true;
+      api.on('GET /directory/gyms/l1', {'gym': _full});
+      api.fail('GET /me/gym-requests', 404, {'error': 'feature_disabled'});
+      await _page(tester, api);
+      expect(find.text('Njiro Barbell House'), findsOneWidget);
+      expect(find.byKey(const Key('listed-gym-voice')), findsNothing);
+    });
+
+    apiTest('asks with what they want, then can take it back', (
+      tester,
+      api,
+    ) async {
+      debugGymDemandMemberOverride = true;
+      api.on('GET /directory/gyms/l1', {'gym': _full});
+      api.on('GET /me/gym-requests', {'requests': <Object>[]});
+      api.onCall(ask, (r) => {
+        'request': {'gymId': 'l1', ...(r.body! as Map<String, dynamic>)},
+      });
+      final host = await _page(tester, api);
+      await tester.tap(find.byKey(const Key('listed-gym-ask')));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<CheckboxListTile>(find.byKey(const Key('listed-gym-notify')))
+            .value,
+        isFalse,
+        reason: 'being told is their choice',
+      );
+      await tester.tap(find.byKey(const Key('listed-gym-interest-classes')));
+      await tester.tap(find.byKey(const Key('listed-gym-notify')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('listed-gym-ask-send')));
+      await tester.pumpAndSettle();
+      expect(api.only('PUT', '/directory/gyms/l1/request').body, {
+        'interests': ['classes'],
+        'notify': true,
+      });
+      expect(find.text(host.tr('listedGym.want.asked')), findsOneWidget);
+      expect(find.text(host.tr('listedGym.want.willTell')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('listed-gym-take-back')));
+      await tester.pumpAndSettle();
+      expect(api.sent('DELETE', '/directory/gyms/l1/request'), isTrue);
+      expect(find.text(host.tr('listedGym.want.title')), findsOneWidget);
+    });
+
+    apiTest('a request that fails says so and changes nothing', (
+      tester,
+      api,
+    ) async {
+      debugGymDemandMemberOverride = true;
+      api.on('GET /directory/gyms/l1', {'gym': _full});
+      api.on('GET /me/gym-requests', {'requests': <Object>[]});
+      api.fail(ask);
+      final host = await _page(tester, api);
+      await tester.tap(find.byKey(const Key('listed-gym-ask')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('listed-gym-ask-send')));
+      await tester.pumpAndSettle();
+      expect(find.text(host.tr('listedGym.voice.failed')), findsOneWidget);
+      expect(find.text(host.tr('listedGym.want.title')), findsOneWidget);
+    });
+
+    apiTest('reports a mistake; "something else" needs words', (
+      tester,
+      api,
+    ) async {
+      debugGymDemandMemberOverride = true;
+      api.on('GET /directory/gyms/l1', {'gym': _full});
+      api.on('GET /me/gym-requests', {'requests': <Object>[]});
+      final host = await _page(tester, api);
+      await tester.tap(find.byKey(const Key('listed-gym-report')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('listed-gym-report-other')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('listed-gym-report-send')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(host.tr('listedGym.report.needsWords')),
+        findsOneWidget,
+      );
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('listed-gym-report-message')),
+          matching: find.byType(EditableText),
+        ),
+        'The photo shows another place',
+      );
+      await tester.tap(find.byKey(const Key('listed-gym-report-send')));
+      await tester.pumpAndSettle();
+      expect(api.only('POST', '/directory/gyms/l1/report').body, {
+        'kind': 'other',
+        'message': 'The photo shows another place',
+      });
+    });
+
+    for (final lang in ['en', 'sw']) {
+      apiTest('fits a small phone with large text ($lang)', (
+        tester,
+        api,
+      ) async {
+        debugGymDemandMemberOverride = true;
+        api.on('GET /directory/gyms/l1', {'gym': _full});
+        api.on('GET /me/gym-requests', {
+          'requests': [
+            {
+              'gymId': 'l1',
+              'interests': ['classes'],
+              'notify': true,
+            },
+          ],
+        });
+        await _page(
+          tester,
+          api,
+          lang: lang,
+          scale: 2,
+          size: const Size(320, 5000),
+        );
+        expect(find.byKey(const Key('listed-gym-take-back')), findsOneWidget);
+        await tester.tap(find.byKey(const Key('listed-gym-ask')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('listed-gym-ask-send')), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }
