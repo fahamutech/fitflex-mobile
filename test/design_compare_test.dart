@@ -80,6 +80,8 @@ Map<String, dynamic> _buildFixtures() {
 
   final me = member['GET /me'] as Map<String, dynamic>;
   (me['user'] as Map)['displayName'] = 'Amina Test';
+  // A photo, for Profile and the round button in the app bar.
+  (me['user'] as Map)['photoUrl'] = 'assets/photos/hero/hero_profile.webp';
   me['visitsUsed'] = 7;
   me['visitCap'] = 18;
   me['subscription'] = {

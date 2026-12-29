@@ -35,6 +35,7 @@ import '../../shared/inbox/inbox_pages.dart';
 import '../../shared/components/components.dart';
 import '../../shared/photo_hero_flag.dart';
 import 'widgets/home_hero.dart';
+import 'widgets/profile_avatar_button.dart';
 
 export 'member_home_tab.dart';
 export 'member_activity_tab.dart';
@@ -900,7 +901,7 @@ class MemberShellState extends State<MemberShell> with WidgetsBindingObserver {
                 children: [
                   InboxBellButton(onPhoto: !solid),
                   const AppPrefsButtons(),
-                  if (kLightSystemUi) const _ProfileAvatarButton(),
+                  if (kLightSystemUi) const ProfileAvatarButton(),
                 ],
               ),
             ),
@@ -993,7 +994,7 @@ class MemberShellState extends State<MemberShell> with WidgetsBindingObserver {
                   actions: const [
                     InboxBellButton(),
                     if (kLightSystemUi)
-                      _ProfileAvatarButton()
+                      ProfileAvatarButton()
                     else
                       AppPrefsButtons(),
                   ],
@@ -1204,41 +1205,6 @@ class _MemberNavTheme extends StatelessWidget {
         ),
       ),
       child: child,
-    );
-  }
-}
-
-/// Profile, from the app bar: a round avatar with the member's initial.
-class _ProfileAvatarButton extends StatelessWidget {
-  const _ProfileAvatarButton();
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final name =
-        AppScope.of(context).auth.user?['displayName']?.toString() ?? '';
-    final initial = name.trim().isEmpty ? '' : name.trim()[0].toUpperCase();
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(end: 8),
-      child: IconButton(
-        key: const Key('member-nav-profile'),
-        tooltip: context.tr('member.profile'),
-        onPressed: () => context.go(AppRoutes.memberProfile),
-        icon: CircleAvatar(
-          radius: 20,
-          backgroundColor: dark ? FFTokens.volt : FFTokens.ink,
-          foregroundColor: dark ? FFTokens.onVolt : FFTokens.volt,
-          child: initial.isEmpty
-              ? const Icon(Icons.person, size: 18)
-              : Text(
-                  initial,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-        ),
-      ),
     );
   }
 }
