@@ -1,9 +1,4 @@
-import 'dart:convert';
-import 'dart:io';
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../app_scope.dart';
@@ -11,6 +6,7 @@ import '../components/components.dart';
 import '../design_tokens.dart';
 import '../i18n.dart';
 import '../media/media_src.dart';
+import '../media/picked_photo.dart';
 import 'location_picker.dart';
 import '../api_error_message.dart';
 
@@ -53,25 +49,20 @@ class _GymFormPageState extends State<GymFormPage> {
   double? _lat;
   double? _lng;
 
-  /// Mix of existing remote URLs/data-URIs (kept as-is) and new local file
-  /// paths (converted to WebP + encoded to base64 on save).
+  /// Mix of existing remote URLs/data-URIs (kept as-is) and the
+  /// paths of new picks (compressed and encoded to base64 on save).
   final List<String> _images = [];
 
-  /// Paths in [_images] picked on this device in this form. Only these are
-  /// read from local files; everything else came from the server and is
-  /// drawn (and sent back) as stored, through the image source check.
-  final Set<String> _localPicks = {};
+  /// Photos in [_images] picked on this device in this form, by path. Only
+  /// these are read from the device; everything else came from the server and
+  /// is drawn (and sent back) as stored, through the image source check.
+  final Map<String, XFile> _localPicks = {};
 
   /// Small WebP thumbnail counterpart for each entry in [_images] (same
   /// index = same photo). `null` means "not generated yet" — filled in on
-  /// save, either by compressing a new local file or reusing an existing
+  /// save, either by compressing a new pick or reusing an existing
   /// pre-thumbnail image as its own thumbnail.
   final List<String?> _thumbnails = [];
-
-  static const int _fullMaxDimension = 1280;
-  static const int _fullWebpQuality = 80;
-  static const int _thumbMaxDimension = 320;
-  static const int _thumbWebpQuality = 70;
 
   /// Selected trainer ids
   final List<String> _trainerIds = [];
@@ -227,16 +218,12 @@ class _GymFormPageState extends State<GymFormPage> {
 
   Future<void> _pickImage() async {
     if (_photoRoom <= 0) return _sayPhotoMax();
-    final picked = await _picker.pickMultiImage(
-      maxWidth: 1024,
-      imageQuality: 80,
-      limit: _photoRoom > 1 ? _photoRoom : null,
-    );
+    final picked = await pickGymPhotos(_picker, _photoRoom);
     if (!mounted || picked.isEmpty) return;
     final files = picked.take(_photoRoom).toList();
     setState(() {
       _images.addAll(files.map((file) => file.path));
-      _localPicks.addAll(files.map((file) => file.path));
+      _localPicks.addAll({for (final file in files) file.path: file});
       _thumbnails.addAll(List<String?>.filled(files.length, null));
     });
     if (picked.length > files.length) _sayPhotoMax();
@@ -247,33 +234,12 @@ class _GymFormPageState extends State<GymFormPage> {
     context.tr('photos.max').replaceAll('{n}', '$kGymMaxPhotos'),
   );
 
-  /// Downscales+re-encodes a local image file as WebP. Returns `null` if the
-  /// file can't be read or compressed (e.g. unsupported platform/format).
-  Future<String?> _compressToWebpDataUrl(
-    String path, {
-    required int maxDimension,
-    required int quality,
-  }) async {
-    try {
-      final Uint8List? bytes = await FlutterImageCompress.compressWithFile(
-        path,
-        minWidth: maxDimension,
-        minHeight: maxDimension,
-        quality: quality,
-        format: CompressFormat.webp,
-      );
-      if (bytes == null) return null;
-      return 'data:image/webp;base64,${base64Encode(bytes)}';
-    } catch (_) {
-      return null;
-    }
-  }
-
-  /// Builds the final `images`/`thumbnails` payload arrays. New local files
-  /// are converted to WebP (full + thumbnail); pre-existing remote
-  /// URLs/data-URIs are kept as-is, reusing the full image as its own
-  /// thumbnail when no dedicated thumbnail was recorded.
-  Future<(List<String>, List<String>)> _encodeImages() async {
+  /// Builds the final `images`/`thumbnails` payload arrays, or null
+  /// when a new pick can't be read. New picks are compressed (full +
+  /// thumbnail); pre-existing remote URLs/data-URIs are kept as-is, reusing
+  /// the full image as its own thumbnail when no dedicated thumbnail was
+  /// recorded.
+  Future<(List<String>, List<String>)?> _encodeImages() async {
     final outImages = <String>[];
     final outThumbnails = <String>[];
     for (var i = 0; i < _images.length; i++) {
@@ -282,40 +248,17 @@ class _GymFormPageState extends State<GymFormPage> {
 
       // A stored photo (data URI, /storage path or URL): keep as-is. The
       // server accepts stored values unchanged (fitflex-functions#273).
-      if (!_localPicks.contains(p)) {
+      final pick = _localPicks[p];
+      if (pick == null) {
         outImages.add(p);
         outThumbnails.add(existingThumb ?? p);
         continue;
       }
 
-      try {
-        final f = File(p);
-        if (!await f.exists()) continue;
-        final fullWebp = await _compressToWebpDataUrl(
-          p,
-          maxDimension: _fullMaxDimension,
-          quality: _fullWebpQuality,
-        );
-        final thumbWebp = await _compressToWebpDataUrl(
-          p,
-          maxDimension: _thumbMaxDimension,
-          quality: _thumbWebpQuality,
-        );
-        if (fullWebp != null) {
-          outImages.add(fullWebp);
-          outThumbnails.add(thumbWebp ?? fullWebp);
-        } else {
-          // Compression unavailable (e.g. web) — fall back to the raw bytes.
-          final bytes = await f.readAsBytes();
-          final ext = p.split('.').last.toLowerCase();
-          final mime = ext == 'png' ? 'image/png' : 'image/jpeg';
-          final dataUrl = 'data:$mime;base64,${base64Encode(bytes)}';
-          outImages.add(dataUrl);
-          outThumbnails.add(dataUrl);
-        }
-      } catch (_) {
-        // Skip unreadable file
-      }
+      final photo = await encodePickedPhoto(pick);
+      if (photo == null) return null;
+      outImages.add(photo.full);
+      outThumbnails.add(photo.thumbnail);
     }
     return (outImages, outThumbnails);
   }
@@ -324,7 +267,15 @@ class _GymFormPageState extends State<GymFormPage> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _busy = true);
     try {
-      final (images, thumbnails) = await _encodeImages();
+      final photos = await _encodeImages();
+      if (!mounted) return;
+      // Never save the gym with a photo quietly missing.
+      if (photos == null) {
+        setState(() => _busy = false);
+        FFSnack.error(context, context.tr('kyc.error.unreadableImage'));
+        return;
+      }
+      final (images, thumbnails) = photos;
       final payload = <String, dynamic>{
         'name': _nameCtrl.text.trim(),
         'location': _locationCtrl.text.trim(),
@@ -710,17 +661,11 @@ class _GymFormPageState extends State<GymFormPage> {
                         const SizedBox(width: 8),
                     itemBuilder: (_, i) {
                       final src = _images[i];
-                      // Only this form's own picks are read from files; a
-                      // stored photo goes through the source check.
-                      final widgetImg = _localPicks.contains(src)
-                          ? Image.file(
-                              File(src),
-                              width: 80,
-                              height: 80,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, error, stackTrace) =>
-                                  const Icon(Icons.broken_image),
-                            )
+                      // Only this form's own picks are read from the device;
+                      // a stored photo goes through the source check.
+                      final pick = _localPicks[src];
+                      final widgetImg = pick != null
+                          ? pickedPhotoPreview(pick, size: 80)
                           : FFRemoteImage(
                               src: src,
                               width: 80,
