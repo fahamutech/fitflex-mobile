@@ -1925,6 +1925,7 @@ class _ShopBrowseBodyState extends State<ShopBrowseBody> {
           Expanded(
             child: FFDropdownField<String>(
               key: const Key('shop-sort'),
+              isExpanded: true,
               value: _sort,
               label: context.tr('shop.sort'),
               items: [
