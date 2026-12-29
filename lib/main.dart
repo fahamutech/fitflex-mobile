@@ -154,7 +154,12 @@ Future<void> main() async {
   final locale = FFLocale();
   final themeNotifier = ThemeNotifier();
   // Restore the language and theme chosen on this device.
-  await Future.wait([locale.load(), themeNotifier.load()]);
+  // On the web, a first-time visitor starts in the language of the page that
+  // sent them here (the website's "Create account" link carries `?lang=`).
+  await Future.wait([
+    locale.load(linkLanguage: kIsWeb ? FFLocale.languageOf(Uri.base) : null),
+    themeNotifier.load(),
+  ]);
 
   runApp(
     FitFlexApp(

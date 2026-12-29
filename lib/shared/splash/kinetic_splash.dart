@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../i18n.dart';
+import '../light_system_flag.dart';
 
 /// Kill switch: `--dart-define=SPLASH_ANIMATION=false`. Off by default under
 /// MOCK_AUTH so UAT and widget runs are not delayed by it.
@@ -12,10 +13,11 @@ const bool kSplashAnimation = bool.fromEnvironment(
   defaultValue: !bool.fromEnvironment('MOCK_AUTH'),
 );
 
-const _bg0 = Color(0xFF04080F);
-const _bg1 = Color(0xFF0A1424);
-const _teal = Color(0xFF14B8A6);
-const _sky = Color(0xFF38BDF8);
+// Light system (LIGHT_SYSTEM_UI): a near-black ground with lime accents.
+const _bg0 = kLightSystemUi ? Color(0xFF090A0A) : Color(0xFF04080F);
+const _bg1 = kLightSystemUi ? Color(0xFF151716) : Color(0xFF0A1424);
+const _teal = kLightSystemUi ? Color(0xFFD4EF68) : Color(0xFF14B8A6);
+const _sky = kLightSystemUi ? Color(0xFFE6F7A8) : Color(0xFF38BDF8);
 
 /// Total length of the logo animation, in seconds.
 const double kSplashLogoSeconds = 1.9;
@@ -275,7 +277,7 @@ class KineticLogo extends StatelessWidget {
             // Rim light so the navy pin reads on the dark background.
             ColorFiltered(
               colorFilter: const ColorFilter.mode(
-                Color(0xFFAAD7FF),
+                kLightSystemUi ? Color(0xFFE6F7A8) : Color(0xFFAAD7FF),
                 BlendMode.srcATop,
               ),
               child: layer('logo-pin', opacity: pinOp * 0.55, blurSigma: 3),

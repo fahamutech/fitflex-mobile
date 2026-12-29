@@ -5,6 +5,7 @@ import '../../shared/components/components.dart';
 import '../../shared/design_tokens.dart';
 import '../../shared/i18n.dart';
 import '../../shared/models.dart';
+import '../../shared/widgets/report_action.dart';
 import '../../shared/widgets/reviews_section.dart';
 
 /// Trainer: what members say about their sessions. Read-only.
@@ -74,7 +75,12 @@ class _TrainerReviewsPageState extends State<TrainerReviewsPage> {
             else ...[
               ReviewSummaryCard(summary: data.summary),
               const SizedBox(height: 8),
-              ...data.reviews.map((r) => ReviewTile(review: r)),
+              ...data.reviews.map(
+                (r) => ReviewTile(
+                  review: r,
+                  reportTarget: ReportTarget.trainerReview,
+                ),
+              ),
             ],
           ],
         ),

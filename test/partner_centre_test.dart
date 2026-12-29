@@ -426,16 +426,19 @@ void main() {
     });
 
     test(
-      'every state has partner wording in both languages; Swahili is a marked placeholder',
+      'every state has partner wording in both languages; Swahili is a written draft',
       () {
+        // Drafted 28 Dec 2026 and tagged TODO(sw-review) in i18n.dart; a
+        // native speaker has not reviewed these yet.
         for (final s in PartnerPayState.values) {
           for (final k in ['pcc.pay.${s.key}', 'pcc.pay.${s.key}.d']) {
-            expect(FFLocale.textOf('en', k), isNotNull, reason: k);
-            expect(
-              FFLocale.textOf('sw', k),
-              startsWith('[SW-PENDING]'),
-              reason: k,
-            );
+            final en = FFLocale.textOf('en', k);
+            final sw = FFLocale.textOf('sw', k);
+            expect(en, isNotNull, reason: k);
+            expect(sw, isNotNull, reason: k);
+            expect(sw!.trim(), isNotEmpty, reason: k);
+            expect(sw, isNot(contains('[SW')), reason: k);
+            expect(sw, isNot(en), reason: k);
           }
         }
         expect(PartnerPayState.values.length, 13);
@@ -453,6 +456,18 @@ void main() {
     final sw = FFLocale.keysOf('sw').where((k) => k.startsWith('pcc.')).toSet();
     expect(en, isNotEmpty);
     expect(sw, en);
+  });
+
+  test('no Plans & billing Swahili is a marker, and placeholders match', () {
+    final slot = RegExp(r'\{[A-Za-z]+\}');
+    Set<String?> slots(String s) => slot.allMatches(s).map((m) => m[0]).toSet();
+    for (final k in FFLocale.keysOf('en').where((k) => k.startsWith('pcc.'))) {
+      final sw = FFLocale.textOf('sw', k);
+      expect(sw, isNotNull, reason: k);
+      expect(sw!.trim(), isNotEmpty, reason: k);
+      expect(sw, isNot(contains('[SW')), reason: k);
+      expect(slots(sw), slots(FFLocale.textOf('en', k)!), reason: k);
+    }
   });
 
   group('page', () {
@@ -1133,7 +1148,7 @@ void main() {
         ('06-owner-help', 'help', 'billing_owner', 'en'),
         ('07-staff-plan', 'plan', 'staff', 'en'),
         (
-          '08-owner-overview-sw-placeholders',
+          '08-owner-overview-sw',
           'overview',
           'billing_owner',
           'sw',

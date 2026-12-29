@@ -12,6 +12,7 @@ import '../design_tokens.dart';
 import '../formatters.dart';
 import '../discovery_loader.dart';
 import '../i18n.dart';
+import '../light_system_flag.dart';
 import '../photo_footer_flag.dart';
 import '../product_categories.dart';
 import '../promotion.dart';
@@ -20,9 +21,11 @@ import '../root_back_navigation.dart';
 import '../shop_checkout.dart';
 import '../shop_home.dart';
 import '../shop_near_you.dart';
+import '../ugc_reports_flag.dart';
 import '../../screens/member/widgets/mobile_money_pay.dart';
 import '../../screens/vendor/documents/document_view.dart'
     show buyerInvoiceRoute, documentIdPattern;
+import 'report_action.dart';
 import 'shop_home/shop_flash_sale.dart';
 import 'shop_home/shop_home_page.dart';
 import 'shop_home/shop_near_you_ui.dart' show ShopDeliversBadge;
@@ -1922,6 +1925,7 @@ class _ShopBrowseBodyState extends State<ShopBrowseBody> {
           Expanded(
             child: FFDropdownField<String>(
               key: const Key('shop-sort'),
+              isExpanded: true,
               value: _sort,
               label: context.tr('shop.sort'),
               items: [
@@ -1998,7 +2002,9 @@ class _ShopBrowseBodyState extends State<ShopBrowseBody> {
           title: context.tr('member.featuredProducts'),
           count: featured.length,
           // Grows with the text size so the card text is never clipped.
-          height: 140 + MediaQuery.textScalerOf(context).scale(70),
+          height:
+              140 +
+              MediaQuery.textScalerOf(context).scale(kLightSystemUi ? 90 : 70),
           itemWidth: 160,
           itemBuilder: (context, i) => _FeaturedProductCard(
             key: Key('shop-featured-${featured[i].id}'),
@@ -2476,11 +2482,18 @@ class _FeaturedProductCard extends StatelessWidget {
                 width: double.infinity,
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
-                  color: colors.primary.withValues(alpha: 0.1),
+                  color: kLightSystemUi
+                      ? colors.surfaceContainerHighest
+                      : colors.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(FFTokens.radiusMd),
                 ),
                 child: product.images.isEmpty
-                    ? Icon(Icons.shopping_bag_outlined, color: colors.primary)
+                    ? Icon(
+                        Icons.shopping_bag_outlined,
+                        color: kLightSystemUi
+                            ? colors.onSurfaceVariant
+                            : colors.primary,
+                      )
                     : FFRemoteImage(
                         src: product.images.first,
                         width: double.infinity,
@@ -3377,6 +3390,10 @@ class _ProductDetailsSheet extends StatelessWidget {
                         ? review['comment'].toString()
                         : context.tr('shop.ratingOnly'),
                   ),
+                  // R8-C: a signed-in reader can report a review that is
+                  // not their own. The payload has its id and `mine`, and
+                  // nothing else about who wrote it.
+                  trailing: _productReviewReport(context, review),
                 ),
               ),
             if (product.similarProducts.isNotEmpty) ...[
@@ -3639,6 +3656,10 @@ class _VendorStoreSheetState extends State<VendorStoreSheet> {
                   contentPadding: EdgeInsets.zero,
                   leading: _RatingLabel(rating: review['rating']),
                   title: Text(review['comment']?.toString() ?? ''),
+                  // R8-C: a signed-in reader can report a review that is
+                  // not their own. The payload has its id and `mine`, and
+                  // nothing else about who wrote it.
+                  trailing: _productReviewReport(context, review),
                 ),
               ),
           ],
@@ -3646,6 +3667,20 @@ class _VendorStoreSheetState extends State<VendorStoreSheet> {
       ),
     );
   }
+}
+
+/// The Report control of one product review, or null: the control is off in
+/// this build, nobody is signed in, the review came without an id, or it is
+/// the reader's own (`mine: true`; the server refuses that with `own_content`).
+Widget? _productReviewReport(
+  BuildContext context,
+  Map<dynamic, dynamic> review,
+) {
+  final id = review['id']?.toString() ?? '';
+  if (!ugcReportsEnabled || id.isEmpty) return null;
+  if (review['mine'] == true) return null;
+  if (!AppScope.of(context).auth.isSignedIn) return null;
+  return ReportAction(target: ReportTarget.productReview, targetId: id);
 }
 
 class _RatingLabel extends StatelessWidget {

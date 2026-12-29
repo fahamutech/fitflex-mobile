@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -281,7 +282,7 @@ Future<void> showDataOriginsSheet(BuildContext context) =>
                 row(
                   Icons.watch_outlined,
                   context.tr('origin.device'),
-                  context.tr('origin.deviceBody'),
+                  context.tr(deviceCopyKey('origin.deviceBody')),
                 ),
                 row(
                   Icons.bolt_outlined,
@@ -294,7 +295,7 @@ Future<void> showDataOriginsSheet(BuildContext context) =>
                   context.tr('origin.manualBody'),
                 ),
                 Text(
-                  context.tr('origin.noDevicesYet'),
+                  context.tr(deviceCopyKey('origin.noDevicesYet')),
                   style: theme.textTheme.bodySmall,
                 ),
               ],
@@ -303,6 +304,12 @@ Future<void> showDataOriginsSheet(BuildContext context) =>
         );
       },
     );
+
+/// The iPhone wording of a text that names Health Connect, an Android
+/// product: `activity.getStarted.body.ios`, `origin.deviceBody.ios` and
+/// `origin.noDevicesYet.ios`. Android and web keep [key] as it is.
+String deviceCopyKey(String key) =>
+    !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS ? '$key.ios' : key;
 
 /// Shown instead of a grid of zeros to a member with no activity yet.
 class ActivityGetStartedCard extends StatelessWidget {
@@ -316,7 +323,7 @@ class ActivityGetStartedCard extends StatelessWidget {
     return FFEmptyState(
       key: const Key('activity-get-started'),
       title: context.tr('activity.getStarted.title'),
-      body: context.tr('activity.getStarted.body'),
+      body: context.tr(deviceCopyKey('activity.getStarted.body')),
       action: showAction
           ? Wrap(
               alignment: WrapAlignment.center,

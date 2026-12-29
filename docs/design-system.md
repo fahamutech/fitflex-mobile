@@ -114,3 +114,10 @@ FFErrorState(onRetry: _load);
   headings. Long Swahili labels must not overflow: use `maxLines` and
   `overflow`, and avoid fixed widths.
 - Check new UI in light and dark.
+
+## Trial: the light system (LIGHT_SYSTEM_UI)
+
+A second look, off by default, for a side-by-side comparison. See
+`docs/design/light-system-switch.md`. Until it is decided, use the shared
+tokens and components for new screens, so both looks follow, and
+`FFTokens.labelCase` with `FFTokens.monoLabel`.

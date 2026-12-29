@@ -15,6 +15,7 @@ import 'package:fitflexmobile/shared/auth_state.dart';
 import 'package:fitflexmobile/shared/design_tokens.dart';
 import 'package:fitflexmobile/shared/formatters.dart';
 import 'package:fitflexmobile/shared/i18n.dart';
+import 'package:fitflexmobile/shared/light_system_flag.dart';
 import 'package:fitflexmobile/shared/models.dart';
 import 'package:fitflexmobile/shared/payment_labels.dart';
 import 'package:fitflexmobile/shared/theme_notifier.dart';
@@ -198,12 +199,16 @@ void main() {
           ),
         );
         expect(tester.takeException(), isNull);
-        // The name has the whole content width (158 - 2×10 padding) to
+        // The name has the whole content width (158 - 2×10 padding, 2×12
+        // in the light system) to
         // itself; "Not verified" is on the line below, not beside it. (The
         // test font is wider than the real one, so the width is what is
         // checked, not whether this name fits.)
         final nameFinder = find.byKey(const Key('gym-grid-name-g1'));
-        expect(tester.getSize(nameFinder).width, greaterThanOrEqualTo(137));
+        expect(
+          tester.getSize(nameFinder).width,
+          greaterThanOrEqualTo(kLightSystemUi ? 133 : 137),
+        );
         expect(
           tester.getTopLeft(find.byType(NotVerifiedLabel)).dy,
           greaterThan(tester.getBottomLeft(nameFinder).dy - 1),
@@ -286,13 +291,17 @@ void main() {
       );
       // The ring says "11 left"; "7 of 18 used" is the line beside it and
       // is read there only (polish round 2: each fact once).
-      expect(find.bySemanticsLabel('11 left'), findsOneWidget);
-      expect(find.bySemanticsLabel(RegExp('7 of 18 used')), findsOneWidget);
+      // Light system: "11 of 18 visits left", read once, on the number.
+      const label = kLightSystemUi ? '11 of 18 visits left' : '11 left';
+      expect(find.bySemanticsLabel(label), findsOneWidget);
+      if (!kLightSystemUi) {
+        expect(find.bySemanticsLabel(RegExp('7 of 18 used')), findsOneWidget);
+      }
       // The number and "left" inside the ring are not read again.
       final ring = tester.getSemantics(
         find.byKey(const Key('pass-visits-ring')),
       );
-      expect(ring.label, '11 left');
+      expect(ring.label, label);
       var children = 0;
       ring.visitChildren((_) {
         children++;

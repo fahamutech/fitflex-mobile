@@ -98,6 +98,7 @@ class ApiClient {
     Object? body,
     Map<String, String>? extraHeaders,
     void Function(Map<String, String> headers)? onHeaders,
+    void Function(int status)? onStatus,
     Duration timeout = const Duration(seconds: 12),
   }) => _doRequest(
     method,
@@ -105,6 +106,7 @@ class ApiClient {
     body: body,
     extraHeaders: extraHeaders,
     onHeaders: onHeaders,
+    onStatus: onStatus,
     timeout: timeout,
     attempt: 0,
   );
@@ -115,6 +117,7 @@ class ApiClient {
     Object? body,
     Map<String, String>? extraHeaders,
     void Function(Map<String, String> headers)? onHeaders,
+    void Function(int status)? onStatus,
     Duration timeout = const Duration(seconds: 12),
     required int attempt,
   }) async {
@@ -175,6 +178,7 @@ class ApiClient {
           body: body,
           extraHeaders: extraHeaders,
           onHeaders: onHeaders,
+          onStatus: onStatus,
           timeout: timeout,
           attempt: attempt + 1,
         );
@@ -193,6 +197,7 @@ class ApiClient {
         : _decodeErrorBody(res.body);
     if (ok) {
       onHeaders?.call(res.headers);
+      onStatus?.call(res.statusCode);
       for (final l in List.of(_successListeners)) {
         try {
           l(method, path);
@@ -598,6 +603,51 @@ class ApiClient {
     return await _request('POST', '/me/recovery/cancel', body: const {});
   }
 
+  /// Has this member already said how they heard about FitFlex? Answers
+  /// `{set}`; 404 `feature_disabled` while ACQUISITION_GATEWAY is off.
+  Future<Map<String, dynamic>> myAcquisitionSource() async {
+    return await _request('GET', '/me/acquisition-source');
+  }
+
+  /// The member's own answer, kept once: `{saved: true}`, or `{saved: false,
+  /// reason: 'already_set'}`. [ref] is an invite code, already normalised.
+  Future<Map<String, dynamic>> saveAcquisitionSource({
+    required String heardVia,
+    String? ref,
+  }) async {
+    return await _request(
+      'POST',
+      '/me/acquisition-source',
+      body: {'method': 'self_reported', 'heardVia': heardVia, 'ref': ?ref},
+    );
+  }
+
+  /// The campaign codes of the link this install came from (Android, Play
+  /// install referrer), already cleaned; a null is left out. Same endpoint
+  /// and rule as [saveAcquisitionSource]: kept once, `{saved: true}` or
+  /// `{saved: false, reason: 'already_set'}`; 404 `feature_disabled` while
+  /// ACQUISITION_GATEWAY is off.
+  Future<Map<String, dynamic>> saveLinkAcquisitionSource({
+    String? source,
+    String? medium,
+    String? campaign,
+    String? partner,
+    String? ref,
+  }) async {
+    return await _request(
+      'POST',
+      '/me/acquisition-source',
+      body: {
+        'method': 'link',
+        'source': ?source,
+        'medium': ?medium,
+        'campaign': ?campaign,
+        'partner': ?partner,
+        'ref': ?ref,
+      },
+    );
+  }
+
   /// Open invitations addressed to the signed-in Person.
   Future<Map<String, dynamic>> myInvitations() async {
     return await _request('GET', '/me/invitations');
@@ -740,6 +790,59 @@ class ApiClient {
       await _request('GET', '/subscription-tiers');
 
   Future<List<dynamic>> listGyms() async => await _request('GET', '/gyms');
+
+  /// Gyms listed for information only (not FitFlex partners):
+  /// `{ gyms: [...] }`. 404 `feature_disabled` while the server's switch is
+  /// off.
+  Future<List<dynamic>> listedGyms() async {
+    final out = await _request('GET', '/directory/gyms');
+    return out is Map && out['gyms'] is List
+        ? List<dynamic>.from(out['gyms'] as List)
+        : const [];
+  }
+
+  /// One listed gym: `{ gym }`, or `{ movedTo: { id, kind } }` when its record
+  /// was merged into another. 404 when it is not listed (any more).
+  Future<Map<String, dynamic>> listedGym(String id) async =>
+      Map<String, dynamic>.from(
+        await _request('GET', '/directory/gyms/${Uri.encodeComponent(id)}')
+            as Map,
+      );
+
+  /// The listed gyms this member asked for: `[{ gymId, interests, notify }]`.
+  /// 404 `feature_disabled` while the server's GYM_DEMAND is off.
+  Future<List<dynamic>> myGymRequests() async {
+    final out = await _request('GET', '/me/gym-requests');
+    return out is Map && out['requests'] is List
+        ? List<dynamic>.from(out['requests'] as List)
+        : const [];
+  }
+
+  /// "I want this gym on FitFlex". One per member and gym; asking again
+  /// changes it. `{ request }`.
+  Future<Map<String, dynamic>> requestListedGym(
+    String id, {
+    List<String> interests = const [],
+    bool notify = false,
+  }) => _map(
+    'PUT',
+    '/directory/gyms/${Uri.encodeComponent(id)}/request',
+    body: {'interests': interests, 'notify': notify},
+  );
+
+  Future<Map<String, dynamic>> withdrawListedGymRequest(String id) =>
+      _map('DELETE', '/directory/gyms/${Uri.encodeComponent(id)}/request');
+
+  /// Something on a listing is wrong. 409 `too_many_reports`.
+  Future<Map<String, dynamic>> reportListedGym(
+    String id, {
+    required String kind,
+    String message = '',
+  }) => _map(
+    'POST',
+    '/directory/gyms/${Uri.encodeComponent(id)}/report',
+    body: {'kind': kind, if (message.isNotEmpty) 'message': message},
+  );
 
   /// Ranked discovery with promotion: `/discover/gyms`, `/discover/trainers` or
   /// `/discover/products`. A promotion only ever moves a result that already
@@ -1072,6 +1175,106 @@ class ApiClient {
   );
 
   // ── FitFlex Rewards M6d: giving rewards at the gym (partner) ──────────────
+  // ── FitFlex Rewards M7-5: partner campaign management ────────────────────
+  // The M7-1 partner campaign API (same routes as the portal). The server
+  // decides who may do what; nothing here adds a rule.
+  String _pc(String gymId, String id) => '${_pr(gymId)}/campaigns/${_e(id)}';
+  Future<Map<String, dynamic>> _pcOne(
+    String method,
+    String path,
+    String key, {
+    Object? body,
+  }) async => Map<String, dynamic>.from(
+    (await _map(method, path, body: body))[key] as Map,
+  );
+
+  Future<Map<String, dynamic>> campaignSettings(String gymId) =>
+      _pcOne('GET', '${_pr(gymId)}/campaign-settings', 'settings');
+  Future<Map<String, dynamic>> campaignOverview(String gymId) =>
+      _pcOne('GET', '${_pr(gymId)}/campaign-overview', 'overview');
+  Future<Map<String, dynamic>> campaignNotices(String gymId) =>
+      _pcOne('GET', '${_pr(gymId)}/campaign-notices?limit=50', 'notices');
+  Future<void> campaignNoticeRead(String gymId, String id) =>
+      _map('POST', '${_pr(gymId)}/campaign-notices/${_e(id)}/read', body: {});
+  Future<void> campaignNoticeResolve(String gymId, String id) => _map(
+    'POST',
+    '${_pr(gymId)}/campaign-notices/${_e(id)}/resolve',
+    body: {'resolution': 'acknowledged'},
+  );
+  Future<Map<String, dynamic>> campaignDetail(String gymId, String id) =>
+      _pcOne('GET', _pc(gymId, id), 'campaign');
+  Future<Map<String, dynamic>> campaignCreate(
+    String gymId,
+    Map<String, dynamic> body,
+  ) => _pcOne('POST', '${_pr(gymId)}/campaigns', 'campaign', body: body);
+  Future<Map<String, dynamic>> campaignEdit(
+    String gymId,
+    String id,
+    Map<String, dynamic> body,
+  ) => _pcOne('PUT', '${_pc(gymId, id)}/draft', 'campaign', body: body);
+
+  /// `{valid, fields: [{path, code}]}`.
+  Future<Map<String, dynamic>> campaignValidate(String gymId, String id) =>
+      _map('POST', '${_pc(gymId, id)}/validate', body: {});
+  Future<Map<String, dynamic>> campaignMemberPreview(String gymId, String id) =>
+      _pcOne('POST', '${_pc(gymId, id)}/member-preview', 'preview', body: {});
+
+  /// One of the versioned campaign actions (`submit`, `withdraw`, `pause`,
+  /// `resume`, `inventory`, `close-enrolment`, `cancel`): `{campaign}`.
+  Future<Map<String, dynamic>> campaignAct(
+    String gymId,
+    String id,
+    String action,
+    Map<String, dynamic> body,
+  ) => _pcOne('POST', '${_pc(gymId, id)}/$action', 'campaign', body: body);
+
+  /// Starts a change to approved terms: `{campaign, changed, material}`.
+  Future<Map<String, dynamic>> campaignRevise(
+    String gymId,
+    String id,
+    Map<String, dynamic> body,
+  ) => _map('POST', '${_pc(gymId, id)}/revisions', body: body);
+
+  /// A read-only preview (`inventory-preview?inventoryTotal=…`,
+  /// `closure-preview`, `cancel-preview`). Writes nothing.
+  Future<Map<String, dynamic>> campaignPreview(
+    String gymId,
+    String id,
+    String preview,
+  ) => _pcOne('GET', '${_pc(gymId, id)}/$preview', 'preview');
+  Future<List<Map<String, dynamic>>> campaignHistory(
+    String gymId,
+    String id,
+  ) async => [
+    for (final h
+        in (await _map('GET', '${_pc(gymId, id)}/history'))['history']
+                as List? ??
+            const [])
+      if (h is Map) Map<String, dynamic>.from(h),
+  ];
+  Future<Map<String, dynamic>> campaignHandover(String gymId, String id) =>
+      _pcOne('GET', '${_pc(gymId, id)}/handover', 'handover');
+  Future<Map<String, dynamic>> campaignHandoverPrepare(
+    String gymId,
+    String id, {
+    required int version,
+    String note = '',
+  }) => _map(
+    'POST',
+    '${_pc(gymId, id)}/handover',
+    body: {'version': version, if (note.trim().isNotEmpty) 'note': note.trim()},
+  );
+  Future<Map<String, dynamic>> campaignHandoverReturn(
+    String gymId,
+    String id, {
+    required String handoverId,
+    required String reason,
+  }) => _map(
+    'POST',
+    '${_pc(gymId, id)}/handover/return',
+    body: {'handoverId': handoverId, 'reason': reason},
+  );
+
   // Every call names the gym on screen (D-R64). Tokens and codes are sent once
   // and never logged or stored.
   String _pr(String gymId) => '/owner/loyalty/gyms/${_e(gymId)}';
@@ -1890,6 +2093,24 @@ class ApiClient {
     '/social/reports',
     body: {'targetType': targetType, 'targetId': targetId, 'reason': ?reason},
   );
+
+  /// Reports a review or an enquiry conversation: the same request as
+  /// [report], for the target types that answer 201 for a new report and 200
+  /// when this person has already reported it. True when the report is new.
+  Future<bool> reportContent(
+    String targetType,
+    String targetId, {
+    String? reason,
+  }) async {
+    int? status;
+    await _request(
+      'POST',
+      '/social/reports',
+      body: {'targetType': targetType, 'targetId': targetId, 'reason': ?reason},
+      onStatus: (code) => status = code,
+    );
+    return status != 200;
+  }
 
   // ── Member usernames (feature flag on the server) ──
   Future<Map<String, dynamic>> usernameAvailable(String handle) => _map(
@@ -5013,6 +5234,7 @@ class ApiClient {
     return MyReviewState(
       eligible: can['eligible'] == true,
       reason: can['reason']?.toString(),
+      id: (mine?['id'] ?? can['existingReviewId'])?.toString(),
       rating: (mine?['rating'] as num?)?.toInt(),
       text: mine?['text'] as String?,
     );

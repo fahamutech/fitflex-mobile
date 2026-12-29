@@ -5,6 +5,7 @@ import '../../shared/components/components.dart';
 import '../../shared/design_tokens.dart';
 import '../../shared/tone_theme.dart';
 import '../../shared/i18n.dart';
+import '../../shared/light_system_flag.dart';
 import '../../shared/photo_footer_flag.dart';
 import '../../shared/photo_hero_flag.dart';
 import '../../app_scope.dart';
@@ -14,6 +15,7 @@ import '../../shared/partner_media/partner_media_models.dart';
 import '../../shared/partner_media/partner_media_store.dart';
 import '../../router.dart';
 import '../../shared/rewards/partner_redemption.dart';
+import '../../shared/rewards/partner_campaigns.dart';
 import '../../shared/rewards/rewards_flag.dart';
 import 'owner_shell.dart';
 import '../../shared/widgets/challenge_manager_page.dart';
@@ -199,6 +201,14 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
     }
 
     final periodVisits = (dashboard?['periodVisits'] as num?)?.toInt() ?? 0;
+    final scanIn = FFButton(
+      key: const Key('owner-checkin-primary'),
+      fullWidth: true,
+      size: FFButtonSize.lg,
+      icon: Icons.qr_code_scanner,
+      label: context.tr('owner.checkin'),
+      onPressed: () => context.push('/owner/scan'),
+    );
     final periodMembers = (dashboard?['periodMembers'] as num?)?.toInt() ?? 0;
     // Real registered-member count for the active gym (not period-scoped) —
     // matches the Members page's stats.totalMembers. Used for the summary
@@ -364,16 +374,21 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
         const SizedBox(height: FFTokens.spacingMd),
 
         // The daily job first; the rest are one tap away below it.
+        // Light system: the DS v1.0 owner "Today" card: check-ins for the chosen period on
+        // lime, and the day's job (scan a member in) as its button.
         if (!hero) ...[
-          FFButton(
-            key: const Key('owner-checkin-primary'),
-            fullWidth: true,
-            size: FFButtonSize.lg,
-            icon: Icons.qr_code_scanner,
-            label: context.tr('owner.checkin'),
-            onPressed: () => context.push('/owner/scan'),
-          ),
-          const SizedBox(height: FFTokens.spacingSm),
+          if (kLightSystemUi)
+            FFTodayCard(
+              key: const Key('owner-today'),
+              chipIcon: Icons.event_available,
+              chipLabel: _presetLabel(context),
+              value: '$periodVisits',
+              valueLabel: context.tr('owner.checkins'),
+              action: scanIn,
+            )
+          else
+            scanIn,
+          const SizedBox(height: kLightSystemUi ? 4 : FFTokens.spacingSm),
         ],
         FFCard(
           padding: const EdgeInsets.symmetric(vertical: 12),
@@ -404,11 +419,12 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
                 ),
                 // FitFlex Rewards M6d: only for people who may redeem (owners,
                 // staff with loyalty_redeem); the server checks again.
-                if (loyaltyPartnerRedemptionEnabled &&
-                    canRedeemRewards(
-                      (data.me?['user'] as Map?)?.cast<String, dynamic>() ??
-                          AppScope.of(context).auth.user,
-                    )) ...[
+                // M7-5A: also for people who may manage campaigns (owners,
+                // staff with loyalty_manage); the two are separate (D-R119).
+                if (_showRewards(
+                  (data.me?['user'] as Map?)?.cast<String, dynamic>() ??
+                      AppScope.of(context).auth.user,
+                )) ...[
                   _buildActionDivider(context),
                   _buildQuickAction(
                     context,
@@ -716,6 +732,10 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
       ),
     );
   }
+
+  static bool _showRewards(Map<String, dynamic>? user) =>
+      (loyaltyPartnerRedemptionEnabled && canRedeemRewards(user)) ||
+      (loyaltyPartnerCampaignsEnabled && canManageCampaigns(user));
 
   Widget _buildActionDivider(BuildContext context) {
     return VerticalDivider(

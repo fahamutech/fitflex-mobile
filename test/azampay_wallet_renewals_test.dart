@@ -385,7 +385,9 @@ void main() {
     });
   });
 
-  test('new strings exist in both languages; Swahili awaits review', () {
+  test('new strings exist in both languages; Swahili is a written draft', () {
+    final slot = RegExp(r'\{[A-Za-z]+\}');
+    Set<String?> slots(String s) => slot.allMatches(s).map((m) => m[0]).toSet();
     const keys = [
       'momo.wallet',
       'error.reason.networkRequired',
@@ -395,9 +397,16 @@ void main() {
       'renewal.nextGymPlanGeneric',
     ];
     for (final k in keys) {
-      expect(FFLocale.textOf('en', k), isNotNull, reason: k);
-      // Placeholder until a native speaker translates it (no new Swahili).
-      expect(FFLocale.textOf('sw', k), startsWith('[SW-PENDING] '), reason: k);
+      final en = FFLocale.textOf('en', k);
+      final sw = FFLocale.textOf('sw', k);
+      expect(en, isNotNull, reason: k);
+      // Drafted 28 Dec 2026 (TODO(sw-review)); not yet reviewed by a native
+      // speaker. The dates, tier and gym name must still be filled in.
+      expect(sw, isNotNull, reason: k);
+      expect(sw!.trim(), isNotEmpty, reason: k);
+      expect(sw, isNot(contains('[SW')), reason: k);
+      expect(sw, isNot(en), reason: k);
+      expect(slots(sw), slots(en!), reason: k);
     }
     // Wallet names are brand names, the same in both languages.
     for (final w in momoWallets) {

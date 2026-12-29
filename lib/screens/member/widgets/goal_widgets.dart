@@ -131,7 +131,7 @@ class _GoalGroupLabel extends StatelessWidget {
       bottom: FFTokens.spacingSm,
     ),
     child: Text(
-      text.toUpperCase(),
+      FFTokens.labelCase(text),
       style: FFTokens.monoLabel(Theme.of(context).colorScheme.onSurfaceVariant),
     ),
   );
@@ -197,13 +197,13 @@ class GoalCard extends StatelessWidget {
                             bottom: FFTokens.spacing2xs,
                           ),
                           child: Text(
-                            context
-                                .tr(
-                                  g.isCoaching
-                                      ? 'goal.label.coaching'
-                                      : 'goal.label.trainer',
-                                )
-                                .toUpperCase(),
+                            FFTokens.labelCase(
+                              context.tr(
+                                g.isCoaching
+                                    ? 'goal.label.coaching'
+                                    : 'goal.label.trainer',
+                              ),
+                            ),
                             key: Key('goal-trainer-label-${g.id}'),
                             style: FFTokens.monoLabel(
                               theme.colorScheme.primary,

@@ -19,6 +19,7 @@ import '../../shared/components/components.dart';
 import '../../shared/design_tokens.dart';
 import '../../shared/formatters.dart';
 import '../../shared/i18n.dart';
+import '../../shared/light_system_flag.dart';
 import '../../shared/photo_footer_flag.dart';
 import '../../shared/partner_media/partner_hero_builder.dart';
 import '../../shared/partner_media/partner_media_flag.dart';
@@ -29,12 +30,14 @@ import '../../shared/photo_hero_flag.dart';
 import '../../shared/product_categories.dart';
 import '../../shared/shop_home.dart' show kTargetAgeBands, kTargetGenders;
 import '../../shared/tone_theme.dart';
+import '../../shared/ugc_reports_flag.dart';
 import '../../shared/widgets/product_category_picker.dart';
 import '../../shared/widgets/ff_photo_picker_field.dart';
 import '../../shared/widgets/partner_payouts_page.dart';
 import '../../shared/widgets/invitations.dart';
 import '../../shared/widgets/delete_account.dart';
 import '../../shared/widgets/persona_switcher.dart';
+import '../../shared/widgets/report_action.dart';
 import '../../shared/widgets/terms_agreement.dart';
 import '../pin_flows.dart';
 import '../../shared/shop_checkout.dart';
@@ -1752,9 +1755,39 @@ class _VendorHomePageState extends State<VendorHomePage> {
     ),
   );
 
+  /// Light system: the DS v1.0 seller "Today" card: open orders to pack, on lime, with a
+  /// button to the Orders tab.
+  Widget _todayCard() {
+    final open = _orders
+        .where((o) => !shopOrderIsFinal(o['status']?.toString() ?? 'pending'))
+        .length;
+    return FFTodayCard(
+      key: const Key('vendor-today'),
+      chipIcon: Icons.inventory_2_outlined,
+      chipLabel: formatDayMonth(
+        DateTime.now(),
+        locale: FFLocaleScope.of(context).locale.languageCode,
+      ),
+      value: '$open',
+      valueLabel: context.tr('vendor.today.toPack'),
+      action: FFButton(
+        key: const Key('vendor-today-orders'),
+        fullWidth: true,
+        icon: Icons.receipt_long_outlined,
+        label: context.tr('vendor.orders'),
+        onPressed: () {
+          setState(() => _tab = 1);
+          _syncAddress();
+        },
+      ),
+    );
+  }
+
   Widget _productsTab() {
     final lead = [
       if (_heroOn(0)) ..._productsLead(),
+      if (kLightSystemUi && !_heroOn(0) && _sections.contains(1))
+        _todayCard(),
       if (_merch) _merchEntry(),
       if (_barcodesOn) _scanEntry(),
     ];
@@ -2348,6 +2381,13 @@ class _VendorHomePageState extends State<VendorHomePage> {
                         },
                         variant: FFButtonVariant.ghost,
                         size: FFButtonSize.sm,
+                      ),
+                    // R8-C: the vendor's side can report the conversation.
+                    if (ugcReportsEnabled &&
+                        (enquiry['id']?.toString() ?? '').isNotEmpty)
+                      ReportAction(
+                        target: ReportTarget.shopEnquiry,
+                        targetId: enquiry['id'].toString(),
                       ),
                   ],
                 ),

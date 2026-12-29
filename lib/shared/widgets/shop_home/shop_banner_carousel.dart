@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../components/components.dart';
 import '../../design_tokens.dart';
 import '../../i18n.dart';
+import '../../light_system_flag.dart';
 import '../../shop_home.dart';
 import 'shop_focus_ring.dart';
 import 'shop_product_rail.dart' show shopIconButtonStyle;
@@ -308,7 +309,7 @@ class _ShopBannerCarouselState extends State<ShopBannerCarousel> {
                   Colors.white.withValues(alpha: 0.9),
                 ),
                 foregroundColor: const WidgetStatePropertyAll(
-                  Color(0xFF0F172A),
+                  kLightSystemUi ? FFTokens.ink : Color(0xFF0F172A),
                 ),
               )
             : shopIconButtonStyle(),

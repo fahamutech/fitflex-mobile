@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'light_system_flag.dart';
+
 /// Colours for one semantic tone (badge, alert, trend chip, ...).
 @immutable
 class FFToneColors {
@@ -51,7 +53,9 @@ class FFToneTheme extends ThemeExtension<FFToneTheme> {
   final FFToneColors warning;
   final FFToneColors info;
 
-  static const light = FFToneTheme(
+  static const light = kLightSystemUi ? _lightLs : _lightV2;
+
+  static const _lightV2 = FFToneTheme(
     neutral: FFToneColors(
       bg: Color(0xFFF2F4F7),
       fg: Color(0xFF475467),
@@ -96,7 +100,56 @@ class FFToneTheme extends ThemeExtension<FFToneTheme> {
     ),
   );
 
-  static const dark = FFToneTheme(
+  // Light system: soft fills with no visible outline (border = bg).
+  static const _lightLs = FFToneTheme(
+    neutral: FFToneColors(
+      bg: Color(0xFFEAF0E8),
+      fg: Color(0xFF53645A),
+      border: Color(0xFFEAF0E8),
+      dot: Color(0xFF87938C),
+    ),
+    gray: FFToneColors(
+      bg: Color(0xFFEAF0E8),
+      fg: Color(0xFF3A4642),
+      border: Color(0xFFEAF0E8),
+      dot: Color(0xFF68766F),
+    ),
+    // "Active", "valid", "paid": the lime badge with forest text (11.5:1).
+    brand: FFToneColors(
+      bg: Color(0xFFD4EF68),
+      fg: Color(0xFF102D24),
+      border: Color(0xFFD4EF68),
+      dot: Color(0xFF102D24),
+    ),
+    success: FFToneColors(
+      bg: Color(0xFFE4F2E9),
+      fg: Color(0xFF1B6542),
+      border: Color(0xFFE4F2E9),
+      dot: Color(0xFF237A50),
+    ),
+    danger: FFToneColors(
+      bg: Color(0xFFFCE8E7),
+      fg: Color(0xFFA52828),
+      border: Color(0xFFFCE8E7),
+      dot: Color(0xFFBA3434),
+    ),
+    warning: FFToneColors(
+      bg: Color(0xFFFFF2D6),
+      fg: Color(0xFF815000),
+      border: Color(0xFFFFF2D6),
+      dot: Color(0xFF9A6500),
+    ),
+    info: FFToneColors(
+      bg: Color(0xFFE7F0FF),
+      fg: Color(0xFF245B91),
+      border: Color(0xFFE7F0FF),
+      dot: Color(0xFF3275B8),
+    ),
+  );
+
+  static const dark = kLightSystemUi ? _darkLs : _darkV2;
+
+  static const _darkV2 = FFToneTheme(
     neutral: FFToneColors(
       bg: Color(0xFF1E293B),
       fg: Color(0xFFCBD5E1),
@@ -140,6 +193,53 @@ class FFToneTheme extends ThemeExtension<FFToneTheme> {
       bg: Color(0xFF142A4B),
       fg: Color(0xFF84CAFF),
       border: Color(0xFF193E6C),
+      dot: Color(0xFF2E90FA),
+    ),
+  );
+
+  // Light system: soft fills with no visible outline (border = bg).
+  static const _darkLs = FFToneTheme(
+    neutral: FFToneColors(
+      bg: Color(0xFF2C2F2D),
+      fg: Color(0xFFD5DAD6),
+      border: Color(0xFF2C2F2D),
+      dot: Color(0xFFA3ABA6),
+    ),
+    gray: FFToneColors(
+      bg: Color(0xFF1F2221),
+      fg: Color(0xFFD5DAD6),
+      border: Color(0xFF1F2221),
+      dot: Color(0xFF8A928D),
+    ),
+    // Volt family: the dark theme's primary is Volt.
+    brand: FFToneColors(
+      bg: Color(0xFF343A23),
+      fg: Color(0xFFD4EF68),
+      border: Color(0xFF343A23),
+      dot: Color(0xFFD4EF68),
+    ),
+    success: FFToneColors(
+      bg: Color(0xFF1C3024),
+      fg: Color(0xFF8EE0A8),
+      border: Color(0xFF1C3024),
+      dot: Color(0xFF3FB56B),
+    ),
+    danger: FFToneColors(
+      bg: Color(0xFF381E1B),
+      fg: Color(0xFFFDA29B),
+      border: Color(0xFF381E1B),
+      dot: Color(0xFFF97066),
+    ),
+    warning: FFToneColors(
+      bg: Color(0xFF392A14),
+      fg: Color(0xFFFEC84B),
+      border: Color(0xFF392A14),
+      dot: Color(0xFFF79009),
+    ),
+    info: FFToneColors(
+      bg: Color(0xFF192A3A),
+      fg: Color(0xFF84CAFF),
+      border: Color(0xFF192A3A),
       dot: Color(0xFF2E90FA),
     ),
   );

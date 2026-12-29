@@ -251,6 +251,8 @@ class _OwnerStaffPageState extends State<OwnerStaffPage> {
         return context.tr('owner.manageGyms');
       case 'shop':
         return context.tr('owner.shop');
+      case 'loyalty_redeem' || 'loyalty_manage':
+        return context.tr('om.staff.scope.$scope');
       default:
         return scope;
     }

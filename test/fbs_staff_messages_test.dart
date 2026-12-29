@@ -77,18 +77,21 @@ void main() {
     );
   });
 
-  test('every new key has a Swahili entry, marked as a placeholder', () {
+  test('every new key has a written Swahili draft, not a marker', () {
+    // Drafted 28 Dec 2026 and tagged TODO(sw-review) in i18n.dart; a native
+    // speaker has not reviewed these yet.
     for (final key in [
       'staff.reinstated',
       'staff.errSharedWithOtherOwner',
       'owner.errTrainerNotAtYourGym',
     ]) {
-      expect(FFLocale.textOf('en', key), isNotNull, reason: key);
-      expect(
-        FFLocale.textOf('sw', key),
-        startsWith('[SW-PENDING] '),
-        reason: key,
-      );
+      final en = FFLocale.textOf('en', key);
+      final sw = FFLocale.textOf('sw', key);
+      expect(en, isNotNull, reason: key);
+      expect(sw, isNotNull, reason: key);
+      expect(sw!.trim(), isNotEmpty, reason: key);
+      expect(sw, isNot(contains('[SW')), reason: key);
+      expect(sw, isNot(en), reason: key);
     }
   });
 }

@@ -7,6 +7,7 @@ import '../../shared/components/components.dart';
 import '../../shared/design_tokens.dart';
 import '../../shared/formatters.dart';
 import '../../shared/i18n.dart';
+import '../../shared/light_system_flag.dart';
 import '../../shared/models.dart';
 import '../member/member_gym_detail_page.dart';
 import '../member/member_gyms_tab.dart';
@@ -658,7 +659,7 @@ class _TrainerGymDetailPageState extends State<TrainerGymDetailPage> {
               ),
               FFBadge(
                 label: gymTierLabel(context, gym),
-                tone: FFBadgeTone.brand,
+                tone: kLightSystemUi ? FFBadgeTone.gray : FFBadgeTone.brand,
               ),
             ],
           ),

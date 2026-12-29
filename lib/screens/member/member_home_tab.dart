@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import '../../shared/components/components.dart';
 import '../../shared/design_tokens.dart';
 import '../../shared/i18n.dart';
+import '../../shared/light_system_flag.dart';
 import '../../shared/models.dart';
 import 'member_shell.dart';
 import 'events/home_events_card.dart';
@@ -17,6 +18,7 @@ import 'widgets/home_hero.dart';
 import '../../shared/photo_footer_flag.dart';
 import '../../shared/photo_hero_flag.dart';
 import 'widgets/pass_summary_card.dart';
+import 'widgets/home_board.dart';
 import 'widgets/today_activity_card.dart';
 import 'widgets/workout_widgets.dart';
 
@@ -97,6 +99,9 @@ class _MemberHomeTabState extends State<MemberHomeTab> {
     bool has(HomeCardKind k) => picks.any((p) => p.kind == k);
 
     if (photoHeroUi) return _buildPhotoHero(context, data, picks, now, has);
+    if (kLightSystemUi) {
+      return _buildLightSystem(context, data, picks, now, has, displayName);
+    }
     return ListView(
       key: const Key('member-home'),
       padding: const EdgeInsets.all(FFTokens.spacingLg),
@@ -121,6 +126,110 @@ class _MemberHomeTabState extends State<MemberHomeTab> {
     );
   }
 
+  /// FitFlex DS v1.0 Home board (LIGHT_SYSTEM_UI).
+  Widget _buildLightSystem(
+    BuildContext context,
+    MemberData data,
+    List<HomeCardPick> picks,
+    DateTime now,
+    bool Function(HomeCardKind) has,
+    String displayName,
+  ) {
+    final me = data.me;
+    // Greeting, the pass, this week, streak and
+    // visits, the nearest gym; then the ranked cards. The streak and the
+    // gym suggestion live in the fixed rows, so their ranked cards don't
+    // repeat them.
+    // Cards carry an 8px bottom margin; with this the rhythm is 12.
+    const gap = SizedBox(height: 4);
+    final nearest = _boardGym(data);
+    final showPass = picks.any((p) => p.kind == HomeCardKind.passport);
+    final rest = _boardRest(picks, nearest);
+    return ListView(
+      key: const Key('member-home'),
+      // DS v1.0: 16px side gutter.
+      padding: const EdgeInsets.fromLTRB(
+        FFTokens.spacingMd,
+        FFTokens.spacingSm,
+        FFTokens.spacingMd,
+        FFTokens.spacingXl,
+      ),
+      children: [
+        HomeGreeting(
+          data: data,
+          name: me == null ? null : displayName,
+          now: now,
+        ),
+        if (showPass)
+          KeyedSubtree(
+            key: const Key('home-card-passport'),
+            child: _card(
+              context,
+              data,
+              picks.firstWhere((p) => p.kind == HomeCardKind.passport),
+              now,
+              has,
+            ),
+          ),
+        gap,
+        ..._boardRows(data, now, nearest),
+        const SizedBox(height: FFTokens.spacingLg),
+        for (final p in rest)
+          KeyedSubtree(
+            key: Key('home-card-${p.kind.name}'),
+            child: _card(context, data, p, now, has),
+          ),
+        HomeRewardsCard(cards: data.rewardCards, offers: data.rewardOffers),
+      ],
+    );
+  }
+
+  /// The board's nearest gym, or null before the gyms have loaded.
+  Gym? _boardGym(MemberData data) => data.gyms.isEmpty
+      ? null
+      : memberHomeNearGyms(
+          data.gyms,
+          userLat: _userLat,
+          userLng: _userLng,
+        ).firstOrNull;
+
+  /// The board's fixed rows under the pass: this week, streak and visits,
+  /// the nearest gym.
+  List<Widget> _boardRows(MemberData data, DateTime now, Gym? nearest) => [
+    HomeWeekCard(data: data, now: now),
+    // Cards carry an 8px bottom margin; with this the rhythm is 12.
+    const SizedBox(height: 4),
+    KeyedSubtree(
+      key: const Key('home-card-streak'),
+      child: HomeStatsRow(data: data, now: now),
+    ),
+    if (nearest != null) ...[
+      // The stat row has no card margin of its own: a full 12.
+      const SizedBox(height: 12),
+      HomeNearestGym(
+        gym: nearest,
+        distanceKm: gymDisplayDistanceKm(
+          nearest,
+          userLat: _userLat,
+          userLng: _userLng,
+          activeFilter: 'home',
+        ),
+      ),
+    ],
+  ];
+
+  /// The ranked cards the board doesn't already say in its fixed rows.
+  List<HomeCardPick> _boardRest(List<HomeCardPick> picks, Gym? nearest) => [
+    for (final p in picks)
+      // This week and the stat tiles already say what today's activity
+      // card said (DS v1.0 board ends at the nearest gym).
+      if (p.kind != HomeCardKind.passport &&
+          p.kind != HomeCardKind.streak &&
+          p.kind != HomeCardKind.todayActivity &&
+          !(p.kind == HomeCardKind.recommendation && nearest != null))
+        p,
+  ];
+
   /// PHOTO_HERO_UI: a photo hero leads; content sits on the ground (dark)
   /// or an overlapping sheet (light).
   Widget _buildPhotoHero(
@@ -132,6 +241,12 @@ class _MemberHomeTabState extends State<MemberHomeTab> {
   ) {
     final wide = MediaQuery.sizeOf(context).width >= 840;
     final showCard = homeShowsPassCard(data);
+    // The light system keeps its board under the photo: the pass, then this
+    // week, streak and visits and the nearest gym, then the ranked cards.
+    final nearest = kLightSystemUi ? _boardGym(data) : null;
+    final lead = kLightSystemUi
+        ? picks.where((p) => p.kind == HomeCardKind.passport)
+        : picks;
     final body = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -140,12 +255,22 @@ class _MemberHomeTabState extends State<MemberHomeTab> {
             padding: EdgeInsets.only(bottom: FFTokens.spacingSm),
             child: HowFitFlexWorksCard(),
           ),
-        for (final p in picks)
+        for (final p in lead)
           if (p.kind != HomeCardKind.passport || showCard)
             KeyedSubtree(
               key: Key('home-card-${p.kind.name}'),
               child: _card(context, data, p, now, has),
             ),
+        if (kLightSystemUi) ...[
+          const SizedBox(height: 4),
+          ..._boardRows(data, now, nearest),
+          const SizedBox(height: FFTokens.spacingLg),
+          for (final p in _boardRest(picks, nearest))
+            KeyedSubtree(
+              key: Key('home-card-${p.kind.name}'),
+              child: _card(context, data, p, now, has),
+            ),
+        ],
         HomeRewardsCard(cards: data.rewardCards, offers: data.rewardOffers),
       ],
     );

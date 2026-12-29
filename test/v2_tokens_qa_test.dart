@@ -3,6 +3,7 @@
 
 import 'package:fitflexmobile/shared/components/components.dart';
 import 'package:fitflexmobile/shared/design_tokens.dart';
+import 'package:fitflexmobile/shared/light_system_flag.dart';
 import 'package:fitflexmobile/shared/tone_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -93,7 +94,10 @@ void main() {
   group('keyboard focus on filled buttons', () {
     for (final entry in {
       'dark': (buildDarkTheme(), FFTokens.darkBg),
-      'light': (buildTheme(), const Color(0xFFEEF2F7)),
+      'light': (
+        buildTheme(),
+        kLightSystemUi ? FFTokens.lightGround : const Color(0xFFEEF2F7),
+      ),
     }.entries) {
       test('${entry.key}: 2px outside ring, >= 3:1 on the ground', () {
         final (theme, ground) = entry.value;

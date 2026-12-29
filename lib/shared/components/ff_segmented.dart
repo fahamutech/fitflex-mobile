@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../design_tokens.dart';
+import '../light_system_flag.dart';
 
 /// Tab-style toggle group — matches portal's Segmented component.
 ///
@@ -22,6 +23,9 @@ class FFSegmented extends StatelessWidget {
   final ValueChanged<String> onChanged;
 
   static const _optionPadding = FFTokens.spacingSm;
+  static const double _optionRadius = kLightSystemUi
+      ? FFTokens.radiusFull
+      : FFTokens.radiusMd;
   static const _compactPadding = FFTokens.spacingXs;
   static const _compactFontSize = 12.5;
 
@@ -83,7 +87,9 @@ class FFSegmented extends StatelessWidget {
       style: theme.textTheme.labelLarge?.copyWith(
         fontSize: compact ? _compactFontSize : null,
         color: selected
-            ? theme.colorScheme.onSurface
+            ? (kLightSystemUi
+                  ? theme.colorScheme.onPrimary
+                  : theme.colorScheme.onSurface)
             : theme.colorScheme.onSurfaceVariant,
         fontWeight: selected ? FontWeight.w700 : null,
       ),
@@ -101,7 +107,7 @@ class FFSegmented extends StatelessWidget {
           type: MaterialType.transparency,
           child: InkWell(
             onTap: () => onChanged(opt.$1),
-            borderRadius: BorderRadius.circular(FFTokens.radiusMd),
+            borderRadius: BorderRadius.circular(_optionRadius),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: FFTokens.spacingXs),
               child: AnimatedContainer(
@@ -113,12 +119,16 @@ class FFSegmented extends StatelessWidget {
                   vertical: FFTokens.spacingSm + 2,
                 ),
                 // Same tint as the selected bottom-nav tab. The track is the
-                // card colour, so a card-coloured pill wouldn't show.
+                // card colour, so a card-coloured pill wouldn't show. Light
+                // system: a solid primary thumb (ink on light, lime on dark)
+                // on a card-coloured pill track.
                 decoration: BoxDecoration(
                   color: selected
-                      ? theme.colorScheme.primary.withValues(alpha: 0.18)
+                      ? theme.colorScheme.primary.withValues(
+                          alpha: kLightSystemUi ? 1 : 0.18,
+                        )
                       : Colors.transparent,
-                  borderRadius: BorderRadius.circular(FFTokens.radiusMd),
+                  borderRadius: BorderRadius.circular(_optionRadius),
                 ),
                 child: text,
               ),
@@ -164,8 +174,12 @@ class FFSegmented extends StatelessWidget {
       // height is tappable.
       padding: const EdgeInsets.symmetric(horizontal: FFTokens.spacingXs),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(FFTokens.radiusLg),
+        color: kLightSystemUi
+            ? theme.colorScheme.surface
+            : theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(
+          kLightSystemUi ? FFTokens.radiusFull : FFTokens.radiusLg,
+        ),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {

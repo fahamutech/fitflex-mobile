@@ -11,6 +11,7 @@ import '../../shared/design_tokens.dart';
 import '../../shared/tone_theme.dart';
 import '../../shared/formatters.dart';
 import '../../shared/i18n.dart';
+import '../../shared/light_system_flag.dart';
 import '../../shared/models.dart';
 import '../../shared/widgets/reviews_section.dart';
 import 'member_shell.dart';
@@ -19,6 +20,7 @@ import '../../shared/widgets/photo_gallery.dart';
 import 'widgets/gym_card.dart';
 import 'gym_passes/gym_pass_plans_section.dart';
 import 'rewards/reward_entry_points.dart';
+import 'widgets/fitflex_pass_offer.dart';
 import 'widgets/gym_plans_sheet.dart';
 import 'widgets/trainer_card.dart';
 import 'widgets/gym_filters.dart';
@@ -63,7 +65,13 @@ class _MemberGymDetailPageState extends State<MemberGymDetailPage> {
       'gym',
       gym.id,
     );
-    final subscribed = await showGymPlansSheet(context, gym);
+    final offer = passOfferFor(gym, data);
+    final subscribed = await showGymPlansSheet(
+      context,
+      gym,
+      passOffer: offer,
+      onPassOffer: offer == null ? null : () => _openPassOffer(offer),
+    );
     if (subscribed == true && mounted) {
       final res = await AppScope.of(context).api.me();
       if (!mounted) return;
@@ -75,6 +83,22 @@ class _MemberGymDetailPageState extends State<MemberGymDetailPage> {
       if (!mounted) return;
       FFSnack.info(context, context.tr('member.subscribeRequested'));
     }
+  }
+
+  /// The FitFlex Pass in the plans sheet, and only there: this page stays the
+  /// gym's own (owner decision, 29 Dec 2026). Leads to the pass page with the
+  /// pass that opens this gym picked, or to the member's QR when they have it.
+  void _openPassOffer(PassOffer offer) {
+    if (!mounted) return;
+    if (offer.kind == PassOfferKind.covered) {
+      context.go(AppRoutes.memberQr);
+      return;
+    }
+    if (offer.tier case final tier?) {
+      MemberDataScope.of(context).update((d) => d.selectedTier = tier.id);
+    }
+    // Pushed, so Back returns to this gym.
+    context.push(AppRoutes.memberPasses);
   }
 
   /// A custom pass was bought: reload the profile so its pending payment
@@ -188,7 +212,7 @@ class _MemberGymDetailPageState extends State<MemberGymDetailPage> {
               const SizedBox(width: 6),
               FFBadge(
                 label: gymTierLabel(context, gym),
-                tone: FFBadgeTone.brand,
+                tone: kLightSystemUi ? FFBadgeTone.gray : FFBadgeTone.brand,
               ),
               if (gym.isFreeOnline) ...[
                 const SizedBox(width: 6),

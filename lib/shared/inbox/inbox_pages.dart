@@ -12,11 +12,16 @@ import '../design_tokens.dart';
 import '../formatters.dart';
 import '../friend_invites.dart';
 import '../i18n.dart';
+import '../light_system_flag.dart';
 import 'inbox_controller.dart';
 
 /// The bell with an unread count, opening the inbox.
 class InboxBellButton extends StatelessWidget {
-  const InboxBellButton({super.key});
+  const InboxBellButton({super.key, this.onPhoto = false});
+
+  /// Over a photo hero the bell is a plain white icon, as the other app bar
+  /// icons are: a filled circle would hide it in the light theme.
+  final bool onPhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +33,13 @@ class InboxBellButton extends StatelessWidget {
         key: const Key('inbox-bell'),
         tooltip: context.tr('inbox.title'),
         onPressed: () => context.push('/inbox'),
+        // DS v1.0 app bar: the bell sits in a 44px white circle.
+        style: kLightSystemUi && !onPhoto
+            ? IconButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.surface,
+                minimumSize: const Size(44, 44),
+              )
+            : null,
         icon: Badge(
           isLabelVisible: inbox.unread > 0,
           label: Text(inbox.unread > 99 ? '99+' : '${inbox.unread}'),

@@ -183,6 +183,12 @@ Future<void> loadAppFonts() async {
     inter.addFont(f('assets/fonts/Inter-$w.ttf'));
   }
   await inter.load();
+  // The light system's family (LIGHT_SYSTEM_UI).
+  final jakarta = FontLoader('Plus Jakarta Sans');
+  for (final w in [400, 500, 600, 700, 800]) {
+    jakarta.addFont(f('assets/fonts/PlusJakartaSans-$w.ttf'));
+  }
+  await jakarta.load();
   final mono = FontLoader('JetBrains Mono');
   for (final w in [400, 500, 700]) {
     mono.addFont(f('assets/fonts/JetBrainsMono-$w.ttf'));

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'shared/auth_state.dart';
+import 'shared/acquisition_source_prompt.dart';
 import 'shared/feature_tour.dart';
 import 'shared/held_nav_extras.dart';
 import 'shared/inbox/inbox_controller.dart'
@@ -37,6 +38,7 @@ import 'screens/member/member_record_run_page.dart';
 import 'screens/member/member_run_detail_page.dart';
 import 'screens/member/events/event_claim_page.dart';
 import 'screens/member/gym_passes/member_gym_passes_page.dart';
+import 'screens/member/listed_gyms/member_listed_gym_page.dart';
 import 'screens/member/rewards/member_reward_campaign_page.dart';
 import 'screens/member/rewards/member_reward_card_page.dart';
 import 'screens/member/rewards/member_reward_cases_page.dart';
@@ -45,10 +47,14 @@ import 'screens/member/rewards/member_reward_item_page.dart';
 import 'screens/member/rewards/member_reward_problem_page.dart';
 import 'screens/member/rewards/member_reward_visits_page.dart';
 import 'screens/member/rewards/member_rewards_page.dart';
-import 'screens/owner/rewards/partner_redeem_page.dart';
+import 'screens/owner/rewards/partner_redeem_gate.dart';
 import 'screens/owner/rewards/partner_reward_cases_page.dart';
 import 'screens/owner/rewards/partner_reward_correction_page.dart';
 import 'screens/owner/rewards/partner_reward_history_page.dart';
+import 'screens/owner/campaigns/partner_campaign_builder_page.dart';
+import 'screens/owner/campaigns/partner_campaign_detail_page.dart';
+import 'screens/owner/campaigns/partner_campaign_notices_page.dart';
+import 'screens/owner/campaigns/partner_campaigns_page.dart';
 import 'screens/owner/rewards/partner_rewards_hub_page.dart';
 import 'shared/rewards/rewards_flag.dart';
 import 'screens/member/events/event_team_page.dart';
@@ -71,6 +77,7 @@ import 'screens/member/events/member_event_registration_page.dart';
 import 'screens/member/events/member_events_page.dart';
 import 'screens/member/events/register/member_event_register_page.dart';
 import 'shared/events/event_claim_link.dart';
+import 'shared/gym_directory/gym_directory_flag.dart';
 import 'shared/events_flag.dart';
 import 'screens/trainer/trainer_registration_page.dart';
 import 'screens/trainer/trainer_home_page.dart';
@@ -272,6 +279,19 @@ abstract class AppRoutes {
       '/owner/rewards/${Uri.encodeComponent(gymId)}/cases${requestsOnly ? '?requests=1' : ''}';
   static String partnerRewardCase(String gymId, String caseId) =>
       '/owner/rewards/${Uri.encodeComponent(gymId)}/cases/${Uri.encodeComponent(caseId)}';
+
+  /// FitFlex Rewards M7-5 (LOYALTY_PARTNER_CAMPAIGNS): partner campaign
+  /// management. The routes exist only with the flag.
+  static String partnerCampaigns(String gymId) =>
+      '/owner/rewards/${Uri.encodeComponent(gymId)}/campaigns';
+  static String partnerCampaignNotices(String gymId) =>
+      '${partnerCampaigns(gymId)}/notices';
+  static String partnerCampaignNew(String gymId) =>
+      '${partnerCampaigns(gymId)}/new';
+  static String partnerCampaign(String gymId, String id) =>
+      '${partnerCampaigns(gymId)}/c/${Uri.encodeComponent(id)}';
+  static String partnerCampaignEdit(String gymId, String id, {String? field}) =>
+      '${partnerCampaign(gymId, id)}/edit${field == null ? '' : '?f=${Uri.encodeQueryComponent(field)}'}';
   static const ownerEarnings = '/owner/earnings';
   static const ownerShop = '/owner/shop';
   static const ownerStaff = '/owner/staff';
@@ -302,6 +322,10 @@ abstract class AppRoutes {
   static const memberChallenge = '/member/activity/challenges/:challengeId';
   static const memberGyms = '/member/gyms';
   static const memberGymDetail = '/member/gyms/:gymId';
+
+  /// A gym listed for information only (GYM_DIRECTORY_MEMBER).
+  static String memberListedGym(String id) =>
+      '/member/gyms/listed/${Uri.encodeComponent(id)}';
 
   /// Running events (events S2 spec §11.1). Only registered with the
   /// `EVENTS_DISCOVERY` build flag on; off, they fall through to Not found.
@@ -1062,7 +1086,8 @@ GoRouter buildRouter(AuthState auth) {
           GoRoute(
             path: '/$side/billing',
             name: '${side}PartnerCentre',
-            builder: (context, state) => PartnerCentrePage(initialTab: state.uri.queryParameters['tab']),
+            builder: (context, state) =>
+                PartnerCentrePage(initialTab: state.uri.queryParameters['tab']),
           ),
       ],
       // Shop home Phase 2 S1: the page checks the tool (merch.banners) and
@@ -1399,7 +1424,7 @@ GoRouter buildRouter(AuthState auth) {
         name: 'ownerQrScanner',
         builder: (context, state) => const OwnerQrScannerPage(),
       ),
-      if (loyaltyPartnerRedemptionEnabled)
+      if (loyaltyPartnerRedemptionEnabled || loyaltyPartnerCampaignsEnabled)
         GoRoute(
           path: AppRoutes.partnerRewards,
           name: 'partnerRewards',
@@ -1408,10 +1433,66 @@ GoRouter buildRouter(AuthState auth) {
             gymId: state.uri.queryParameters['gym'],
           ),
           routes: [
+            if (loyaltyPartnerCampaignsEnabled)
+              GoRoute(
+                path: ':gymId/campaigns',
+                name: 'partnerCampaigns',
+                builder: (context, state) => PartnerCampaignsPage(
+                  key: ValueKey('campaigns-${state.pathParameters['gymId']}'),
+                  gymId: state.pathParameters['gymId']!,
+                ),
+                routes: [
+                  GoRoute(
+                    path: 'notices',
+                    name: 'partnerCampaignNotices',
+                    builder: (context, state) => PartnerCampaignNoticesPage(
+                      gymId: state.pathParameters['gymId']!,
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'new',
+                    name: 'partnerCampaignNew',
+                    builder: (context, state) => PartnerCampaignBuilderPage(
+                      key: ValueKey(
+                        'campaign-new-${state.pathParameters['gymId']}',
+                      ),
+                      gymId: state.pathParameters['gymId']!,
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'c/:campaignId',
+                    name: 'partnerCampaign',
+                    builder: (context, state) => PartnerCampaignDetailPage(
+                      key: ValueKey(
+                        'campaign-${state.pathParameters['campaignId']}',
+                      ),
+                      gymId: state.pathParameters['gymId']!,
+                      campaignId: state.pathParameters['campaignId']!,
+                    ),
+                    routes: [
+                      GoRoute(
+                        path: 'edit',
+                        name: 'partnerCampaignEdit',
+                        builder: (context, state) => PartnerCampaignBuilderPage(
+                          key: ValueKey(
+                            'campaign-edit-${state.pathParameters['campaignId']}',
+                          ),
+                          gymId: state.pathParameters['gymId']!,
+                          campaignId: state.pathParameters['campaignId']!,
+                          focusField: state.uri.queryParameters['f'],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             GoRoute(
               path: ':gymId/redeem',
               name: 'partnerRewardRedeem',
-              builder: (context, state) => PartnerRedeemPage(
+              // D-R130: the gate checks the right to give rewards at this
+              // gym before any of the redeem screen (camera, code field)
+              // exists, however the address was reached.
+              builder: (context, state) => PartnerRedeemGate(
                 key: ValueKey('redeem-${state.uri}'),
                 gymId: state.pathParameters['gymId']!,
               ),
@@ -1756,7 +1837,14 @@ GoRouter buildRouter(AuthState auth) {
           GoRoute(
             path: AppRoutes.memberHome,
             name: 'memberHome',
-            builder: (context, state) => home(state, const MemberHomeTab()),
+            // ACQUISITION_SOURCE_PROMPT: off by default; asks nothing then.
+            builder: (context, state) => home(
+              state,
+              AcquisitionSourceArrival(
+                deepLink: state.uri.hasQuery || state.uri.hasFragment,
+                child: const MemberHomeTab(),
+              ),
+            ),
           ),
           GoRoute(
             path: AppRoutes.memberActivity,
@@ -2078,6 +2166,14 @@ GoRouter buildRouter(AuthState auth) {
                   return MemberGymDetailPage(gymId: gymId);
                 },
               ),
+              if (gymDirectoryMemberEnabled)
+                GoRoute(
+                  path: 'listed/:listedGymId',
+                  name: 'memberListedGym',
+                  builder: (context, state) => MemberListedGymPage(
+                    gymId: state.pathParameters['listedGymId']!,
+                  ),
+                ),
             ],
           ),
           GoRoute(

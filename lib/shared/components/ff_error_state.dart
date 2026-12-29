@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../design_tokens.dart';
+import '../light_system_flag.dart';
 import '../i18n.dart';
 import 'ff_button.dart';
 
@@ -32,8 +33,12 @@ class FFErrorState extends StatelessWidget {
         vertical: FFTokens.spacing2xl,
       ),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        border: Border.all(color: theme.colorScheme.outline),
+        color: kLightSystemUi
+            ? theme.colorScheme.surface
+            : theme.colorScheme.surfaceContainerHighest,
+        border: kLightSystemUi
+            ? null
+            : Border.all(color: theme.colorScheme.outline),
         borderRadius: BorderRadius.circular(FFTokens.radiusXl),
       ),
       child: Semantics(

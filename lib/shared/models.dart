@@ -506,6 +506,9 @@ class MemberSummary {
   final PaymentRequest? pendingPayment;
   final bool? onboardingCompleted;
 
+  /// When the account was made (ISO, from `/me`): "Member since Sep 2026".
+  final String? createdAt;
+
   MemberSummary({
     required this.id,
     this.email,
@@ -519,6 +522,7 @@ class MemberSummary {
     this.subscription,
     this.pendingPayment,
     this.onboardingCompleted,
+    this.createdAt,
   });
 
   factory MemberSummary.fromJson(Map<String, dynamic> json) => MemberSummary(
@@ -530,6 +534,7 @@ class MemberSummary {
     publicId: json['publicId'] as String? ?? json['userCode'] as String?,
     userType: json['userType'] as String? ?? 'member',
     accountStatus: json['accountStatus'] as String?,
+    createdAt: json['createdAt'] as String?,
     memberProfile: json['memberProfile'] is Map<String, dynamic>
         ? MemberProfile.fromJson(json['memberProfile'] as Map<String, dynamic>)
         : null,
@@ -603,6 +608,9 @@ class Subscription {
 
   bool get isActive => status == 'active';
   bool get isDirect => type == 'direct_sub';
+
+  /// A FitFlex Pass a company pays for (the server's id for such passes).
+  bool get isSponsored => (id ?? '').startsWith('sub_b2be');
 
   /// A direct subscription that came from a custom gym pass.
   bool get isGymPass => isDirect && (passPurchaseId ?? '').isNotEmpty;
@@ -863,6 +871,10 @@ class MemberMeResponse {
   /// when any of them is active, not only the newest subscription.
   final bool hasActiveEntitlement;
 
+  /// The member's active FitFlex Pass, also when a newer gym plan is their
+  /// current [subscription]. Null without one.
+  final Subscription? activeFitflexPass;
+
   /// The member's username, when they have one. [usernameEnabled] is true
   /// when the server sent the username fields at all (feature on).
   final String? username;
@@ -882,6 +894,7 @@ class MemberMeResponse {
     this.visitCap,
     this.knownSubscriptionIds = const {},
     this.hasActiveEntitlement = false,
+    this.activeFitflexPass,
     this.username,
     this.usernameChangeableAt,
     this.usernameEnabled = false,
@@ -916,6 +929,7 @@ class MemberMeResponse {
           if (s is Map && s['id'] != null) s['id'].toString(),
     },
     hasActiveEntitlement: _hasActiveEntitlement(json['entitlements']),
+    activeFitflexPass: _activeFitflexPass(json),
     username: json['username'] as String?,
     usernameChangeableAt: DateTime.tryParse(
       json['usernameChangeableAt']?.toString() ?? '',
@@ -931,6 +945,17 @@ class MemberMeResponse {
   );
 
   bool get hasActivePass => subscription?.isActive == true;
+
+  static Subscription? _activeFitflexPass(Map<String, dynamic> json) {
+    // An older server sends no entitlements: only the current subscription.
+    final raw = json['entitlements'] is Map
+        ? (json['entitlements'] as Map)['fitflexPass']
+        : json['subscription'];
+    if (raw is! Map<String, dynamic>) return null;
+    final sub = Subscription.fromJson(raw);
+    final isPass = sub.type == null || sub.type == 'platform_pass';
+    return isPass && sub.isActive ? sub : null;
+  }
 
   static bool _hasActiveEntitlement(Object? raw) {
     if (raw is! Map) return false;
@@ -1058,12 +1083,16 @@ class MyReviewState {
 
   /// Why the member can't review yet, e.g. 'no_completed_booking'.
   final String? reason;
+
+  /// The id of the member's own review, when they have one.
+  final String? id;
   final int? rating;
   final String? text;
 
   const MyReviewState({
     required this.eligible,
     this.reason,
+    this.id,
     this.rating,
     this.text,
   });

@@ -34,6 +34,9 @@ class SensorPhoneStepCounter implements PhoneStepCounter {
 
   @override
   Future<int?> readSinceBoot() async {
+    // Never reaches the sensor plugin off Android: the iPhone app declares no
+    // motion purpose text, and iOS ends an app that reads motion without one.
+    if (!isSupported) return null;
     if (!await hasPermission()) return null;
     try {
       // The sensor reports its current value as soon as it's listened to.

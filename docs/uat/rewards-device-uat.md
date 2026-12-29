@@ -185,3 +185,17 @@ evidence exists.** Camera, push, background behaviour, app kill and real network
 - Change any production secret, variable, workflow, signing, package, store listing or Firebase project.
 - Expose the backend publicly.
 - Merge: it is a reviewable proposal.
+
+## Campaign-enabled profile (D-R137, optional)
+
+The UAT build has two profiles. Nothing changes unless the person starting the build asks for the second one.
+
+| | Baseline (M6f) | Campaign-enabled |
+|---|---|---|
+| App switches | `LOYALTY_REWARDS`, `LOYALTY_REDEMPTION`, `LOYALTY_PARTNER_REDEMPTION` | the same, plus `LOYALTY_PARTNER_CAMPAIGNS` |
+| Android | default; a push to `uat/rewards-apk` always builds this | tick "rewards_campaigns" when starting the workflow by hand |
+| iOS Simulator | default | `UAT_REWARDS_CAMPAIGNS=true scripts/uat/ios-uat.sh …` |
+| UAT backend | baseline profile | its own campaign profile (`UAT_REWARDS_CAMPAIGNS=true` in the operator's `uat.env`) |
+| Isolation checks, UAT package / bundle, Firebase rules | unchanged | unchanged |
+
+The build manifest names the profile and lists the switches; it prints no keys, addresses beyond the host, or account details. Production defaults are untouched: with no defines every Rewards switch is off.
