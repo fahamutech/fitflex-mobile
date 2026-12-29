@@ -174,17 +174,13 @@ class _ListedGymVoiceState extends State<ListedGymVoice> {
                 ),
                 style: tt.titleMedium,
               ),
-              const SizedBox(height: 4),
-              Text(
-                context.tr(
-                  wish == null
-                      ? 'listedGym.want.note'
-                      : wish.notify
-                      ? 'listedGym.want.willTell'
-                      : 'listedGym.want.counted',
+              if (wish != null && wish.notify) ...[
+                const SizedBox(height: 4),
+                Text(
+                  context.tr('listedGym.want.willTell'),
+                  style: tt.bodySmall?.copyWith(fontSize: 14),
                 ),
-                style: tt.bodySmall?.copyWith(fontSize: 14),
-              ),
+              ],
               const SizedBox(height: FFTokens.spacingMd),
               FFButton(
                 key: const Key('listed-gym-ask'),
