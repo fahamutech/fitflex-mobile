@@ -8,10 +8,11 @@ work on the current `release-candidate`, behind a switch.
 ## The switch
 
 `--dart-define=LIGHT_SYSTEM_UI=true` turns it on
-(`lib/shared/light_system_flag.dart`). It is off by default, so every
-build keeps today's look. Only the testers' build can turn it on, through the
-repository variable `TESTERS_LIGHT_SYSTEM_UI` (not set); the Play release and
-the web deploy never read it. It is chosen when the app is built; there is no
+(`lib/shared/light_system_flag.dart`). It is off by default in the code. The
+testers' build turns it on through the repository variable
+`TESTERS_LIGHT_SYSTEM_UI`. The Play release has it on unless
+`PLAY_LIGHT_SYSTEM_UI` is `false`. The web deploy and the iPhone build never
+read it, so they keep today's look. It is chosen when the app is built; there is no
 switch inside the app. Both languages, both themes
 and every other flag work as before.
 

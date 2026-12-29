@@ -81,21 +81,21 @@ jobs:
       LOYALTY_REDEMPTION: ${{ vars.TESTERS_LOYALTY_REDEMPTION || 'false' }}
       LOYALTY_PARTNER_REDEMPTION: ${{ vars.TESTERS_LOYALTY_PARTNER_REDEMPTION || 'false' }}
       LOYALTY_PARTNER_CAMPAIGNS: ${{ vars.TESTERS_LOYALTY_PARTNER_CAMPAIGNS || 'false' }}
-      # The light system look (lib/shared/light_system_flag.dart), TESTER BUILD
-      # ONLY and off unless its variable is true. The Play release and the web
-      # deploy never read it (test/light_system_workflows_test.dart).
+      # The light system look (lib/shared/light_system_flag.dart), off unless
+      # its variable is true. The Play release has its own variable; the web
+      # deploy reads neither (test/light_system_workflows_test.dart).
       LIGHT_SYSTEM_UI: ${{ vars.TESTERS_LIGHT_SYSTEM_UI || 'false' }}
-      # Gyms listed for information only (lib/shared/gym_directory), TESTER
-      # BUILD ONLY and off unless its variable is true. The Play release and
-      # the web deploy never read it (test/listed_gyms_test.dart).
+      # Gyms listed for information only (lib/shared/gym_directory), off unless
+      # its variable is true. The Play release has its own variable; the web
+      # deploy reads neither (test/listed_gyms_test.dart).
       GYM_DIRECTORY_MEMBER: ${{ vars.TESTERS_GYM_DIRECTORY_MEMBER || 'false' }}
-      # Asking for a listed gym and reporting a mistake on one, TESTER BUILD
-      # ONLY; needs the switch above and the server's GYM_DEMAND.
+      # Asking for a listed gym and reporting a mistake on one; needs the
+      # switch above and the server's GYM_DEMAND. Off in the Play release.
       GYM_DEMAND_MEMBER: ${{ vars.TESTERS_GYM_DEMAND_MEMBER || 'false' }}
-      # Feature tour (lib/shared/feature_tour.dart), TESTER BUILD ONLY and on
-      # for testers (owner, 2026-12-29); set the variable to false to switch it
-      # off. The Play release, the iPhone build and the web deploy never read it
-      # (test/feature_tour_workflows_test.dart).
+      # Feature tour (lib/shared/feature_tour.dart), on for testers (owner,
+      # 2026-12-29); set the variable to false to switch it off. The Play
+      # release has its own variable; the iPhone build and the web deploy read
+      # neither (test/feature_tour_workflows_test.dart).
       FEATURE_TOUR: ${{ vars.TESTERS_FEATURE_TOUR || 'true' }}
       # Hosts the /storage photo addresses may redirect to (the backend's
       # ZEBRA_BASE_URL host), comma-separated. Empty: only the API host, so
