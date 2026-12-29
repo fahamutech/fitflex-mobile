@@ -8,11 +8,13 @@ import '../../../router.dart';
 import '../../../shared/api_client.dart';
 import '../../../shared/components/components.dart';
 import '../../../shared/design_tokens.dart';
+import '../../../shared/gym_directory/gym_directory_flag.dart';
 import '../../../shared/gym_directory/listed_gym.dart';
 import '../../../shared/i18n.dart';
 import '../../../shared/media/media_src.dart';
 import '../../../shared/widgets/photo_gallery.dart';
 import 'listed_gym_card.dart';
+import 'listed_gym_voice.dart';
 
 /// The page of a gym that is listed for information only
 /// (docs/design/listed-gyms.md). It is not the partner gym page with parts
@@ -214,6 +216,7 @@ class _MemberListedGymPageState extends State<MemberListedGymPage> {
             ],
           ],
         ),
+        if (gymDemandMemberEnabled) ListedGymVoice(gymId: gym.id),
         if (gym.description != null) ...[
           FFSectionTitle(context.tr('member.about')),
           FFCard(
