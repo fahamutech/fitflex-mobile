@@ -16,6 +16,7 @@ import '../../../shared/i18n.dart';
 import '../../../shared/partner_progress.dart';
 import '../../../shared/widgets/partner_progress_tracker.dart';
 import '../../member/widgets/gym_filters.dart' show tierKeyOf, tierLabel;
+import '../../owner/campaigns/first_campaign_card.dart';
 import 'verification_forms.dart';
 import 'partner_progress_actions.dart' show openPartnerSupport;
 import 'verification_models.dart';
@@ -319,6 +320,9 @@ class _VerificationCenterPageState extends State<VerificationCenterPage> {
                     ),
                     const SizedBox(height: FFTokens.spacingMd),
                   ],
+                  // After the approval steps, for gym owners in Rewards builds.
+                  if (data.partnerType == 'gym_owner')
+                    const FirstCampaignCard(onboarding: true),
                   if (_StatusCard.shows(data)) ...[
                     _StatusCard(
                       data: data,
