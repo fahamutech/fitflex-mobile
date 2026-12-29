@@ -145,7 +145,15 @@ Future<void> _open(
   await tester.pump();
 }
 
-const _card = Key('gym-section-pass-offer');
+final _card = find.byType(FitflexPassOfferCard);
+
+Future<void> _openPlans(WidgetTester tester) async {
+  // The gym page itself is the gym's own: no FitFlex Pass on it.
+  expect(_card, findsNothing);
+  await tester.tap(find.byKey(const Key('gym-plans-cta')));
+  await tester.pumpAndSettle();
+}
+
 const _button = Key('pass-offer-button');
 
 void main() {
@@ -267,7 +275,7 @@ void main() {
     });
   });
 
-  group('on the gym page', () {
+  group('in the sheet with the gym\'s plans', () {
     testWidgets('sits under the gym prices, with the price that was sent', (
       tester,
     ) async {
@@ -275,10 +283,11 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await _open(tester, _data(), _std);
+      await _openPlans(tester);
       expect(
-        tester.getTopLeft(find.byKey(_card)).dy,
+        tester.getTopLeft(_card).dy,
         greaterThan(
-          tester.getBottomLeft(find.byKey(const Key('gym-plans-cta'))).dy,
+          tester.getBottomLeft(find.byKey(const Key('gym-plan-monthly'))).dy,
         ),
       );
       expect(find.text('One pass, many gyms'), findsOneWidget);
@@ -298,9 +307,11 @@ void main() {
       addTearDown(tester.view.reset);
       final data = _data();
       await _open(tester, data, _mid);
+      await _openPlans(tester);
       expect(find.text('Pro: unlimited visits'), findsOneWidget);
       await tester.tap(find.byKey(_button));
       await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
       expect(find.byType(MemberPassesPage), findsOneWidget);
       expect(data.selectedTier, 'pro');
       await tester.tap(find.byTooltip('Back'));
@@ -314,6 +325,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await _open(tester, _data(pass: _pass('basic')), _std);
+      await _openPlans(tester);
       expect(find.text('Your FitFlex Pass opens this gym'), findsOneWidget);
       expect(find.byKey(const Key('pass-offer-price')), findsNothing);
       await tester.tap(find.byKey(_button));
@@ -330,6 +342,7 @@ void main() {
         _data(pass: _pass('basic'), visitsUsed: 12, visitCap: 12),
         _std,
       );
+      await _openPlans(tester);
       expect(find.text('No visits left on this pass'), findsOneWidget);
       expect(find.byKey(_button), findsNothing);
     });
@@ -343,7 +356,9 @@ void main() {
       final gym = _gym('s1', 'standard', verified: false);
       for (final data in [_data(), _data(pass: _pass('basic'))]) {
         data.gyms = [gym, _mid];
+        await tester.pumpWidget(const SizedBox());
         await _open(tester, data, gym);
+        await _openPlans(tester);
         expect(find.byKey(const Key('pass-offer-unverified')), findsOneWidget);
         expect(find.textContaining('do not need to buy'), findsNothing);
       }
@@ -351,40 +366,12 @@ void main() {
 
     testWidgets('no card when no pass opens the gym', (tester) async {
       await _open(tester, _data(), _lux);
-      expect(find.byKey(_card), findsNothing);
+      await tester.ensureVisible(find.byKey(const Key('gym-plans-cta')));
+      await tester.pump();
+      await _openPlans(tester);
+      expect(_card, findsNothing);
     });
   });
-
-  testWidgets(
-    'also in the sheet with the plans; choosing it closes the sheet',
-    (tester) async {
-      tester.view.physicalSize = const Size(390, 2400);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await _open(tester, _data(), _std, lang: 'sw');
-      await tester.tap(find.byKey(const Key('gym-plans-cta')));
-      await tester.pumpAndSettle();
-      final sheet = find.byType(BottomSheet);
-      final offer = find.descendant(of: sheet, matching: find.byKey(_button));
-      expect(
-        find.descendant(
-          of: sheet,
-          matching: find.text('Pasi moja, gym nyingi'),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        tester.getTopLeft(offer).dy,
-        greaterThan(
-          tester.getBottomLeft(find.byKey(const Key('gym-plan-monthly'))).dy,
-        ),
-      );
-      await tester.tap(offer);
-      await tester.pumpAndSettle();
-      expect(sheet, findsNothing);
-      expect(find.byType(MemberPassesPage), findsOneWidget);
-    },
-  );
 
   for (final lang in ['en', 'sw']) {
     testWidgets('fits a small phone with large text ($lang)', (tester) async {

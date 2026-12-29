@@ -85,8 +85,9 @@ class _MemberGymDetailPageState extends State<MemberGymDetailPage> {
     }
   }
 
-  /// The FitFlex Pass under the gym's prices: its page, with the pass that
-  /// opens this gym picked, or the member's QR when they already have it.
+  /// The FitFlex Pass in the plans sheet, and only there: this page stays the
+  /// gym's own (owner decision, 29 Dec 2026). Leads to the pass page with the
+  /// pass that opens this gym picked, or to the member's QR when they have it.
   void _openPassOffer(PassOffer offer) {
     if (!mounted) return;
     if (offer.kind == PassOfferKind.covered) {
@@ -135,8 +136,6 @@ class _MemberGymDetailPageState extends State<MemberGymDetailPage> {
         })
         .take(2)
         .toList();
-
-    final passOffer = passOfferFor(gym, data);
 
     return Scaffold(
       appBar: AppBar(
@@ -234,17 +233,6 @@ class _MemberGymDetailPageState extends State<MemberGymDetailPage> {
             key: const Key('gym-section-plans'),
           ),
           _GymPlansPreview(gym: gym, onSubscribe: () => _openPlans(gym)),
-
-          // 6a. The FitFlex Pass as the other way in.
-          if (passOffer != null)
-            Padding(
-              padding: const EdgeInsets.only(top: FFTokens.spacingSm),
-              child: FitflexPassOfferCard(
-                key: const Key('gym-section-pass-offer'),
-                offer: passOffer,
-                onPressed: () => _openPassOffer(passOffer),
-              ),
-            ),
 
           // 6b. Custom gym passes (GYM_CUSTOM_PASSES): nothing when off.
           GymPassPlansSection(gym: gym, onBought: _afterGymPassBought),
