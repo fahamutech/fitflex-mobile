@@ -20,6 +20,7 @@ import 'dart:io';
 import 'package:fitflexmobile/main.dart';
 import 'package:fitflexmobile/shared/api_client.dart';
 import 'package:fitflexmobile/shared/auth_state.dart';
+import 'package:fitflexmobile/shared/feature_tour.dart';
 import 'package:fitflexmobile/shared/i18n.dart';
 import 'package:fitflexmobile/shared/light_system_flag.dart';
 import 'package:fitflexmobile/shared/rewards/rewards_flag.dart';
@@ -31,6 +32,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _shots = bool.fromEnvironment('DESIGN_SHOTS');
@@ -332,6 +334,73 @@ void main() {
                 await _settle(tester, 2);
                 await _shot(tester, '$name-more-$lang-$mode');
               }
+            }
+            await tester.pumpWidget(const SizedBox());
+            await tester.pump(const Duration(seconds: 31));
+          }, _client);
+        });
+      }
+    }
+  }
+
+  // The feature tour (FEATURE_TOUR) as it opens over each role's home, on an
+  // ordinary phone and on a small one with large text.
+  for (final role in _pages.keys) {
+    for (final lang in ['en', 'sw']) {
+      for (final (mode, size, scale) in [
+        ('light', const Size(390, 844), 1.0),
+        ('dark', const Size(390, 844), 1.0),
+        ('small', const Size(320, 568), 1.3),
+      ]) {
+        testWidgets('$_look: tour, $role ($lang, $mode)', skip: !_shots, (
+          tester,
+        ) async {
+          tester.view.physicalSize = size * 2;
+          tester.view.devicePixelRatio = 2;
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          debugFeatureTourOverride = true;
+          addTearDown(() {
+            debugFeatureTourOverride = null;
+            tester.platformDispatcher.clearTextScaleFactorTestValue();
+            tester.view.reset();
+          });
+          PackageInfo.setMockInitialValues(
+            appName: 'FitFlex',
+            packageName: 'test',
+            version: '1',
+            buildNumber: '1',
+            buildSignature: '',
+          );
+          await http.runWithClient(() async {
+            final me = ((_fixtures[role] as Map?)?['GET /me'] as Map?)?['user'];
+            SharedPreferences.setMockInitialValues({
+              'token': role,
+              'role': role,
+              'user': jsonEncode(me ?? {'id': 'u_$role', 'userType': role}),
+              'locale': lang,
+              'lang_selected': true,
+              ThemeNotifier.prefsKey: mode == 'dark' ? 'dark' : 'light',
+            });
+            final api = ApiClient(baseUrl: 'http://fixtures.local');
+            final auth = AuthState(api);
+            await auth.hydrate();
+            final theme = ThemeNotifier();
+            await theme.load();
+            await tester.pumpWidget(
+              FitFlexApp(
+                api: api,
+                auth: auth,
+                locale: FFLocale()..set(Locale(lang)),
+                themeNotifier: theme,
+              ),
+            );
+            await _settle(tester, 14);
+            final next = find.byKey(const Key('feature-tour-next'));
+            for (var i = 1; next.evaluate().isNotEmpty; i++) {
+              await _shot(tester, 'tour-$role-$i-$lang-$mode');
+              await tester.ensureVisible(next);
+              await tester.tap(next);
+              await _settle(tester, 2);
             }
             await tester.pumpWidget(const SizedBox());
             await tester.pump(const Duration(seconds: 31));
