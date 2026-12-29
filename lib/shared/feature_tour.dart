@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../app_scope.dart';
 import '../router.dart';
+import '../screens/member/member_shell.dart';
 import 'auth_state.dart';
 import 'components/ff_action_tile.dart';
 import 'components/ff_button.dart';
@@ -39,6 +40,7 @@ class TourTip {
     this.points = const [],
     this.route,
     this.target,
+    this.instead,
   });
 
   final String? route;
@@ -46,12 +48,22 @@ class TourTip {
   final IconData icon;
   final String title;
   final String body;
+
+  /// Another [body] for when its condition holds as the tip shows: what the
+  /// server has switched on is often not known yet when the tour opens.
+  final ({bool Function() when, String body})? instead;
+
+  String get bodyNow => (instead?.when() ?? false) ? instead!.body : body;
   final List<({IconData icon, String label})> points;
 }
 
 /// The tips for one role. Staff see only what their permissions open; the
 /// messages tip is shared by everyone.
-List<TourTip> tourTips(String role, Map<String, dynamic> user) {
+List<TourTip> tourTips(
+  String role,
+  Map<String, dynamic> user, {
+  bool Function()? eventsOn,
+}) {
   bool allowed(String key, String permission) =>
       (user[key] as List?)?.contains(permission) ?? false;
   final owner = role == 'gym_operator';
@@ -64,6 +76,13 @@ List<TourTip> tourTips(String role, Map<String, dynamic> user) {
         body: 'tour.gyms',
         route: AppRoutes.memberGyms,
         target: 'gyms',
+      ),
+      const TourTip(
+        icon: Icons.card_membership_outlined,
+        title: 'pay.product.fitflexPass',
+        body: 'tour.pass',
+        route: AppRoutes.memberPasses,
+        target: 'home',
       ),
       const TourTip(
         icon: Icons.sports_gymnastics_outlined,
@@ -81,10 +100,13 @@ List<TourTip> tourTips(String role, Map<String, dynamic> user) {
         route: kLightSystemUi ? AppRoutes.memberQr : AppRoutes.memberHome,
         target: kLightSystemUi ? 'checkin' : null,
       ),
-      const TourTip(
+      TourTip(
         icon: Icons.directions_run,
         title: 'activity.title',
         body: 'tour.activity',
+        instead: eventsOn == null
+            ? null
+            : (when: eventsOn, body: 'tour.activityEvents'),
         route: AppRoutes.memberActivity,
         target: 'activity',
       ),
@@ -191,6 +213,22 @@ String? tourReason(
   return null;
 }
 
+/// The tips for the signed-in user, for a screen inside their shell.
+List<TourTip> _tipsHere(
+  BuildContext context,
+  String role,
+  Map<String, dynamic> user,
+) {
+  final data = context
+      .getInheritedWidgetOfExactType<MemberDataScope>()
+      ?.notifier;
+  return tourTips(
+    role,
+    user,
+    eventsOn: data == null ? null : () => data.eventsDiscovery,
+  );
+}
+
 String _roleOf(AuthState auth, Map<String, dynamic> user) =>
     user['userType']?.toString() ?? auth.role;
 
@@ -203,7 +241,7 @@ Future<void> showFeatureTour(BuildContext context, {String? reason}) async {
   final back = await _openTour(
     context,
     reason: reason ?? 'tour.take',
-    tips: tourTips(_roleOf(auth, user), user),
+    tips: _tipsHere(context, _roleOf(auth, user), user),
   );
   back();
 }
@@ -458,7 +496,7 @@ class _TourArrivalState extends State<TourArrival> {
         final back = await _openTour(
           context,
           reason: reason,
-          tips: tourTips(role, user),
+          tips: _tipsHere(context, role, user),
         );
         // Stored first: going back Home is a new arrival.
         await prefs.setString('$key.build', build);
@@ -647,7 +685,7 @@ class _FeatureTourState extends State<FeatureTour>
                         ],
                         const SizedBox(height: 10),
                         Text(
-                          context.tr(tip.body),
+                          context.tr(tip.bodyNow),
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodyLarge,
                         ),
