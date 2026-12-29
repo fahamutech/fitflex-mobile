@@ -331,13 +331,14 @@ class _MemberTrainersTabState extends State<MemberTrainersTab> {
                 color: cs.surfaceContainerLow,
                 child: Row(
                   children: [
-                    Text(
-                      context.tr('member.topRated'),
-                      style: tt.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
+                    Expanded(
+                      child: Text(
+                        context.tr('member.topRated'),
+                        style: tt.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                    const Spacer(),
                     if (trainers.isNotEmpty)
                       Text(
                         '${trainers.length}',

@@ -232,6 +232,7 @@ Future<VoidCallback> _openTour(
   Uri here() => router!.routerDelegate.currentConfiguration.uri;
   final paged = router != null && tips.any((t) => t.route != null);
   final start = paged ? here() : null;
+  _lit.value = null;
   String? shown;
   void show(TourTip tip) {
     _lit.value = tip.target;

@@ -46,6 +46,16 @@ Map<String, dynamic> _buildFixtures() {
 /// Tips for something one tap away from the home; checked on its own page.
 const _elsewhere = {'member.trainers'};
 
+/// With the whole error, which names the widget that did not fit.
+void _expectNoError(WidgetTester tester, String where) {
+  final error = tester.takeException();
+  expect(
+    error,
+    isNull,
+    reason: '$where: ${error is FlutterError ? error.toStringDeep() : error}',
+  );
+}
+
 /// Where the router is, by path.
 String _at(WidgetTester tester) => GoRouter.of(
   tester.element(find.byType(Navigator).first),
@@ -215,7 +225,7 @@ void main() {
             expect(box.left, greaterThanOrEqualTo(0));
             expect(box.right, lessThanOrEqualTo(320));
             expect(box.bottom, lessThanOrEqualTo(568));
-            expect(tester.takeException(), isNull, reason: title);
+            _expectNoError(tester, title);
             await tester.tap(next);
             await _settle(tester, 2);
           }
