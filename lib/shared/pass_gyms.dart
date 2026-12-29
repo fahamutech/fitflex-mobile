@@ -24,6 +24,15 @@ String passGymTierKey(String? raw) {
 /// A gym that is live today. An empty status counts as live, as on the server.
 bool isActiveGym(Gym g) => g.status.isEmpty || g.status == 'active';
 
+/// Whether a pass with this `gymAccess` opens [gym]. Unlike [gymsForPass], an
+/// access level that is missing or not recognised opens nothing, as at the
+/// gym's door: this answers for one gym, before the member pays.
+bool passOpensGym(String? gymAccess, Gym gym) {
+  final max = passGymTierOrder.indexOf(passGymTierKey(gymAccess));
+  final i = passGymTierOrder.indexOf(passGymTierKey(gym.tier));
+  return i >= 0 && i <= max;
+}
+
 /// The active gyms a pass with this `gymAccess` opens. An access level that is
 /// missing or not recognised opens every active gym, as before.
 List<Gym> gymsForPass(String? gymAccess, List<Gym> gyms) {

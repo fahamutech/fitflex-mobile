@@ -3434,6 +3434,25 @@ class FFLocale extends ChangeNotifier {
       'passGyms.choose': 'Choose {tier}',
       'passGyms.note':
           'Only active gyms are listed. A higher plan includes the gyms of the plans below it.',
+      // The FitFlex Pass under a gym's own prices.
+      'passOffer.title': 'One pass, many gyms',
+      'passOffer.body':
+          'Subscribe to FitFlex Pass to train at this gym and {n} other gyms.',
+      'passOffer.bodyOne':
+          'Subscribe to FitFlex Pass to train at this gym and 1 other gym.',
+      'passOffer.bodyOnly': 'Subscribe to FitFlex Pass to train at this gym.',
+      'passOffer.from': 'From {price} a month',
+      'passOffer.visits': '{tier}: {visits} visits a month',
+      'passOffer.unlimited': '{tier}: unlimited visits',
+      'passOffer.get': 'Subscribe to FitFlex Pass',
+      'passOffer.upgradeTitle': 'Upgrade to {tier} to train here',
+      'passOffer.upgradeBody':
+          'Your {current} pass does not open this gym. {tier} does, and you pay only the difference.',
+      'passOffer.coveredTitle': 'Your FitFlex Pass opens this gym',
+      'passOffer.coveredBody':
+          'You do not need to buy a plan here. Show your QR when you arrive.',
+      'passOffer.unverified':
+          'This gym is not verified yet. A FitFlex Pass may not work here until it is.',
       'member.changeGoals': 'Change fitness goals',
       'member.workoutPreferences': 'Workout preferences',
       'member.changePin': 'Change PIN',
@@ -13444,6 +13463,26 @@ class FFLocale extends ChangeNotifier {
       'passGyms.choose': 'Chagua {tier}',
       'passGyms.note':
           'Gym zinazofanya kazi tu ndizo zimeorodheshwa. Mpango wa juu unajumuisha gym za mipango iliyo chini yake.',
+      // The FitFlex Pass under a gym's own prices.
+      'passOffer.title': 'Pasi moja, gym nyingi',
+      'passOffer.body':
+          'Subscribe FitFlex Pass ufanye mazoezi kwenye gym hii na gym nyingine {n}.',
+      'passOffer.bodyOne':
+          'Subscribe FitFlex Pass ufanye mazoezi kwenye gym hii na gym nyingine 1.',
+      'passOffer.bodyOnly':
+          'Subscribe FitFlex Pass ufanye mazoezi kwenye gym hii.',
+      'passOffer.from': 'Kuanzia {price} kwa mwezi',
+      'passOffer.visits': '{tier}: mara {visits} kwa mwezi',
+      'passOffer.unlimited': '{tier}: bila kikomo',
+      'passOffer.get': 'Subscribe FitFlex Pass',
+      'passOffer.upgradeTitle': 'Upgrade kwenda {tier} uingie gym hii',
+      'passOffer.upgradeBody':
+          'Pasi yako ya {current} haifungui gym hii. {tier} inaifungua, na unaongeza tofauti ya bei tu.',
+      'passOffer.coveredTitle': 'FitFlex Pass yako inafungua gym hii',
+      'passOffer.coveredBody':
+          'Huhitaji kununua mpango hapa. Onyesha QR yako ukifika.',
+      'passOffer.unverified':
+          'Gym hii bado haijathibitishwa. FitFlex Pass inaweza isifanye kazi hapa hadi ithibitishwe.',
       'member.changeGoals': 'Badilisha malengo ya mazoezi',
       'member.workoutPreferences': 'Mapendeleo ya mazoezi',
       'member.changePin': 'Badilisha PIN',

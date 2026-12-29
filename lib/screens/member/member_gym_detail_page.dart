@@ -20,6 +20,7 @@ import '../../shared/widgets/photo_gallery.dart';
 import 'widgets/gym_card.dart';
 import 'gym_passes/gym_pass_plans_section.dart';
 import 'rewards/reward_entry_points.dart';
+import 'widgets/fitflex_pass_offer.dart';
 import 'widgets/gym_plans_sheet.dart';
 import 'widgets/trainer_card.dart';
 import 'widgets/gym_filters.dart';
@@ -64,7 +65,13 @@ class _MemberGymDetailPageState extends State<MemberGymDetailPage> {
       'gym',
       gym.id,
     );
-    final subscribed = await showGymPlansSheet(context, gym);
+    final offer = passOfferFor(gym, data);
+    final subscribed = await showGymPlansSheet(
+      context,
+      gym,
+      passOffer: offer,
+      onPassOffer: offer == null ? null : () => _openPassOffer(offer),
+    );
     if (subscribed == true && mounted) {
       final res = await AppScope.of(context).api.me();
       if (!mounted) return;
@@ -76,6 +83,21 @@ class _MemberGymDetailPageState extends State<MemberGymDetailPage> {
       if (!mounted) return;
       FFSnack.info(context, context.tr('member.subscribeRequested'));
     }
+  }
+
+  /// The FitFlex Pass under the gym's prices: its page, with the pass that
+  /// opens this gym picked, or the member's QR when they already have it.
+  void _openPassOffer(PassOffer offer) {
+    if (!mounted) return;
+    if (offer.kind == PassOfferKind.covered) {
+      context.go(AppRoutes.memberQr);
+      return;
+    }
+    if (offer.tier case final tier?) {
+      MemberDataScope.of(context).update((d) => d.selectedTier = tier.id);
+    }
+    // Pushed, so Back returns to this gym.
+    context.push(AppRoutes.memberPasses);
   }
 
   /// A custom pass was bought: reload the profile so its pending payment
@@ -113,6 +135,8 @@ class _MemberGymDetailPageState extends State<MemberGymDetailPage> {
         })
         .take(2)
         .toList();
+
+    final passOffer = passOfferFor(gym, data);
 
     return Scaffold(
       appBar: AppBar(
@@ -210,6 +234,17 @@ class _MemberGymDetailPageState extends State<MemberGymDetailPage> {
             key: const Key('gym-section-plans'),
           ),
           _GymPlansPreview(gym: gym, onSubscribe: () => _openPlans(gym)),
+
+          // 6a. The FitFlex Pass as the other way in.
+          if (passOffer != null)
+            Padding(
+              padding: const EdgeInsets.only(top: FFTokens.spacingSm),
+              child: FitflexPassOfferCard(
+                key: const Key('gym-section-pass-offer'),
+                offer: passOffer,
+                onPressed: () => _openPassOffer(passOffer),
+              ),
+            ),
 
           // 6b. Custom gym passes (GYM_CUSTOM_PASSES): nothing when off.
           GymPassPlansSection(gym: gym, onBought: _afterGymPassBought),
