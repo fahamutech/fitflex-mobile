@@ -1,7 +1,9 @@
-// FitFlex Rewards in the real builds: only the testers' build
-// (distribute-android.yml) can turn Rewards on, through repository variables
-// that are off by default. The Play release, the web deploy and the ordinary
-// check build never read a Rewards switch, so their users see no Rewards.
+// FitFlex Rewards in the real builds. The testers' build
+// (distribute-android.yml) reads its own TESTERS_ variables. The builds for
+// everyone (Play, TestFlight, web) read theirs, off by default (founder,
+// 2026-12-30: Rewards in the production app, not only tester builds), so
+// trying something on testers never turns it on for everyone. The ordinary
+// check build reads no Rewards switch.
 
 import 'dart:io';
 
@@ -38,14 +40,26 @@ void main() {
     }
   });
 
-  test('no other user build mentions a Rewards switch', () {
+  test('the builds for everyone read their own variables, off by default', () {
     for (final name in [
-      'deploy-web.yml',
       'release-play-store.yml',
-      'build-flutter.yml',
+      'ios-testflight.yml',
+      'deploy-web.yml',
     ]) {
-      expect(_builds(_read(name)), isNotEmpty, reason: name);
-      expect(_read(name), isNot(contains('LOYALTY')), reason: name);
+      final wf = _read(name);
+      final builds = _builds(wf);
+      expect(builds, hasLength(1), reason: name);
+      expect(wf, isNot(contains('vars.TESTERS_LOYALTY')), reason: name);
+      for (final s in _switches) {
+        expect(wf, contains("      $s: \${{ vars.$s || 'false' }}\n"));
+        expect(builds.single, contains('--dart-define=$s="\$$s"'));
+      }
     }
+  });
+
+  test('the ordinary check build mentions no Rewards switch', () {
+    final wf = _read('build-flutter.yml');
+    expect(_builds(wf), isNotEmpty);
+    expect(wf, isNot(contains('LOYALTY')));
   });
 }
