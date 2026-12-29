@@ -34,6 +34,10 @@ const double upgradeBandClearPhoto = 0;
 class MemberPassesPage extends StatelessWidget {
   const MemberPassesPage({super.key});
 
+  /// Back to the gym whose prices led here, else Home.
+  static void _back(BuildContext context) =>
+      context.canPop() ? context.pop() : context.go(AppRoutes.memberHome);
+
   Future<void> _retry(BuildContext context, MemberData data) async {
     final api = AppScope.of(context).api;
     data.update((d) {
@@ -152,7 +156,7 @@ class MemberPassesPage extends StatelessWidget {
       appBar: AppBar(
         leading: IconButton(
           tooltip: context.tr('a11y.back'),
-          onPressed: () => context.go(AppRoutes.memberHome),
+          onPressed: () => _back(context),
           icon: const Icon(Icons.arrow_back),
         ),
         title: Text(context.tr('pay.product.fitflexPass')),
@@ -241,7 +245,7 @@ class MemberPassesPage extends StatelessWidget {
       appBar: AppBar(
         leading: IconButton(
           tooltip: context.tr('a11y.back'),
-          onPressed: () => context.go(AppRoutes.memberHome),
+          onPressed: () => _back(context),
           icon: const Icon(Icons.arrow_back),
         ),
         title: Text(context.tr('pay.product.fitflexPass')),
