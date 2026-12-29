@@ -9,6 +9,7 @@ import '../../../shared/design_tokens.dart';
 import '../../../shared/formatters.dart';
 import '../../../shared/i18n.dart';
 import '../../../shared/models.dart';
+import 'fitflex_pass_offer.dart';
 
 /// A7 — Gym direct plan model derived from the gym's own rates.
 class GymPlan {
@@ -35,19 +36,34 @@ List<GymPlan> gymPlansFor(Gym gym) {
 
 /// A7 — bottom sheet listing a gym's Daily/Weekly/Monthly plans.
 /// Confirming a plan creates a direct subscription (payment pending).
-Future<bool?> showGymPlansSheet(BuildContext context, Gym gym) {
+/// [passOffer] shows the FitFlex Pass below them; choosing it closes the
+/// sheet and runs [onPassOffer].
+Future<bool?> showGymPlansSheet(
+  BuildContext context,
+  Gym gym, {
+  PassOffer? passOffer,
+  VoidCallback? onPassOffer,
+}) {
   return showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (ctx) => GymPlansSheet(gym: gym),
+    builder: (ctx) =>
+        GymPlansSheet(gym: gym, passOffer: passOffer, onPassOffer: onPassOffer),
   );
 }
 
 class GymPlansSheet extends StatefulWidget {
-  const GymPlansSheet({super.key, required this.gym});
+  const GymPlansSheet({
+    super.key,
+    required this.gym,
+    this.passOffer,
+    this.onPassOffer,
+  });
 
   final Gym gym;
+  final PassOffer? passOffer;
+  final VoidCallback? onPassOffer;
 
   @override
   State<GymPlansSheet> createState() => _GymPlansSheetState();
@@ -174,6 +190,18 @@ class _GymPlansSheetState extends State<GymPlansSheet> {
                     loading: _busy,
                   ),
                 ),
+              if (widget.passOffer case final offer?) ...[
+                const SizedBox(height: FFTokens.spacingLg),
+                FitflexPassOfferCard(
+                  offer: offer,
+                  onPressed: _busy
+                      ? null
+                      : () {
+                          Navigator.pop(context);
+                          widget.onPassOffer?.call();
+                        },
+                ),
+              ],
             ],
           ),
         ),
