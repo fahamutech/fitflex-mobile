@@ -95,6 +95,7 @@ void main() {
     debugLoyaltyRewardsOverride = true;
     expect(member().map((t) => t.title), [
       'member.gyms',
+      'pay.product.fitflexPass',
       'member.trainers',
       kLightSystemUi ? 'member.checkInNav' : 'member.showQr',
       'activity.title',
@@ -120,11 +121,28 @@ void main() {
     for (final lang in ['en', 'sw']) {
       final locale = FFLocale()..set(Locale(lang));
       for (final t in member()) {
-        for (final key in [t.title, t.body, ...t.points.map((p) => p.label)]) {
+        for (final key in [
+          t.title,
+          t.body,
+          'tour.activityEvents',
+          ...t.points.map((p) => p.label),
+        ]) {
           expect(locale.t(key), isNot(key), reason: '$lang $key');
         }
       }
     }
+  });
+
+  test('events are mentioned only once the server has them on', () {
+    var on = false;
+    final activity = tourTips(
+      'member',
+      {},
+      eventsOn: () => on,
+    ).singleWhere((t) => t.title == 'activity.title');
+    expect(activity.bodyNow, 'tour.activity');
+    on = true;
+    expect(activity.bodyNow, 'tour.activityEvents');
   });
 
   testWidgets('navigate, skip and finish the tour', (tester) async {
@@ -182,18 +200,18 @@ void main() {
         ),
       ),
     );
-    expect(find.text('1 / 7'), findsOneWidget);
+    expect(find.text('1 / 8'), findsOneWidget);
     await tester.fling(
       find.byKey(const Key('feature-tour-swipe')),
       const Offset(-300, 0),
       1000,
     );
     await tester.pumpAndSettle();
-    expect(find.text('2 / 7'), findsOneWidget);
-    expect(find.text('Trainers'), findsOneWidget);
+    expect(find.text('2 / 8'), findsOneWidget);
+    expect(find.text('FitFlex Pass'), findsOneWidget);
     await tester.tap(find.text('Back'));
     await tester.pumpAndSettle();
-    expect(find.text('1 / 7'), findsOneWidget);
+    expect(find.text('1 / 8'), findsOneWidget);
     // No tip before the first one.
     await tester.fling(
       find.byKey(const Key('feature-tour-swipe')),
@@ -201,7 +219,7 @@ void main() {
       1000,
     );
     await tester.pumpAndSettle();
-    expect(find.text('1 / 7'), findsOneWidget);
+    expect(find.text('1 / 8'), findsOneWidget);
   });
 
   testWidgets('Take a tour stays hidden with the flag off', (tester) async {

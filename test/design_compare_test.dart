@@ -141,6 +141,8 @@ Map<String, dynamic> _buildFixtures() {
         'gym': {...visit['gym'] as Map, 'name': gymNames.first},
       },
   ];
+  // Events are on for testers; none is listed here.
+  member['GET /events/options'] = {'discovery': true};
   member['GET /me/activities'] = {
     'activities': [
       for (final (d, type, minutes) in [

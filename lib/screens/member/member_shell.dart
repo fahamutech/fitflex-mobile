@@ -1030,10 +1030,14 @@ class MemberShellState extends State<MemberShell> with WidgetsBindingObserver {
                 selectedIndex: _tabIndex,
                 onDestinationSelected: _onTab,
                 destinations: [
-                  NavigationDestination(
-                    icon: const Icon(Icons.home_outlined),
-                    selectedIcon: const Icon(Icons.home),
-                    label: context.tr('member.home'),
+                  TourTarget(
+                    id: 'home',
+                    tab: true,
+                    child: NavigationDestination(
+                      icon: const Icon(Icons.home_outlined),
+                      selectedIcon: const Icon(Icons.home),
+                      label: context.tr('member.home'),
+                    ),
                   ),
                   TourTarget(
                     id: 'activity',
