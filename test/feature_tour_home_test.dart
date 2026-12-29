@@ -206,11 +206,15 @@ void main() {
             GoRouter.of(ctx).go('/member/profile');
             await _settle(tester, 6);
             for (final point in tips.last.points) {
-              await tester.scrollUntilVisible(
-                find.text(locale.t(point.label)).first,
-                150,
-                scrollable: find.byType(Scrollable).first,
-              );
+              final row = find.text(locale.t(point.label));
+              for (var i = 0; row.evaluate().isEmpty && i < 40; i++) {
+                await tester.drag(
+                  find.byType(Scrollable).first,
+                  const Offset(0, -150),
+                );
+                await tester.pump();
+              }
+              expect(row, findsWidgets, reason: point.label);
             }
           }
           if (role == 'member' || role == 'vendor') {
