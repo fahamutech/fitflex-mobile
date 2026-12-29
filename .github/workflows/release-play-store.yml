@@ -74,6 +74,15 @@ jobs:
       # server switch is on.
       GYM_CUSTOM_PASSES: ${{ vars.GYM_CUSTOM_PASSES || 'false' }}
       EVENTS_DISCOVERY: ${{ vars.EVENTS_DISCOVERY || 'false' }}
+      # FitFlex Rewards (lib/shared/rewards/rewards_flag.dart) for everyone:
+      # each is off unless its repository variable is true; the last three
+      # also need LOYALTY_REWARDS. The testers' build has its own TESTERS_
+      # variables, never read here (test/rewards_switches_workflows_test.dart).
+      # The server's LOYALTY* switches decide everything.
+      LOYALTY_REWARDS: ${{ vars.LOYALTY_REWARDS || 'false' }}
+      LOYALTY_REDEMPTION: ${{ vars.LOYALTY_REDEMPTION || 'false' }}
+      LOYALTY_PARTNER_REDEMPTION: ${{ vars.LOYALTY_PARTNER_REDEMPTION || 'false' }}
+      LOYALTY_PARTNER_CAMPAIGNS: ${{ vars.LOYALTY_PARTNER_CAMPAIGNS || 'false' }}
 
     steps:
       - name: Checkout repository
@@ -215,7 +224,7 @@ jobs:
           flutter build appbundle --release \
             --build-name="${{ steps.ver.outputs.name }}" \
             --build-number="${{ steps.ver.outputs.code }}" \
-            --dart-define=API_BASE="$API_BASE" --dart-define=SHOP_HOME_V2="$SHOP_HOME_V2" --dart-define=PHOTO_HERO_UI="$PHOTO_HERO_UI" --dart-define=PHOTO_FOOTER_UI="$PHOTO_FOOTER_UI" --dart-define=PARTNER_MEDIA_UI="$PARTNER_MEDIA_UI" --dart-define=GYM_CUSTOM_PASSES="$GYM_CUSTOM_PASSES" --dart-define=EVENTS_DISCOVERY="$EVENTS_DISCOVERY"
+            --dart-define=API_BASE="$API_BASE" --dart-define=SHOP_HOME_V2="$SHOP_HOME_V2" --dart-define=PHOTO_HERO_UI="$PHOTO_HERO_UI" --dart-define=PHOTO_FOOTER_UI="$PHOTO_FOOTER_UI" --dart-define=PARTNER_MEDIA_UI="$PARTNER_MEDIA_UI" --dart-define=GYM_CUSTOM_PASSES="$GYM_CUSTOM_PASSES" --dart-define=EVENTS_DISCOVERY="$EVENTS_DISCOVERY" --dart-define=LOYALTY_REWARDS="$LOYALTY_REWARDS" --dart-define=LOYALTY_REDEMPTION="$LOYALTY_REDEMPTION" --dart-define=LOYALTY_PARTNER_REDEMPTION="$LOYALTY_PARTNER_REDEMPTION" --dart-define=LOYALTY_PARTNER_CAMPAIGNS="$LOYALTY_PARTNER_CAMPAIGNS"
 
       - name: Write release notes
         env:

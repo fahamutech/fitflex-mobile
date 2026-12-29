@@ -72,8 +72,8 @@ jobs:
       GYM_CUSTOM_PASSES: ${{ vars.GYM_CUSTOM_PASSES || 'false' }}
       EVENTS_DISCOVERY: ${{ vars.EVENTS_DISCOVERY || 'false' }}
       # FitFlex Rewards (lib/shared/rewards/rewards_flag.dart), TESTER BUILD
-      # ONLY: this is the one workflow that may read these variables. The Play
-      # release and the web deploy never do, so their users see no Rewards
+      # ONLY: this is the one workflow that may read these variables. The Play,
+      # TestFlight and web builds have their own, without TESTERS_
       # (test/rewards_switches_workflows_test.dart). Each is off unless its
       # variable is true; the last three also need TESTERS_LOYALTY_REWARDS.
       # The server's LOYALTY* switches decide everything.
