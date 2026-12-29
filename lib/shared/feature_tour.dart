@@ -8,6 +8,8 @@ import 'components/ff_action_tile.dart';
 import 'components/ff_button.dart';
 import 'design_tokens.dart';
 import 'i18n.dart';
+import 'light_system_flag.dart';
+import 'rewards/rewards_flag.dart';
 
 /// Build-time switch for the feature tour. Off by default:
 /// `--dart-define=FEATURE_TOUR=true` turns on both the automatic tour on a
@@ -23,7 +25,22 @@ bool get featureTourEnabled => _debugOverride ?? kFeatureTour;
 @visibleForTesting
 set debugFeatureTourOverride(bool? value) => _debugOverride = value;
 
-typedef TourTip = ({IconData icon, String title, String body});
+/// One step of the tour: where something is ([title] names it as the screen
+/// does) and what it is for. [points] lists what is inside, in the same words
+/// and icons as the page itself.
+class TourTip {
+  const TourTip({
+    required this.icon,
+    required this.title,
+    required this.body,
+    this.points = const [],
+  });
+
+  final IconData icon;
+  final String title;
+  final String body;
+  final List<({IconData icon, String label})> points;
+}
 
 /// The tips for one role. Staff see only what their permissions open; the
 /// messages tip is shared by everyone.
@@ -34,45 +51,61 @@ List<TourTip> tourTips(String role, Map<String, dynamic> user) {
   final vendor = role == 'vendor';
   return [
     if (role == 'member') ...[
-      (
+      const TourTip(
         icon: Icons.location_on_outlined,
         title: 'member.gyms',
         body: 'tour.gyms',
       ),
-      (
+      const TourTip(
+        icon: Icons.sports_gymnastics_outlined,
+        title: 'member.trainers',
+        body: 'tour.trainers',
+      ),
+      // The light system has Check in in the bottom bar; before it, the code
+      // opens from the pass card on Home.
+      const TourTip(
+        icon: Icons.qr_code_2,
+        title: kLightSystemUi ? 'member.checkInNav' : 'member.showQr',
+        body: kLightSystemUi ? 'tour.checkInTab' : 'tour.checkInHome',
+      ),
+      const TourTip(
         icon: Icons.directions_run,
         title: 'activity.title',
         body: 'tour.activity',
       ),
-      (
+      const TourTip(
         icon: Icons.shopping_bag_outlined,
         title: 'member.shop',
         body: 'tour.shop',
       ),
     ],
     if (role == 'trainer') ...[
-      (
+      const TourTip(
         icon: Icons.people_outline,
         title: 'clients.title',
         body: 'tour.clients',
       ),
-      (icon: Icons.qr_code, title: 'checkin.showQr', body: 'tour.qr'),
+      const TourTip(
+        icon: Icons.qr_code,
+        title: 'checkin.showQr',
+        body: 'tour.qr',
+      ),
     ],
     if (owner || role == 'gym_staff') ...[
       if (owner || allowed('aclPermissions', 'gyms'))
-        (
+        const TourTip(
           icon: Icons.business_outlined,
           title: 'owner.manageGyms',
           body: 'tour.manage',
         ),
       if (owner || allowed('aclPermissions', 'members'))
-        (
+        const TourTip(
           icon: Icons.people_outline,
           title: 'owner.members',
           body: 'tour.members',
         ),
       if (owner || allowed('aclPermissions', 'checkins'))
-        (
+        const TourTip(
           icon: Icons.qr_code_scanner,
           title: 'owner.checkin',
           body: 'tour.checkin',
@@ -80,24 +113,39 @@ List<TourTip> tourTips(String role, Map<String, dynamic> user) {
     ],
     if (vendor || role == 'vendor_staff') ...[
       if (vendor || allowed('vendorPermissions', 'products'))
-        (
+        const TourTip(
           icon: Icons.inventory_2_outlined,
           title: 'vendor.products',
           body: 'tour.products',
         ),
       if (user['approvalStatus'] != 'pending_approval' &&
           (vendor || allowed('vendorPermissions', 'orders')))
-        (
+        const TourTip(
           icon: Icons.receipt_long_outlined,
           title: 'vendor.orders',
           body: 'tour.orders',
         ),
     ],
-    (
+    const TourTip(
       icon: Icons.notifications_none,
       title: 'inbox.title',
       body: 'tour.messages',
     ),
+    if (role == 'member')
+      TourTip(
+        icon: Icons.person_outline,
+        title: 'member.profile',
+        body: kLightSystemUi ? 'tour.profileTop' : 'tour.profileTab',
+        points: [
+          (icon: Icons.edit, label: 'member.editProfile'),
+          (icon: Icons.people_outline, label: 'community.title'),
+          if (loyaltyRewardsEnabled)
+            (icon: Icons.card_giftcard, label: 'rewards.title'),
+          (icon: Icons.event_repeat_outlined, label: 'sessions.title'),
+          (icon: Icons.lock_outline, label: 'member.changePin'),
+          (icon: Icons.help_outline, label: 'member.help'),
+        ],
+      ),
   ];
 }
 
@@ -210,9 +258,19 @@ class FeatureTour extends StatefulWidget {
 class _FeatureTourState extends State<FeatureTour> {
   int index = 0;
   bool forward = true;
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   void _go(int to) {
     if (to < 0 || to >= widget.tips.length || to == index) return;
+    // On a small phone the buttons are below the fold: start each tip at its
+    // top.
+    if (_scroll.hasClients) _scroll.jumpTo(0);
     setState(() {
       forward = to > index;
       index = to;
@@ -244,6 +302,7 @@ class _FeatureTourState extends State<FeatureTour> {
             if (v > 150) _go(index - 1);
           },
           child: SingleChildScrollView(
+            controller: _scroll,
             padding: const EdgeInsets.all(FFTokens.spacingLg),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -307,6 +366,27 @@ class _FeatureTourState extends State<FeatureTour> {
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodyLarge,
                         ),
+                        if (tip.points.isNotEmpty) const SizedBox(height: 6),
+                        for (final point in tip.points)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  point.icon,
+                                  size: FFTokens.iconMd,
+                                  color: colors.primary,
+                                ),
+                                const SizedBox(width: FFTokens.spacingSm),
+                                Expanded(
+                                  child: Text(
+                                    context.tr(point.label),
+                                    style: theme.textTheme.bodyMedium,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                       ],
                     ),
                   ),

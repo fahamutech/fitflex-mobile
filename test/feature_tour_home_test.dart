@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:fitflexmobile/main.dart';
 import 'package:fitflexmobile/shared/api_client.dart';
 import 'package:fitflexmobile/shared/auth_state.dart';
+import 'package:fitflexmobile/shared/components/components.dart';
 import 'package:fitflexmobile/shared/feature_tour.dart';
 import 'package:fitflexmobile/shared/i18n.dart';
 import 'package:fitflexmobile/shared/shop_home.dart';
@@ -22,9 +23,28 @@ import 'package:http/testing.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-final _fixtures =
-    jsonDecode(File('test/fixtures/regression.json').readAsStringSync())
-        as Map<String, dynamic>;
+final Map<String, dynamic> _fixtures = _buildFixtures();
+
+/// The recorded answers, with the member's pass still running today.
+Map<String, dynamic> _buildFixtures() {
+  final all =
+      jsonDecode(File('test/fixtures/regression.json').readAsStringSync())
+          as Map<String, dynamic>;
+  final me = (all['member'] as Map)['GET /me'] as Map;
+  final end = DateTime.now()
+      .add(const Duration(days: 20))
+      .toUtc()
+      .toIso8601String();
+  me['subscription'] = {
+    ...me['subscription'] as Map,
+    'renewsAt': end,
+    'expiresAt': end,
+  };
+  return all;
+}
+
+/// Tips for something one tap away from the home; checked on its own page.
+const _elsewhere = {'member.trainers'};
 
 MockClient _client() => MockClient((req) async {
   final role = (req.headers['authorization'] ?? '').replaceFirst('Bearer ', '');
@@ -145,7 +165,9 @@ void main() {
                   (e) =>
                       e.findAncestorWidgetOfExactType<FeatureTour>() == null,
                 );
-            expect(behind, isNotEmpty, reason: '"$title" is not on the home');
+            if (!_elsewhere.contains(tip.title)) {
+              expect(behind, isNotEmpty, reason: '"$title" is not on the home');
+            }
             // Its buttons can be reached and are not cut off.
             final next = find.byKey(const Key('feature-tour-next'));
             await tester.ensureVisible(next);
@@ -168,8 +190,32 @@ void main() {
           // "Take a tour" brings it back; for a member it is on Profile.
           if (role == 'member') {
             final ctx = tester.element(find.byType(Navigator).first);
+            final locale = FFLocale.active;
+            // Trainers is a button on the Gyms tab.
+            GoRouter.of(ctx).go('/member/gyms');
+            await _settle(tester, 6);
+            expect(
+              find.widgetWithText(
+                FFButton,
+                locale.t('member.trainers'),
+                skipOffstage: false,
+              ),
+              findsOneWidget,
+            );
+            // Everything the last tip lists is on Profile, in that order.
             GoRouter.of(ctx).go('/member/profile');
             await _settle(tester, 6);
+            for (final point in tips.last.points) {
+              final row = find.text(locale.t(point.label));
+              for (var i = 0; row.evaluate().isEmpty && i < 40; i++) {
+                await tester.drag(
+                  find.byType(Scrollable).first,
+                  const Offset(0, -150),
+                );
+                await tester.pump();
+              }
+              expect(row, findsWidgets, reason: point.label);
+            }
           }
           if (role == 'member' || role == 'vendor') {
             final take = find.byKey(const Key('take-tour'));
