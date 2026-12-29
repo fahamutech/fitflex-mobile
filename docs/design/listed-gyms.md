@@ -14,7 +14,7 @@ The server has its own switch, `GYM_DIRECTORY_PUBLIC` (`docs/public-gym-director
 
 - **Gyms tab:** a section under the partner gyms, "Other gyms", with the badge "Not on FitFlex yet" on every card. Nearest first when location is on, otherwise by name. The search and the amenity filter work on it; a tier, price, verified or saved filter is about partner gyms and hides it.
 - **Gym page:** photos, area, address, a notice that passes, plans and bookings don't work there, directions, call, share, description, opening hours, amenities and contacts. "Closed for now" shows when the gym is closed for a while.
-- **With requests on:** "Ask for this gym" with what they would use and an unticked "Tell me when it opens on FitFlex"; afterwards they can change it or take it back. "Something here is wrong" sends a report. Neither shows who asked to anyone.
+- **With requests on:** "Ask for this gym" with what they would use and an unticked "Tell me when it opens on FitFlex"; afterwards they can change it or take it back. "Something here is wrong" sends a report. Before a member asks, the card says who sees it: FitFlex staff can see their name and what they want, the gym only how many asked (never while fewer than 5 have). A report never shows its sender.
 - A gym taken down since the list was loaded says "This gym is no longer listed." A merged record opens the gym that was kept.
 
 ## Why it is separate

@@ -3376,7 +3376,7 @@ class FFLocale extends ChangeNotifier {
       'listedGym.openFailed': "Couldn't open it on this phone.",
       'listedGym.want.title': 'Want this gym on FitFlex?',
       'listedGym.want.note':
-          'Tell us, and we count how many members want it. The gym never sees your name.',
+          'When you ask, FitFlex staff can see your name and what you want. The gym only sees how many members asked, never your name.',
       'listedGym.want.ask': 'Ask for this gym',
       'listedGym.want.what': 'What would you use? (optional)',
       'listedGym.want.tellMe': 'Tell me when it opens on FitFlex',
@@ -13385,7 +13385,7 @@ class FFLocale extends ChangeNotifier {
       'listedGym.openFailed': 'Imeshindikana kuifungua kwenye simu hii.',
       'listedGym.want.title': 'Unataka gym hii iwe FitFlex?',
       'listedGym.want.note':
-          'Tuambie, na tutahesabu wanachama wangapi wanaitaka. Gym haitaona jina lako.',
+          'Ukiomba, staff wa FitFlex wanaweza kuona jina lako na unachotaka. Gym itaona idadi ya walioomba tu, sio jina lako.',
       'listedGym.want.ask': 'Omba gym hii',
       'listedGym.want.what': 'Ungetumia nini? (si lazima)',
       'listedGym.want.tellMe': 'Niambie ikifunguliwa FitFlex',
