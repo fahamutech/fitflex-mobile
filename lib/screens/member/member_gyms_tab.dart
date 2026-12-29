@@ -653,14 +653,16 @@ class _MemberGymsTabState extends State<MemberGymsTab> {
                       ],
                       Row(
                         children: [
-                          Text(
-                            context.tr('member.discoverGyms'),
-                            style: tt.titleMedium?.copyWith(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w600,
+                          // Wraps at large text sizes on a small phone.
+                          Expanded(
+                            child: Text(
+                              context.tr('member.discoverGyms'),
+                              style: tt.titleMedium?.copyWith(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
-                          const Spacer(),
                           if (gyms.isNotEmpty)
                             Text(
                               '${gyms.length}',

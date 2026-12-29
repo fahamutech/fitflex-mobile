@@ -17,6 +17,7 @@ class FFRemoteImage extends StatefulWidget {
     this.height,
     this.fit,
     this.fallback,
+    this.placeholder,
     this.headers,
     this.profilePhoto = false,
   });
@@ -26,6 +27,9 @@ class FFRemoteImage extends StatefulWidget {
   final double? height;
   final BoxFit? fit;
   final Widget? fallback;
+
+  /// Shown until the photo's first frame is ready. Nothing when omitted.
+  final Widget? placeholder;
 
   /// Sent with a network image request (a private preview that needs the
   /// signed-in session, e.g. a vendor's own banner photo before approval).
@@ -97,6 +101,8 @@ class _FFRemoteImageState extends State<FFRemoteImage> {
       _provider!,
     );
 
+    final placeholder = widget.placeholder;
+
     return Image(
       image: image,
       width: widget.width,
@@ -104,6 +110,10 @@ class _FFRemoteImageState extends State<FFRemoteImage> {
       fit: widget.fit,
       gaplessPlayback: true,
       filterQuality: FilterQuality.medium,
+      frameBuilder: placeholder == null
+          ? null
+          : (context, child, frame, wasSynchronouslyLoaded) =>
+                wasSynchronouslyLoaded || frame != null ? child : placeholder,
       errorBuilder: (context, error, stackTrace) => fallbackWidget,
     );
   }
