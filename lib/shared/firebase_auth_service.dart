@@ -14,6 +14,7 @@ class FirebaseAuthService {
   FirebaseAuthService({
     FirebaseAuth? auth,
     this.operationTimeout = const Duration(seconds: 20),
+    this.popupTimeout = const Duration(minutes: 5),
   }) : _authOverride = auth;
 
   static const _defaultServerClientId = String.fromEnvironment(
@@ -26,6 +27,11 @@ class FirebaseAuthService {
   final FirebaseAuth? _authOverride;
   FirebaseAuth get _auth => _authOverride ?? FirebaseAuth.instance;
   final Duration operationTimeout;
+
+  /// How long a person has in Google's window on the web. They may have to
+  /// type an email, a password and a second step there, which takes longer
+  /// than a request; closing the window ends the wait at once.
+  final Duration popupTimeout;
   Future<void>? _googleInit;
 
   User? get currentUser => _auth.currentUser;
@@ -73,7 +79,10 @@ class FirebaseAuthService {
       ..setCustomParameters({'prompt': 'select_account'});
 
     if (kIsWeb) {
-      return _withTimeout(_auth.signInWithPopup(provider));
+      return authenticationWithTimeout(
+        _auth.signInWithPopup(provider),
+        timeout: popupTimeout,
+      );
     }
 
     await _ensureGoogleSignInInitialized();
