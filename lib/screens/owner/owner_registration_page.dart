@@ -1,9 +1,4 @@
-import 'dart:convert';
-import 'dart:io';
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -15,6 +10,7 @@ import '../../shared/components/components.dart';
 import '../../shared/design_tokens.dart';
 import '../../shared/i18n.dart';
 import '../../shared/media/media_src.dart';
+import '../../shared/media/picked_photo.dart';
 import '../../shared/partner_details.dart';
 import '../../shared/widgets/location_picker.dart';
 import '../../shared/widgets/partner_details_widgets.dart';
@@ -85,68 +81,6 @@ class _OwnerRegistrationPageState extends State<OwnerRegistrationPage> {
     super.dispose();
   }
 
-  static const int _fullMaxDimension = 1280;
-  static const int _fullWebpQuality = 80;
-  static const int _thumbMaxDimension = 320;
-  static const int _thumbWebpQuality = 70;
-
-  Future<String?> _compressToWebpDataUrl(
-    String path, {
-    required int maxDimension,
-    required int quality,
-  }) async {
-    try {
-      final Uint8List? bytes = await FlutterImageCompress.compressWithFile(
-        path,
-        minWidth: maxDimension,
-        minHeight: maxDimension,
-        quality: quality,
-        format: CompressFormat.webp,
-      );
-      if (bytes == null) return null;
-      return 'data:image/webp;base64,${base64Encode(bytes)}';
-    } catch (_) {
-      return null;
-    }
-  }
-
-  /// Converts local image paths to WebP data URIs, returning parallel
-  /// full-size and thumbnail lists.
-  Future<(List<String>, List<String>)> _encodeImages(List<String> paths) async {
-    final images = <String>[];
-    final thumbnails = <String>[];
-    for (final path in paths) {
-      try {
-        final file = File(path);
-        if (!await file.exists()) continue;
-        final fullWebp = await _compressToWebpDataUrl(
-          path,
-          maxDimension: _fullMaxDimension,
-          quality: _fullWebpQuality,
-        );
-        final thumbWebp = await _compressToWebpDataUrl(
-          path,
-          maxDimension: _thumbMaxDimension,
-          quality: _thumbWebpQuality,
-        );
-        if (fullWebp != null) {
-          images.add(fullWebp);
-          thumbnails.add(thumbWebp ?? fullWebp);
-        } else {
-          final bytes = await file.readAsBytes();
-          final ext = path.split('.').last.toLowerCase();
-          final mime = ext == 'png' ? 'image/png' : 'image/jpeg';
-          final dataUrl = 'data:$mime;base64,${base64Encode(bytes)}';
-          images.add(dataUrl);
-          thumbnails.add(dataUrl);
-        }
-      } catch (_) {
-        // Skip unreadable files
-      }
-    }
-    return (images, thumbnails);
-  }
-
   final _termsKey = GlobalKey<TermsAgreementFieldState>();
 
   Future<void> _submit() async {
@@ -178,14 +112,22 @@ class _OwnerRegistrationPageState extends State<OwnerRegistrationPage> {
         return;
       }
       if (!mounted) return;
-      // Convert local image paths to base64 data URIs
+      // Convert the picked photos to base64 data URIs
       final gymPayloads = <Map<String, dynamic>>[];
       for (final g in _gyms) {
         final json = g.toJson();
-        if (g.imagePaths.isNotEmpty) {
-          final (images, thumbnails) = await _encodeImages(g.imagePaths);
-          json['images'] = images;
-          json['thumbnails'] = thumbnails;
+        if (g.photos.isNotEmpty) {
+          final photos = [
+            for (final photo in g.photos) await encodePickedPhoto(photo),
+          ];
+          if (!mounted) return;
+          // Never register the gym with a photo quietly missing.
+          if (photos.contains(null)) {
+            FFSnack.error(context, context.tr('kyc.error.unreadableImage'));
+            return;
+          }
+          json['images'] = [for (final p in photos) p!.full];
+          json['thumbnails'] = [for (final p in photos) p!.thumbnail];
         }
         gymPayloads.add(json);
       }
@@ -475,20 +417,14 @@ class _GymCardWidgetState extends State<_GymCardWidget> {
   final ImagePicker _picker = ImagePicker();
 
   /// Room left under the server's cap (kGymMaxPhotos, too_many_images).
-  int get _photoRoom => kGymMaxPhotos - widget.gym.imagePaths.length;
+  int get _photoRoom => kGymMaxPhotos - widget.gym.photos.length;
 
   Future<void> _pickImage() async {
     if (_photoRoom <= 0) return _sayPhotoMax();
-    final picked = await _picker.pickMultiImage(
-      maxWidth: 1024,
-      imageQuality: 80,
-      limit: _photoRoom > 1 ? _photoRoom : null,
-    );
+    final picked = await pickGymPhotos(_picker, _photoRoom);
     if (!mounted || picked.isEmpty) return;
     final files = picked.take(_photoRoom).toList();
-    setState(() {
-      widget.gym.imagePaths.addAll(files.map((file) => file.path));
-    });
+    setState(() => widget.gym.photos.addAll(files));
     widget.onChanged();
     if (picked.length > files.length) _sayPhotoMax();
   }
@@ -607,12 +543,12 @@ class _GymCardWidgetState extends State<_GymCardWidget> {
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: FFTokens.spacingSm),
-            if (gym.imagePaths.isNotEmpty)
+            if (gym.photos.isNotEmpty)
               SizedBox(
                 height: 80,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
-                  itemCount: gym.imagePaths.length,
+                  itemCount: gym.photos.length,
                   separatorBuilder: (context, index) =>
                       const SizedBox(width: 8),
                   itemBuilder: (_, i) {
@@ -622,12 +558,7 @@ class _GymCardWidgetState extends State<_GymCardWidget> {
                           borderRadius: BorderRadius.circular(
                             FFTokens.radiusMd,
                           ),
-                          child: Image.file(
-                            File(gym.imagePaths[i]),
-                            width: 80,
-                            height: 80,
-                            fit: BoxFit.cover,
-                          ),
+                          child: pickedPhotoPreview(gym.photos[i], size: 80),
                         ),
                         Positioned(
                           top: 2,
@@ -635,7 +566,7 @@ class _GymCardWidgetState extends State<_GymCardWidget> {
                           child: GestureDetector(
                             onTap: () {
                               setState(() {
-                                gym.imagePaths.removeAt(i);
+                                gym.photos.removeAt(i);
                               });
                               widget.onChanged();
                             },
@@ -683,7 +614,7 @@ class _GymDraft {
   String tier = 'standard';
   double? lat;
   double? lng;
-  List<String> imagePaths = [];
+  final List<XFile> photos = [];
 
   Map<String, dynamic> toJson() => {
     'name': nameCtrl.text.trim(),
