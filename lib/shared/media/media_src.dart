@@ -188,8 +188,11 @@ MediaSource? _dataUri(String s) {
   return MediaBytes(bytes);
 }
 
-/// PNG, JPEG or WebP by their first bytes (the formats the server accepts).
-bool _looksLikeRaster(Uint8List b) {
+bool _looksLikeRaster(Uint8List b) => rasterMimeOf(b) != null;
+
+/// `image/png`, `image/jpeg` or `image/webp` by the first bytes of [b] (the
+/// formats the server accepts), else null.
+String? rasterMimeOf(Uint8List b) {
   bool at(int offset, List<int> sig) {
     if (b.length < offset + sig.length) return false;
     for (var i = 0; i < sig.length; i++) {
@@ -198,10 +201,15 @@ bool _looksLikeRaster(Uint8List b) {
     return true;
   }
 
-  return at(0, const [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]) ||
-      at(0, const [0xFF, 0xD8, 0xFF]) ||
-      (at(0, const [0x52, 0x49, 0x46, 0x46]) &&
-          at(8, const [0x57, 0x45, 0x42, 0x50]));
+  if (at(0, const [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])) {
+    return 'image/png';
+  }
+  if (at(0, const [0xFF, 0xD8, 0xFF])) return 'image/jpeg';
+  if (at(0, const [0x52, 0x49, 0x46, 0x46]) &&
+      at(8, const [0x57, 0x45, 0x42, 0x50])) {
+    return 'image/webp';
+  }
+  return null;
 }
 
 final _assetPattern = RegExp(
