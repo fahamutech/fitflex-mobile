@@ -278,137 +278,99 @@ Future<void> _shot(WidgetTester tester, String name) async {
   );
 }
 
+
+MockClient _signUpClient() => MockClient((req) async {
+  final p = req.url.path;
+  Object? body;
+  if (p.endsWith('/auth/options')) {
+    body = {
+      'pinLogin': true, 'pinReset': true, 'recovery': true,
+      'smsCodes': true, 'emailCodes': true,
+    };
+  } else if (p.endsWith('/auth/register/start')) {
+    body = {
+      'sent': true, 'channel': 'email', 'identifierType': 'email',
+      'identifierValue': 'amina@example.com',
+      'expiresInSeconds': 600, 'resendAfterSeconds': 60,
+    };
+  } else if (p.endsWith('/auth/register/confirm')) {
+    body = {'verified': true, 'registrationToken': 't'};
+  }
+  return http.Response(
+    jsonEncode(body ?? {'error': 'not_recorded'}),
+    body == null ? 404 : 200,
+    headers: {'content-type': 'application/json; charset=utf-8'},
+  );
+});
+
 void main() {
   setUpAll(() async {
     await _loadFonts();
     WidgetsApp.debugAllowBannerOverride = false;
-    debugShopHomeV2Override = false;
-    debugLoyaltyRewardsOverride = true;
   });
-  tearDownAll(() {
-    WidgetsApp.debugAllowBannerOverride = true;
-    debugShopHomeV2Override = null;
-    debugLoyaltyRewardsOverride = null;
-  });
+  tearDownAll(() => WidgetsApp.debugAllowBannerOverride = true);
 
-  for (final entry in _pages.entries) {
-    final role = entry.key;
-    for (final lang in ['en', 'sw']) {
-      for (final mode in ['light', 'dark']) {
-        testWidgets('$_look: $role ($lang, $mode)', skip: !_shots, (
-          tester,
-        ) async {
-          tester.view.physicalSize = const Size(390 * 2, 844 * 2);
-          tester.view.devicePixelRatio = 2;
-          addTearDown(tester.view.reset);
-          await http.runWithClient(() async {
-            final me = ((_fixtures[role] as Map?)?['GET /me'] as Map?)?['user'];
-            SharedPreferences.setMockInitialValues({
-              'token': role,
-              'role': role,
-              'user': jsonEncode(me ?? {'id': 'u_$role', 'userType': role}),
-              'locale': lang,
-              'lang_selected': true,
-              ThemeNotifier.prefsKey: mode,
-            });
-            final api = ApiClient(baseUrl: 'http://fixtures.local');
-            final auth = AuthState(api);
-            await auth.hydrate();
-            final theme = ThemeNotifier();
-            await theme.load();
-            await tester.pumpWidget(
-              FitFlexApp(
-                api: api,
-                auth: auth,
-                locale: FFLocale()..set(Locale(lang)),
-                themeNotifier: theme,
-              ),
-            );
-            await _settle(tester, 14);
-            for (final (name, path) in entry.value) {
-              final ctx = tester.element(find.byType(Navigator).first);
-              GoRouter.of(ctx).go(path);
-              await _settle(tester);
-              await _shot(tester, '$name-$lang-$mode');
-              final list = find.byType(Scrollable);
-              if (_long.contains(name) && list.evaluate().isNotEmpty) {
-                await tester.drag(list.first, const Offset(0, -620));
-                await _settle(tester, 2);
-                await _shot(tester, '$name-more-$lang-$mode');
-              }
-            }
-            await tester.pumpWidget(const SizedBox());
-            await tester.pump(const Duration(seconds: 31));
-          }, _client);
-        });
-      }
+  test('emails', skip: !_shots, () async {
+    final dir = Directory('test/design_compare/$_look')..createSync(recursive: true);
+    for (final name in ['code-en', 'code-sw', 'known-en', 'known-sw']) {
+      final r = await Process.run('google-chrome', [
+        '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
+        '--force-device-scale-factor=2', '--window-size=560,640',
+        '--screenshot=${dir.absolute.path}/mail-$name.png',
+        'file://${File('test/mail/$name.html').absolute.path}',
+      ]);
+      stdout.writeln('mail $name: ${r.exitCode} ${r.stderr}');
     }
-  }
+  }, timeout: const Timeout(Duration(minutes: 3)));
 
-  // The feature tour (FEATURE_TOUR) as it opens over each role's home, on an
-  // ordinary phone and on a small one with large text.
-  for (final role in _pages.keys) {
-    for (final lang in ['en', 'sw']) {
-      for (final (mode, size, scale) in [
-        ('light', const Size(390, 844), 1.0),
-        ('dark', const Size(390, 844), 1.0),
-        ('small', const Size(320, 568), 1.3),
-      ]) {
-        testWidgets('$_look: tour, $role ($lang, $mode)', skip: !_shots, (
-          tester,
-        ) async {
-          tester.view.physicalSize = size * 2;
-          tester.view.devicePixelRatio = 2;
-          tester.platformDispatcher.textScaleFactorTestValue = scale;
-          debugFeatureTourOverride = true;
-          addTearDown(() {
-            debugFeatureTourOverride = null;
-            tester.platformDispatcher.clearTextScaleFactorTestValue();
-            tester.view.reset();
+  for (final lang in ['en', 'sw']) {
+    for (final mode in ['light', 'dark']) {
+      testWidgets('$_look: email sign-up ($lang, $mode)', skip: !_shots, (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(390 * 2, 844 * 2);
+        tester.view.devicePixelRatio = 2;
+        addTearDown(tester.view.reset);
+        await http.runWithClient(() async {
+          SharedPreferences.setMockInitialValues({
+            'role': 'member',
+            'locale': lang,
+            'lang_selected': true,
+            ThemeNotifier.prefsKey: mode,
           });
-          PackageInfo.setMockInitialValues(
-            appName: 'FitFlex',
-            packageName: 'test',
-            version: '1',
-            buildNumber: '1',
-            buildSignature: '',
+          final api = ApiClient(baseUrl: 'http://fixtures.local');
+          final auth = AuthState(api);
+          await auth.hydrate();
+          await auth.loadSignInOptions();
+          final theme = ThemeNotifier();
+          await theme.load();
+          await tester.pumpWidget(
+            FitFlexApp(
+              api: api,
+              auth: auth,
+              locale: FFLocale()..set(Locale(lang)),
+              themeNotifier: theme,
+            ),
           );
-          await http.runWithClient(() async {
-            final me = ((_fixtures[role] as Map?)?['GET /me'] as Map?)?['user'];
-            SharedPreferences.setMockInitialValues({
-              'token': role,
-              'role': role,
-              'user': jsonEncode(me ?? {'id': 'u_$role', 'userType': role}),
-              'locale': lang,
-              'lang_selected': true,
-              ThemeNotifier.prefsKey: mode == 'dark' ? 'dark' : 'light',
-            });
-            final api = ApiClient(baseUrl: 'http://fixtures.local');
-            final auth = AuthState(api);
-            await auth.hydrate();
-            final theme = ThemeNotifier();
-            await theme.load();
-            await tester.pumpWidget(
-              FitFlexApp(
-                api: api,
-                auth: auth,
-                locale: FFLocale()..set(Locale(lang)),
-                themeNotifier: theme,
-              ),
-            );
-            await _settle(tester, 14);
-            final next = find.byKey(const Key('feature-tour-next'));
-            for (var i = 1; next.evaluate().isNotEmpty; i++) {
-              await _shot(tester, 'tour-$role-$i-$lang-$mode');
-              await tester.ensureVisible(next);
-              await tester.tap(next);
-              await _settle(tester, 2);
-            }
-            await tester.pumpWidget(const SizedBox());
-            await tester.pump(const Duration(seconds: 31));
-          }, _client);
-        });
-      }
+          await _settle(tester, 14);
+          GoRouter.of(tester.element(find.byType(Navigator).first)).go('/auth/signup');
+          await _settle(tester);
+          await tester.enterText(find.byType(TextField).first, 'amina@example.com');
+          await _settle(tester, 2);
+          await _shot(tester, 'signup-1-$lang-$mode');
+          await tester.tap(find.byType(FilledButton).first);
+          await _settle(tester);
+          await tester.enterText(find.byKey(const Key('pin-flow-code')), '482137');
+          FocusManager.instance.primaryFocus?.unfocus();
+          await _settle(tester, 2);
+          await _shot(tester, 'signup-2-$lang-$mode');
+          await tester.tap(find.byKey(const Key('pin-flow-code-continue')));
+          await _settle(tester);
+          await _shot(tester, 'signup-3-$lang-$mode');
+          await tester.pumpWidget(const SizedBox());
+          await tester.pump(const Duration(seconds: 61));
+        }, _signUpClient);
+      });
     }
   }
 }
