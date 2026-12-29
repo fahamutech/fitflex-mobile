@@ -461,12 +461,37 @@ void main() {
   test('no Plans & billing Swahili is a marker, and placeholders match', () {
     final slot = RegExp(r'\{[A-Za-z]+\}');
     Set<String?> slots(String s) => slot.allMatches(s).map((m) => m[0]).toSet();
+    // P7.0 closure (OD-1 usage scope, 24 Dec 2026): these keys were added after the 28 Dec Swahili drafts and stay
+    // English placeholders ([SW-PENDING]) until a native speaker drafts them (engineering rule 11: no generated
+    // Swahili). Every other Plans & billing key must carry a draft. The placeholder check applies to all keys.
+    const awaitingDraft = {
+      'pcc.ao.usageOnlyBadge',
+      'pcc.ao.accountWideBadge',
+      'pcc.ao.needsAllGyms',
+      'pcc.ao.scopeTitle',
+      'pcc.ao.scopeIntro',
+      'pcc.ao.scopeEligible',
+      'pcc.ao.scopeExcluded',
+      'pcc.ao.scopeReason.billing_owner_not_designated',
+      'pcc.ao.scopeReason.billed_to_another_owner',
+      'pcc.ao.scopeConfirm',
+      'pcc.ao.scopeNone',
+      'pcc.ao.unnamedGym',
+    };
     for (final k in FFLocale.keysOf('en').where((k) => k.startsWith('pcc.'))) {
       final sw = FFLocale.textOf('sw', k);
       expect(sw, isNotNull, reason: k);
       expect(sw!.trim(), isNotEmpty, reason: k);
-      expect(sw, isNot(contains('[SW')), reason: k);
-      expect(slots(sw), slots(FFLocale.textOf('en', k)!), reason: k);
+      if (awaitingDraft.contains(k)) {
+        expect(sw, startsWith('[SW-PENDING] '), reason: k);
+      } else {
+        expect(sw, isNot(contains('[SW')), reason: k);
+      }
+      expect(
+        slots(sw.replaceFirst('[SW-PENDING] ', '')),
+        slots(FFLocale.textOf('en', k)!),
+        reason: k,
+      );
     }
   });
 
@@ -1147,12 +1172,7 @@ void main() {
         ('05-owner-addons', 'addons', 'billing_owner', 'en'),
         ('06-owner-help', 'help', 'billing_owner', 'en'),
         ('07-staff-plan', 'plan', 'staff', 'en'),
-        (
-          '08-owner-overview-sw',
-          'overview',
-          'billing_owner',
-          'sw',
-        ),
+        ('08-owner-overview-sw', 'overview', 'billing_owner', 'sw'),
       ]) {
         testWidgets(name, (tester) async {
           phone(tester);
