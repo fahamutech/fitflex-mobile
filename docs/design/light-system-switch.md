@@ -20,7 +20,8 @@ and every other flag work as before.
 - **Look:** lime `#D4EF68`, forest `#102D24`, a sage page in light and
   near-black in dark, Plus Jakarta Sans, pill buttons, cards with radius 20.
 - **Member app:** Check in is the middle tab, and Profile moves to an avatar
-  in the app bar with language and theme inside it. Home, Check in, Activity,
+  in the app bar (the member's photo, or their initial without one) with
+  language and theme inside it. Home, Check in, Activity,
   Gyms, Trainers and Profile follow the boards.
 - **Partners:** a lime Today card on the owner, trainer and seller home.
 - **With the photo heroes on (`PHOTO_HERO_UI`, as in the testers' build):** the
