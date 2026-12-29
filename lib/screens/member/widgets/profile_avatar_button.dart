@@ -5,6 +5,7 @@ import '../../../app_scope.dart';
 import '../../../router.dart';
 import '../../../shared/components/components.dart';
 import '../../../shared/design_tokens.dart';
+import '../../../shared/feature_tour.dart';
 import '../../../shared/i18n.dart';
 import '../../../shared/tone_theme.dart';
 import '../member_shell.dart';
@@ -30,27 +31,30 @@ class ProfileAvatarButton extends StatelessWidget {
     final initial = _InitialAvatar(name: name ?? '', radius: _radius);
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: 8),
-      child: IconButton(
-        key: const Key('member-nav-profile'),
-        tooltip: context.tr('member.profile'),
-        onPressed: () => context.go(AppRoutes.memberProfile),
-        icon: photo == null || photo.trim().isEmpty
-            ? initial
-            : CircleAvatar(
-                radius: _radius,
-                backgroundColor: FFToneTheme.of(context).neutral.bg,
-                child: ClipOval(
-                  child: FFRemoteImage(
-                    src: photo,
-                    profilePhoto: true,
-                    width: _radius * 2,
-                    height: _radius * 2,
-                    fit: BoxFit.cover,
-                    placeholder: initial,
-                    fallback: initial,
+      child: TourTarget(
+        id: 'profile',
+        child: IconButton(
+          key: const Key('member-nav-profile'),
+          tooltip: context.tr('member.profile'),
+          onPressed: () => context.go(AppRoutes.memberProfile),
+          icon: photo == null || photo.trim().isEmpty
+              ? initial
+              : CircleAvatar(
+                  radius: _radius,
+                  backgroundColor: FFToneTheme.of(context).neutral.bg,
+                  child: ClipOval(
+                    child: FFRemoteImage(
+                      src: photo,
+                      profilePhoto: true,
+                      width: _radius * 2,
+                      height: _radius * 2,
+                      fit: BoxFit.cover,
+                      placeholder: initial,
+                      fallback: initial,
+                    ),
                   ),
                 ),
-              ),
+        ),
       ),
     );
   }

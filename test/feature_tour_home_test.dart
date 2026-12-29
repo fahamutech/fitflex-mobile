@@ -46,6 +46,25 @@ Map<String, dynamic> _buildFixtures() {
 /// Tips for something one tap away from the home; checked on its own page.
 const _elsewhere = {'member.trainers'};
 
+/// Where the router is, by path.
+String _at(WidgetTester tester) => GoRouter.of(
+  tester.element(find.byType(Navigator).first),
+).routerDelegate.currentConfiguration.uri.path;
+
+/// Answers the geolocator plugin as a phone that was never asked, and counts
+/// the location prompts.
+int _locationPrompts = 0;
+void _mockLocation(WidgetTester tester) {
+  const channel = MethodChannel('flutter.baseflow.com/geolocator');
+  final messenger = tester.binding.defaultBinaryMessenger;
+  _locationPrompts = 0;
+  messenger.setMockMethodCallHandler(channel, (call) async {
+    if (call.method == 'requestPermission') _locationPrompts++;
+    return call.method.endsWith('Permission') ? 0 : null;
+  });
+  addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+}
+
 MockClient _client() => MockClient((req) async {
   final role = (req.headers['authorization'] ?? '').replaceFirst('Bearer ', '');
   if (req.method != 'GET') return http.Response('{}', 200);
@@ -120,6 +139,7 @@ void main() {
       ) async {
         tester.view.physicalSize = const Size(320, 568);
         tester.view.devicePixelRatio = 1;
+        _mockLocation(tester);
         // The app caps this at 1.3.
         tester.platformDispatcher.textScaleFactorTestValue = 2;
         addTearDown(() {
@@ -168,6 +188,25 @@ void main() {
             if (!_elsewhere.contains(tip.title)) {
               expect(behind, isNotEmpty, reason: '"$title" is not on the home');
             }
+            // A member sees the page itself behind the card, with the button
+            // that opens it lit up and clear of the card.
+            expect(litTourTarget, tip.target);
+            if (tip.route != null) expect(_at(tester), tip.route);
+            if (tip.target case final target?) {
+              final lit = tourTargetRect(target)!;
+              final card = tester.getRect(
+                find.descendant(
+                  of: tour,
+                  matching: find.byKey(const Key('feature-tour-swipe')),
+                ),
+              );
+              expect(lit.isEmpty, isFalse);
+              expect(card.overlaps(lit), isFalse, reason: title);
+              // A tap on it does not end the tour.
+              await tester.tapAt(lit.center);
+              await _settle(tester, 1);
+              expect(tour, findsOneWidget);
+            }
             // Its buttons can be reached and are not cut off.
             final next = find.byKey(const Key('feature-tour-next'));
             await tester.ensureVisible(next);
@@ -181,6 +220,12 @@ void main() {
             await _settle(tester, 2);
           }
           expect(tour, findsNothing);
+          // Back where it opened, with nothing left lit and nothing asked.
+          await _settle(tester, 4);
+          expect(tour, findsNothing);
+          expect(litTourTarget, isNull);
+          expect(_locationPrompts, 0);
+          if (role == 'member') expect(_at(tester), '/member');
           await _stop(tester);
 
           // The next start of the same build leaves the person alone.
@@ -194,6 +239,8 @@ void main() {
             // Trainers is a button on the Gyms tab.
             GoRouter.of(ctx).go('/member/gyms');
             await _settle(tester, 6);
+            // Opened by the person, the tab asks where they are as before.
+            expect(_locationPrompts, 1);
             expect(
               find.widgetWithText(
                 FFButton,

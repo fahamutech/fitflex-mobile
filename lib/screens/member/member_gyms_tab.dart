@@ -9,6 +9,7 @@ import '../../router.dart';
 import '../../shared/components/components.dart';
 import '../../shared/design_tokens.dart';
 import '../../shared/discovery_loader.dart';
+import '../../shared/feature_tour.dart';
 import '../../shared/gym_directory/gym_directory_flag.dart';
 import '../../shared/gym_directory/listed_gym.dart';
 import '../../shared/promotion_events.dart';
@@ -164,7 +165,8 @@ class _MemberGymsTabState extends State<MemberGymsTab> {
     setState(() => _locationLoading = true);
     try {
       LocationPermission perm = await Geolocator.checkPermission();
-      if (perm == LocationPermission.denied) {
+      // Shown behind the tour, the tab asks when the person opens it.
+      if (perm == LocationPermission.denied && !featureTourShowing) {
         perm = await Geolocator.requestPermission();
       }
       if (perm == LocationPermission.denied ||

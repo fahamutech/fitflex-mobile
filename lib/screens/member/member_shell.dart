@@ -23,6 +23,7 @@ import '../../shared/events/event_summary.dart';
 import '../../shared/events/events_analytics_transport.dart';
 import '../../shared/events/events_options.dart';
 import '../../shared/events_flag.dart';
+import '../../shared/feature_tour.dart';
 import '../../shared/gym_passes/gym_pass.dart';
 import '../../shared/gym_passes/gym_passes_flag.dart';
 import '../../shared/rewards/rewards.dart';
@@ -899,7 +900,10 @@ class MemberShellState extends State<MemberShell> with WidgetsBindingObserver {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  InboxBellButton(onPhoto: !solid),
+                  TourTarget(
+                    id: 'bell',
+                    child: InboxBellButton(onPhoto: !solid),
+                  ),
                   const AppPrefsButtons(),
                   if (kLightSystemUi) const ProfileAvatarButton(),
                 ],
@@ -992,7 +996,7 @@ class MemberShellState extends State<MemberShell> with WidgetsBindingObserver {
                   // Light system: bell and avatar only; language and theme
                   // live in Profile.
                   actions: const [
-                    InboxBellButton(),
+                    TourTarget(id: 'bell', child: InboxBellButton()),
                     if (kLightSystemUi)
                       ProfileAvatarButton()
                     else
@@ -1031,50 +1035,71 @@ class MemberShellState extends State<MemberShell> with WidgetsBindingObserver {
                     selectedIcon: const Icon(Icons.home),
                     label: context.tr('member.home'),
                   ),
-                  NavigationDestination(
-                    key: const Key('member-nav-activity'),
-                    icon: const Icon(
-                      kLightSystemUi
-                          ? Icons.monitor_heart_outlined
-                          : Icons.directions_run_outlined,
+                  TourTarget(
+                    id: 'activity',
+                    tab: true,
+                    child: NavigationDestination(
+                      key: const Key('member-nav-activity'),
+                      icon: const Icon(
+                        kLightSystemUi
+                            ? Icons.monitor_heart_outlined
+                            : Icons.directions_run_outlined,
+                      ),
+                      selectedIcon: const Icon(
+                        kLightSystemUi
+                            ? Icons.monitor_heart
+                            : Icons.directions_run,
+                      ),
+                      label: context.tr('activity.title'),
                     ),
-                    selectedIcon: const Icon(
-                      kLightSystemUi
-                          ? Icons.monitor_heart
-                          : Icons.directions_run,
-                    ),
-                    label: context.tr('activity.title'),
                   ),
                   if (kLightSystemUi)
-                    NavigationDestination(
-                      key: const Key('member-nav-checkin'),
-                      icon: const _CheckInAction(),
-                      label: context.tr('member.checkInNav'),
-                      tooltip: context.tr('checkin.title'),
+                    TourTarget(
+                      id: 'checkin',
+                      tab: true,
+                      lift: tourCheckInLift,
+                      child: NavigationDestination(
+                        key: const Key('member-nav-checkin'),
+                        icon: const _CheckInAction(),
+                        label: context.tr('member.checkInNav'),
+                        tooltip: context.tr('checkin.title'),
+                      ),
                     ),
-                  NavigationDestination(
-                    key: const Key('member-nav-gyms'),
-                    icon: const Icon(Icons.fitness_center_outlined),
-                    selectedIcon: const Icon(Icons.fitness_center),
-                    label: context.tr('member.gyms'),
+                  TourTarget(
+                    id: 'gyms',
+                    tab: true,
+                    child: NavigationDestination(
+                      key: const Key('member-nav-gyms'),
+                      icon: const Icon(Icons.fitness_center_outlined),
+                      selectedIcon: const Icon(Icons.fitness_center),
+                      label: context.tr('member.gyms'),
+                    ),
                   ),
-                  NavigationDestination(
-                    key: const Key('member-nav-shop'),
-                    icon: const Icon(
-                      kLightSystemUi
-                          ? Icons.shopping_bag_outlined
-                          : Icons.storefront_outlined,
+                  TourTarget(
+                    id: 'shop',
+                    tab: true,
+                    child: NavigationDestination(
+                      key: const Key('member-nav-shop'),
+                      icon: const Icon(
+                        kLightSystemUi
+                            ? Icons.shopping_bag_outlined
+                            : Icons.storefront_outlined,
+                      ),
+                      selectedIcon: const Icon(
+                        kLightSystemUi ? Icons.shopping_bag : Icons.storefront,
+                      ),
+                      label: context.tr('member.shop'),
                     ),
-                    selectedIcon: const Icon(
-                      kLightSystemUi ? Icons.shopping_bag : Icons.storefront,
-                    ),
-                    label: context.tr('member.shop'),
                   ),
                   if (!kLightSystemUi)
-                    NavigationDestination(
-                      icon: const Icon(Icons.person_outline),
-                      selectedIcon: const Icon(Icons.person),
-                      label: context.tr('member.profile'),
+                    TourTarget(
+                      id: 'profile',
+                      tab: true,
+                      child: NavigationDestination(
+                        icon: const Icon(Icons.person_outline),
+                        selectedIcon: const Icon(Icons.person),
+                        label: context.tr('member.profile'),
+                      ),
                     ),
                 ],
               ),
