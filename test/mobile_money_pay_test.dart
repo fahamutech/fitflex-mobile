@@ -253,7 +253,11 @@ void main() {
     }
   });
 
-  test('new Swahili is a marked placeholder until a native review', () {
+  test('new Swahili is a written draft with the same placeholders', () {
+    // Drafted 28 Dec 2026 and tagged TODO(sw-review) in i18n.dart; a native
+    // speaker has not reviewed these yet.
+    final slot = RegExp(r'\{[A-Za-z]+\}');
+    Set<String?> slots(String s) => slot.allMatches(s).map((m) => m[0]).toSet();
     for (final key in [
       'momo.endedTitle',
       'momo.endedBody',
@@ -263,12 +267,14 @@ void main() {
       'error.reason.orderAmountMismatch',
       'shop.payNothingOpen',
     ]) {
-      expect(FFLocale.textOf('en', key), isNotNull, reason: key);
-      expect(
-        FFLocale.textOf('sw', key),
-        '[SW-PENDING] ${FFLocale.textOf('en', key)}',
-        reason: key,
-      );
+      final en = FFLocale.textOf('en', key);
+      final sw = FFLocale.textOf('sw', key);
+      expect(en, isNotNull, reason: key);
+      expect(sw, isNotNull, reason: key);
+      expect(sw!.trim(), isNotEmpty, reason: key);
+      expect(sw, isNot(contains('[SW')), reason: key);
+      expect(sw, isNot(en), reason: key);
+      expect(slots(sw), slots(en!), reason: key);
     }
   });
 

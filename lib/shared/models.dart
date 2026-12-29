@@ -1063,12 +1063,16 @@ class MyReviewState {
 
   /// Why the member can't review yet, e.g. 'no_completed_booking'.
   final String? reason;
+
+  /// The id of the member's own review, when they have one.
+  final String? id;
   final int? rating;
   final String? text;
 
   const MyReviewState({
     required this.eligible,
     this.reason,
+    this.id,
     this.rating,
     this.text,
   });

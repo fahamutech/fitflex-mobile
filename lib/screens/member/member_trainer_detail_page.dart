@@ -14,6 +14,8 @@ import '../../shared/widgets/enquiry_thread.dart';
 import '../../shared/widgets/reviews_section.dart';
 import '../../shared/widgets/social_links.dart';
 import '../../shared/widgets/photo_gallery.dart';
+import '../../shared/widgets/report_action.dart';
+import '../../shared/ugc_reports_flag.dart';
 import 'member_shell.dart';
 import '../../shared/promotion_events.dart';
 import 'widgets/trainer_actions_sheet.dart';
@@ -392,6 +394,16 @@ class _MemberTrainerDetailPageState extends State<MemberTrainerDetailPage> {
                   .replaceAll('{name}', trainer.displayName),
               key: const Key('trainer-conversation'),
             ),
+            // R8-C: either side of the conversation can report it.
+            if (ugcReportsEnabled &&
+                (_conversation!['id']?.toString() ?? '').isNotEmpty)
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: ReportAction(
+                  target: ReportTarget.trainerEnquiry,
+                  targetId: _conversation!['id'].toString(),
+                ),
+              ),
             FFCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

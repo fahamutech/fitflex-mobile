@@ -5,7 +5,9 @@ import '../../shared/api_error_message.dart';
 import '../../shared/components/components.dart';
 import '../../shared/design_tokens.dart';
 import '../../shared/i18n.dart';
+import '../../shared/ugc_reports_flag.dart';
 import '../../shared/widgets/enquiry_thread.dart';
+import '../../shared/widgets/report_action.dart';
 
 /// Trainer › Enquiries: member enquiries and "interested" members, most recent
 /// activity first, with unread ones marked. Open conversations first; closed
@@ -279,6 +281,9 @@ class _TrainerEnquiryPageState extends State<TrainerEnquiryPage> {
               onPressed: _close,
               child: Text(context.tr('enquiry.close')),
             ),
+          // R8-C: either side of the conversation can report it.
+          if (ugcReportsEnabled && (_e['id']?.toString() ?? '').isNotEmpty)
+            ReportAction(target: ReportTarget.trainerEnquiry, targetId: _id),
         ],
       ),
       body: SafeArea(

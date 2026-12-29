@@ -98,6 +98,7 @@ class ApiClient {
     Object? body,
     Map<String, String>? extraHeaders,
     void Function(Map<String, String> headers)? onHeaders,
+    void Function(int status)? onStatus,
     Duration timeout = const Duration(seconds: 12),
   }) => _doRequest(
     method,
@@ -105,6 +106,7 @@ class ApiClient {
     body: body,
     extraHeaders: extraHeaders,
     onHeaders: onHeaders,
+    onStatus: onStatus,
     timeout: timeout,
     attempt: 0,
   );
@@ -115,6 +117,7 @@ class ApiClient {
     Object? body,
     Map<String, String>? extraHeaders,
     void Function(Map<String, String> headers)? onHeaders,
+    void Function(int status)? onStatus,
     Duration timeout = const Duration(seconds: 12),
     required int attempt,
   }) async {
@@ -175,6 +178,7 @@ class ApiClient {
           body: body,
           extraHeaders: extraHeaders,
           onHeaders: onHeaders,
+          onStatus: onStatus,
           timeout: timeout,
           attempt: attempt + 1,
         );
@@ -193,6 +197,7 @@ class ApiClient {
         : _decodeErrorBody(res.body);
     if (ok) {
       onHeaders?.call(res.headers);
+      onStatus?.call(res.statusCode);
       for (final l in List.of(_successListeners)) {
         try {
           l(method, path);
@@ -596,6 +601,51 @@ class ApiClient {
   /// The signed-in owner cancels an open recovery request.
   Future<Map<String, dynamic>> cancelMyRecovery() async {
     return await _request('POST', '/me/recovery/cancel', body: const {});
+  }
+
+  /// Has this member already said how they heard about FitFlex? Answers
+  /// `{set}`; 404 `feature_disabled` while ACQUISITION_GATEWAY is off.
+  Future<Map<String, dynamic>> myAcquisitionSource() async {
+    return await _request('GET', '/me/acquisition-source');
+  }
+
+  /// The member's own answer, kept once: `{saved: true}`, or `{saved: false,
+  /// reason: 'already_set'}`. [ref] is an invite code, already normalised.
+  Future<Map<String, dynamic>> saveAcquisitionSource({
+    required String heardVia,
+    String? ref,
+  }) async {
+    return await _request(
+      'POST',
+      '/me/acquisition-source',
+      body: {'method': 'self_reported', 'heardVia': heardVia, 'ref': ?ref},
+    );
+  }
+
+  /// The campaign codes of the link this install came from (Android, Play
+  /// install referrer), already cleaned; a null is left out. Same endpoint
+  /// and rule as [saveAcquisitionSource]: kept once, `{saved: true}` or
+  /// `{saved: false, reason: 'already_set'}`; 404 `feature_disabled` while
+  /// ACQUISITION_GATEWAY is off.
+  Future<Map<String, dynamic>> saveLinkAcquisitionSource({
+    String? source,
+    String? medium,
+    String? campaign,
+    String? partner,
+    String? ref,
+  }) async {
+    return await _request(
+      'POST',
+      '/me/acquisition-source',
+      body: {
+        'method': 'link',
+        'source': ?source,
+        'medium': ?medium,
+        'campaign': ?campaign,
+        'partner': ?partner,
+        'ref': ?ref,
+      },
+    );
   }
 
   /// Open invitations addressed to the signed-in Person.
@@ -2043,6 +2093,24 @@ class ApiClient {
     '/social/reports',
     body: {'targetType': targetType, 'targetId': targetId, 'reason': ?reason},
   );
+
+  /// Reports a review or an enquiry conversation: the same request as
+  /// [report], for the target types that answer 201 for a new report and 200
+  /// when this person has already reported it. True when the report is new.
+  Future<bool> reportContent(
+    String targetType,
+    String targetId, {
+    String? reason,
+  }) async {
+    int? status;
+    await _request(
+      'POST',
+      '/social/reports',
+      body: {'targetType': targetType, 'targetId': targetId, 'reason': ?reason},
+      onStatus: (code) => status = code,
+    );
+    return status != 200;
+  }
 
   // ── Member usernames (feature flag on the server) ──
   Future<Map<String, dynamic>> usernameAvailable(String handle) => _map(
@@ -5166,6 +5234,7 @@ class ApiClient {
     return MyReviewState(
       eligible: can['eligible'] == true,
       reason: can['reason']?.toString(),
+      id: (mine?['id'] ?? can['existingReviewId'])?.toString(),
       rating: (mine?['rating'] as num?)?.toInt(),
       text: mine?['text'] as String?,
     );

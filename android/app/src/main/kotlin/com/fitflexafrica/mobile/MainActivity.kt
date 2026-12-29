@@ -29,6 +29,15 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        // Campaign attribution (ACQUISITION_INSTALL_REFERRER): the app asks
+        // once which link this install came from (InstallReferrerReader).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "fitflex/install_referrer")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "read" -> InstallReferrerReader.read(this, result)
+                    else -> result.notImplemented()
+                }
+            }
     }
 
     // Data Saver on and this app not exempted. Unknown, or Android below 7.0

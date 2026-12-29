@@ -7,6 +7,8 @@ import '../components/components.dart';
 import '../design_tokens.dart';
 import '../i18n.dart';
 import '../models.dart';
+import '../ugc_reports_flag.dart';
+import 'report_action.dart';
 
 const _minText = 3;
 const _maxText = 1000;
@@ -166,9 +168,30 @@ class _ReviewsSectionState extends State<ReviewsSection> {
             ),
         ],
         const SizedBox(height: 8),
-        ..._reviews.map((r) => ReviewTile(review: r)),
+        ..._reviews.map(
+          (r) => ReviewTile(
+            review: r,
+            reportTarget: _canReport(r)
+                ? switch (widget.subject) {
+                    ReviewSubject.gym => ReportTarget.gymReview,
+                    ReviewSubject.trainer => ReportTarget.trainerReview,
+                  }
+                : null,
+          ),
+        ),
       ],
     );
+  }
+
+  /// A member never gets Report on their own review. Which one is theirs is
+  /// known only once their review state has loaded, so until then (or if it
+  /// could not be read) no review here offers it.
+  bool _canReport(Review review) {
+    if (!widget.canWrite) return true;
+    final mine = _mine;
+    if (mine == null) return false;
+    if (!mine.hasReview) return true;
+    return mine.id != null && mine.id != review.id;
   }
 }
 
@@ -316,11 +339,16 @@ class _MyReviewCard extends StatelessWidget {
   );
 }
 
-/// One published review.
+/// One published review. With [reportTarget] set (and the Report control on
+/// in this build) it ends with the "more" button that reports it.
 class ReviewTile extends StatelessWidget {
-  const ReviewTile({super.key, required this.review});
+  const ReviewTile({super.key, required this.review, this.reportTarget});
 
   final Review review;
+
+  /// What kind of review this is, for reporting it; null for no control
+  /// (the reader's own review).
+  final ReportTarget? reportTarget;
 
   @override
   Widget build(BuildContext context) {
@@ -368,6 +396,8 @@ class ReviewTile extends StatelessWidget {
               ],
             ),
           ),
+          if (reportTarget != null && ugcReportsEnabled)
+            ReportAction(target: reportTarget!, targetId: review.id),
         ],
       ),
     );

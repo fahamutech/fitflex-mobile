@@ -82,11 +82,10 @@
 	<!-- Never requested (runs need only While Using): geolocator links the Always API, so App Store Connect requires this key (ITMS-90683). -->
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>FitFlex uses your location while you are using the app, to show gyms near you and directions to them and to place your gym on the map. It uses it in the background only while recording a run you started, so the run keeps recording with your screen locked, and stops when you finish.</string>
-	<!-- Camera permission -->
-	<key>NSMotionUsageDescription</key>
-	<string>FitFlex counts your steps to track your activity goals and challenges.</string>
+	<!-- No NSMotionUsageDescription: steps are counted on Android only (SensorPhoneStepCounter), so the iPhone app never reads motion data. -->
 	<key>NSContactsUsageDescription</key>
 	<string>FitFlex opens your contacts so you can pick a friend and find them on FitFlex. Only the number or email you choose is searched. Your address book is not uploaded.</string>
+	<!-- Camera permission -->
 	<key>NSCameraUsageDescription</key>
 	<string>FitFlex uses your camera to scan QR codes for check-in, to scan product barcodes if you sell on FitFlex, and to take photos you choose to add, such as profile, gym and verification photos.</string>
 	<!-- Photo library permission -->
