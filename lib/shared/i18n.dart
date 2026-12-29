@@ -37,11 +37,18 @@ class FFLocale extends ChangeNotifier {
     }
   }
 
-  /// Restores the language chosen on this device, if any.
-  Future<void> load() async {
+  /// The language a web link asks for (`?lang=sw`), or null.
+  static String? languageOf(Uri uri) {
+    final lang = uri.queryParameters['lang'];
+    return _supported.contains(lang) ? lang : null;
+  }
+
+  /// Restores the language chosen on this device, if any. [linkLanguage]
+  /// (from a web link, see [languageOf]) is used only when none was chosen.
+  Future<void> load({String? linkLanguage}) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final saved = prefs.getString(prefsKey);
+      final saved = prefs.getString(prefsKey) ?? linkLanguage;
       if (saved != null &&
           _supported.contains(saved) &&
           saved != _locale.languageCode) {

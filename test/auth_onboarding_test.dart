@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:fitflexmobile/app_scope.dart';
 import 'package:fitflexmobile/screens/auth_screen.dart';
@@ -90,6 +91,40 @@ void main() {
       );
     },
   );
+
+  test('Google sign-up on the web allows time to type in Google\'s window', () {
+    final service = FirebaseAuthService();
+
+    expect(service.operationTimeout, const Duration(seconds: 20));
+    expect(service.popupTimeout, greaterThan(const Duration(minutes: 2)));
+  });
+
+  group('language of a web link (?lang=)', () {
+    const signUp = 'https://fitflex-af-app.web.app/';
+
+    test('reads only the languages the app has', () {
+      expect(
+        FFLocale.languageOf(Uri.parse('$signUp?lang=sw#/auth/signup')),
+        'sw',
+      );
+      expect(FFLocale.languageOf(Uri.parse('$signUp?lang=fr')), isNull);
+      expect(FFLocale.languageOf(Uri.parse('$signUp#/auth/signup')), isNull);
+    });
+
+    test('is used on a first visit', () async {
+      SharedPreferences.setMockInitialValues({});
+      final locale = FFLocale();
+      await locale.load(linkLanguage: 'sw');
+      expect(locale.locale.languageCode, 'sw');
+    });
+
+    test('never replaces the language someone chose', () async {
+      SharedPreferences.setMockInitialValues({'ff.locale': 'en'});
+      final locale = FFLocale();
+      await locale.load(linkLanguage: 'sw');
+      expect(locale.locale.languageCode, 'en');
+    });
+  });
 
   test('Firebase password uses a string credential derived from the PIN', () {
     final password = firebasePasswordForPin('1234');
