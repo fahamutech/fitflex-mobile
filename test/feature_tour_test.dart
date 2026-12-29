@@ -2,6 +2,8 @@ import 'package:fitflexmobile/shared/auth_state.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:fitflexmobile/shared/feature_tour.dart';
 import 'package:fitflexmobile/shared/i18n.dart';
+import 'package:fitflexmobile/shared/light_system_flag.dart';
+import 'package:fitflexmobile/shared/rewards/rewards_flag.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -87,6 +89,44 @@ void main() {
     }
   });
 
+  test('members learn check-in, trainers and what Profile holds', () {
+    addTearDown(() => debugLoyaltyRewardsOverride = null);
+    List<TourTip> member() => tourTips('member', {});
+    debugLoyaltyRewardsOverride = true;
+    expect(member().map((t) => t.title), [
+      'member.gyms',
+      'member.trainers',
+      kLightSystemUi ? 'member.checkInNav' : 'member.showQr',
+      'activity.title',
+      'member.shop',
+      'inbox.title',
+      'member.profile',
+    ]);
+    expect(member().last.points.map((p) => p.label), [
+      'member.editProfile',
+      'community.title',
+      'rewards.title',
+      'sessions.title',
+      'member.changePin',
+      'member.help',
+    ]);
+    // A build without Rewards doesn't promise it.
+    debugLoyaltyRewardsOverride = false;
+    expect(
+      member().last.points.map((p) => p.label),
+      isNot(contains('rewards.title')),
+    );
+    // Every line exists in both languages.
+    for (final lang in ['en', 'sw']) {
+      final locale = FFLocale()..set(Locale(lang));
+      for (final t in member()) {
+        for (final key in [t.title, t.body, ...t.points.map((p) => p.label)]) {
+          expect(locale.t(key), isNot(key), reason: '$lang $key');
+        }
+      }
+    }
+  });
+
   testWidgets('navigate, skip and finish the tour', (tester) async {
     await tester.pumpWidget(
       FFLocaleScope(
@@ -142,18 +182,18 @@ void main() {
         ),
       ),
     );
-    expect(find.text('1 / 4'), findsOneWidget);
+    expect(find.text('1 / 7'), findsOneWidget);
     await tester.fling(
       find.byKey(const Key('feature-tour-swipe')),
       const Offset(-300, 0),
       1000,
     );
     await tester.pumpAndSettle();
-    expect(find.text('2 / 4'), findsOneWidget);
-    expect(find.text('Activity'), findsOneWidget);
+    expect(find.text('2 / 7'), findsOneWidget);
+    expect(find.text('Trainers'), findsOneWidget);
     await tester.tap(find.text('Back'));
     await tester.pumpAndSettle();
-    expect(find.text('1 / 4'), findsOneWidget);
+    expect(find.text('1 / 7'), findsOneWidget);
     // No tip before the first one.
     await tester.fling(
       find.byKey(const Key('feature-tour-swipe')),
@@ -161,7 +201,7 @@ void main() {
       1000,
     );
     await tester.pumpAndSettle();
-    expect(find.text('1 / 4'), findsOneWidget);
+    expect(find.text('1 / 7'), findsOneWidget);
   });
 
   testWidgets('Take a tour stays hidden with the flag off', (tester) async {
