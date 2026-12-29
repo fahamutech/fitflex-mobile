@@ -17,6 +17,7 @@ import '../../router.dart';
 import '../../shared/rewards/partner_redemption.dart';
 import '../../shared/rewards/partner_campaigns.dart';
 import '../../shared/rewards/rewards_flag.dart';
+import 'campaigns/first_campaign_card.dart';
 import 'owner_shell.dart';
 import '../../shared/widgets/challenge_manager_page.dart';
 import '../../shared/widgets/partner_details_widgets.dart';
@@ -311,6 +312,9 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
         const PartnerNotVerifiedNotice(),
         // Partner date of birth: a dismissible ask, never blocking.
         if (!data.isStaff) const PartnerDobPromptCard(canEditGender: true),
+        // The last onboarding step: the first reward campaign (Rewards builds
+        // only; the card asks nothing of anyone who may not manage them).
+        FirstCampaignCard(gymId: data.activeGymId),
         // Greeting follows the time of day; the date filter is the one
         // control that scopes everything below it.
         if (!hero) ...[

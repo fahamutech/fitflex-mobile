@@ -75,15 +75,18 @@ jobs:
       GYM_CUSTOM_PASSES: ${{ vars.GYM_CUSTOM_PASSES || 'false' }}
       EVENTS_DISCOVERY: ${{ vars.EVENTS_DISCOVERY || 'false' }}
       # What testers already have, for Play users too (owner, 2026-12-30). Each
-      # is ON unless its own variable is false, so one part can be held back
-      # without holding the release. Read by this workflow only, and nothing
-      # reaches Play without a play-v* tag or a manual run.
+      # is ON unless its variable is false, so one part can be held back
+      # without holding the release. Nothing reaches Play without a play-v* tag
+      # or a manual run, and the testers' TESTERS_ variables are never read here.
       # FitFlex Rewards (lib/shared/rewards/rewards_flag.dart): the last three
-      # also need the first. The server's LOYALTY* switches decide everything.
-      LOYALTY_REWARDS: ${{ vars.PLAY_LOYALTY_REWARDS || 'true' }}
-      LOYALTY_REDEMPTION: ${{ vars.PLAY_LOYALTY_REDEMPTION || 'true' }}
-      LOYALTY_PARTNER_REDEMPTION: ${{ vars.PLAY_LOYALTY_PARTNER_REDEMPTION || 'true' }}
-      LOYALTY_PARTNER_CAMPAIGNS: ${{ vars.PLAY_LOYALTY_PARTNER_CAMPAIGNS || 'true' }}
+      # also need LOYALTY_REWARDS. The web and TestFlight builds read the same
+      # variables but are off until they are true
+      # (test/rewards_switches_workflows_test.dart). The server's LOYALTY*
+      # switches decide everything.
+      LOYALTY_REWARDS: ${{ vars.LOYALTY_REWARDS || 'true' }}
+      LOYALTY_REDEMPTION: ${{ vars.LOYALTY_REDEMPTION || 'true' }}
+      LOYALTY_PARTNER_REDEMPTION: ${{ vars.LOYALTY_PARTNER_REDEMPTION || 'true' }}
+      LOYALTY_PARTNER_CAMPAIGNS: ${{ vars.LOYALTY_PARTNER_CAMPAIGNS || 'true' }}
       # The light system look, with the member's photo on the Profile button
       # (lib/shared/light_system_flag.dart).
       LIGHT_SYSTEM_UI: ${{ vars.PLAY_LIGHT_SYSTEM_UI || 'true' }}
@@ -237,8 +240,7 @@ jobs:
           flutter build appbundle --release \
             --build-name="${{ steps.ver.outputs.name }}" \
             --build-number="${{ steps.ver.outputs.code }}" \
-            --dart-define=API_BASE="$API_BASE" --dart-define=SHOP_HOME_V2="$SHOP_HOME_V2" --dart-define=PHOTO_HERO_UI="$PHOTO_HERO_UI" --dart-define=PHOTO_FOOTER_UI="$PHOTO_FOOTER_UI" --dart-define=PARTNER_MEDIA_UI="$PARTNER_MEDIA_UI" --dart-define=GYM_CUSTOM_PASSES="$GYM_CUSTOM_PASSES" --dart-define=EVENTS_DISCOVERY="$EVENTS_DISCOVERY" \
-            --dart-define=LOYALTY_REWARDS="$LOYALTY_REWARDS" --dart-define=LOYALTY_REDEMPTION="$LOYALTY_REDEMPTION" --dart-define=LOYALTY_PARTNER_REDEMPTION="$LOYALTY_PARTNER_REDEMPTION" --dart-define=LOYALTY_PARTNER_CAMPAIGNS="$LOYALTY_PARTNER_CAMPAIGNS" \
+            --dart-define=API_BASE="$API_BASE" --dart-define=SHOP_HOME_V2="$SHOP_HOME_V2" --dart-define=PHOTO_HERO_UI="$PHOTO_HERO_UI" --dart-define=PHOTO_FOOTER_UI="$PHOTO_FOOTER_UI" --dart-define=PARTNER_MEDIA_UI="$PARTNER_MEDIA_UI" --dart-define=GYM_CUSTOM_PASSES="$GYM_CUSTOM_PASSES" --dart-define=EVENTS_DISCOVERY="$EVENTS_DISCOVERY" --dart-define=LOYALTY_REWARDS="$LOYALTY_REWARDS" --dart-define=LOYALTY_REDEMPTION="$LOYALTY_REDEMPTION" --dart-define=LOYALTY_PARTNER_REDEMPTION="$LOYALTY_PARTNER_REDEMPTION" --dart-define=LOYALTY_PARTNER_CAMPAIGNS="$LOYALTY_PARTNER_CAMPAIGNS" \
             --dart-define=LIGHT_SYSTEM_UI="$LIGHT_SYSTEM_UI" --dart-define=GYM_DIRECTORY_MEMBER="$GYM_DIRECTORY_MEMBER" --dart-define=GYM_DEMAND_MEMBER="$GYM_DEMAND_MEMBER" --dart-define=FEATURE_TOUR="$FEATURE_TOUR"
 
       - name: Write release notes

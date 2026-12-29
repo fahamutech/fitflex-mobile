@@ -1,9 +1,10 @@
-// FitFlex Rewards in the real builds: the testers' build
-// (distribute-android.yml) reads variables that are off by default, and the
-// Play release (release-play-store.yml) has Rewards on, with a variable of its
-// own to hold each part back (owner, 2026-12-30). The web deploy, the iPhone
-// build and the ordinary check build never read a Rewards switch, so their
-// users see no Rewards.
+// FitFlex Rewards in the real builds. The testers' build
+// (distribute-android.yml) reads its own TESTERS_ variables. The builds for
+// everyone read theirs (founder, 2026-12-30: Rewards in the production app, not
+// only tester builds), so trying something on testers never turns it on for
+// everyone: the Play release has Rewards on unless a variable is false, the
+// TestFlight and web builds have it off unless it is true. The ordinary check
+// build reads no Rewards switch.
 
 import 'dart:io';
 
@@ -40,25 +41,30 @@ void main() {
     }
   });
 
-  test('the Play release has Rewards on, with variables to hold it back', () {
-    final wf = _read('release-play-store.yml');
-    final builds = _builds(wf);
-    expect(builds, hasLength(1));
-    expect(wf, isNot(contains('vars.TESTERS_')));
-    for (final s in _switches) {
-      expect(wf, contains("      $s: \${{ vars.PLAY_$s || 'true' }}\n"));
-      expect(builds.single, contains('--dart-define=$s="\$$s"'));
+  test('the builds for everyone read their own variables', () {
+    for (final (name, byDefault) in [
+      ('release-play-store.yml', 'true'),
+      ('ios-testflight.yml', 'false'),
+      ('deploy-web.yml', 'false'),
+    ]) {
+      final wf = _read(name);
+      final builds = _builds(wf);
+      expect(builds, hasLength(1), reason: name);
+      expect(wf, isNot(contains('vars.TESTERS_LOYALTY')), reason: name);
+      for (final s in _switches) {
+        expect(
+          wf,
+          contains("      $s: \${{ vars.$s || '$byDefault' }}\n"),
+          reason: name,
+        );
+        expect(builds.single, contains('--dart-define=$s="\$$s"'));
+      }
     }
   });
 
-  test('no other user build mentions a Rewards switch', () {
-    for (final name in [
-      'deploy-web.yml',
-      'ios-testflight.yml',
-      'build-flutter.yml',
-    ]) {
-      expect(_builds(_read(name)), isNotEmpty, reason: name);
-      expect(_read(name), isNot(contains('LOYALTY')), reason: name);
-    }
+  test('the ordinary check build mentions no Rewards switch', () {
+    final wf = _read('build-flutter.yml');
+    expect(_builds(wf), isNotEmpty);
+    expect(wf, isNot(contains('LOYALTY')));
   });
 }
