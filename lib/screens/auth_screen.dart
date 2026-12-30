@@ -11,6 +11,7 @@ import '../shared/auth_state.dart';
 import '../shared/components/components.dart';
 import '../shared/photo_hero_flag.dart';
 import '../shared/design_tokens.dart';
+import '../shared/email_shape.dart';
 import '../shared/firebase_auth_service.dart';
 import '../shared/i18n.dart';
 import '../shared/partner_progress.dart';
@@ -79,7 +80,7 @@ class _AuthScreenState extends State<AuthScreen>
   void _validateInput() {
     final text = _emailCtrl.text.trim();
     // Basic email validation or phone number validation (7-15 digits, optional +)
-    final isEmail = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(text);
+    final isEmail = looksLikeEmail(text);
     final isPhone = RegExp(r'^\+?[0-9]{7,15}$').hasMatch(text);
 
     final isValid = isEmail || isPhone;
