@@ -7,12 +7,14 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:fitflexmobile/app_scope.dart';
 import 'package:fitflexmobile/screens/account_recovery.dart';
+import 'package:fitflexmobile/screens/auth_screen.dart';
 import 'package:fitflexmobile/screens/email_auth_screen.dart';
 import 'package:fitflexmobile/screens/pin_flows.dart';
 import 'package:fitflexmobile/screens/sign_up_screen.dart';
 import 'package:fitflexmobile/shared/api_client.dart';
 import 'package:fitflexmobile/shared/auth_state.dart';
 import 'package:fitflexmobile/shared/design_tokens.dart';
+import 'package:fitflexmobile/shared/email_shape.dart';
 import 'package:fitflexmobile/shared/firebase_auth_service.dart';
 import 'package:fitflexmobile/shared/i18n.dart';
 import 'package:fitflexmobile/shared/pin_credentials.dart';
@@ -227,6 +229,59 @@ void main() {
     expect(old.pinLoginEnabled, isTrue);
     expect(old.emailCodesAvailable, isTrue);
     expect(old.smsCodesAvailable, isTrue);
+  });
+
+  // The screens used to refuse these before anything was sent.
+  for (final email in [
+    'amina+gym@example.com',
+    'amina@fitflex.africa',
+    'amina@duka.online',
+    "o'brien@example.co.tz",
+  ]) {
+    testWidgets('sign-up sends a code to $email', (tester) async {
+      final api = _FakeApi(emailCodes: true);
+      await _signUp(tester, api, email);
+      expect(api.calls, contains('registerStart'));
+      expect(
+        find.text('Enter a valid email address or mobile number.'),
+        findsNothing,
+      );
+    });
+  }
+
+  testWidgets('sign-in accepts the same addresses as sign-up', (tester) async {
+    _tall(tester);
+    final auth = await _auth(_FakeApi(emailCodes: true));
+    await tester.pumpWidget(
+      _app(auth, const AuthScreen(enableFirebaseRecovery: false)),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('login-identifier')),
+      'amina@fitflex.africa',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('login-continue')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('opened /auth/email'), findsOneWidget);
+  });
+
+  test('what does not look like an email is still refused', () {
+    for (final text in [
+      '',
+      'amina',
+      'amina@',
+      '@example.com',
+      'amina@example',
+      'amina@example.',
+      'amina@example..com',
+      'amina@example.c',
+      'a mina@example.com',
+      'a@b@example.com',
+    ]) {
+      expect(looksLikeEmail(text), isFalse, reason: text);
+    }
+    expect(looksLikeEmail(' amina@example.com '), isTrue);
   });
 
   testWidgets('sign-up: an email goes to the Firebase email screen', (
