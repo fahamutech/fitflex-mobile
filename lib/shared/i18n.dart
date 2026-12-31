@@ -1130,6 +1130,13 @@ class FFLocale extends ChangeNotifier {
       'progress.records': 'Personal records',
       'progress.recordsCaption': 'Your best in the last 13 weeks',
       'progress.noRecords': 'Records appear once you log activity.',
+      'progress.otherGoals': 'Other goals',
+      'progress.allStreaks': 'All streaks',
+      'progress.trendsRecords': 'Trends and records',
+      'progress.activeDayRule':
+          'An active day has a workout, 30+ active minutes or a gym visit.',
+      'progress.activeDayLegend':
+          'Filled days had a workout, 30+ active minutes or a gym visit.',
       'record.longestRun': 'Longest run',
       'record.mostSteps': 'Most steps in a day',
       'record.longestWorkout': 'Longest workout',
@@ -11180,6 +11187,18 @@ class FFLocale extends ChangeNotifier {
       'progress.records': 'Rekodi binafsi',
       'progress.recordsCaption': 'Matokeo yako bora katika wiki 13 zilizopita',
       'progress.noRecords': 'Rekodi zitaonekana ukianza kurekodi shughuli.',
+      // TODO(sw-review)
+      'progress.otherGoals': 'Malengo mengine',
+      // TODO(sw-review)
+      'progress.allStreaks': 'Mfululizo wote',
+      // TODO(sw-review)
+      'progress.trendsRecords': 'Mwenendo na rekodi',
+      // TODO(sw-review)
+      'progress.activeDayRule':
+          'Siku ya mazoezi ni siku uliyofanya mazoezi, dakika 30+ za shughuli, au ulienda gym.',
+      // TODO(sw-review)
+      'progress.activeDayLegend':
+          'Siku zenye rangi ulifanya mazoezi, dakika 30+ za shughuli, au ulienda gym.',
       'record.longestRun': 'Mbio ndefu zaidi',
       'record.mostSteps': 'Hatua nyingi zaidi kwa siku',
       'record.longestWorkout': 'Mazoezi marefu zaidi',

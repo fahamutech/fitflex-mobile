@@ -5,6 +5,7 @@ import 'package:fitflexmobile/shared/activity/activity.dart';
 import 'package:fitflexmobile/shared/activity/activity_summary.dart';
 import 'package:fitflexmobile/shared/activity/goal.dart';
 import 'package:fitflexmobile/shared/activity/streaks.dart';
+import 'package:fitflexmobile/shared/activity_merged_flag.dart';
 import 'package:fitflexmobile/shared/design_tokens.dart';
 import 'package:fitflexmobile/shared/i18n.dart';
 import 'package:fitflexmobile/shared/light_system_flag.dart';
@@ -110,6 +111,11 @@ int _activityStreak(List<Activity> acts) =>
     computeStreak(StreakKind.activity, today: _now, activities: acts)!.current;
 
 void main() {
+  // Today and Progress as two sections; the merged one has its own tests
+  // (activity_progress_merged_test.dart).
+  setUp(() => debugActivityProgressMergedOverride = false);
+  tearDown(() => debugActivityProgressMergedOverride = null);
+
   group('activity summary', () {
     test('totals today and separates workouts from passive steps', () {
       final s = summarizeDay(_history(), _now);

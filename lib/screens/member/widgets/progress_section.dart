@@ -48,14 +48,14 @@ List<Widget> buildProgressSection(
 
 /// Compares the period so far with the same stretch of the previous period,
 /// so a Tuesday isn't measured against a whole previous week.
-class _Comparison {
+class PeriodComparison {
   final PeriodTotals current;
   final PeriodTotals previous;
 
-  const _Comparison(this.current, this.previous);
+  const PeriodComparison(this.current, this.previous);
 }
 
-_Comparison _compare(
+PeriodComparison comparePeriods(
   List<Activity> acts,
   DateTime periodStart,
   DateTime previousStart,
@@ -66,7 +66,7 @@ _Comparison _compare(
   // A short previous month (e.g. February) never spills into this one.
   var previousEnd = plus(previousStart, elapsed);
   if (previousEnd.isAfter(periodStart)) previousEnd = periodStart;
-  return _Comparison(
+  return PeriodComparison(
     totalsFor(acts, PeriodWindow(periodStart, plus(periodStart, elapsed))),
     totalsFor(acts, PeriodWindow(previousStart, previousEnd)),
   );
@@ -81,7 +81,7 @@ class _WeeklyBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final start = weekStart(now);
-    final c = _compare(
+    final c = comparePeriods(
       activities,
       start,
       DateTime(start.year, start.month, start.day - 7),
@@ -105,7 +105,7 @@ class _MonthlyBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final start = monthStart(now);
-    final c = _compare(
+    final c = comparePeriods(
       activities,
       start,
       DateTime(start.year, start.month - 1),
@@ -132,7 +132,7 @@ class _ComparisonBlock extends StatelessWidget {
 
   final String title;
   final String caption;
-  final _Comparison comparison;
+  final PeriodComparison comparison;
   final Key blockKey;
   final bool showActiveDays;
 
@@ -144,8 +144,8 @@ class _ComparisonBlock extends StatelessWidget {
         FFMetricCard(
           label: label,
           value: shown,
-          trendDirection: _trend(value, before),
-          trendLabel: _trendLabel(context, value, before),
+          trendDirection: periodTrend(value, before),
+          trendLabel: periodTrendLabel(context, value, before),
         );
     return Column(
       key: blockKey,
@@ -196,7 +196,8 @@ class _ComparisonBlock extends StatelessWidget {
   }
 }
 
-FFTrendDirection? _trend(num now, num before) {
+/// Up, down or level (within 5%); null when both periods are empty.
+FFTrendDirection? periodTrend(num now, num before) {
   if (now == 0 && before == 0) return null;
   if (before == 0) return FFTrendDirection.up;
   final change = (now - before) / before;
@@ -204,7 +205,8 @@ FFTrendDirection? _trend(num now, num before) {
   return change > 0 ? FFTrendDirection.up : FFTrendDirection.down;
 }
 
-String? _trendLabel(BuildContext context, num now, num before) {
+/// "+12%", "-5%", or "new" when the previous period had nothing.
+String? periodTrendLabel(BuildContext context, num now, num before) {
   if (now == 0 && before == 0) return null;
   if (before == 0) return context.tr('progress.new');
   final pct = ((now - before) / before * 100).round();
@@ -213,17 +215,52 @@ String? _trendLabel(BuildContext context, num now, num before) {
 
 // ── Trends ──────────────────────────────────────────────────────────────────
 
-class _TrendsBlock extends StatefulWidget {
+class _TrendsBlock extends StatelessWidget {
   const _TrendsBlock({required this.activities, required this.now});
 
   final List<Activity> activities;
   final DateTime now;
 
   @override
-  State<_TrendsBlock> createState() => _TrendsBlockState();
+  Widget build(BuildContext context) => FFCard(
+    key: const Key('progress-trends'),
+    margin: const EdgeInsets.only(top: FFTokens.spacingMd),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          context.tr('progress.trends'),
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+        ),
+        Text(
+          context.tr('progress.trendsCaption'),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        const SizedBox(height: FFTokens.spacingSm),
+        ActivityTrendsChart(activities: activities, now: now),
+      ],
+    ),
+  );
 }
 
-class _TrendsBlockState extends State<_TrendsBlock> {
+/// Weekly totals for the last 8 weeks, with a choice of what to count.
+class ActivityTrendsChart extends StatefulWidget {
+  const ActivityTrendsChart({
+    super.key,
+    required this.activities,
+    required this.now,
+  });
+
+  final List<Activity> activities;
+  final DateTime now;
+
+  @override
+  State<ActivityTrendsChart> createState() => _ActivityTrendsChartState();
+}
+
+class _ActivityTrendsChartState extends State<ActivityTrendsChart> {
   String _metric = 'minutes';
 
   @override
@@ -264,40 +301,25 @@ class _TrendsBlockState extends State<_TrendsBlock> {
           );
         }(),
     ];
-    return FFCard(
-      key: const Key('progress-trends'),
-      margin: const EdgeInsets.only(top: FFTokens.spacingMd),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            context.tr('progress.trends'),
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: double.infinity,
+          child: FFSegmented(
+            key: const Key('progress-trend-metric'),
+            value: _metric,
+            options: [
+              ('minutes', context.tr('activity.activeMinutes')),
+              ('steps', context.tr('activity.steps')),
+              ('workouts', context.tr('activity.workoutCount')),
+            ],
+            onChanged: (v) => setState(() => _metric = v),
           ),
-          Text(
-            context.tr('progress.trendsCaption'),
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          const SizedBox(height: FFTokens.spacingSm),
-          SizedBox(
-            width: double.infinity,
-            child: FFSegmented(
-              key: const Key('progress-trend-metric'),
-              value: _metric,
-              options: [
-                ('minutes', context.tr('activity.activeMinutes')),
-                ('steps', context.tr('activity.steps')),
-                ('workouts', context.tr('activity.workoutCount')),
-              ],
-              onChanged: (v) => setState(() => _metric = v),
-            ),
-          ),
-          const SizedBox(height: FFTokens.spacingMd),
-          ActivityBarChart(data: bars),
-        ],
-      ),
+        ),
+        const SizedBox(height: FFTokens.spacingMd),
+        ActivityBarChart(data: bars),
+      ],
     );
   }
 }
@@ -314,17 +336,7 @@ class _ConsistencyBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final byDay = groupByDay(activities);
-    // Four full Monday–Sunday rows ending with the current week.
-    final firstMonday = DateTime(
-      weekStart(now).year,
-      weekStart(now).month,
-      weekStart(now).day - 21,
-    );
     final today = dayOf(now);
-    final days = [
-      for (var i = 0; i < 28; i++)
-        DateTime(firstMonday.year, firstMonday.month, firstMonday.day + i),
-    ];
     final last28 = [
       for (var i = 27; i >= 0; i--)
         DateTime(today.year, today.month, today.day - i),
@@ -332,7 +344,6 @@ class _ConsistencyBlock extends StatelessWidget {
     final activeCount = last28
         .where((d) => byDay[d]?.countsForStreak ?? false)
         .length;
-    final weekdayFmt = DateFormat('E');
 
     return FFCard(
       key: const Key('progress-consistency'),
@@ -355,36 +366,9 @@ class _ConsistencyBlock extends StatelessWidget {
             style: theme.textTheme.bodyMedium,
           ),
           const SizedBox(height: FFTokens.spacingMd),
-          ExcludeSemantics(
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    for (var i = 0; i < 7; i++)
-                      Expanded(
-                        child: Text(
-                          weekdayFmt.format(days[i]).substring(0, 1),
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.labelSmall,
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: FFTokens.spacingXs),
-                for (var row = 0; row < 4; row++)
-                  Row(
-                    children: [
-                      for (var col = 0; col < 7; col++)
-                        Expanded(
-                          child: _DayCell(
-                            summary: byDay[days[row * 7 + col]],
-                            future: days[row * 7 + col].isAfter(today),
-                          ),
-                        ),
-                    ],
-                  ),
-              ],
-            ),
+          ConsistencyGrid(
+            today: now,
+            isActive: (d) => byDay[d]?.countsForStreak ?? false,
           ),
           const SizedBox(height: FFTokens.spacingSm),
           Text(
@@ -397,39 +381,100 @@ class _ConsistencyBlock extends StatelessWidget {
   }
 }
 
-class _DayCell extends StatelessWidget {
-  const _DayCell({required this.summary, required this.future});
+/// Four full Monday–Sunday rows ending with the current week, one square a
+/// day, filled where [isActive].
+class ConsistencyGrid extends StatelessWidget {
+  const ConsistencyGrid({
+    super.key,
+    required this.today,
+    required this.isActive,
+    this.cellHeight,
+  });
 
-  final DaySummary? summary;
+  final DateTime today;
+  final bool Function(DateTime day) isActive;
+
+  /// Null makes every day a square; a set height keeps the grid short.
+  final double? cellHeight;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final weekdayFmt = DateFormat('E');
+    final last = dayOf(today);
+    final monday = weekStart(today);
+    final days = [
+      for (var i = 0; i < 28; i++)
+        DateTime(monday.year, monday.month, monday.day - 21 + i),
+    ];
+    return ExcludeSemantics(
+      child: Column(
+        children: [
+          Row(
+            children: [
+              for (var i = 0; i < 7; i++)
+                Expanded(
+                  child: Text(
+                    weekdayFmt.format(days[i]).substring(0, 1),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.labelSmall,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: FFTokens.spacingXs),
+          for (var row = 0; row < 4; row++)
+            Row(
+              children: [
+                for (final d in days.skip(row * 7).take(7))
+                  Expanded(
+                    child: _DayCell(
+                      active: !d.isAfter(last) && isActive(d),
+                      future: d.isAfter(last),
+                      height: cellHeight,
+                    ),
+                  ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DayCell extends StatelessWidget {
+  const _DayCell({required this.active, required this.future, this.height});
+
+  final bool active;
   final bool future;
+  final double? height;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final qualifies = summary?.countsForStreak ?? false;
+    final box = DecoratedBox(
+      decoration: BoxDecoration(
+        color: future
+            ? Colors.transparent
+            : active
+            ? cs.primary
+            : cs.surfaceContainerHighest,
+        // Days still to come are faint, so the grid reads "up to today".
+        border: Border.all(
+          color: active
+              ? cs.primary
+              : future
+              ? cs.outlineVariant.withValues(alpha: 0.35)
+              : cs.outlineVariant,
+        ),
+        borderRadius: BorderRadius.circular(FFTokens.radiusSm),
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.all(2),
-      child: AspectRatio(
-        aspectRatio: 1,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: future
-                ? Colors.transparent
-                : qualifies
-                ? cs.primary
-                : cs.surfaceContainerHighest,
-            // Days still to come are faint, so the grid reads "up to today".
-            border: Border.all(
-              color: qualifies
-                  ? cs.primary
-                  : future
-                  ? cs.outlineVariant.withValues(alpha: 0.35)
-                  : cs.outlineVariant,
-            ),
-            borderRadius: BorderRadius.circular(FFTokens.radiusSm),
-          ),
-        ),
-      ),
+      child: height == null
+          ? AspectRatio(aspectRatio: 1, child: box)
+          : SizedBox(height: height, child: box),
     );
   }
 }
@@ -490,6 +535,23 @@ class _TrainingBlock extends StatelessWidget {
   }
 }
 
+/// Every streak the member has: activity, workouts, goals and gym visits.
+List<StreakStatus> memberStreaks(MemberData data, DateTime now) {
+  final checkIns = [
+    for (final c in data.checkins) ?DateTime.tryParse(c.timestamp),
+  ];
+  return [
+    for (final kind in StreakKind.values)
+      ?computeStreak(
+        kind,
+        today: now,
+        activities: data.activities,
+        checkIns: checkIns,
+        goals: data.goals,
+      ),
+  ];
+}
+
 class _StreaksBlock extends StatelessWidget {
   const _StreaksBlock({required this.data, required this.now});
 
@@ -497,29 +559,14 @@ class _StreaksBlock extends StatelessWidget {
   final DateTime now;
 
   @override
-  Widget build(BuildContext context) {
-    final checkIns = [
-      for (final c in data.checkins) ?DateTime.tryParse(c.timestamp),
-    ];
-    final streaks = [
-      for (final kind in StreakKind.values)
-        ?computeStreak(
-          kind,
-          today: now,
-          activities: data.activities,
-          checkIns: checkIns,
-          goals: data.goals,
-        ),
-    ];
-    return Column(
-      key: const Key('progress-streaks'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        FFSectionTitle(context.tr('progress.streaks')),
-        for (final s in streaks) StreakCard(streak: s),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Column(
+    key: const Key('progress-streaks'),
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      FFSectionTitle(context.tr('progress.streaks')),
+      for (final s in memberStreaks(data, now)) StreakCard(streak: s),
+    ],
+  );
 }
 
 // ── Milestones ──────────────────────────────────────────────────────────────

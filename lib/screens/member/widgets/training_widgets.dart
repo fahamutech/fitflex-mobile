@@ -7,6 +7,7 @@ import '../../../shared/activity/activity_summary.dart';
 import '../../../shared/activity/training_plan.dart';
 import '../../../shared/components/components.dart';
 import '../../../shared/design_tokens.dart';
+import '../../../shared/activity_merged_flag.dart';
 import '../../../shared/i18n.dart';
 import '../member_shell.dart';
 
@@ -163,6 +164,17 @@ class TrainingPlanCard extends StatelessWidget {
             key: const Key('training-progress'),
             style: theme.textTheme.bodySmall,
           ),
+          // The merged Activity section leaves the plan to this card, so
+          // what was skipped or missed is said here.
+          if (activityProgressMerged && plan.skipped + plan.missed > 0)
+            Text(
+              context
+                  .tr('training.notDone')
+                  .replaceAll('{skipped}', '${plan.skipped}')
+                  .replaceAll('{missed}', '${plan.missed}'),
+              key: const Key('training-not-done'),
+              style: theme.textTheme.bodySmall,
+            ),
           const SizedBox(height: FFTokens.spacingSm),
           Text(
             nextLine,
