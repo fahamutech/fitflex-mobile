@@ -22,6 +22,7 @@ import 'gym_passes/gym_pass_plans_section.dart';
 import 'rewards/reward_entry_points.dart';
 import 'widgets/fitflex_pass_offer.dart';
 import 'widgets/gym_plans_sheet.dart';
+import 'widgets/pass_level_visits.dart';
 import 'widgets/trainer_card.dart';
 import 'widgets/gym_filters.dart';
 
@@ -342,6 +343,9 @@ class _MemberGymDetailPageState extends State<MemberGymDetailPage> {
 
           // 13. Actions
           const SizedBox(height: 16),
+          // How many times the member's own pass still opens this gym: only for
+          // someone who has a pass, so the page stays the gym's own.
+          GymPassVisitsCard(gym: gym),
           if (data.pendingGymPlan(gym.id) != null) ...[
             FFAlert(
               message: context.tr('member.gymPlanPending'),

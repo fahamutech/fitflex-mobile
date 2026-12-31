@@ -13,7 +13,9 @@ import '../../shared/events/event_ticket.dart';
 import '../../shared/formatters.dart';
 import '../../shared/gym_passes/gym_passes_flag.dart';
 import '../../shared/i18n.dart';
+import '../../shared/pass_visits.dart';
 import '../../shared/payment_labels.dart';
+import '../member/widgets/pass_level_visits.dart';
 
 class OwnerQrScannerPage extends StatefulWidget {
   const OwnerQrScannerPage({super.key});
@@ -264,6 +266,11 @@ class _OwnerQrScannerPageState extends State<OwnerQrScannerPage> {
     final reason = r['reason']?.toString() ?? '';
     final visitsUsed = r['visitsUsed'] as num? ?? 0;
     final visitCap = r['visitCap'] as num?;
+    // An every-gym pass: the visits left at THIS gym, and the higher level a
+    // visit here takes one from.
+    final passVisits = PassVisits.fromJson(r['passVisits']);
+    final passLevel = r['passLevel']?.toString();
+    final drop = eligible ? PassLevelDrop.highestOf(r['drops']) : null;
     final needsGymSelection = ownerScanNeedsGymSelection(
       verifyResult: r,
       gyms: _gyms,
@@ -354,9 +361,19 @@ class _OwnerQrScannerPageState extends State<OwnerQrScannerPage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(context.tr('ownerScan.visits')),
+                      Flexible(
+                        child: Text(
+                          context.tr(
+                            passVisits != null
+                                ? 'ownerScan.visitsHere'
+                                : 'ownerScan.visits',
+                          ),
+                        ),
+                      ),
                       Text(
-                        visitCap != null
+                        passVisits != null
+                            ? '${passVisits.at(passLevel)?.left ?? 0}'
+                            : visitCap != null
                             ? '$visitsUsed / $visitCap'
                             : '$visitsUsed / ${context.tr("pass.unlimited")}',
                         style: const TextStyle(fontWeight: FontWeight.w600),
@@ -436,6 +453,28 @@ class _OwnerQrScannerPageState extends State<OwnerQrScannerPage> {
           ),
         ),
         const SizedBox(height: 20),
+
+        if (drop != null) ...[
+          FFAlert(
+            key: const Key('owner-scan-drop'),
+            message: passDropSentence(context, drop, key: 'ownerScan.drop'),
+            tone: FFAlertTone.warning,
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (reason == 'visits_exhausted' && passVisits != null) ...[
+          FFAlert(
+            key: const Key('owner-scan-used-up'),
+            message: passUsedUpSentence(
+              context,
+              passVisits,
+              passLevel,
+              prefix: 'ownerScan',
+            ),
+            tone: FFAlertTone.info,
+          ),
+          const SizedBox(height: 12),
+        ],
 
         // Actions
         if (eligible)

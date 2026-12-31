@@ -8,14 +8,21 @@ import '../../shared/api_error_message.dart';
 import '../../shared/components/components.dart';
 import '../../shared/design_tokens.dart';
 import '../../shared/events/event_ticket.dart';
+import '../../shared/api_client.dart';
 import '../../shared/i18n.dart';
+import '../../shared/pass_visits.dart';
 import 'rewards/reward_entry_points.dart';
+import 'widgets/pass_level_visits.dart';
 
 /// Member-scans-gym check-in (Tech Brief §5): the member scans the static QR
 /// posted at the gym entrance. The backend runs the same BL-012 checks as a
 /// staff scan, so failures come back with a specific reason.
 class MemberScanGymPage extends StatefulWidget {
-  const MemberScanGymPage({super.key});
+  const MemberScanGymPage({super.key, this.warnFirst = false});
+
+  /// The member's pass opens every gym level: ask before a visit here takes
+  /// one from a higher level.
+  final bool warnFirst;
 
   @override
   State<MemberScanGymPage> createState() => _MemberScanGymPageState();
@@ -60,13 +67,48 @@ class _MemberScanGymPageState extends State<MemberScanGymPage> {
     if (!mounted) return;
     final locale = FFLocaleScope.of(context);
     try {
+      if (widget.warnFirst && !await _agreed(code)) {
+        if (mounted) await _scanAgain();
+        return;
+      }
+      if (!mounted) return;
       final res = await AppScope.of(context).api.scanGymQr(code);
       if (mounted) setState(() => _result = res);
     } catch (e) {
-      if (mounted) setState(() => _error = errorMessage(locale, e));
+      if (mounted)
+        setState(() => _error = _refusal(e) ?? errorMessage(locale, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// True to check in: nothing higher changes, or the member said yes to it.
+  Future<bool> _agreed(String code) async {
+    final seen = await AppScope.of(context).api.previewGymQr(code);
+    if (!mounted) return false;
+    final drop = PassLevelDrop.highestOf(seen['drops']);
+    if (drop == null) return true;
+    return showFFConfirmDialog(
+      context,
+      title: (seen['gym'] as Map?)?['name']?.toString(),
+      message: passDropSentence(context, drop),
+      confirmLabel: context.tr('passLevels.checkIn'),
+      cancelLabel: context.tr('passLevels.notNow'),
+      barrierDismissible: false,
+      confirmKey: const Key('member-scan-drop-yes'),
+      cancelKey: const Key('member-scan-drop-no'),
+    );
+  }
+
+  /// This gym's level is used up on an every-gym pass: say what is left at the
+  /// others. Null for every other refusal.
+  String? _refusal(Object e) {
+    if (e is! ApiException || e.code != 'visits_exhausted') return null;
+    final body = e.body;
+    final visits = body is Map ? PassVisits.fromJson(body['passVisits']) : null;
+    return visits == null
+        ? null
+        : passUsedUpSentence(context, visits, '${(body as Map)['passLevel']}');
   }
 
   /// Tries the camera again after it failed to start.
@@ -92,6 +134,7 @@ class _MemberScanGymPageState extends State<MemberScanGymPage> {
     final result = _result;
     final gymName = (result?['gym'] as Map?)?['name']?.toString();
     final visit = result?['visitNumberInCycle'];
+    final passVisits = PassVisits.fromJson(result?['passVisits']);
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('member.scanGymQr'))),
       body: ListView(
@@ -145,6 +188,16 @@ class _MemberScanGymPageState extends State<MemberScanGymPage> {
                   context.tr('member.visitNumber').replaceAll('{n}', '$visit'),
               ].join(' · '),
             ),
+          if (passVisits != null) ...[
+            const SizedBox(height: 12),
+            FFCard(
+              child: Text(
+                passLeftSentence(context, passVisits),
+                key: const Key('member-gym-checkin-left'),
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+            ),
+          ],
           // Rewards (LOYALTY_REWARDS): a separate, later answer. The check-in
           // above stands whatever it says.
           if (((result?['checkin'] as Map?)?['id']) case final String id)

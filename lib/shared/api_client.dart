@@ -1474,6 +1474,16 @@ class ApiClient {
       await _request('POST', '/me/checkins/scan', body: {'gymQr': gymQr})
           as Map<String, dynamic>;
 
+  /// What a check-in at the scanned gym would do, recording nothing. Only for
+  /// a pass that opens every gym level: an older server would check in.
+  Future<Map<String, dynamic>> previewGymQr(String gymQr) async =>
+      await _request(
+            'POST',
+            '/me/checkins/scan',
+            body: {'gymQr': gymQr, 'preview': true},
+          )
+          as Map<String, dynamic>;
+
   /// Owner/staff: the printable entrance QR for one of their gyms.
   Future<Map<String, dynamic>> gymEntranceQr(String gymId) async =>
       await _request('GET', '/operator/gyms/$gymId/entrance-qr')

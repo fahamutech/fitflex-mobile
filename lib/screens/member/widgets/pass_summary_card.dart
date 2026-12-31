@@ -11,6 +11,7 @@ import '../../../shared/models.dart';
 import '../../../shared/tone_theme.dart';
 import '../member_shell.dart';
 import '../../../shared/photo_hero_flag.dart';
+import 'pass_level_visits.dart';
 import 'pass_state.dart';
 
 /// Built once: it does not depend on the context.
@@ -288,6 +289,7 @@ class PassSummaryCard extends StatelessWidget {
   Widget _voltCard(BuildContext context, {required String title}) {
     final theme = Theme.of(context);
     final sub = data.subscription;
+    final levels = data.me?.passVisits?.listed;
     final left = visitsLeft(data);
     final cap = data.me?.visitCap;
     final ofLeft = cap == null
@@ -366,6 +368,21 @@ class PassSummaryCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: FFTokens.spacingSm),
+                // An every-gym pass: what is left at each gym level.
+                if (levels != null) ...[
+                  Text(
+                    context.tr('passLevels.youHaveLeft'),
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: 4),
+                  PassLevelCells(
+                    key: const Key('pass-level-cells'),
+                    levels: levels,
+                    color: FFTokens.ink,
+                    numberSize: 34,
+                  ),
+                  const SizedBox(height: FFTokens.spacingMd),
+                ],
                 LayoutBuilder(
                   builder: (context, c) {
                     // The board puts Check in beside the count; on a narrow
@@ -462,6 +479,7 @@ class PassSummaryCard extends StatelessWidget {
                         ],
                       ),
                     );
+                    if (levels != null) return action;
                     if (stacked) {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -543,6 +561,33 @@ class PassSummaryCard extends StatelessWidget {
         : state.tone == PassTone.warning
         ? tone.warning.dot
         : theme.colorScheme.primary;
+    if (data.me?.passVisits?.listed case final levels?) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            context.tr('passLevels.youHaveLeft'),
+            style: theme.textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 4),
+          PassLevelCells(key: const Key('pass-level-cells'), levels: levels),
+          const SizedBox(height: FFTokens.spacingXs),
+          if (sub?.expiresAt != null && state != PassState.endingSoon)
+            Text(
+              context.tr('pass.state.endsOn').replaceAll('{date}', ends),
+              style: theme.textTheme.bodyMedium,
+            ),
+          if (message != null)
+            Text(
+              message,
+              key: const Key('pass-state-message'),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+        ],
+      );
+    }
     return Row(
       children: [
         if (left != null && cap != null)

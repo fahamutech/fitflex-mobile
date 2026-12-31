@@ -13,6 +13,7 @@ import '../../shared/pass_gyms.dart';
 import 'member_shell.dart';
 import 'widgets/mobile_money_pay.dart';
 import 'widgets/pass_gyms_sheet.dart';
+import 'widgets/pass_level_visits.dart';
 import 'widgets/gym_filters.dart';
 
 /// How long a FitFlex Pass lasts once its payment is approved. The server
@@ -98,12 +99,21 @@ class _MemberPaymentPageState extends State<MemberPaymentPage> {
                   label: context.tr('pay.product.fitflexPass'),
                   value: context.tr('pass.${data.selectedTier}'),
                 ),
-                _Row(
-                  label: context.tr('home.visits'),
-                  value: visitCap == null
-                      ? context.tr('pass.unlimited')
-                      : '$visitCap',
-                ),
+                if (pass != null && pass.byLevel.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: PassLevelOffer(
+                      key: const Key('payment-pass-levels'),
+                      levels: pass.byLevel,
+                    ),
+                  )
+                else
+                  _Row(
+                    label: context.tr('home.visits'),
+                    value: visitCap == null
+                        ? context.tr('pass.unlimited')
+                        : '$visitCap',
+                  ),
                 // The pass starts when FitFlex approves the payment, not
                 // today, so no calendar dates are promised here.
                 _Row(
