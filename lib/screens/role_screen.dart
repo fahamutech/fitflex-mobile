@@ -61,8 +61,8 @@ class _RoleScreenState extends State<RoleScreen>
     context.push(AppRoutes.signUp);
   }
 
-  /// The five account types. [canon] uses the canon role colours (F-6),
-  /// which ship with PHOTO_HERO_UI.
+  /// The four account types a person can register as. [canon] uses the canon
+  /// role colours (F-6), which ship with PHOTO_HERO_UI.
   List<Widget> _tiles(BuildContext context, {required bool canon}) {
     final memberColor = Theme.of(context).brightness == Brightness.dark
         ? FFTokens.roleMemberDark
@@ -105,17 +105,32 @@ class _RoleScreenState extends State<RoleScreen>
         selected: _selectedRole == 'vendor',
         onTap: () => _select('vendor'),
       ),
-      const SizedBox(height: FFTokens.spacingMd),
-      _RoleTile(
-        icon: Icons.badge_outlined,
-        iconColor: FFTokens.accentOrange,
-        label: context.tr('role.staff'),
-        description: context.tr('role.staffBody'),
-        selected: _selectedRole == 'gym_staff',
-        onTap: () => _select('gym_staff'),
-      ),
     ];
   }
+
+  /// Gym staff never register themselves (the server refuses it): their gym
+  /// owner adds them, and they sign in. Says so to staff who land here.
+  Widget _staffHint(BuildContext context) => Wrap(
+    key: const Key('role-staff-hint'),
+    alignment: WrapAlignment.center,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      Text(
+        context.tr('role.staffHint'),
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          color: Theme.of(context).textTheme.bodySmall?.color,
+        ),
+      ),
+      FFButton(
+        key: const Key('role-staff-sign-in'),
+        label: context.tr('role.staffSignIn'),
+        onPressed: () => context.go(AppRoutes.auth),
+        variant: FFButtonVariant.ghost,
+        size: FFButtonSize.sm,
+      ),
+    ],
+  );
 
   /// PHOTO_HERO_UI: a small hero so the tiles stay near the top.
   Widget _buildPhotoHero(BuildContext context) {
@@ -177,6 +192,8 @@ class _RoleScreenState extends State<RoleScreen>
                 label: context.tr('lang.continue'),
                 onPressed: _selectedRole != null ? _continue : null,
               ),
+              const SizedBox(height: FFTokens.spacingLg),
+              _staffHint(context),
             ],
           ),
         ),
@@ -226,6 +243,8 @@ class _RoleScreenState extends State<RoleScreen>
                         ),
                         const SizedBox(height: FFTokens.spacingXl),
                         ..._tiles(context, canon: false),
+                        const SizedBox(height: FFTokens.spacingLg),
+                        _staffHint(context),
                         if (kMockAuth) ...[
                           const SizedBox(height: FFTokens.spacingXl),
                           const _DevLoginPanel(),
