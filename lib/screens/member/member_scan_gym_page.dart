@@ -75,8 +75,9 @@ class _MemberScanGymPageState extends State<MemberScanGymPage> {
       final res = await AppScope.of(context).api.scanGymQr(code);
       if (mounted) setState(() => _result = res);
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() => _error = _refusal(e) ?? errorMessage(locale, e));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
