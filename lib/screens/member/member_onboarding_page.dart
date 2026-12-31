@@ -7,6 +7,7 @@ import '../../shared/date_of_birth.dart';
 import '../../shared/design_tokens.dart';
 import '../../shared/i18n.dart';
 import 'member_onboarding_controller.dart';
+import '../../shared/widgets/height_field.dart';
 import '../../shared/widgets/terms_agreement.dart';
 import '../../shared/components/components.dart';
 
@@ -425,27 +426,28 @@ class _MemberOnboardingPageState extends State<MemberOnboardingPage> {
           },
         ),
         const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: _DarkTextField(
-                controller: _controller.heightCtrl,
-                label: context.tr('onboarding.height'),
-                keyboardType: TextInputType.number,
-                suffixText: 'cm',
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _DarkTextField(
-                controller: _controller.weightCtrl,
-                label: context.tr('onboarding.weight'),
-                keyboardType: TextInputType.number,
-                suffixText: 'kg',
-              ),
-            ),
-          ],
+        // Optional: what they are for is said here, where they are asked.
+        FFHeightField(
+          key: const Key('onboarding-height'),
+          label: context.tr('onboarding.heightOptional'),
+          initialCm: _controller.heightCm,
+          onChanged: (cm) => _controller.heightCm = cm,
         ),
+        const SizedBox(height: 16),
+        _DarkTextField(
+          key: const Key('onboarding-weight'),
+          controller: _controller.weightCtrl,
+          label: context.tr('onboarding.weightOptional'),
+          keyboardType: TextInputType.number,
+          suffixText: 'kg',
+        ),
+        const SizedBox(height: 10),
+        Text(
+          context.tr('onboarding.bodyWhy'),
+          key: const Key('onboarding-body-why'),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        const SizedBox(height: 8),
       ],
     );
   }
@@ -553,6 +555,7 @@ class _GoalTile extends StatelessWidget {
 
 class _DarkTextField extends StatelessWidget {
   const _DarkTextField({
+    super.key,
     required this.controller,
     required this.label,
     this.readOnly = false,

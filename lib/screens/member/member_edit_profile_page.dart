@@ -15,6 +15,7 @@ import '../../shared/models.dart';
 import '../../shared/partner_details.dart';
 import '../../shared/tone_theme.dart';
 import '../../shared/widgets/ff_photo_picker_field.dart';
+import '../../shared/widgets/height_field.dart';
 import '../../shared/widgets/verify_identifier.dart';
 
 /// The translated line for a username reason code, or null for one we don't know.
@@ -69,9 +70,11 @@ class _MemberEditProfilePageState extends State<MemberEditProfilePage> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _username;
-  late final TextEditingController _height;
   late final TextEditingController _weight;
   late final TextEditingController _dateOfBirth;
+
+  /// Always centimetres (see [FFHeightField]).
+  num? _heightCm;
   late String _gender;
   late String? _level;
   late final Set<String> _goals;
@@ -108,7 +111,7 @@ class _MemberEditProfilePageState extends State<MemberEditProfilePage> {
     super.initState();
     _name = TextEditingController(text: _user.displayName ?? '');
     _username = TextEditingController(text: _currentUsername);
-    _height = TextEditingController(text: _profile?.heightCm?.toString() ?? '');
+    _heightCm = _profile?.heightCm;
     _weight = TextEditingController(text: _profile?.weightKg?.toString() ?? '');
     _dateOfBirth = TextEditingController(
       text: normaliseDateOfBirth(_profile?.dateOfBirth ?? ''),
@@ -129,7 +132,6 @@ class _MemberEditProfilePageState extends State<MemberEditProfilePage> {
     _debounce?.cancel();
     _name.dispose();
     _username.dispose();
-    _height.dispose();
     _weight.dispose();
     _dateOfBirth.dispose();
     super.dispose();
@@ -334,9 +336,7 @@ class _MemberEditProfilePageState extends State<MemberEditProfilePage> {
       final payload = <String, dynamic>{
         'displayName': _name.text.trim(),
         if (_photoUrl != null && _photoUrl!.isNotEmpty) 'photoUrl': _photoUrl,
-        'heightCm': _height.text.trim().isEmpty
-            ? null
-            : num.tryParse(_height.text.trim()),
+        'heightCm': _heightCm,
         'weightKg': _weight.text.trim().isEmpty
             ? null
             : num.tryParse(_weight.text.trim()),
@@ -471,24 +471,19 @@ class _MemberEditProfilePageState extends State<MemberEditProfilePage> {
               const SizedBox(height: FFTokens.spacingSm),
               _dateOfBirthField(context),
               const SizedBox(height: FFTokens.spacingSm),
-              Row(
-                children: [
-                  Expanded(
-                    child: FFTextField(
-                      controller: _height,
-                      keyboardType: TextInputType.number,
-                      label: context.tr('member.height'),
-                    ),
-                  ),
-                  const SizedBox(width: FFTokens.spacingSm),
-                  Expanded(
-                    child: FFTextField(
-                      controller: _weight,
-                      keyboardType: TextInputType.number,
-                      label: context.tr('member.weight'),
-                    ),
-                  ),
-                ],
+              FFHeightField(
+                key: const Key('edit-profile-height'),
+                label: context.tr('onboarding.height'),
+                initialCm: _heightCm,
+                enabled: !_busy,
+                onChanged: (cm) => _heightCm = cm,
+              ),
+              const SizedBox(height: FFTokens.spacingMd),
+              FFTextField(
+                key: const Key('edit-profile-weight'),
+                controller: _weight,
+                keyboardType: TextInputType.number,
+                label: context.tr('member.weight'),
               ),
 
               // Username (only when the server has the feature on)
