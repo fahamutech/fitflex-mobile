@@ -1,5 +1,7 @@
 import 'package:fitflexmobile/screens/owner/owner_qr_scanner_page.dart';
 import 'package:fitflexmobile/shared/gym_passes/gym_passes_flag.dart';
+import 'package:fitflexmobile/shared/i18n.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -66,6 +68,50 @@ void main() {
       expect(ownerScanPassName({'name': null}, 'Gym pass'), 'Gym pass');
       expect(ownerScanPassName({'name': '  '}, 'Gym pass'), 'Gym pass');
       expect(ownerScanPassName({}, 'Gym pass'), 'Gym pass');
+    });
+  });
+
+  group('the door answer is seen before it is read', () {
+    Future<void> show(
+      WidgetTester tester,
+      Widget child, {
+      String lang = 'sw',
+      double scale = 1,
+    }) => tester.pumpWidget(
+      FFLocaleScope(
+        notifier: FFLocale()..set(Locale(lang)),
+        child: MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+            child: Scaffold(body: Center(child: child)),
+          ),
+        ),
+      ),
+    );
+
+    testWidgets('allowed in: a big tick and one word', (tester) async {
+      await show(tester, const OwnerScanVerdict(eligible: true));
+      expect(find.byKey(const Key('owner-scan-tick')), findsOneWidget);
+      expect(find.byKey(const Key('owner-scan-cross')), findsNothing);
+      expect(find.text('Anaruhusiwa'), findsOneWidget);
+      expect(find.byKey(const Key('owner-scan-reason')), findsNothing);
+    });
+
+    testWidgets('turned away: an X, one word and why', (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await show(
+        tester,
+        const OwnerScanVerdict(eligible: false, reason: 'No active pass'),
+        lang: 'en',
+        scale: 1.6,
+      );
+      expect(find.byKey(const Key('owner-scan-cross')), findsOneWidget);
+      expect(find.byKey(const Key('owner-scan-tick')), findsNothing);
+      expect(find.text('Not allowed in'), findsOneWidget);
+      expect(find.text('No active pass'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 }

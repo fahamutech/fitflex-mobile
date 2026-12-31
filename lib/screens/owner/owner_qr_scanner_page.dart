@@ -278,9 +278,112 @@ class _OwnerQrScannerPageState extends State<OwnerQrScannerPage> {
     );
     final effectiveGymId = _effectiveGymId();
 
-    return ListView(
+    final choosesGym = needsGymSelection || _gyms.length > 1;
+
+    final view = ListView(
       padding: const EdgeInsets.all(FFTokens.spacingLg),
       children: [
+        if (choosesGym) ...[
+          FFCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DropdownButtonFormField<String>(
+                  initialValue: _selectedGymId,
+                  decoration: InputDecoration(
+                    labelText: context.tr('ownerScan.chooseGym'),
+                  ),
+                  items: _gyms
+                      .map(
+                        (g) => DropdownMenuItem(
+                          value: g['id']?.toString(),
+                          child: Text(g['name']?.toString() ?? ''),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: _busy || _scannedToken == null
+                      ? null
+                      : (value) {
+                          setState(() => _selectedGymId = value);
+                          if (value != null) _verify(_scannedToken!);
+                        },
+                ),
+                if (_gyms.isEmpty) ...[
+                  const SizedBox(height: 8),
+                  const FFSpinner(size: 18),
+                ],
+                if (needsGymSelection) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    context.tr('ownerScan.selectGymToVerify'),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
+
+        // The answer first, readable without reading; then what to do next.
+        if (!needsGymSelection) ...[
+          OwnerScanVerdict(
+            eligible: eligible,
+            // Why not, and for an every-gym pass what it still opens.
+            reason: eligible
+                ? null
+                : reason == 'visits_exhausted' && passVisits != null
+                ? passUsedUpSentence(
+                    context,
+                    passVisits,
+                    passLevel,
+                    prefix: 'ownerScan',
+                  )
+                : ownerScanReasonLabel(context, reason),
+          ),
+          const SizedBox(height: 12),
+          if (drop != null) ...[
+            FFAlert(
+              key: const Key('owner-scan-drop'),
+              message: passDropSentence(context, drop, key: 'ownerScan.drop'),
+              tone: FFAlertTone.warning,
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (eligible) ...[
+            FilledButton.icon(
+              onPressed: _busy || effectiveGymId == null
+                  ? null
+                  : _approveCheckIn,
+              icon: _busy
+                  ? SizedBox(
+                      height: 18,
+                      width: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Theme.of(context).colorScheme.onPrimary,
+                      ),
+                    )
+                  : const Icon(Icons.check),
+              label: Text(context.tr('ownerScan.approve')),
+            ),
+            const SizedBox(height: 12),
+          ],
+        ],
+        FFButton(
+          label: context.tr('ownerScan.scanAgain'),
+          onPressed: _reset,
+          // Turned away: the next member is what comes next.
+          variant: eligible || needsGymSelection
+              ? FFButtonVariant.secondary
+              : FFButtonVariant.primary,
+        ),
+        if (_error != null) ...[
+          const SizedBox(height: 12),
+          FFAlert(message: _error!, tone: FFAlertTone.error),
+        ],
+        const SizedBox(height: 20),
+
         // Member info
         FFCard(
           child: Column(
@@ -317,7 +420,6 @@ class _OwnerQrScannerPageState extends State<OwnerQrScannerPage> {
           ),
         ),
         const SizedBox(height: 12),
-
         // Subscription info
         FFCard(
           child: Column(
@@ -385,131 +487,36 @@ class _OwnerQrScannerPageState extends State<OwnerQrScannerPage> {
                   context.tr('ownerScan.noPass'),
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-
-        // Gym & eligibility
-        FFCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (needsGymSelection || _gyms.length > 1) ...[
-                DropdownButtonFormField<String>(
-                  initialValue: _selectedGymId,
-                  decoration: InputDecoration(
-                    labelText: context.tr('ownerScan.chooseGym'),
-                  ),
-                  items: _gyms
-                      .map(
-                        (g) => DropdownMenuItem(
-                          value: g['id']?.toString(),
-                          child: Text(g['name']?.toString() ?? ''),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: _busy || _scannedToken == null
-                      ? null
-                      : (value) {
-                          setState(() => _selectedGymId = value);
-                          if (value != null) _verify(_scannedToken!);
-                        },
-                ),
-                if (_gyms.isEmpty) ...[
-                  const SizedBox(height: 8),
-                  const FFSpinner(size: 18),
-                ],
-                const SizedBox(height: 12),
-              ] else if (gym != null)
-                Text(
-                  '${context.tr("ownerScan.gym")}: ${gym['name']}',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Icon(
-                    eligible ? Icons.check_circle : Icons.cancel,
-                    color: eligible ? FFTokens.success : FFTokens.danger,
-                    size: 28,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      needsGymSelection
-                          ? context.tr('ownerScan.selectGymToVerify')
-                          : eligible
-                          ? context.tr('ownerScan.eligible')
-                          : ownerScanReasonLabel(context, reason),
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: eligible ? FFTokens.success : FFTokens.danger,
+              if (!choosesGym && gym != null) ...[
+                const SizedBox(height: 4),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(context.tr('ownerScan.gym')),
+                    const SizedBox(width: 12),
+                    Flexible(
+                      child: Text(
+                        gym['name']?.toString() ?? '',
+                        textAlign: TextAlign.end,
                       ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
-        const SizedBox(height: 20),
-
-        if (drop != null) ...[
-          FFAlert(
-            key: const Key('owner-scan-drop'),
-            message: passDropSentence(context, drop, key: 'ownerScan.drop'),
-            tone: FFAlertTone.warning,
-          ),
-          const SizedBox(height: 12),
-        ],
-        if (reason == 'visits_exhausted' && passVisits != null) ...[
-          FFAlert(
-            key: const Key('owner-scan-used-up'),
-            message: passUsedUpSentence(
-              context,
-              passVisits,
-              passLevel,
-              prefix: 'ownerScan',
-            ),
-            tone: FFAlertTone.info,
-          ),
-          const SizedBox(height: 12),
-        ],
-
-        // Actions
-        if (eligible)
-          FilledButton.icon(
-            onPressed: _busy || effectiveGymId == null ? null : _approveCheckIn,
-            icon: _busy
-                ? SizedBox(
-                    height: 18,
-                    width: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Theme.of(context).colorScheme.onPrimary,
-                    ),
-                  )
-                : const Icon(Icons.check),
-            label: Text(context.tr('ownerScan.approve')),
-          ),
-        if (!eligible)
-          FFAlert(
-            message: context.tr('ownerScan.cannotApprove'),
-            tone: FFAlertTone.warning,
-          ),
-        const SizedBox(height: 12),
-        FFButton(
-          label: context.tr('ownerScan.scanAgain'),
-          onPressed: _reset,
-          variant: FFButtonVariant.secondary,
-        ),
-
-        if (_error != null) ...[
-          const SizedBox(height: 12),
-          FFAlert(message: _error!, tone: FFAlertTone.error),
-        ],
       ],
     );
+    return needsGymSelection
+        ? view
+        : ColoredBox(
+            color: Color.alphaBlend(
+              ownerScanTone(eligible).withValues(alpha: 0.12),
+              Theme.of(context).scaffoldBackgroundColor,
+            ),
+            child: view,
+          );
   }
 
   String? _effectiveGymId() {
@@ -518,6 +525,80 @@ class _OwnerQrScannerPageState extends State<OwnerQrScannerPage> {
     }
     final gym = _verifyResult?['gym'] as Map<String, dynamic>?;
     return gym?['id']?.toString();
+  }
+}
+
+Color ownerScanTone(bool eligible) =>
+    eligible ? FFTokens.success : FFTokens.danger;
+
+/// The door's answer, made to be seen and not read: one word over a big tick, or over a light red X.
+class OwnerScanVerdict extends StatelessWidget {
+  const OwnerScanVerdict({super.key, required this.eligible, this.reason});
+
+  final bool eligible;
+
+  /// Why the member is turned away.
+  final String? reason;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final ink = eligible
+        ? (dark ? FFTokens.success200 : FFTokens.success700)
+        : (dark ? FFTokens.errorOnDark : FFTokens.error700);
+    final text = Theme.of(context).textTheme;
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 280),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned.fill(
+              child: Center(
+                child: Icon(
+                  eligible ? Icons.check_rounded : Icons.close_rounded,
+                  key: Key('owner-scan-${eligible ? 'tick' : 'cross'}'),
+                  size: eligible ? 300 : 260,
+                  color: ownerScanTone(
+                    eligible,
+                  ).withValues(alpha: eligible ? 0.3 : 0.2),
+                ),
+              ),
+            ),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    context.tr(
+                      eligible
+                          ? 'ownerScan.eligible'
+                          : 'ownerScan.cannotApprove',
+                    ),
+                    style: text.displaySmall?.copyWith(
+                      color: ink,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                if (reason != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    reason!,
+                    key: const Key('owner-scan-reason'),
+                    textAlign: TextAlign.center,
+                    style: text.titleMedium?.copyWith(color: ink),
+                  ),
+                ],
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
