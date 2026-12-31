@@ -141,8 +141,8 @@ void main() {
       },
       {
         'basic': [1, 4, 8, 16],
-        'pro': [5, 10, 20, 30],
-        'premium': [12, 24, 30, 30],
+        'pro': [3, 10, 20, 30],
+        'premium': [6, 24, 30, 30],
         'executive': [28, 30, 30, 30],
       },
     );
@@ -205,6 +205,29 @@ void main() {
       );
     });
   });
+
+  for (final (width, scale) in [(390.0, 1.0), (320.0, 1.0), (320.0, 1.6)]) {
+    testWidgets('a pass on sale says "up to" at $width wide, text x$scale', (
+      tester,
+    ) async {
+      final data = _data();
+      await _pump(
+        tester,
+        data,
+        PassLevelOffer(levels: data.passes.first.byLevel),
+        width: width,
+        textScale: scale,
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('Visits kwa mwezi:'), findsOneWidget);
+      if (scale == 1) {
+        expect(find.text('hadi'), findsNWidgets(4));
+      } else {
+        expect(find.text('Luxury hadi mara 1'), findsOneWidget);
+        expect(find.text('au Standard hadi mara 16'), findsOneWidget);
+      }
+    });
+  }
 
   testWidgets('the gym page tells a pass holder how often they can come', (
     tester,

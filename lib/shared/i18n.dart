@@ -3476,7 +3476,8 @@ class FFLocale extends ChangeNotifier {
       'passLevels.level.premium': 'Premium',
       'passLevels.level.luxury_executive': 'Luxury',
       'passLevels.any': 'Enter any FitFlex gym.',
-      'passLevels.upTo': 'Visits a month, up to:',
+      'passLevels.monthly': 'Visits a month:',
+      'passLevels.upTo': 'up to',
       'passLevels.mix': 'Choose one level, or mix them.',
       'passLevels.or': 'or',
       'passLevels.join': ', or ',
@@ -3494,7 +3495,7 @@ class FFLocale extends ChangeNotifier {
           'If you check in here, your {level} visits drop from {from} to {to}.',
       'passLevels.dropNone':
           'If you check in here, you will have no {level} visits left this month.',
-      'passLevels.offer': '{tier}: come to this gym {times} a month',
+      'passLevels.offer': '{tier}: come to this gym up to {times} a month',
       'passLevels.offerDaily': '{tier}: come to this gym every day',
       'ownerScan.visitsHere': 'Visits left at this gym',
       'ownerScan.drop':
@@ -13719,7 +13720,8 @@ class FFLocale extends ChangeNotifier {
       'passLevels.level.premium': 'Premium',
       'passLevels.level.luxury_executive': 'Luxury',
       'passLevels.any': 'Ingia gym yoyote ya FitFlex.',
-      'passLevels.upTo': 'Visits kwa mwezi, hadi:',
+      'passLevels.monthly': 'Visits kwa mwezi:',
+      'passLevels.upTo': 'hadi',
       'passLevels.mix': 'Chagua level moja, au changanya.',
       'passLevels.or': 'au',
       'passLevels.join': ', au ',
@@ -13736,7 +13738,7 @@ class FFLocale extends ChangeNotifier {
           'Ukiingia hapa, utabaki na {level} mara {to} badala ya {from}.',
       'passLevels.dropNone':
           'Ukiingia hapa, hutabaki na visit ya {level} mwezi huu.',
-      'passLevels.offer': '{tier}: kuja gym hii {times} kwa mwezi',
+      'passLevels.offer': '{tier}: kuja gym hii hadi {times} kwa mwezi',
       'passLevels.offerDaily': '{tier}: kuja gym hii kila siku',
       'ownerScan.visitsHere': 'Visits zilizobaki kwenye gym hii',
       'ownerScan.drop':

@@ -53,7 +53,7 @@
     },
     {
      "level": "luxury_executive",
-     "visits": 5
+     "visits": 3
     }
    ],
    "trainerDiscountPct": 10
@@ -82,7 +82,7 @@
     },
     {
      "level": "luxury_executive",
-     "visits": 12
+     "visits": 6
     }
    ],
    "trainerDiscountPct": 20
@@ -123,7 +123,7 @@
    "subscriptionId": "sub_1",
    "tier": "basic",
    "priceTzs": 60000,
-   "expiresAt": "2027-01-21T18:33:14.637Z"
+   "expiresAt": "2027-01-21T18:36:43.791Z"
   },
   "options": [
    {
@@ -147,7 +147,7 @@
      },
      {
       "level": "luxury_executive",
-      "visits": 5
+      "visits": 3
      }
     ],
     "differenceTzs": 90000
@@ -173,7 +173,7 @@
      },
      {
       "level": "luxury_executive",
-      "visits": 12
+      "visits": 6
      }
     ],
     "differenceTzs": 190000

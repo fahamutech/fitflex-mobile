@@ -19,12 +19,26 @@ String passTimes(BuildContext context, int n) => n >= 30
           .tr(n == 1 ? 'passLevels.timesOne' : 'passLevels.times')
           .replaceAll('{n}', '$n');
 
+/// "Luxury 1 time": one level and its visits. On sale ([upTo]) the number is
+/// the most it can be: "Luxury up to 1 time".
+String passLevelVisits(
+  BuildContext context,
+  PassLevelLeft l, {
+  bool upTo = false,
+}) => [
+  passLevelName(context, l.level),
+  if (upTo && l.left < 30) context.tr('passLevels.upTo'),
+  passTimes(context, l.left),
+].join(' ');
+
 /// "Luxury 1 time, or Premium 2 times": the levels that still have visits.
-String passLevelList(BuildContext context, List<PassLevelLeft> levels) => levels
+String passLevelList(
+  BuildContext context,
+  List<PassLevelLeft> levels, {
+  bool upTo = false,
+}) => levels
     .where((l) => l.left > 0)
-    .map(
-      (l) => '${passLevelName(context, l.level)} ${passTimes(context, l.left)}',
-    )
+    .map((l) => passLevelVisits(context, l, upTo: upTo))
     .join(context.tr('passLevels.join'));
 
 /// What is left after a check-in, as one sentence.
@@ -73,11 +87,16 @@ class PassLevelCells extends StatelessWidget {
     required this.levels,
     this.color,
     this.numberSize = 26,
+    this.upTo = false,
   });
 
   final List<PassLevelLeft> levels;
   final Color? color;
   final double numberSize;
+
+  /// For a pass on sale: "up to" over every number, since a visit at one level
+  /// leaves fewer at the others.
+  final bool upTo;
 
   @override
   Widget build(BuildContext context) {
@@ -94,8 +113,8 @@ class PassLevelCells extends StatelessWidget {
         children: [
           for (final (i, l) in levels.indexed)
             Text(
-              '${i == 0 ? '' : '$or '}${passLevelName(context, l.level)} '
-              '${passTimes(context, l.left)}',
+              '${i == 0 ? '' : '$or '}'
+              '${passLevelVisits(context, l, upTo: upTo)}',
               style: theme.textTheme.bodyMedium?.copyWith(color: ink),
             ),
         ],
@@ -103,15 +122,17 @@ class PassLevelCells extends StatelessWidget {
     }
     return Semantics(
       container: true,
-      label: passLevelList(context, levels),
+      label: passLevelList(context, levels, upTo: upTo),
       child: ExcludeSemantics(
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: upTo
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.start,
           children: [
             for (final (i, l) in levels.indexed) ...[
               if (i > 0)
                 Padding(
-                  padding: EdgeInsets.only(top: numberSize * 0.4),
+                  padding: EdgeInsets.only(top: upTo ? 0 : numberSize * 0.4),
                   child: Text(or, style: small),
                 ),
               Expanded(
@@ -119,6 +140,12 @@ class PassLevelCells extends StatelessWidget {
                   opacity: l.left == 0 ? 0.45 : 1,
                   child: Column(
                     children: [
+                      if (upTo)
+                        Text(
+                          context.tr('passLevels.upTo'),
+                          maxLines: 1,
+                          style: name,
+                        ),
                       Text(
                         '${l.left}',
                         key: Key('pass-level-${l.level}'),
@@ -167,9 +194,9 @@ class PassLevelOffer extends StatelessWidget {
       children: [
         Text(context.tr('passLevels.any'), style: theme.textTheme.bodyMedium),
         const SizedBox(height: FFTokens.spacingSm),
-        Text(context.tr('passLevels.upTo'), style: muted),
+        Text(context.tr('passLevels.monthly'), style: muted),
         const SizedBox(height: 4),
-        PassLevelCells(levels: levels),
+        PassLevelCells(levels: levels, upTo: true),
         const SizedBox(height: 6),
         Text(context.tr('passLevels.mix'), style: muted),
       ],
