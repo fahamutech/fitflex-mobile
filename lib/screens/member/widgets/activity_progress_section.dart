@@ -8,7 +8,6 @@ import '../../../shared/activity/activity_summary.dart';
 import '../../../shared/activity/goal.dart';
 import '../../../shared/activity/progress_engine.dart';
 import '../../../shared/activity/streaks.dart';
-import '../../../shared/activity/workout.dart';
 import '../../../shared/components/components.dart';
 import '../../../shared/design_tokens.dart';
 import '../../../shared/i18n.dart';
