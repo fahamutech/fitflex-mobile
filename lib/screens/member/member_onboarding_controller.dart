@@ -23,7 +23,9 @@ class MemberOnboardingController extends ChangeNotifier {
 
   /// Always centimetres, whichever unit it was typed in. Optional.
   num? heightCm;
-  final weightCtrl = TextEditingController();
+
+  /// Always kilograms, whichever unit it was typed in. Optional.
+  num? weightKg;
 
   final PageController pageController = PageController();
 
@@ -34,14 +36,12 @@ class MemberOnboardingController extends ChangeNotifier {
   }) {
     nameCtrl.addListener(notifyListeners);
     dobCtrl.addListener(notifyListeners);
-    weightCtrl.addListener(notifyListeners);
   }
 
   @override
   void dispose() {
     nameCtrl.dispose();
     dobCtrl.dispose();
-    weightCtrl.dispose();
     pageController.dispose();
     super.dispose();
   }
@@ -128,9 +128,7 @@ class MemberOnboardingController extends ChangeNotifier {
         'fitnessGoals': fitnessGoals,
         'fitnessLevel': fitnessLevel,
         'heightCm': heightCm,
-        'weightKg': weightCtrl.text.isNotEmpty
-            ? num.tryParse(weightCtrl.text)
-            : null,
+        'weightKg': weightKg,
         'preferredWorkoutTimes': <String>[],
         'onboardingCompleted': true,
       });

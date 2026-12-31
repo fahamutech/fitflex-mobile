@@ -5,6 +5,7 @@ import '../components/components.dart';
 import '../design_tokens.dart';
 import '../height.dart';
 import '../i18n.dart';
+import 'unit_switch_row.dart';
 
 /// Height in centimetres or, with the switch, in feet and inches (5'11").
 /// Used when a member signs up and in Edit profile.
@@ -158,36 +159,20 @@ class _FFHeightFieldState extends State<FFHeightField> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final label = Text(widget.label, style: theme.textTheme.labelLarge);
-    final unitSwitch = Semantics(
-      container: true,
-      label: context.tr('height.unit'),
-      child: FFSegmented(
-        key: const Key('height-unit'),
-        value: _unit.name,
-        options: [
-          (HeightUnit.cm.name, context.tr('height.unitCm')),
-          (HeightUnit.ftIn.name, context.tr('height.unitFtIn')),
-        ],
-        onChanged: (id) => _setUnit(HeightUnit.values.byName(id)),
-      ),
-    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // At large text sizes the switch goes under the label.
-        if (MediaQuery.textScalerOf(context).scale(1) > 1.3) ...[
-          label,
-          const SizedBox(height: FFTokens.spacingXs),
-          unitSwitch,
-        ] else
-          Row(
-            children: [
-              Expanded(child: label),
-              const SizedBox(width: FFTokens.spacingSm),
-              SizedBox(width: 152, child: unitSwitch),
-            ],
-          ),
+        UnitSwitchRow(
+          label: widget.label,
+          switchLabel: context.tr('height.unit'),
+          switchKey: const Key('height-unit'),
+          value: _unit.name,
+          options: [
+            (HeightUnit.cm.name, context.tr('height.unitCm')),
+            (HeightUnit.ftIn.name, context.tr('height.unitFtIn')),
+          ],
+          onChanged: (id) => _setUnit(HeightUnit.values.byName(id)),
+        ),
         const SizedBox(height: FFTokens.spacingSm),
         if (_unit == HeightUnit.cm)
           FFTextField(
