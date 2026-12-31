@@ -2691,8 +2691,6 @@ class FFLocale extends ChangeNotifier {
       'community.code': 'Code',
       'community.ownerTile.trainer':
           'Groups for your clients to share activity with each other',
-      'community.ownerTile.owner':
-          'Groups for your members to share activity with each other',
       'community.ownerIntro.trainer':
           'Create groups your clients join with an invite code. They can share activities with the group. You manage it, but you only see a client\'s activity through the sharing they give you as their trainer.',
       'community.ownerIntro.owner':
@@ -3691,8 +3689,7 @@ class FFLocale extends ChangeNotifier {
       'trainer.cancel': 'Cancel',
       // Communications (messages to members).
       'comms.title': 'Messages to members',
-      'comms.homeTile':
-          'Promotions, reminders and announcements for your members',
+      'comms.tile': 'Messages',
       'comms.subtitle': 'Reach your gym\'s members in the FitFlex app.',
       'comms.tab.overview': 'Overview',
       'comms.tab.campaigns': 'Campaigns',
@@ -12774,8 +12771,6 @@ class FFLocale extends ChangeNotifier {
       'community.code': 'Msimbo',
       'community.ownerTile.trainer':
           'Vikundi ambavyo wateja wako hushiriki shughuli wao kwa wao',
-      'community.ownerTile.owner':
-          'Vikundi ambavyo wanachama wako hushiriki shughuli wao kwa wao',
       'community.ownerIntro.trainer':
           'Unda vikundi ambavyo wateja wako hujiunga kwa msimbo wa mwaliko. Wanaweza kushiriki shughuli na kikundi. Unavisimamia, lakini unaona shughuli za mteja kupitia tu ruhusa anazokupa kama trainer wake.',
       'community.ownerIntro.owner':
@@ -13725,8 +13720,7 @@ class FFLocale extends ChangeNotifier {
       'trainer.cancel': 'Ghairi',
       // Communications (messages to members).
       'comms.title': 'Ujumbe kwa wanachama',
-      'comms.homeTile':
-          'Promosheni, vikumbusho na matangazo kwa wanachama wako',
+      'comms.tile': 'Ujumbe',
       'comms.subtitle': 'Wafikie wanachama wa gym yako kupitia app ya FitFlex.',
       'comms.tab.overview': 'Muhtasari',
       'comms.tab.campaigns': 'Kampeni',

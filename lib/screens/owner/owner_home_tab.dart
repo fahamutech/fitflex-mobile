@@ -25,6 +25,7 @@ import '../../shared/widgets/partner_not_verified.dart';
 import '../member/member_group_page.dart' show openGroupManager;
 import 'widgets/gym_engagement_widgets.dart';
 import 'widgets/latest_checkins_card.dart';
+import 'widgets/owner_action_grid.dart';
 
 /// PHOTO_HERO_UI (owner 2026-10-22, bands "too dark"): the band grows for
 /// [FFTokens.heroBandClearPhoto] of clear photo above its text, but no taller
@@ -263,6 +264,58 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
 
     final bool showChart = directCount > 0 || fitflexCount > 0;
 
+    // The date filter is the one control that scopes the stats below it.
+    final snapshotRow = Row(
+      children: [
+        Expanded(
+          child: Text(
+            // Under the flag the gym name stays in the app bar only.
+            hero
+                ? context.tr('owner.gymSnapshot')
+                : gymName ?? context.tr('owner.gymSnapshot'),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        const SizedBox(width: FFTokens.spacingSm),
+        InkWell(
+          key: const Key('owner-date-filter'),
+          onTap: _showDateFilter,
+          borderRadius: BorderRadius.circular(FFTokens.radiusMd),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: FFTokens.spacingSm,
+              ),
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
+                borderRadius: BorderRadius.circular(FFTokens.radiusMd),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.calendar_today_outlined, size: 16),
+                  const SizedBox(width: 6),
+                  Text(
+                    _presetLabel(context),
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const Icon(Icons.keyboard_arrow_down, size: 18),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+
     return footerListView(
       padding: const EdgeInsets.symmetric(
         horizontal: FFTokens.spacingLg,
@@ -315,8 +368,7 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
         // The last onboarding step: the first reward campaign (Rewards builds
         // only; the card asks nothing of anyone who may not manage them).
         FirstCampaignCard(gymId: data.activeGymId),
-        // Greeting follows the time of day; the date filter is the one
-        // control that scopes everything below it.
+        // Greeting follows the time of day.
         if (!hero) ...[
           Text(
             greetingLine,
@@ -326,56 +378,8 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
           ),
           const SizedBox(height: FFTokens.spacing2xs),
         ],
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                // Under the flag the gym name stays in the app bar only.
-                hero
-                    ? context.tr('owner.gymSnapshot')
-                    : gymName ?? context.tr('owner.gymSnapshot'),
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const SizedBox(width: FFTokens.spacingSm),
-            InkWell(
-              key: const Key('owner-date-filter'),
-              onTap: _showDateFilter,
-              borderRadius: BorderRadius.circular(FFTokens.radiusMd),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: FFTokens.spacingSm,
-                  ),
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.outlineVariant,
-                    ),
-                    borderRadius: BorderRadius.circular(FFTokens.radiusMd),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.calendar_today_outlined, size: 16),
-                      const SizedBox(width: 6),
-                      Text(
-                        _presetLabel(context),
-                        style: Theme.of(context).textTheme.labelMedium
-                            ?.copyWith(fontWeight: FontWeight.w600),
-                      ),
-                      const Icon(Icons.keyboard_arrow_down, size: 18),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: FFTokens.spacingMd),
+        // Under the flag this row sits below the actions, next to the stats.
+        if (!hero) ...[snapshotRow, const SizedBox(height: FFTokens.spacingMd)],
 
         // The daily job first; the rest are one tap away below it.
         // Light system: the DS v1.0 owner "Today" card: check-ins for the chosen period on
@@ -394,57 +398,16 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
             scanIn,
           const SizedBox(height: kLightSystemUi ? 4 : FFTokens.spacingSm),
         ],
-        FFCard(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: IntrinsicHeight(
-            child: Row(
-              children: [
-                _buildQuickAction(
-                  context,
-                  icon: Icons.wallet_outlined,
-                  title: context.tr('owner.earnings'),
-                  onTap: () => context.push('/owner/earnings'),
-                ),
-                _buildActionDivider(context),
-                if (data.canAccess('trainers')) ...[
-                  _buildQuickAction(
-                    context,
-                    icon: Icons.sports_gymnastics_outlined,
-                    title: context.tr('owner.trainers'),
-                    onTap: () => context.go('/owner/trainers'),
-                  ),
-                  _buildActionDivider(context),
-                ],
-                _buildQuickAction(
-                  context,
-                  icon: Icons.people_outline,
-                  title: context.tr('owner.members'),
-                  onTap: () => context.go('/owner/members'),
-                ),
-                // FitFlex Rewards M6d: only for people who may redeem (owners,
-                // staff with loyalty_redeem); the server checks again.
-                // M7-5A: also for people who may manage campaigns (owners,
-                // staff with loyalty_manage); the two are separate (D-R119).
-                if (_showRewards(
-                  (data.me?['user'] as Map?)?.cast<String, dynamic>() ??
-                      AppScope.of(context).auth.user,
-                )) ...[
-                  _buildActionDivider(context),
-                  _buildQuickAction(
-                    context,
-                    key: const Key('owner-rewards-action'),
-                    icon: Icons.redeem_outlined,
-                    title: context.tr('prewards.home.action'),
-                    onTap: () => context.push(
-                      AppRoutes.partnerRewardsFor(data.activeGymId),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: FFTokens.spacingLg),
+        // Every management job in one place, each as its own tile (owner,
+        // 2026-12-31): Messages, Challenges and Groups used to sit at the very
+        // bottom, below all the stats.
+        OwnerActionGrid(actions: _actions(context, data)),
+        if (hero) ...[
+          const SizedBox(height: FFTokens.spacingXs),
+          snapshotRow,
+          const SizedBox(height: FFTokens.spacingMd),
+        ] else
+          const SizedBox(height: FFTokens.spacingLg),
 
         // Summary cards — active, tap through to their screens.
         Row(
@@ -634,122 +597,78 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
           gymId: data.activeGymId,
           onOpenMember: (id) => context.push('/owner/members/$id'),
         ),
-        const SizedBox(height: FFTokens.spacingLg),
-        // Secondary management jobs share one grouped card.
-        FFCard(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: [
-              if (data.canAccess('communications')) ...[
-                _manageRow(
-                  key: const Key('owner-communications'),
-                  icon: Icons.campaign_outlined,
-                  title: context.tr('comms.title'),
-                  subtitle: context.tr('comms.homeTile'),
-                  onTap: () => context.push(
-                    data.activeGymId == null
-                        ? '/owner/communications'
-                        : '/owner/communications?gymId=${data.activeGymId}',
-                  ),
-                ),
-                const Divider(height: 1),
-              ],
-              _manageRow(
-                key: const Key('owner-challenges'),
-                icon: Icons.emoji_events_outlined,
-                title: context.tr('challenge.manageTitle'),
-                subtitle: context.tr('challenge.manageBody.owner'),
-                onTap: () => openChallengeManager(
-                  context,
-                  scope: 'owner',
-                  gymId: data.activeGymId,
-                ),
-              ),
-              const Divider(height: 1),
-              _manageRow(
-                key: const Key('owner-groups'),
-                icon: Icons.groups_outlined,
-                title: context.tr('community.yourGroups'),
-                subtitle: context.tr('community.ownerTile.owner'),
-                onTap: () => openGroupManager(
-                  context,
-                  scope: 'owner',
-                  gymId: data.activeGymId,
-                ),
-              ),
-            ],
-          ),
-        ),
       ],
     );
   }
 
-  Widget _manageRow({
-    required Key key,
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    return ListTile(
-      key: key,
-      minVerticalPadding: FFTokens.spacingSm,
-      leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
-      title: Text(title),
-      subtitle: Text(subtitle),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: onTap,
-    );
-  }
-
-  Widget _buildQuickAction(
-    BuildContext context, {
-    Key? key,
-    required IconData icon,
-    required String title,
-    required VoidCallback onTap,
-  }) {
-    final theme = Theme.of(context);
-    return Expanded(
-      child: InkWell(
-        key: key,
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(FFTokens.radiusMd),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: theme.colorScheme.primary, size: 24),
-            const SizedBox(height: 8),
-            Text(
-              title,
-              style: theme.textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: theme.colorScheme.onSurface,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 2),
-          ],
-        ),
+  /// What this person may do here; staff see only what their access allows.
+  List<OwnerAction> _actions(BuildContext context, OwnerData data) {
+    final gymId = data.activeGymId;
+    final user =
+        (data.me?['user'] as Map?)?.cast<String, dynamic>() ??
+        AppScope.of(context).auth.user;
+    return [
+      OwnerAction(
+        key: const Key('owner-earnings'),
+        icon: Icons.wallet_outlined,
+        title: context.tr('owner.earnings'),
+        onTap: () => context.push('/owner/earnings'),
       ),
-    );
+      if (data.canAccess('trainers'))
+        OwnerAction(
+          key: const Key('owner-trainers'),
+          icon: Icons.sports_gymnastics_outlined,
+          title: context.tr('owner.trainers'),
+          onTap: () => context.go('/owner/trainers'),
+        ),
+      OwnerAction(
+        key: const Key('owner-members'),
+        icon: Icons.people_outline,
+        title: context.tr('owner.members'),
+        onTap: () => context.go('/owner/members'),
+      ),
+      // FitFlex Rewards M6d: only for people who may redeem (owners, staff
+      // with loyalty_redeem); the server checks again. M7-5A: also for people
+      // who may manage campaigns (owners, staff with loyalty_manage); the two
+      // are separate (D-R119).
+      if (_showRewards(user))
+        OwnerAction(
+          key: const Key('owner-rewards-action'),
+          icon: Icons.redeem_outlined,
+          title: context.tr('prewards.home.action'),
+          onTap: () => context.push(AppRoutes.partnerRewardsFor(gymId)),
+        ),
+      if (data.canAccess('communications'))
+        OwnerAction(
+          key: const Key('owner-communications'),
+          icon: Icons.campaign_outlined,
+          title: context.tr('comms.tile'),
+          semanticLabel: context.tr('comms.title'),
+          onTap: () => context.push(
+            gymId == null
+                ? '/owner/communications'
+                : '/owner/communications?gymId=$gymId',
+          ),
+        ),
+      OwnerAction(
+        key: const Key('owner-challenges'),
+        icon: Icons.emoji_events_outlined,
+        title: context.tr('challenge.manageTitle'),
+        onTap: () =>
+            openChallengeManager(context, scope: 'owner', gymId: gymId),
+      ),
+      OwnerAction(
+        key: const Key('owner-groups'),
+        icon: Icons.groups_outlined,
+        title: context.tr('community.yourGroups'),
+        onTap: () => openGroupManager(context, scope: 'owner', gymId: gymId),
+      ),
+    ];
   }
 
   static bool _showRewards(Map<String, dynamic>? user) =>
       (loyaltyPartnerRedemptionEnabled && canRedeemRewards(user)) ||
       (loyaltyPartnerCampaignsEnabled && canManageCampaigns(user));
-
-  Widget _buildActionDivider(BuildContext context) {
-    return VerticalDivider(
-      width: 1,
-      thickness: 1,
-      indent: 8,
-      endIndent: 8,
-      color: Theme.of(context).colorScheme.outlineVariant,
-    );
-  }
 
   Widget _buildLegendItem(BuildContext context, Color color, String label) {
     return Row(
