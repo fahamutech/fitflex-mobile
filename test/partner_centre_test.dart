@@ -461,12 +461,37 @@ void main() {
   test('no Plans & billing Swahili is a marker, and placeholders match', () {
     final slot = RegExp(r'\{[A-Za-z]+\}');
     Set<String?> slots(String s) => slot.allMatches(s).map((m) => m[0]).toSet();
+    // P7.0 closure (OD-1 usage scope, 24 Dec 2026): these keys were added after the 28 Dec Swahili drafts and stay
+    // English placeholders ([SW-PENDING]) until a native speaker drafts them (engineering rule 11: no generated
+    // Swahili). Every other Plans & billing key must carry a draft. The placeholder check applies to all keys.
+    const awaitingDraft = {
+      'pcc.ao.usageOnlyBadge',
+      'pcc.ao.accountWideBadge',
+      'pcc.ao.needsAllGyms',
+      'pcc.ao.scopeTitle',
+      'pcc.ao.scopeIntro',
+      'pcc.ao.scopeEligible',
+      'pcc.ao.scopeExcluded',
+      'pcc.ao.scopeReason.billing_owner_not_designated',
+      'pcc.ao.scopeReason.billed_to_another_owner',
+      'pcc.ao.scopeConfirm',
+      'pcc.ao.scopeNone',
+      'pcc.ao.unnamedGym',
+    };
     for (final k in FFLocale.keysOf('en').where((k) => k.startsWith('pcc.'))) {
       final sw = FFLocale.textOf('sw', k);
       expect(sw, isNotNull, reason: k);
       expect(sw!.trim(), isNotEmpty, reason: k);
-      expect(sw, isNot(contains('[SW')), reason: k);
-      expect(slots(sw), slots(FFLocale.textOf('en', k)!), reason: k);
+      if (awaitingDraft.contains(k)) {
+        expect(sw, startsWith('[SW-PENDING] '), reason: k);
+      } else {
+        expect(sw, isNot(contains('[SW')), reason: k);
+      }
+      expect(
+        slots(sw.replaceFirst('[SW-PENDING] ', '')),
+        slots(FFLocale.textOf('en', k)!),
+        reason: k,
+      );
     }
   });
 
@@ -914,6 +939,115 @@ void main() {
     );
   });
 
+  group('OD-1 usage-only owner (P7.0 closure §3)', () {
+    Map<String, dynamic> od1Overview() {
+      final o = _overview();
+      o['viewer'] = {
+        'role': 'billing_owner',
+        'partnerType': 'gym',
+        'billingAuthority': 'billing_owner_not_designated',
+        'billingOwnerNotDesignated': true,
+        'usagePurchasingOnly': true,
+        'usageScope': {
+          'eligibleGyms': [
+            {'id': 'g1', 'name': 'Kariakoo Fit (test)'},
+          ],
+          'excludedGyms': [
+            {
+              'id': 'g2',
+              'name': 'Mbezi Gym (test)',
+              'reason': 'billing_owner_not_designated',
+            },
+          ],
+        },
+      };
+      o['sections'] = {
+        ...Map<String, dynamic>.from(o['sections'] as Map),
+        'subscriptionActions': false,
+        'addOnOrdering': false,
+        'usagePackOrdering': true,
+      };
+      return o;
+    }
+
+    testWidgets(
+      'names the eligible and excluded gyms, marks each offer usage-only or account-wide, orders only the usage pack, and states the scope before confirming',
+      (tester) async {
+        _tall(tester);
+        final repo = _UsageRepo(over: od1Overview(), ordering: true);
+        await tester.pumpWidget(
+          await _app(PartnerCentrePage(repository: repo, initialTab: 'addons')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('pcc-usage-scope')), findsOneWidget);
+        expect(find.byKey(const Key('pcc-usage-eligible-g1')), findsOneWidget);
+        expect(find.byKey(const Key('pcc-usage-excluded-g2')), findsOneWidget);
+        expect(find.textContaining('Mbezi Gym (test)'), findsOneWidget);
+        expect(
+          find.textContaining('no billing owner decided yet'),
+          findsOneWidget,
+        );
+        // The account-wide add-on cannot be ordered; the usage pack can.
+        expect(find.byKey(const Key('pcc-ao-order-extra')), findsNothing);
+        expect(find.textContaining('every gym on this account'), findsWidgets);
+        expect(find.byKey(const Key('pcc-ao-order-pack')), findsOneWidget);
+        await tester.ensureVisible(find.byKey(const Key('pcc-ao-order-pack')));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.byKey(const Key('pcc-ao-order-pack')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('pcc-ao-order-pack')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('pcc-addon-order')), findsOneWidget);
+        final scope = find.byKey(const Key('pcc-ao-usage-scope'));
+        expect(scope, findsOneWidget);
+        expect(
+          find.descendant(
+            of: scope,
+            matching: find.textContaining('Kariakoo Fit (test)'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: scope,
+            matching: find.textContaining('Mbezi Gym (test)'),
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(find.byKey(const Key('pcc-ao-confirm')));
+        await tester.pumpAndSettle();
+        expect(repo.calls, ['addOnPreview', 'addOnOrder:pv1']);
+      },
+    );
+
+    testWidgets(
+      'a fully designated owner sees no scope card or scope statement',
+      (tester) async {
+        _tall(tester);
+        final o = _overview();
+        o['sections'] = {
+          ...Map<String, dynamic>.from(o['sections'] as Map),
+          'addOnOrdering': true,
+          'usagePackOrdering': true,
+        };
+        final repo = _UsageRepo(over: o, ordering: true);
+        await tester.pumpWidget(
+          await _app(PartnerCentrePage(repository: repo, initialTab: 'addons')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('pcc-usage-scope')), findsNothing);
+        expect(find.byKey(const Key('pcc-ao-order-extra')), findsOneWidget);
+        await tester.ensureVisible(find.byKey(const Key('pcc-ao-order-pack')));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.byKey(const Key('pcc-ao-order-pack')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('pcc-ao-order-pack')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('pcc-ao-usage-scope')), findsNothing);
+      },
+    );
+  });
+
   group('entry tile', () {
     tearDown(() => debugPartnerCommercialCentreOverride = null);
     testWidgets('nothing with the switch off; shown with it on', (
@@ -1038,12 +1172,7 @@ void main() {
         ('05-owner-addons', 'addons', 'billing_owner', 'en'),
         ('06-owner-help', 'help', 'billing_owner', 'en'),
         ('07-staff-plan', 'plan', 'staff', 'en'),
-        (
-          '08-owner-overview-sw',
-          'overview',
-          'billing_owner',
-          'sw',
-        ),
+        ('08-owner-overview-sw', 'overview', 'billing_owner', 'sw'),
       ]) {
         testWidgets(name, (tester) async {
           phone(tester);
@@ -1113,4 +1242,28 @@ void main() {
         ? 'set PC_SHOTS=<folder> to save screenshots'
         : false,
   );
+}
+
+/// OD-1: the fake offers an account-wide add-on and a usage-only prepaid pack.
+class _UsageRepo extends _FakeRepo {
+  _UsageRepo({super.over, super.ordering});
+  @override
+  Future<Map<String, dynamic>> addOnOffers() async {
+    final base = await super.addOnOffers();
+    final offers = [
+      for (final o in base['addOns'] as List)
+        {...Map<String, dynamic>.from(o as Map), 'usageOnly': false},
+      {
+        'addOn': {'id': 'ao2', 'key': 'pack', 'name': 'Check-in pack (test)'},
+        'version': {'id': 'pv1', 'minQuantity': 1, 'maxQuantity': 1},
+        'prices': [
+          {'billingPeriod': 'one_time', 'priceTzs': 10000},
+        ],
+        'forSale': true,
+        'eligible': true,
+        'usageOnly': true,
+      },
+    ];
+    return {...base, 'addOns': offers};
+  }
 }

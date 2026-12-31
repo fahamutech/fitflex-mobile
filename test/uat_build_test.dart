@@ -218,4 +218,73 @@ void main() {
       );
     },
   );
+
+  group('D-P70-01: UAT Firebase options are validated before Firebase starts', () {
+    // Synthetic, made-up values in the documented formats (not any real project).
+    const key = 'AIzaFAKEfakeFAKEfakeFAKEfakeFAKEfake123';
+    String? check({
+      bool uat = true,
+      String apiKey = key,
+      String appId = '1:111122223333:ios:abcdef0123',
+      String sender = '111122223333',
+      String project = 'fitflex-uat-test',
+      String bucket = 'fitflex-uat-test.appspot.com',
+      String platform = 'ios',
+    }) => uatFirebaseOptionsProblem(
+      uatBuild: uat,
+      apiKey: apiKey,
+      appId: appId,
+      senderId: sender,
+      projectId: project,
+      storageBucket: bucket,
+      platform: platform,
+    );
+
+    test('well-formed, consistent, non-production options pass', () {
+      expect(check(), isNull);
+      expect(check(bucket: 'fitflex-uat-test.firebasestorage.app'), isNull);
+      expect(
+        check(platform: 'android', appId: '1:111122223333:android:abc123def'),
+        isNull,
+      );
+    });
+    test('never applies to a production build', () {
+      expect(check(uat: false, apiKey: 'x'), isNull);
+    });
+    test('length alone is not enough: prefix and characters are checked', () {
+      expect(check(apiKey: 'AIzaShort'), 'firebase');
+      expect(
+        check(apiKey: 'BBBBFAKEfakeFAKEfakeFAKEfakeFAKEfake123'),
+        'firebase',
+      );
+      expect(
+        check(apiKey: 'AIzaFAKEfakeFAKEfakeFAKEfakeFAKEfake1!3'),
+        'firebase',
+      );
+    });
+    test('the app id must be this project number and platform', () {
+      expect(check(appId: '1:999999999999:ios:abcdef0123'), 'firebase');
+      expect(check(appId: '1:111122223333:android:abcdef0123'), 'firebase');
+      expect(check(appId: 'not-an-app-id'), 'firebase');
+    });
+    test(
+      'production project, bad project id, foreign bucket, bad sender are refused',
+      () {
+        expect(
+          check(
+            project: 'fitflex-af-pilot',
+            bucket: 'fitflex-af-pilot.appspot.com',
+          ),
+          'firebase',
+        );
+        expect(
+          check(project: 'FitFlex_UAT', bucket: 'FitFlex_UAT.appspot.com'),
+          'firebase',
+        );
+        expect(check(bucket: 'other.appspot.com'), 'firebase');
+        expect(check(bucket: ''), 'firebase');
+        expect(check(sender: '12ab'), 'firebase');
+      },
+    );
+  });
 }

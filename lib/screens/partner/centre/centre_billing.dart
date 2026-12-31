@@ -755,9 +755,25 @@ class _ManualFormState extends State<_ManualForm> {
 // ── Add-ons: held (stop at period end / keep) and, with PARTNER_ADDONS_SELF_SERVICE on, ordering after a preview ──
 
 class AddOnsTab extends StatefulWidget {
-  const AddOnsTab({super.key, required this.repo, required this.ordering});
+  const AddOnsTab({
+    super.key,
+    required this.repo,
+    required this.ordering,
+    this.usageOrdering = false,
+    this.usageScope = const {},
+  });
   final PartnerCentreRepository repo;
   final bool ordering;
+
+  /// OD-1: the server lets this owner order usage-only packs (some gyms designated).
+  final bool usageOrdering;
+
+  /// OD-1: `{eligibleGyms, excludedGyms}` from the server; empty unless partly designated.
+  final Map<String, dynamic> usageScope;
+
+  /// Partly designated (the server sends a scope only then): usage packs only,
+  /// at the gyms the server names.
+  bool get usageOnlyOwner => usageOrdering && usageScope.isNotEmpty;
 
   @override
   State<AddOnsTab> createState() => _AddOnsTabState();
@@ -789,7 +805,11 @@ class _AddOnsTabState extends State<AddOnsTab> {
     final done = await showFFSheet<bool>(
       context,
       title: pcc(context, 'ao.previewTitle'),
-      child: _AddOnOrderForm(repo: widget.repo, offer: o),
+      child: _AddOnOrderForm(
+        repo: widget.repo,
+        offer: o,
+        usageScope: widget.usageOnlyOwner ? widget.usageScope : const {},
+      ),
     );
     if (done == true && mounted) {
       FFSnack.success(context, pcc(context, 'ao.ordered'));
@@ -825,6 +845,8 @@ class _AddOnsTabState extends State<AddOnsTab> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (!ordering) FFAlert(message: pcc(context, 'ao.orderOff')),
+              if (ordering && widget.usageOnlyOwner)
+                UsageScopeCard(scope: widget.usageScope),
               if (offers.isEmpty) SmallText(pcc(context, 'none')),
               for (final o in offers) _offerCard(context, o, ordering),
             ],
@@ -907,6 +929,9 @@ class _AddOnsTabState extends State<AddOnsTab> {
     final prices = asList(o['prices']);
     final forSale = o['forSale'] == true;
     final eligible = o['eligible'] == true;
+    final usageOnly = o['usageOnly'] == true;
+    // OD-1: the server decides; a partly designated owner may order usage-only packs only.
+    final mayOrder = !widget.usageOnlyOwner || usageOnly;
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: FFCard(
@@ -921,6 +946,15 @@ class _AddOnsTabState extends State<AddOnsTab> {
               ),
               if (addOn['description'] != null)
                 SmallText('${addOn['description']}'),
+              const SizedBox(height: 4),
+              FFBadge(
+                key: Key('pcc-ao-scope-${addOn['key']}'),
+                label: pcc(
+                  context,
+                  usageOnly ? 'ao.usageOnlyBadge' : 'ao.accountWideBadge',
+                ),
+                tone: usageOnly ? FFBadgeTone.info : FFBadgeTone.gray,
+              ),
               for (final p in prices)
                 Text(
                   pcc(context, 'ao.price', {
@@ -933,7 +967,13 @@ class _AddOnsTabState extends State<AddOnsTab> {
               if (!forSale) SmallText(pcc(context, 'ao.notForSale')),
               if (forSale && !eligible)
                 SmallText(pcc(context, 'ao.notEligible')),
-              if (ordering && forSale && eligible && prices.isNotEmpty) ...[
+              if (ordering && widget.usageOnlyOwner && !usageOnly && forSale)
+                SmallText(pcc(context, 'ao.needsAllGyms')),
+              if (ordering &&
+                  mayOrder &&
+                  forSale &&
+                  eligible &&
+                  prices.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 FFButton(
                   key: Key('pcc-ao-order-${addOn['key']}'),
@@ -1015,9 +1055,16 @@ class _AddOnCancelFormState extends State<_AddOnCancelForm> {
 
 /// Check before ordering: the server's preview (writes nothing), then the order. The amount is never typed.
 class _AddOnOrderForm extends StatefulWidget {
-  const _AddOnOrderForm({required this.repo, required this.offer});
+  const _AddOnOrderForm({
+    required this.repo,
+    required this.offer,
+    this.usageScope = const {},
+  });
   final PartnerCentreRepository repo;
   final Map<String, dynamic> offer;
+
+  /// OD-1: shown before confirming when the owner is partly designated.
+  final Map<String, dynamic> usageScope;
 
   @override
   State<_AddOnOrderForm> createState() => _AddOnOrderFormState();
@@ -1162,6 +1209,23 @@ class _AddOnOrderFormState extends State<_AddOnOrderForm> {
               ),
             const SizedBox(height: 4),
             SmallText(pcc(context, 'ao.orderNote')),
+            // OD-1: the commercial scope, as the server names it, before confirming.
+            if (widget.usageScope.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              FFAlert(
+                key: const Key('pcc-ao-usage-scope'),
+                message: pcc(context, 'ao.scopeConfirm', {
+                  'gyms': usageGymList(
+                    context,
+                    asList(widget.usageScope['eligibleGyms']),
+                  ),
+                  'excluded': usageGymList(
+                    context,
+                    asList(widget.usageScope['excludedGyms']),
+                  ),
+                }),
+              ),
+            ],
             if (_error != null) ...[
               const SizedBox(height: 8),
               FFAlert(tone: FFAlertTone.error, message: _error!),
@@ -1340,4 +1404,64 @@ class ReceiptView extends StatelessWidget {
       );
     },
   );
+}
+
+/// OD-1 (P7.0 closure §3): the gyms a usage-only purchase covers and those it does
+/// not, with why, exactly as the server names them. Nothing here decides anything.
+String usageGymName(BuildContext context, Object? g) {
+  final name = asMap(g)['name'];
+  return name is String && name.trim().isNotEmpty
+      ? name
+      : pcc(context, 'ao.unnamedGym');
+}
+
+String usageGymList(BuildContext context, List<dynamic> gyms) => gyms.isEmpty
+    ? pcc(context, 'ao.scopeNone')
+    : gyms.map((g) => usageGymName(context, g)).join(', ');
+
+class UsageScopeCard extends StatelessWidget {
+  const UsageScopeCard({super.key, required this.scope});
+  final Map<String, dynamic> scope;
+
+  @override
+  Widget build(BuildContext context) {
+    final eligible = asList(scope['eligibleGyms']);
+    final excluded = asList(scope['excludedGyms']);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: FFCard(
+        key: const Key('pcc-usage-scope'),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                pcc(context, 'ao.scopeTitle'),
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              const SizedBox(height: 4),
+              SmallText(pcc(context, 'ao.scopeIntro')),
+              const SizedBox(height: 8),
+              Text(pcc(context, 'ao.scopeEligible')),
+              for (final g in eligible)
+                SmallText(
+                  '• ${usageGymName(context, g)}',
+                  key: Key('pcc-usage-eligible-${asMap(g)['id']}'),
+                ),
+              if (eligible.isEmpty) SmallText(pcc(context, 'ao.scopeNone')),
+              const SizedBox(height: 8),
+              Text(pcc(context, 'ao.scopeExcluded')),
+              for (final g in excluded)
+                SmallText(
+                  '• ${usageGymName(context, g)}: ${pccHas(context, 'ao.scopeReason.${asMap(g)['reason']}') ? pcc(context, 'ao.scopeReason.${asMap(g)['reason']}') : asMap(g)['reason']}',
+                  key: Key('pcc-usage-excluded-${asMap(g)['id']}'),
+                ),
+              if (excluded.isEmpty) SmallText(pcc(context, 'ao.scopeNone')),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
