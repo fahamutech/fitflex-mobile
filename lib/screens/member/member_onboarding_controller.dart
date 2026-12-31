@@ -20,7 +20,9 @@ class MemberOnboardingController extends ChangeNotifier {
   String? gender;
   final dobCtrl = TextEditingController();
   String? fitnessLevel;
-  final heightCtrl = TextEditingController();
+
+  /// Always centimetres, whichever unit it was typed in. Optional.
+  num? heightCm;
   final weightCtrl = TextEditingController();
 
   final PageController pageController = PageController();
@@ -32,7 +34,6 @@ class MemberOnboardingController extends ChangeNotifier {
   }) {
     nameCtrl.addListener(notifyListeners);
     dobCtrl.addListener(notifyListeners);
-    heightCtrl.addListener(notifyListeners);
     weightCtrl.addListener(notifyListeners);
   }
 
@@ -40,7 +41,6 @@ class MemberOnboardingController extends ChangeNotifier {
   void dispose() {
     nameCtrl.dispose();
     dobCtrl.dispose();
-    heightCtrl.dispose();
     weightCtrl.dispose();
     pageController.dispose();
     super.dispose();
@@ -127,9 +127,7 @@ class MemberOnboardingController extends ChangeNotifier {
         'dateOfBirth': dobCtrl.text.trim(),
         'fitnessGoals': fitnessGoals,
         'fitnessLevel': fitnessLevel,
-        'heightCm': heightCtrl.text.isNotEmpty
-            ? num.tryParse(heightCtrl.text)
-            : null,
+        'heightCm': heightCm,
         'weightKg': weightCtrl.text.isNotEmpty
             ? num.tryParse(weightCtrl.text)
             : null,
