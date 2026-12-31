@@ -250,7 +250,7 @@ void main() {
       final handle = tester.ensureSemantics();
       await _pump(tester, const RoleScreen());
       final tiles = find.byType(FFChoiceTile);
-      expect(tiles, findsNWidgets(5));
+      expect(tiles, findsNWidgets(4));
       final first = tester.getSemantics(tiles.first).getSemanticsData();
       expect(first.flagsCollection.isInMutuallyExclusiveGroup, isTrue);
       expect(first.flagsCollection.isChecked, CheckedState.isFalse);

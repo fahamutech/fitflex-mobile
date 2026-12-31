@@ -594,7 +594,8 @@ void main() {
     ) async {
       await _pump(tester, const RoleScreen());
       expect(_heroText(tester), contains('Welcome to FitFlex'));
-      expect(find.byType(FFChoiceTile), findsNWidgets(5));
+      expect(find.byType(FFChoiceTile), findsNWidgets(4));
+      expect(find.text('Gym Staff'), findsNothing);
       Color iconColor(String label) => tester
           .widget<Icon>(
             find.descendant(

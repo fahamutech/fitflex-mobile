@@ -3660,6 +3660,9 @@ class FFLocale extends ChangeNotifier {
       'role.staff': 'Gym Staff',
       'role.staffBody':
           'Sign in with the email and PIN your gym owner set up for you.',
+      // Under the account types: gym staff are added by their gym owner.
+      'role.staffHint': 'Work at a gym? The gym owner adds you.',
+      'role.staffSignIn': 'Already added? Sign in',
       'owner.pendingTrainerRequests': 'Pending trainer requests',
       'owner.approve': 'Approve',
       'owner.reject': 'Reject',
@@ -13861,6 +13864,10 @@ class FFLocale extends ChangeNotifier {
       'time.daysAgo': 'siku zilizopita',
       'role.staff': 'Mfanyakazi wa Gym',
       'role.staffBody': 'Ingia kwa barua pepe na PIN aliyokupa mmiliki wa gym.',
+      // TODO(sw-review): draft wording.
+      'role.staffHint':
+          'Unafanya kazi gym? Mmiliki wa gym ndiye anayekuongeza.',
+      'role.staffSignIn': 'Umeshaongezwa? Ingia',
       'owner.pendingTrainerRequests': 'Maombi ya ma-trainer yanayosubiri',
       'owner.approve': 'Kubali',
       'owner.reject': 'Kataa',
