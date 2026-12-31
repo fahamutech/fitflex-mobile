@@ -7,7 +7,9 @@ import '../../shared/date_of_birth.dart';
 import '../../shared/design_tokens.dart';
 import '../../shared/i18n.dart';
 import 'member_onboarding_controller.dart';
+import '../../shared/widgets/height_field.dart';
 import '../../shared/widgets/terms_agreement.dart';
+import '../../shared/widgets/weight_field.dart';
 import '../../shared/components/components.dart';
 
 class MemberOnboardingPage extends StatefulWidget {
@@ -425,27 +427,27 @@ class _MemberOnboardingPageState extends State<MemberOnboardingPage> {
           },
         ),
         const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: _DarkTextField(
-                controller: _controller.heightCtrl,
-                label: context.tr('onboarding.height'),
-                keyboardType: TextInputType.number,
-                suffixText: 'cm',
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _DarkTextField(
-                controller: _controller.weightCtrl,
-                label: context.tr('onboarding.weight'),
-                keyboardType: TextInputType.number,
-                suffixText: 'kg',
-              ),
-            ),
-          ],
+        // Optional: what they are for is said here, where they are asked.
+        FFHeightField(
+          key: const Key('onboarding-height'),
+          label: context.tr('onboarding.heightOptional'),
+          initialCm: _controller.heightCm,
+          onChanged: (cm) => _controller.heightCm = cm,
         ),
+        const SizedBox(height: 16),
+        FFWeightField(
+          key: const Key('onboarding-weight'),
+          label: context.tr('onboarding.weightOptional'),
+          initialKg: _controller.weightKg,
+          onChanged: (kg) => _controller.weightKg = kg,
+        ),
+        const SizedBox(height: 10),
+        Text(
+          context.tr('onboarding.bodyWhy'),
+          key: const Key('onboarding-body-why'),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        const SizedBox(height: 8),
       ],
     );
   }
@@ -556,30 +558,24 @@ class _DarkTextField extends StatelessWidget {
     required this.controller,
     required this.label,
     this.readOnly = false,
-    this.keyboardType,
     this.validator,
     this.onTap,
     this.suffixIcon,
-    this.suffixText,
   });
 
   final TextEditingController controller;
   final String label;
   final bool readOnly;
-  final TextInputType? keyboardType;
   final String? Function(String?)? validator;
   final VoidCallback? onTap;
   final Widget? suffixIcon;
-  final String? suffixText;
 
   @override
   Widget build(BuildContext context) {
     return FFTextField(
       controller: controller,
       label: label,
-      suffixText: suffixText,
       validator: validator,
-      keyboardType: keyboardType,
       readOnly: readOnly,
       onTap: onTap,
       autovalidateMode: AutovalidateMode.onUserInteraction,
