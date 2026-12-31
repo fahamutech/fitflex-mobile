@@ -1,6 +1,7 @@
 // Events S2 (spec §11.12 activity_tab_events_test): the fifth segment is
 // there only with the flag and the probe; selecting it renders the list.
 import 'package:fitflexmobile/screens/member/member_shell.dart';
+import 'package:fitflexmobile/shared/activity_merged_flag.dart';
 import 'package:fitflexmobile/shared/components/components.dart';
 import 'package:fitflexmobile/shared/events_flag.dart';
 import 'package:flutter/material.dart';
@@ -33,6 +34,11 @@ List<String> _options(WidgetTester tester) => tester
     .toList();
 
 void main() {
+  // Today and Progress as two sections; the merged one has its own tests
+  // (activity_progress_merged_test.dart).
+  setUp(() => debugActivityProgressMergedOverride = false);
+  tearDown(() => debugActivityProgressMergedOverride = null);
+
   tearDown(() => debugEventsDiscoveryOverride = null);
 
   apiTest('flag off: four sections', (tester, api) async {

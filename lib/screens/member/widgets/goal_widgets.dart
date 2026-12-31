@@ -143,6 +143,21 @@ class GoalCard extends StatelessWidget {
   final GoalProgress progress;
 
   @override
+  Widget build(BuildContext context) => FFCard(
+    key: Key('goal-${progress.goal.id}'),
+    child: GoalRow(progress: progress),
+  );
+}
+
+/// One goal without a card of its own. [compact] keeps it to three lines
+/// (title and percent, bar, amount and who set it) so several share a card.
+class GoalRow extends StatelessWidget {
+  const GoalRow({super.key, required this.progress, this.compact = false});
+
+  final GoalProgress progress;
+  final bool compact;
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final p = progress;
@@ -177,115 +192,132 @@ class GoalCard extends StatelessWidget {
         !p.upcoming &&
         !p.ended;
 
-    return FFCard(
-      key: Key('goal-${g.id}'),
-      child: Opacity(
-        opacity: paused ? 0.6 : 1,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (g.isFromTrainer)
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            bottom: FFTokens.spacing2xs,
+    final percent = '${(p.fraction * 100).round()}%';
+    final pill = status == null
+        ? null
+        : FFPill(label: status, filled: p.completed && !paused);
+    return Opacity(
+      opacity: paused ? 0.6 : 1,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (g.isFromTrainer && !compact)
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: FFTokens.spacing2xs,
+                        ),
+                        child: Text(
+                          FFTokens.labelCase(
+                            context.tr(
+                              g.isCoaching
+                                  ? 'goal.label.coaching'
+                                  : 'goal.label.trainer',
+                            ),
                           ),
+                          key: Key('goal-trainer-label-${g.id}'),
+                          style: FFTokens.monoLabel(
+                            theme.colorScheme.primary,
+                            size: 10,
+                          ),
+                        ),
+                      ),
+                    Row(
+                      children: [
+                        Expanded(
                           child: Text(
-                            FFTokens.labelCase(
-                              context.tr(
-                                g.isCoaching
-                                    ? 'goal.label.coaching'
-                                    : 'goal.label.trainer',
-                              ),
-                            ),
-                            key: Key('goal-trainer-label-${g.id}'),
-                            style: FFTokens.monoLabel(
-                              theme.colorScheme.primary,
-                              size: 10,
+                            goalTitle(context, g),
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
+                        if (compact)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              left: FFTokens.spacingSm,
+                            ),
+                            child:
+                                pill ??
+                                Text(
+                                  percent,
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                          ),
+                      ],
+                    ),
+                    if (origin != null && !compact)
                       Text(
-                        goalTitle(context, g),
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      if (origin != null)
-                        Text(
-                          origin,
-                          key: Key('goal-origin-${g.id}'),
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      const SizedBox(height: FFTokens.spacingSm),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(
-                          FFTokens.radiusFull,
-                        ),
-                        child: LinearProgressIndicator(
-                          value: p.fraction.clamp(0.0, 1.0),
-                          minHeight: 8,
-                        ),
-                      ),
-                      const SizedBox(height: FFTokens.spacingXs),
-                      Text(
-                        '${context.tr('goal.progressOf').replaceAll('{current}', _amount(g.type, p.current)).replaceAll('{target}', _amount(g.type, g.target))}'
-                        ' · ${(p.fraction * 100).round()}%',
+                        origin,
+                        key: Key('goal-origin-${g.id}'),
                         style: theme.textTheme.bodySmall,
                       ),
-                    ],
-                  ),
-                ),
-                if (status != null)
-                  Padding(
-                    padding: const EdgeInsets.only(left: FFTokens.spacingSm),
-                    child: FFPill(
-                      label: status,
-                      filled: p.completed && !paused,
-                    ),
-                  ),
-                _GoalMenu(goal: g),
-              ],
-            ),
-            if (g.isCoaching && g.status == GoalStatus.active)
-              Padding(
-                padding: const EdgeInsets.only(top: FFTokens.spacingSm),
-                child: Row(
-                  children: [
-                    FilledButton.tonalIcon(
-                      key: Key('goal-mark-${g.id}'),
-                      onPressed: canMark ? () => _mark(context, g) : null,
-                      icon: const Icon(Icons.check, size: 18),
-                      label: Text(context.tr('goal.markDone')),
-                    ),
-                    if (p.current > 0) ...[
-                      const SizedBox(width: FFTokens.spacingSm),
-                      FFButton(
-                        key: Key('goal-undo-${g.id}'),
-                        label: context.tr('goal.undoDone'),
-                        onPressed: () => _mark(context, g, undo: true),
-                        variant: FFButtonVariant.ghost,
-                        size: FFButtonSize.sm,
+                    const SizedBox(height: FFTokens.spacingSm),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(FFTokens.radiusFull),
+                      child: LinearProgressIndicator(
+                        value: p.fraction.clamp(0.0, 1.0),
+                        minHeight: 8,
                       ),
-                    ],
+                    ),
+                    const SizedBox(height: FFTokens.spacingXs),
+                    Text(
+                      '${context.tr('goal.progressOf').replaceAll('{current}', _amount(g.type, p.current)).replaceAll('{target}', _amount(g.type, g.target))}'
+                      '${compact ? (origin == null ? '' : ' · $origin') : ' · $percent'}',
+                      style: theme.textTheme.bodySmall,
+                    ),
                   ],
                 ),
               ),
-          ],
-        ),
+              if (pill != null && !compact)
+                Padding(
+                  padding: const EdgeInsets.only(left: FFTokens.spacingSm),
+                  child: pill,
+                ),
+              GoalMenu(goal: g),
+            ],
+          ),
+          if (g.isCoaching && g.status == GoalStatus.active)
+            Padding(
+              padding: const EdgeInsets.only(top: FFTokens.spacingSm),
+              child: Row(
+                children: [
+                  FilledButton.tonalIcon(
+                    key: Key('goal-mark-${g.id}'),
+                    onPressed: canMark ? () => _mark(context, g) : null,
+                    icon: const Icon(Icons.check, size: 18),
+                    label: Text(context.tr('goal.markDone')),
+                  ),
+                  if (p.current > 0) ...[
+                    const SizedBox(width: FFTokens.spacingSm),
+                    FFButton(
+                      key: Key('goal-undo-${g.id}'),
+                      label: context.tr('goal.undoDone'),
+                      onPressed: () => _mark(context, g, undo: true),
+                      variant: FFButtonVariant.ghost,
+                      size: FFButtonSize.sm,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }
 }
 
-class _GoalMenu extends StatelessWidget {
-  const _GoalMenu({required this.goal});
+/// Pause or resume a goal, or remove it.
+class GoalMenu extends StatelessWidget {
+  const GoalMenu({super.key, required this.goal});
 
   final Goal goal;
 
@@ -325,6 +357,23 @@ class _GoalMenu extends StatelessWidget {
 
 // ── Streak card ─────────────────────────────────────────────────────────────
 
+/// "8-day activity streak", or right after a miss that it ended, or an
+/// invitation to start one.
+String streakText(BuildContext context, StreakStatus s) {
+  final day = s.unit == StreakUnit.day;
+  if (s.current > 0) {
+    return context
+        .tr('streak.${s.kind.name}.current')
+        .replaceAll('{n}', '${s.current}');
+  }
+  if (s.justEnded) {
+    return context
+        .tr(day ? 'streak.endedDay' : 'streak.endedWeek')
+        .replaceAll('{n}', '${s.endedLength}');
+  }
+  return context.tr(day ? 'streak.startDay' : 'streak.startWeek');
+}
+
 /// One streak: its count and rule, or — right after a miss — a neutral
 /// note that it ended and an invitation to start again.
 class StreakCard extends StatelessWidget {
@@ -335,20 +384,8 @@ class StreakCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = streak;
-    final day = s.unit == StreakUnit.day;
     final name = s.kind.name;
-    final String value;
-    if (s.current > 0) {
-      value = context
-          .tr('streak.$name.current')
-          .replaceAll('{n}', '${s.current}');
-    } else if (s.justEnded) {
-      value = context
-          .tr(day ? 'streak.endedDay' : 'streak.endedWeek')
-          .replaceAll('{n}', '${s.endedLength}');
-    } else {
-      value = context.tr(day ? 'streak.startDay' : 'streak.startWeek');
-    }
+    final value = streakText(context, s);
     final best = s.best > 0
         ? ' · ${context.tr('streak.best').replaceAll('{n}', '${s.best}')}'
         : '';

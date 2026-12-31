@@ -4,6 +4,7 @@ import 'package:fitflexmobile/shared/activity/activity.dart';
 import 'package:fitflexmobile/shared/activity/goal.dart';
 import 'package:fitflexmobile/shared/activity/goal_repository.dart';
 import 'package:fitflexmobile/shared/activity/mock/mock_activity_data.dart';
+import 'package:fitflexmobile/shared/activity_merged_flag.dart';
 import 'package:fitflexmobile/shared/api_client.dart';
 import 'package:fitflexmobile/shared/auth_state.dart';
 import 'package:fitflexmobile/shared/design_tokens.dart';
@@ -45,6 +46,11 @@ Future<void> _scrollTo(WidgetTester tester, Finder f) => tester
     .scrollUntilVisible(f, 400, scrollable: find.byType(Scrollable).first);
 
 void main() {
+  // Today and Progress as two sections; the merged one has its own tests
+  // (activity_progress_merged_test.dart).
+  setUp(() => debugActivityProgressMergedOverride = false);
+  tearDown(() => debugActivityProgressMergedOverride = null);
+
   testWidgets('Progress shows goals, comparisons, charts, streaks, records', (
     tester,
   ) async {

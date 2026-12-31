@@ -11,6 +11,7 @@ import 'package:fitflexmobile/screens/pin_flows.dart';
 import 'package:fitflexmobile/screens/trainer/trainer_home_page.dart';
 import 'package:fitflexmobile/screens/vendor/vendor_home_page.dart';
 import 'package:fitflexmobile/shared/activity/activity.dart';
+import 'package:fitflexmobile/shared/activity_merged_flag.dart';
 import 'package:fitflexmobile/shared/api_client.dart';
 import 'package:fitflexmobile/shared/auth_state.dart';
 import 'package:fitflexmobile/shared/components/components.dart';
@@ -216,6 +217,11 @@ MemberData _activityData({bool loaded = true}) => _member()
   ..activityLoaded = loaded;
 
 void main() {
+  // Today and Progress as two sections; the merged one has its own tests
+  // (activity_progress_merged_test.dart).
+  setUp(() => debugActivityProgressMergedOverride = false);
+  tearDown(() => debugActivityProgressMergedOverride = null);
+
   // ── Language and the tagline (owner ask 1, O-20) ───────────────────────
 
   group('Language: no Swahili tagline (AC-A10)', () {
