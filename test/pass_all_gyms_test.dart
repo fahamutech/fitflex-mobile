@@ -140,7 +140,7 @@ void main() {
           p.id: [for (final l in p.byLevel) l.max],
       },
       {
-        'basic': [2, 4, 8, 16],
+        'basic': [1, 4, 8, 16],
         'pro': [5, 10, 20, 30],
         'premium': [12, 24, 30, 30],
         'executive': [28, 30, 30, 30],
@@ -164,7 +164,7 @@ void main() {
   test('a visit lower down warns only when a higher level loses one', () {
     final fresh = _visits('fresh');
     final drop = fresh.dropAt('standard')!;
-    expect((drop.level, drop.from, drop.to), ('luxury_executive', 2, 1));
+    expect((drop.level, drop.from, drop.to), ('premium', 4, 3));
     expect(fresh.dropAt('luxury_executive'), isNull);
     expect(fresh.dropAt('unknown'), isNull);
     // After one Luxury and one Standard visit, a Standard visit takes nothing.
@@ -175,7 +175,7 @@ void main() {
     await _withContext(tester, 'sw', (context) {
       expect(
         passLeftSentence(context, _visits('afterLuxury')),
-        'Umebaki na Luxury mara 1, au Premium mara 2, au Mid-tier mara 4, au Standard mara 8.',
+        'Umebaki na Premium mara 2, au Mid-tier mara 4, au Standard mara 8.',
       );
       expect(
         passUsedUpSentence(context, _visits('afterBoth'), 'luxury_executive'),
@@ -183,25 +183,25 @@ void main() {
       );
       expect(
         passDropSentence(context, _visits('fresh').dropAt('standard')!),
-        'Ukiingia hapa, utabaki na Luxury mara 1 badala ya 2.',
+        'Ukiingia hapa, utabaki na Premium mara 3 badala ya 4.',
       );
       expect(passTimes(context, 30), 'kila siku');
     });
     await _withContext(tester, 'en', (context) {
       expect(
         passLeftSentence(context, _visits('afterLuxury')),
-        'You have left: Luxury 1 time, or Premium 2 times, or Mid-tier 4 times, or Standard 8 times.',
+        'You have left: Premium 2 times, or Mid-tier 4 times, or Standard 8 times.',
       );
       expect(
         passDropSentence(context, _visits('fresh').dropAt('standard')!),
-        'If you check in here, your Luxury visits drop from 2 to 1.',
+        'If you check in here, your Premium visits drop from 4 to 3.',
       );
       expect(
         passDropSentence(
           context,
-          const PassLevelDrop(level: 'premium', from: 1, to: 0),
+          const PassLevelDrop(level: 'luxury_executive', from: 1, to: 0),
         ),
-        'If you check in here, you will have no Premium visits left this month.',
+        'If you check in here, you will have no Luxury visits left this month.',
       );
     });
   });
@@ -211,7 +211,7 @@ void main() {
   ) async {
     await _pump(tester, _data('fresh'), GymPassVisitsCard(gym: _lux));
     expect(
-      find.text('Luxury. Kwa pass yako unaweza kuja mara 2 mwezi huu.'),
+      find.text('Luxury. Kwa pass yako unaweza kuja mara 1 mwezi huu.'),
       findsOneWidget,
     );
     expect(find.byKey(const Key('gym-pass-drop')), findsNothing);
@@ -234,7 +234,7 @@ void main() {
       ),
     );
     expect(
-      find.text('Kwa pass yako unaweza kuja mara 2 mwezi huu.'),
+      find.text('Kwa pass yako unaweza kuja mara 1 mwezi huu.'),
       findsOneWidget,
     );
   });
@@ -248,12 +248,12 @@ void main() {
     final offer = passOfferFor(_lux, _data())!;
     expect(offer.kind, PassOfferKind.subscribe);
     expect(offer.tier!.id, 'basic');
-    expect(offer.visitsHere, 2);
+    expect(offer.visitsHere, 1);
     expect(passOfferFor(_std, _data())!.visitsHere, 16);
 
     final mine = passOfferFor(_lux, _data('fresh'))!;
     expect(mine.kind, PassOfferKind.covered);
-    expect(mine.visitsHere, 2);
+    expect(mine.visitsHere, 1);
     expect(mine.noVisitsLeft, isFalse);
     expect(passOfferFor(_lux, _data('afterBoth'))!.noVisitsLeft, isTrue);
   });

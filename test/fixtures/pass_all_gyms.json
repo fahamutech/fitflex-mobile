@@ -24,7 +24,7 @@
     },
     {
      "level": "luxury_executive",
-     "visits": 2
+     "visits": 1
     }
    ],
    "trainerDiscountPct": 0
@@ -123,7 +123,7 @@
    "subscriptionId": "sub_1",
    "tier": "basic",
    "priceTzs": 60000,
-   "expiresAt": "2027-01-21T16:06:13.679Z"
+   "expiresAt": "2027-01-21T18:33:14.637Z"
   },
   "options": [
    {
@@ -251,13 +251,13 @@
    {
     "level": "luxury_executive",
     "listed": true,
-    "left": 2,
-    "max": 2,
+    "left": 1,
+    "max": 1,
     "after": {
      "standard": 8,
      "midtier": 4,
      "premium": 2,
-     "luxury_executive": 1,
+     "luxury_executive": 0,
      "above_luxury": 0
     }
    },
@@ -342,13 +342,13 @@
     {
      "level": "luxury_executive",
      "listed": true,
-     "left": 2,
-     "max": 2,
+     "left": 1,
+     "max": 1,
      "after": {
       "standard": 8,
       "midtier": 4,
       "premium": 2,
-      "luxury_executive": 1,
+      "luxury_executive": 0,
       "above_luxury": 0
      }
     },
@@ -378,11 +378,6 @@
     "level": "premium",
     "from": 4,
     "to": 3
-   },
-   {
-    "level": "luxury_executive",
-    "from": 2,
-    "to": 1
    }
   ]
  },
@@ -431,15 +426,9 @@
    {
     "level": "luxury_executive",
     "listed": true,
-    "left": 1,
-    "max": 2,
-    "after": {
-     "standard": 0,
-     "midtier": 0,
-     "premium": 0,
-     "luxury_executive": 0,
-     "above_luxury": 0
-    }
+    "left": 0,
+    "max": 1,
+    "after": null
    },
    {
     "level": "above_luxury",
@@ -496,7 +485,7 @@
     "level": "luxury_executive",
     "listed": true,
     "left": 0,
-    "max": 2,
+    "max": 1,
     "after": null
    },
    {
@@ -557,7 +546,7 @@
      "level": "luxury_executive",
      "listed": true,
      "left": 0,
-     "max": 2,
+     "max": 1,
      "after": null
     },
     {
