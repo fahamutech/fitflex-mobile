@@ -9,6 +9,7 @@ import '../../shared/i18n.dart';
 import 'member_onboarding_controller.dart';
 import '../../shared/widgets/height_field.dart';
 import '../../shared/widgets/terms_agreement.dart';
+import '../../shared/widgets/weight_field.dart';
 import '../../shared/components/components.dart';
 
 class MemberOnboardingPage extends StatefulWidget {
@@ -434,12 +435,11 @@ class _MemberOnboardingPageState extends State<MemberOnboardingPage> {
           onChanged: (cm) => _controller.heightCm = cm,
         ),
         const SizedBox(height: 16),
-        _DarkTextField(
+        FFWeightField(
           key: const Key('onboarding-weight'),
-          controller: _controller.weightCtrl,
           label: context.tr('onboarding.weightOptional'),
-          keyboardType: TextInputType.number,
-          suffixText: 'kg',
+          initialKg: _controller.weightKg,
+          onChanged: (kg) => _controller.weightKg = kg,
         ),
         const SizedBox(height: 10),
         Text(
@@ -555,34 +555,27 @@ class _GoalTile extends StatelessWidget {
 
 class _DarkTextField extends StatelessWidget {
   const _DarkTextField({
-    super.key,
     required this.controller,
     required this.label,
     this.readOnly = false,
-    this.keyboardType,
     this.validator,
     this.onTap,
     this.suffixIcon,
-    this.suffixText,
   });
 
   final TextEditingController controller;
   final String label;
   final bool readOnly;
-  final TextInputType? keyboardType;
   final String? Function(String?)? validator;
   final VoidCallback? onTap;
   final Widget? suffixIcon;
-  final String? suffixText;
 
   @override
   Widget build(BuildContext context) {
     return FFTextField(
       controller: controller,
       label: label,
-      suffixText: suffixText,
       validator: validator,
-      keyboardType: keyboardType,
       readOnly: readOnly,
       onTap: onTap,
       autovalidateMode: AutovalidateMode.onUserInteraction,

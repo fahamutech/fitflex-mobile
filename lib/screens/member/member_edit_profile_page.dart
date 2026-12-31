@@ -17,6 +17,7 @@ import '../../shared/tone_theme.dart';
 import '../../shared/widgets/ff_photo_picker_field.dart';
 import '../../shared/widgets/height_field.dart';
 import '../../shared/widgets/verify_identifier.dart';
+import '../../shared/widgets/weight_field.dart';
 
 /// The translated line for a username reason code, or null for one we don't know.
 String? usernameReasonText(BuildContext context, String? code) {
@@ -70,11 +71,13 @@ class _MemberEditProfilePageState extends State<MemberEditProfilePage> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _username;
-  late final TextEditingController _weight;
   late final TextEditingController _dateOfBirth;
 
   /// Always centimetres (see [FFHeightField]).
   num? _heightCm;
+
+  /// Always kilograms (see [FFWeightField]).
+  num? _weightKg;
   late String _gender;
   late String? _level;
   late final Set<String> _goals;
@@ -112,7 +115,7 @@ class _MemberEditProfilePageState extends State<MemberEditProfilePage> {
     _name = TextEditingController(text: _user.displayName ?? '');
     _username = TextEditingController(text: _currentUsername);
     _heightCm = _profile?.heightCm;
-    _weight = TextEditingController(text: _profile?.weightKg?.toString() ?? '');
+    _weightKg = _profile?.weightKg;
     _dateOfBirth = TextEditingController(
       text: normaliseDateOfBirth(_profile?.dateOfBirth ?? ''),
     );
@@ -132,7 +135,6 @@ class _MemberEditProfilePageState extends State<MemberEditProfilePage> {
     _debounce?.cancel();
     _name.dispose();
     _username.dispose();
-    _weight.dispose();
     _dateOfBirth.dispose();
     super.dispose();
   }
@@ -337,9 +339,7 @@ class _MemberEditProfilePageState extends State<MemberEditProfilePage> {
         'displayName': _name.text.trim(),
         if (_photoUrl != null && _photoUrl!.isNotEmpty) 'photoUrl': _photoUrl,
         'heightCm': _heightCm,
-        'weightKg': _weight.text.trim().isEmpty
-            ? null
-            : num.tryParse(_weight.text.trim()),
+        'weightKg': _weightKg,
         // POST /me/profile: "" clears the date of birth; leaving it out
         // keeps the stored one (functions#239). Sent only when changed, so
         // a stored date the server now refuses (a Trainer or gym owner
@@ -479,11 +479,12 @@ class _MemberEditProfilePageState extends State<MemberEditProfilePage> {
                 onChanged: (cm) => _heightCm = cm,
               ),
               const SizedBox(height: FFTokens.spacingMd),
-              FFTextField(
+              FFWeightField(
                 key: const Key('edit-profile-weight'),
-                controller: _weight,
-                keyboardType: TextInputType.number,
                 label: context.tr('member.weight'),
+                initialKg: _weightKg,
+                enabled: !_busy,
+                onChanged: (kg) => _weightKg = kg,
               ),
 
               // Username (only when the server has the feature on)
