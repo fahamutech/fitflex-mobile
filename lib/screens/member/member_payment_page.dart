@@ -11,6 +11,7 @@ import '../../shared/api_error_message.dart';
 import '../../shared/models.dart';
 import '../../shared/pass_gyms.dart';
 import 'member_shell.dart';
+import 'widgets/lipa_namba_pay.dart';
 import 'widgets/mobile_money_pay.dart';
 import 'widgets/pass_gyms_sheet.dart';
 import 'widgets/pass_level_visits.dart';
@@ -30,18 +31,17 @@ class MemberPaymentPage extends StatefulWidget {
 }
 
 class _MemberPaymentPageState extends State<MemberPaymentPage> {
-  /// Whether "Pay now" (mobile money) is on; null until /payments/options
-  /// answers.
-  bool? _mobileMoney;
+  /// How a payment can be made; null until /payments/options answers.
+  Map<String, dynamic>? _options;
   bool _loadingModes = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_mobileMoney != null || _loadingModes) return;
+    if (_options != null || _loadingModes) return;
     _loadingModes = true;
-    loadMobileMoneyOn(AppScope.of(context).api).then((on) {
-      if (mounted) setState(() => _mobileMoney = on);
+    loadPaymentOptions(AppScope.of(context).api).then((options) {
+      if (mounted) setState(() => _options = options);
     });
   }
 
@@ -55,11 +55,17 @@ class _MemberPaymentPageState extends State<MemberPaymentPage> {
     final visitCap = pass?.visitCap;
     // Nothing to pay for until the chosen tier is found in the live catalogue.
     final payable = pass != null && price > 0;
-    final mobileMoney = _mobileMoney;
+    final options = _options;
+    final mobileMoney = options?['enabled'] == true;
+    final lipa = LipaNamba.from(options, MomoProduct.fitflexPass) != null;
     // How this payment works, said once under the title.
-    final body = mobileMoney == true
-        ? context.tr('momo.pageBody')
-        : context.tr('member.paymentBody');
+    final body = context.tr(
+      lipa
+          ? 'lipa.pageBody'
+          : mobileMoney
+          ? 'momo.pageBody'
+          : 'member.paymentBody',
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -174,13 +180,19 @@ class _MemberPaymentPageState extends State<MemberPaymentPage> {
               message: context.tr('member.passNoneAvailable'),
               tone: FFAlertTone.warning,
             ),
-          if (mobileMoney == null)
+          if (options == null)
             const Center(child: FFSpinner(size: 28))
           else
             _PayActions(
               tier: data.selectedTier,
               enabled: payable,
-              mobileMoney: mobileMoney,
+              label: context.tr(
+                lipa
+                    ? 'lipa.pay'
+                    : mobileMoney
+                    ? 'momo.payNow'
+                    : 'member.requestPayment',
+              ),
             ),
         ],
       ),
@@ -220,18 +232,18 @@ class _Row extends StatelessWidget {
   }
 }
 
-/// What the member does to pay: with mobile money on, "Pay now"; otherwise
-/// the request that FitFlex staff approve.
+/// What the member does to pay: the Lipa Namba or "Pay now" while the server
+/// offers one; otherwise the request that FitFlex staff approve.
 class _PayActions extends StatefulWidget {
   const _PayActions({
     required this.tier,
     required this.enabled,
-    required this.mobileMoney,
+    required this.label,
   });
 
   final String tier;
   final bool enabled;
-  final bool mobileMoney;
+  final String label;
 
   @override
   State<_PayActions> createState() => _PayActionsState();
@@ -277,9 +289,7 @@ class _PayActionsState extends State<_PayActions> {
   @override
   Widget build(BuildContext context) => FFButton(
     key: const Key('payment-submit'),
-    label: widget.mobileMoney
-        ? context.tr('momo.payNow')
-        : context.tr('member.requestPayment'),
+    label: widget.label,
     onPressed: _loading || !widget.enabled ? null : _submit,
     loading: _loading,
   );

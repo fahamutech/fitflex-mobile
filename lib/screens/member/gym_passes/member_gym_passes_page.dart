@@ -13,6 +13,7 @@ import '../../../shared/gym_passes/gym_pass.dart';
 import '../../../shared/i18n.dart';
 import '../../../shared/models.dart';
 import '../member_shell.dart';
+import '../widgets/lipa_namba_pay.dart';
 import '../widgets/mobile_money_pay.dart';
 
 /// Custom Gym Passes: the passes I bought and the passes I am covered by.
@@ -113,10 +114,13 @@ class _MemberGymPassesPageState extends State<MemberGymPassesPage> {
         .dependOnInheritedWidgetOfExactType<MemberDataScope>()
         ?.notifier;
     final paidByHand = (member?.me?.pendingPayments ?? const []).any(
-      (r) => r.id == p.paymentRequestId && r.memberReference != null,
+      (r) =>
+          r.id == p.paymentRequestId &&
+          (r.memberReference != null || r.proofKind != null),
     );
     return !paidByHand &&
-        momoOffers(options, MomoProduct.gymPlan, role: 'member');
+        (LipaNamba.from(options, MomoProduct.gymPlan) != null ||
+            momoOffers(options, MomoProduct.gymPlan, role: 'member'));
   }
 
   Future<void> _pay(GymPassPurchase p) async {
