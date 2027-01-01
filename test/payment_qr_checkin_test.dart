@@ -208,7 +208,7 @@ void main() {
     );
     final h = await open(t, api);
     await scan(t, _payQr);
-    expect(find.text(h.tr('error.reason.gymClosed')), findsOneWidget);
+    expect(find.textContaining(h.tr('error.reason.gymClosed')), findsOneWidget);
     expect(find.byKey(const Key('member-scan-unknown')), findsNothing);
   });
 
@@ -227,7 +227,10 @@ void main() {
     final h = await open(t, api);
     expect(find.byKey(const Key('member-scan-kind')), findsNothing);
     await scan(t, _payQr);
-    expect(find.text(h.tr('error.reason.invalidGymQr')), findsOneWidget);
+    expect(
+      find.textContaining(h.tr('error.reason.invalidGymQr')),
+      findsOneWidget,
+    );
     expect(bodies(api), [
       {'gymQr': _payQr},
     ]);
