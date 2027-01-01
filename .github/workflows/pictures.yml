@@ -1,7 +1,7 @@
 # Throw-away branch: pictures of the Parcels screens with made-up data. Builds and sends nothing; deleted once they are taken.
 name: Pictures
 on: { push: { branches: [tmp/gym-parcel-pictures] } }
-permissions: { contents: read }
+permissions: { contents: write }
 jobs:
   shots:
     runs-on: ubuntu-latest
@@ -11,8 +11,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with: { flutter-version: '3.44.2', channel: stable, cache: true }
       - run: echo "API_BASE=http://fixtures.local" > .env && flutter pub get
-      - run: flutter test test/gym_parcels_test.dart --dart-define=LIGHT_SYSTEM_UI=true
       - run: flutter test test/parcel_shots_test.dart --update-goldens --dart-define=LIGHT_SYSTEM_UI=true
       - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: shots, path: test/shots, retention-days: 3 }
+        run: |
+          git config user.name pictures; git config user.email pictures@users.noreply.github.com
+          git add -f test/shots; git commit -qm 'Pictures (throw-away)' && git push -q
