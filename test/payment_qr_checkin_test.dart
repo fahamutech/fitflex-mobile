@@ -282,17 +282,17 @@ void main() {
     }
   });
 
-  test('off unless a repository variable turns it on', () {
+  test('on for Android testers, off in the Play release', () {
     String read(String f) => File('.github/workflows/$f').readAsStringSync();
-    for (final (f, v) in [
-      ('distribute-android.yml', 'TESTERS'),
-      ('release-play-store.yml', 'PLAY'),
+    for (final (f, v, on) in [
+      ('distribute-android.yml', 'TESTERS', true),
+      ('release-play-store.yml', 'PLAY', false),
     ]) {
       expect(
         read(f),
         allOf(
           contains(
-            "PAYMENT_QR_CHECKIN: \${{ vars.${v}_PAYMENT_QR_CHECKIN || 'false' }}\n",
+            "PAYMENT_QR_CHECKIN: \${{ vars.${v}_PAYMENT_QR_CHECKIN || '$on' }}\n",
           ),
           contains('--dart-define=PAYMENT_QR_CHECKIN="\$PAYMENT_QR_CHECKIN"'),
         ),
