@@ -64,6 +64,9 @@ jobs:
       LOYALTY_REDEMPTION: ${{ vars.LOYALTY_REDEMPTION || 'false' }}
       LOYALTY_PARTNER_REDEMPTION: ${{ vars.LOYALTY_PARTNER_REDEMPTION || 'false' }}
       LOYALTY_PARTNER_CAMPAIGNS: ${{ vars.LOYALTY_PARTNER_CAMPAIGNS || 'false' }}
+      # Update notice (lib/shared/app_update): looks at the App Store page's
+      # version. TestFlight tells its own testers. Variable off: no notice.
+      APP_UPDATES: ${{ vars.IOS_APP_UPDATES || 'app_store' }}
       ARCHIVE_PATH: ${{ github.workspace }}/build/ios/archive/Runner.xcarchive
       EXPORT_PATH: ${{ github.workspace }}/build/ios/export
 
@@ -168,7 +171,7 @@ jobs:
           flutter build ios --release --no-codesign \
             --build-name="${{ steps.prep.outputs.name }}" \
             --build-number="${{ steps.prep.outputs.code }}" \
-            --dart-define=API_BASE="$API_BASE" --dart-define=SHOP_HOME_V2="$SHOP_HOME_V2" --dart-define=PHOTO_HERO_UI="$PHOTO_HERO_UI" --dart-define=PHOTO_FOOTER_UI="$PHOTO_FOOTER_UI" --dart-define=EVENTS_DISCOVERY="$EVENTS_DISCOVERY" --dart-define=LOYALTY_REWARDS="$LOYALTY_REWARDS" --dart-define=LOYALTY_REDEMPTION="$LOYALTY_REDEMPTION" --dart-define=LOYALTY_PARTNER_REDEMPTION="$LOYALTY_PARTNER_REDEMPTION" --dart-define=LOYALTY_PARTNER_CAMPAIGNS="$LOYALTY_PARTNER_CAMPAIGNS"
+            --dart-define=API_BASE="$API_BASE" --dart-define=SHOP_HOME_V2="$SHOP_HOME_V2" --dart-define=PHOTO_HERO_UI="$PHOTO_HERO_UI" --dart-define=PHOTO_FOOTER_UI="$PHOTO_FOOTER_UI" --dart-define=EVENTS_DISCOVERY="$EVENTS_DISCOVERY" --dart-define=LOYALTY_REWARDS="$LOYALTY_REWARDS" --dart-define=LOYALTY_REDEMPTION="$LOYALTY_REDEMPTION" --dart-define=LOYALTY_PARTNER_REDEMPTION="$LOYALTY_PARTNER_REDEMPTION" --dart-define=LOYALTY_PARTNER_CAMPAIGNS="$LOYALTY_PARTNER_CAMPAIGNS" --dart-define=APP_UPDATES="$APP_UPDATES"
 
       # The API key goes to a temp file only for this run (removed in the last
       # step). Xcode keeps the signing keys it creates in a throwaway keychain.

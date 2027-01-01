@@ -45,6 +45,10 @@ jobs:
   distribute:
     name: Build signed release APK and distribute
     runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.send.outputs.build }}
+      version: ${{ steps.send.outputs.version }}
+      release: ${{ steps.send.outputs.release }}
 
     env:
       API_BASE: ${{ vars.API_BASE || 'https://fitflex-faas.bfast.smartstock.co.tz' }}
@@ -100,6 +104,10 @@ jobs:
       # release has its own variable; the iPhone build and the web deploy read
       # neither (test/feature_tour_workflows_test.dart).
       FEATURE_TOUR: ${{ vars.TESTERS_FEATURE_TOUR || 'true' }}
+      # Update notice (lib/shared/app_update): testers are told about builds
+      # the announce job below has written down. Set the variable to off to
+      # leave the notice out of a build.
+      APP_UPDATES: ${{ vars.TESTERS_APP_UPDATES || 'testers' }}
       # Hosts the /storage photo addresses may redirect to (the backend's
       # ZEBRA_BASE_URL host), comma-separated. Empty: only the API host, so
       # every redirected photo falls back to the bundled one.
@@ -184,21 +192,30 @@ jobs:
             --build-number=$((100 + ${{ github.run_number }})) \
             --dart-define=API_BASE="$API_BASE" --dart-define=SHOP_HOME_V2="$SHOP_HOME_V2" --dart-define=PHOTO_HERO_UI="$PHOTO_HERO_UI" --dart-define=PHOTO_FOOTER_UI="$PHOTO_FOOTER_UI" --dart-define=HERO_IMAGES_REMOTE="$HERO_IMAGES_REMOTE" --dart-define=HERO_IMAGES_ALLOWED_HOSTS="$HERO_IMAGES_ALLOWED_HOSTS" --dart-define=PARTNER_MEDIA_UI="$PARTNER_MEDIA_UI" --dart-define=GYM_CUSTOM_PASSES="$GYM_CUSTOM_PASSES" --dart-define=EVENTS_DISCOVERY="$EVENTS_DISCOVERY" \
             --dart-define=LOYALTY_REWARDS="$LOYALTY_REWARDS" --dart-define=LOYALTY_REDEMPTION="$LOYALTY_REDEMPTION" --dart-define=LOYALTY_PARTNER_REDEMPTION="$LOYALTY_PARTNER_REDEMPTION" --dart-define=LOYALTY_PARTNER_CAMPAIGNS="$LOYALTY_PARTNER_CAMPAIGNS" \
-            --dart-define=LIGHT_SYSTEM_UI="$LIGHT_SYSTEM_UI" --dart-define=GYM_DIRECTORY_MEMBER="$GYM_DIRECTORY_MEMBER" --dart-define=GYM_DEMAND_MEMBER="$GYM_DEMAND_MEMBER" --dart-define=PAYMENT_QR_CHECKIN="$PAYMENT_QR_CHECKIN" --dart-define=FEATURE_TOUR="$FEATURE_TOUR"
+            --dart-define=LIGHT_SYSTEM_UI="$LIGHT_SYSTEM_UI" --dart-define=GYM_DIRECTORY_MEMBER="$GYM_DIRECTORY_MEMBER" --dart-define=GYM_DEMAND_MEMBER="$GYM_DEMAND_MEMBER" --dart-define=PAYMENT_QR_CHECKIN="$PAYMENT_QR_CHECKIN" --dart-define=FEATURE_TOUR="$FEATURE_TOUR" --dart-define=APP_UPDATES="$APP_UPDATES"
 
       # Testers first: nothing after this may stop a build reaching them.
       - name: Distribute to testers
+        id: send
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FITFLEX_AF_PILOT }}
           NOTES: ${{ github.event.inputs.release_notes || github.event.head_commit.message || 'Manual build' }}
         run: |
+          set -o pipefail
           printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           npx --yes firebase-tools@latest appdistribution:distribute "$APK" \
             --app "$FIREBASE_ANDROID_APP_ID" \
             --groups "$TESTER_GROUPS" \
-            --release-notes "$(printf '%s' "$NOTES" | head -c 2000) (build ${{ github.run_number }}, ${GITHUB_SHA::7})"
+            --release-notes "$(printf '%s' "$NOTES" | head -c 2000) (build ${{ github.run_number }}, ${GITHUB_SHA::7})" \
+            | tee "$RUNNER_TEMP/sent.txt"
           rm -f "$RUNNER_TEMP/sa.json"
+          # For the announce job: which build this is and its page in Firebase.
+          {
+            echo "build=$((100 + ${{ github.run_number }}))"
+            echo "version=$(sed -nE 's/^version:[[:space:]]*([0-9.]+).*/\1/p' pubspec.yaml)"
+            echo "release=$(sed -nE 's#.*/testerapps/[^/]+/releases/([a-z0-9]+).*#\1#p' "$RUNNER_TEMP/sent.txt" | head -1)"
+          } >> "$GITHUB_OUTPUT"
 
       # Keep one APK in GitHub storage: delete every older APK artifact
       # (release or debug, from any run) before storing this build's. This is
@@ -224,3 +241,32 @@ jobs:
           name: fitflex-release-apk
           path: ${{ env.APK }}
           retention-days: 7
+
+  # Testers have the build: write its number down where the app looks
+  # (TestersUpdateSource), so older builds say there is a newer one. Its own
+  # job, so the build above never holds a token that can write to the
+  # repository. The app-version branch has one file and one commit.
+  announce:
+    name: Tell the testers' app about this build
+    needs: distribute
+    if: needs.distribute.outputs.release != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Write testers.json on the app-version branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BUILD: ${{ needs.distribute.outputs.build }}
+          VERSION: ${{ needs.distribute.outputs.version }}
+          RELEASE: ${{ needs.distribute.outputs.release }}
+        run: |
+          set -euo pipefail
+          json=$(jq -n --argjson build "$BUILD" --arg version "$VERSION" --arg release "$RELEASE" '{build: $build, version: $version, release: $release}')
+          echo "$json"
+          tree=$(jq -n --arg content "$json" '{tree: [{path: "testers.json", mode: "100644", type: "blob", content: $content}]}' |
+            gh api "repos/$REPO/git/trees" --input - --jq .sha)
+          commit=$(gh api "repos/$REPO/git/commits" -f message="Testers have $VERSION ($BUILD)" -f tree="$tree" --jq .sha)
+          gh api -X PATCH "repos/$REPO/git/refs/heads/app-version" -f sha="$commit" -F force=true --silent ||
+            gh api "repos/$REPO/git/refs" -f ref=refs/heads/app-version -f sha="$commit" --silent

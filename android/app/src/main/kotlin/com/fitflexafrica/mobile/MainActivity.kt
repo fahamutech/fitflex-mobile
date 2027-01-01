@@ -38,6 +38,15 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        // Update notice (APP_UPDATES=play): only builds from Google Play ask.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "fitflex/play_updates")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "newerBuild" -> PlayUpdates.newerBuild(this, result)
+                    "start" -> PlayUpdates.start(this, result)
+                    else -> result.notImplemented()
+                }
+            }
     }
 
     // Data Saver on and this app not exempted. Unknown, or Android below 7.0

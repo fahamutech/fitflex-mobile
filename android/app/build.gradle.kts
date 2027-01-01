@@ -113,6 +113,9 @@ dependencies {
     // Google's Play Install Referrer library, used by InstallReferrerReader
     // (campaign attribution). Android only: nothing is added to the iOS app.
     implementation("com.android.installreferrer:installreferrer:2.2")
+    // Google's Play In-App Updates library, used by PlayUpdates (the update
+    // notice in builds from Google Play). Android only.
+    implementation("com.google.android.play:app-update:2.1.0")
     // Test tooling only: keep it out of the release bundle so the shipped
     // manifest carries no test services or extra permissions.
     debugImplementation(project(":integration_test"))
