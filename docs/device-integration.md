@@ -118,6 +118,18 @@ a workout in it would be refused.
 - [ ] `HEALTH_CONNECT` added to the release workflows (it's in none of them).
 - [ ] A Swahili speaker has read the new texts.
 
+## Strava: runs out, not in (built, switched off)
+
+`--dart-define=STRAVA_SEND=true` shows "Connect Strava" and then "Send to
+Strava" on a run FitFlex recorded, and a switch under Privacy & data while it
+is connected. The server does the talking to Strava and has a switch of the
+same name; how it works, its settings and what to do before turning it on are
+in fitflex-functions `docs/strava-send.md`.
+
+Nothing is read from Strava: its API policy lets a member's Strava data be
+shown only to that member. On Android a run from Strava can still arrive
+through Health Connect, which Strava writes to by itself.
+
 ## iOS: Apple Health (HealthKit)
 
 - [ ] Enable the HealthKit capability (adds `Runner.entitlements` with

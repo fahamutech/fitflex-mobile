@@ -13,6 +13,7 @@ import 'member_shell.dart';
 import 'widgets/health_connect_card.dart';
 import 'widgets/phone_steps_card.dart';
 import 'widgets/share_picker.dart' show SocialPrivacySection;
+import 'widgets/strava_send.dart';
 
 /// Settings → Privacy & data.
 class MemberPrivacyPage extends StatelessWidget {
@@ -78,6 +79,7 @@ class MemberPrivacyPage extends StatelessWidget {
         ),
         const PhoneStepsSwitch(),
         const HealthConnectSwitch(),
+        const StravaPrivacyTile(),
         const SocialPrivacySection(),
       ],
     );

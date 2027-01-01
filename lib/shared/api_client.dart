@@ -2014,6 +2014,17 @@ class ApiClient {
             as Map,
       );
 
+  // ── A recorded run to the member's own Strava (STRAVA_SEND) ──────────
+  Future<Map<String, dynamic>> stravaStatus() => _map('GET', '/me/strava');
+  Future<Map<String, dynamic>> connectStrava({bool web = false}) =>
+      _map('POST', '/me/strava/connect', body: {'web': web});
+  Future<Map<String, dynamic>> disconnectStrava() =>
+      _map('DELETE', '/me/strava');
+  Future<Map<String, dynamic>> runOnStrava(String activityId) =>
+      _map('GET', '/me/activities/${_e(activityId)}/strava');
+  Future<Map<String, dynamic>> sendRunToStrava(String activityId) =>
+      _map('POST', '/me/activities/${_e(activityId)}/strava');
+
   // ── Sharing between members ──────────────────────────────────────────
   Future<Map<String, dynamic>> _map(
     String method,
