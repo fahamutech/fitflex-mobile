@@ -1,0 +1,613 @@
+Resolving dependencies...
+Downloading packages...
+  _flutterfire_internals 1.3.77 (1.4.0 available)
+  android_file_picker 1.1.0 (2.4.1 available)
+  archive 4.6.0 (4.8.3 available)
+  bidi 2.0.13 (3.0.1 available)
+  cli_util 0.4.2 (0.6.2 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  cross_file 0.3.5+5 (0.4.1 available)
+  crypto 3.0.7 (3.0.8 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  dbus 0.7.15 (0.8.1 available)
+  equatable 2.1.0 (3.0.0 available)
+  file_picker 12.2.0 (13.6.3 available)
+  file_picker_darwin 1.1.0 (2.7.1 available)
+  file_picker_linux 1.1.0 (2.1.0 available)
+  file_picker_platform_interface 3.3.0 (4.5.0 available)
+  file_picker_web 3.1.0 (4.4.0 available)
+  file_selector_linux 0.9.4 (0.9.4+1 available)
+  file_selector_macos 0.9.5 (0.9.5+2 available)
+  file_selector_windows 0.9.3+5 (0.9.3+6 available)
+  firebase_auth 6.7.0 (7.2.0 available)
+  firebase_auth_platform_interface 9.1.0 (9.3.0 available)
+  firebase_auth_web 6.3.0 (6.5.0 available)
+  firebase_core 4.15.0 (5.3.0 available)
+  firebase_core_platform_interface 8.1.1 (8.2.0 available)
+  firebase_core_web 3.12.0 (4.3.0 available)
+  firebase_messaging 16.7.0 (17.2.0 available)
+  firebase_messaging_platform_interface 4.10.0 (4.12.1 available)
+  firebase_messaging_web 4.2.5 (4.4.0 available)
+  flutter_contacts 2.6.0 (2.6.4 available)
+  flutter_dotenv 5.2.1 (6.0.2 available)
+  flutter_image_compress 2.4.0 (2.5.2 available)
+  flutter_image_compress_common 1.0.6 (1.2.0 available)
+  flutter_image_compress_macos 1.0.3 (1.2.0 available)
+  flutter_image_compress_ohos 0.0.3 (0.0.3+1 available)
+  flutter_image_compress_platform_interface 1.0.5 (1.1.0 available)
+  flutter_image_compress_web 0.1.5 (0.1.5+1 available)
+  flutter_map 7.0.2 (8.4.0 available)
+  flutter_plugin_android_lifecycle 2.0.34 (2.0.35 available)
+  geolocator 13.0.4 (14.2.0 available)
+  geolocator_android 4.6.2 (5.3.1 available)
+  geolocator_apple 2.3.13 (2.5.0 available)
+  geolocator_platform_interface 4.2.6 (4.5.0 available)
+  geolocator_web 4.1.3 (4.2.0 available)
+  geolocator_windows 0.2.5 (0.3.1 available)
+  go_router 14.8.1 (18.2.1 available)
+  google_sign_in_android 7.2.10 (7.2.20 available)
+  google_sign_in_ios 6.3.0 (6.4.1 available)
+  hooks 2.0.2 (2.2.0 available)
+  http 1.6.0 (1.7.0 available)
+  http_parser 4.1.2 (4.1.3 available)
+  image 4.12.0 (4.15.1 available)
+  image_picker 1.2.2 (1.2.4 available)
+  image_picker_android 0.8.13+17 (0.8.13+26 available)
+  image_picker_ios 0.8.13+6 (0.8.13+16 available)
+  image_picker_platform_interface 2.11.1 (2.11.2 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.1.0 (1.3.0 available)
+  jni_flutter 1.0.4+1 (1.1.1 available)
+  jni_util 1.0.0 (1.0.1 available)
+  latlong2 0.9.1 (0.10.1 available)
+  logger 2.7.0 (2.8.0 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  mgrs_dart 2.0.0 (3.0.0 available)
+  mime 2.0.0 (2.1.0 available)
+  mobile_scanner 7.2.1 (7.5.1 available)
+  objective_c 9.5.0 (9.6.4 available)
+  path_provider 2.1.6 (2.1.7 available)
+  path_provider_android 2.3.1 (2.3.2 available)
+  path_provider_foundation 2.6.0 (2.6.1 available)
+  path_provider_linux 2.2.1 (2.2.3 available)
+  path_provider_platform_interface 2.1.2 (2.1.3 available)
+  path_provider_windows 2.3.0 (2.3.1 available)
+  patrol 3.20.0 (4.12.0 available)
+  patrol_finders 2.9.0 (3.7.1 available)
+  patrol_log 0.5.0 (0.10.2 available)
+  pdf 3.13.1 (3.14.0 available)
+  permission_handler 13.0.2 (13.1.1 available)
+  permission_handler_android 14.1.0 (14.2.1 available)
+  permission_handler_apple 9.6.1 (9.7.0 available)
+  permission_handler_html 0.1.4+1 (0.1.5 available)
+  permission_handler_platform_interface 4.4.1 (4.5.0 available)
+  permission_handler_windows 0.2.2 (0.2.8 available)
+  petitparser 7.0.2 (7.4.0 available)
+  platform 3.1.6 (3.2.0 available)
+  posix 6.5.0 (6.5.4 available)
+  process 5.0.5 (5.0.6 available)
+  proj4dart 2.1.0 (3.0.1 available)
+  qr 3.0.2 (4.0.1 available)
+  record_use 0.6.0 (1.1.1 available)
+  shared_preferences 2.5.5 (2.5.6 available)
+  shared_preferences_android 2.4.23 (2.5.5 available)
+  shared_preferences_foundation 2.5.6 (2.6.2 available)
+  shelf 1.4.2 (1.4.3 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  sync_http 0.3.1 (0.3.2 available)
+  test_api 0.7.11 (0.7.16 available)
+  unicode 0.3.1 (1.1.9 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.29 (6.3.36 available)
+  url_launcher_ios 6.4.1 (6.4.2 available)
+  url_launcher_linux 3.2.2 (3.2.3 available)
+  url_launcher_macos 3.2.5 (3.2.6 available)
+  url_launcher_windows 3.1.5 (3.1.7 available)
+  uuid 4.5.3 (4.7.0 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.1.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  webdriver 3.1.0 (3.2.0 available)
+  windows_file_picker 1.2.0 (2.2.0 available)
+  workmanager 0.10.10 (0.10.11 available)
+  workmanager_android 0.10.9 (0.10.10 available)
+  workmanager_apple 0.9.11 (0.9.12 available)
+  xml 7.0.1 (7.4.0 available)
+  yaml 3.1.3 (3.1.4 available)
+Got dependencies!
+117 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+
+::group::✅ today: lipa (sw, light)
+[REST] --> GET http://fixtures.local/auth/options
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 404 GET http://fixtures.local/auth/options
+[REST] response: {"error":"not_recorded"}
+[REST] --> POST http://fixtures.local/auth/pin/login
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] request: {}
+[REST] --> POST http://fixtures.local/auth/pin/reset/start
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] request: {}
+[REST] <-- 200 GET http://fixtures.local/me
+[REST] response: {"user":{"id":"usr_dev_member","firebaseUid":null,"phone":"+255700000010","email":"dev.member@fitflex.test","displayName":"Amina Test","photoUrl":"assets/photos/hero/hero_profile.webp","userType":"member","accountStatus":"active","approvalStatus":"approved","verified":false,"passwordHash":null,"approvalNote":null,"onboardingCompleted":true,"portalUser":false,"aclPermissions":[],"memberProfile":{"gender":null,"heightCm":null,"weightKg":null,"dateOfBirth":null,"fitnessGoal":null,"fitnessGoals":[],"fitnessLevel":null,"preferredWorkoutTimes":[],"notificationPreferences":{}},"gymId":null,"gymIds":[],"createdAt":"2026-09-24T07:39:40.576Z","updatedAt":"2026-09-24T08:13:39.452Z","vendorProfile":null,"vendorId":null,"vendorRole":null,"vendorPermissions":[],"corporateId":null,"publicId":"FM664","userCode":"FM664"},"subscription":{"id":"sub_dev_member","memberId":"usr_dev_member","type":"platform_pass","tier":"pro","status":"active","startedAt":"2026-12-20T07:00:00.000Z","cycleStartedAt":"2026-12-20T07:00:00.000Z","renewsAt":"2027-01-19T07:00:00.000Z","expiresAt":"2027-01-19T07:00:00.000Z","homeGymId":null,"paymentRef":"DEV_MOCK","createdAt":"2026-09-24T07:39:40.609Z","plan":null},"pendingPayment":null,"visitsUsed":7,"visitCap":18}
+[REST] --> GET http://fixtures.local/me/personas
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 200 POST http://fixtures.local/auth/pin/login
+[REST] response: {}
+[REST] <-- 200 POST http://fixtures.local/auth/pin/reset/start
+[REST] response: {}
+[REST] <-- 404 GET http://fixtures.local/me/personas
+[REST] response: {"error":"not_recorded"}
+[REST] --> GET http://fixtures.local/me/invitations
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 404 GET http://fixtures.local/me/invitations
+[REST] response: {"error":"not_recorded"}
+[REST] --> GET http://fixtures.local/me/identifiers
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 404 GET http://fixtures.local/me/identifiers
+[REST] response: {"error":"not_recorded"}
+[REST] --> GET http://fixtures.local/me/notifications
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> PUT http://fixtures.local/me/communication-preferences
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] request: {"locale":"sw"}
+[REST] --> GET http://fixtures.local/me/recovery
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 404 GET http://fixtures.local/me/notifications
+[REST] response: {"error":"not_recorded"}
+[REST] <-- 200 PUT http://fixtures.local/me/communication-preferences
+[REST] response: {}
+[REST] <-- 404 GET http://fixtures.local/me/recovery
+[REST] response: {"error":"not_recorded"}
+[REST] --> GET http://fixtures.local/me
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/gyms
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/trainers
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me/checkins
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/subscription-tiers
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me/favorites/gyms
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me/trainer-connections
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me/gym-sharing
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me/challenges
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/b2b/me/benefits
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/events/options
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me/loyalty/cards?all=true
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 200 GET http://fixtures.local/me
+[REST] response: {"user":{"id":"usr_dev_member","firebaseUid":null,"phone":"+255700000010","email":"dev.member@fitflex.test","displayName":"Amina Test","photoUrl":"assets/photos/hero/hero_profile.webp","userType":"member","accountStatus":"active","approvalStatus":"approved","verified":false,"passwordHash":null,"approvalNote":null,"onboardingCompleted":true,"portalUser":false,"aclPermissions":[],"memberProfile":{"gender":null,"heightCm":null,"weightKg":null,"dateOfBirth":null,"fitnessGoal":null,"fitnessGoals":[],"fitnessLevel":null,"preferredWorkoutTimes":[],"notificationPreferences":{}},"gymId":null,"gymIds":[],"createdAt":"2026-09-24T07:39:40.576Z","updatedAt":"2026-09-24T08:13:39.452Z","vendorProfile":null,"vendorId":null,"vendorRole":null,"vendorPermissions":[],"corporateId":null,"publicId":"FM664","userCode":"FM664"},"subscription":{"id":"sub_dev_member","memberId":"usr_dev_member","type":"platform_pass","tier":"pro","status":"active","startedAt":"2026-12-20T07:00:00.000Z","cycleStartedAt":"2026-12-20T07:00:00.000Z","renewsAt":"2027-01-19T07:00:00.000Z","expiresAt":"2027-01-19T07:00:00.000Z","homeGymId":null,"paymentRef":"DEV_MOCK","createdAt":"2026-09-24T07:39:40.609Z","plan":null},"pendingPayment":null,"visitsUsed":7,"visitCap":18}
+[REST] <-- 200 GET http://fixtures.local/gyms
+[REST] response: [{"id":"gym_50106d","name":"Test Gym Mikocheni","tier":"standard","location":"Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":0,"ratePerDay":0,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":[],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":[],"equipment":[],"paymentBank":null,"paymentNumber":null,"paymentNotes":null,"tinNumber":null,"createdAt":"2026-09-22T10:16:21.202Z","updatedAt":"2026-09-22T10:16:21.201Z","verified":true,"classes":[],"trainerPass":{"feeTzs":0,"period":"monthly","enabled":false},"homepageVisible":true,"homepagePriority":900,"rating":"0.00","reviewCount":0},{"id":"gym_be3be6","name":"Test Gym Masaki","tier":"standard","location":"Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":0,"ratePerDay":0,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":[],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":[],"equipment":[],"paymentBank":null,"paymentNumber":null,"paymentNotes":null,"tinNumber":null,"createdAt":"2026-09-22T10:16:39.543Z","updatedAt":"2026-09-22T10:16:39.542Z","verified":true,"classes":[],"trainerPass":{"feeTzs":0,"period":"monthly","enabled":false},"homepageVisible":true,"homepagePriority":900,"rating":"0.00","reviewCount":0},{"id":"gym_d235ae","name":"Test Gym Mbezi","tier":"standard","location":"Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":0,"ratePerDay":0,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":[],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":[],"equipment":[],"paymentBank":null,"paymentNumber":null,"paymentNotes":null,"tinNumber":null,"createdAt":"2026-09-22T10:29:55.331Z","updatedAt":"2026-09-22T10:29:55.331Z","verified":false,"classes":[],"trainerPass":{"feeTzs":0,"period":"monthly","enabled":false},"homepageVisible":true,"homepagePriority":900,"rating":"0.00","reviewCount":0}]
+[REST] <-- 200 GET http://fixtures.local/trainers
+[REST] response: [{"id":"trn_e7781397","userId":null,"email":"high-priority-trainer-4f736656-1663-418e-a8ae-6c828f807f30@example.com","phone":null,"displayName":"Neema Test","photoUrl":null,"gender":null,"specialties":["Strength"],"bio":"","rating":0,"reviewCount":0,"hourlyRateTzs":15000,"experienceYears":0,"status":"active","approvalStatus":"approved","pendingGymIds":[],"availability":[],"createdAt":"2026-09-22T10:16:21.207Z","updatedAt":"2026-09-22T10:16:21.207Z","verified":true,"images":[],"imageThumbnails":[],"sessionRateCurrency":"TZS","homepageVisible":true,"homepagePriority":900,"gymIds":[],"gyms":[],"pendingGyms":[]},{"id":"trn_3ed48f17","userId":null,"email":"high-priority-trainer-3773ab54-c32c-4a68-850b-ede6bbc41ed8@example.com","phone":null,"displayName":"Juma Test","photoUrl":null,"gender":null,"specialties":["Strength"],"bio":"","rating":0,"reviewCount":0,"hourlyRateTzs":15000,"experienceYears":0,"status":"active","approvalStatus":"approved","pendingGymIds":[],"availability":[],"createdAt":"2026-09-22T10:16:39.548Z","updatedAt":"2026-09-22T10:16:39.548Z","verified":false,"images":[],"imageThumbnails":[],"sessionRateCurrency":"TZS","homepageVisible":true,"homepagePriority":900,"gymIds":[],"gyms":[],"pendingGyms":[]},{"id":"trn_1e3d362f","userId":null,"email":"high-priority-trainer-59eff0fb-e75c-429e-b569-fc9abcffcfab@example.com","phone":null,"displayName":"Asha Test","photoUrl":null,"gender":null,"specialties":["Strength"],"bio":"","rating":0,"reviewCount":0,"hourlyRateTzs":15000,"experienceYears":0,"status":"active","approvalStatus":"approved","pendingGymIds":[],"availability":[],"createdAt":"2026-09-22T10:29:55.337Z","updatedAt":"2026-09-22T10:29:55.336Z","verified":false,"images":[],"imageThumbnails":[],"sessionRateCurrency":"TZS","homepageVisible":true,"homepagePriority":900,"gymIds":[],"gyms":[],"pendingGyms":[]}]
+[REST] <-- 200 GET http://fixtures.local/me/checkins
+[REST] response: [{"id":"visit_1","memberId":"usr_dev_member","gymId":"gym_dev_owner","timestamp":"2026-12-31T18:00:00.000Z","method":"gym_scanned","subscriptionType":"platform_pass","passTier":"premium","visitNumberInCycle":1,"gymTier":"standard","creditsDeductedTzs":0,"visitConsumed":true,"gym":{"id":"gym_dev_owner","name":"Test Gym Mikocheni","tier":"standard","location":"Mikocheni, Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":5000,"ratePerDay":5000,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":["https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800"],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":["lockers","showers"],"equipment":[],"paymentBank":null,"paymentNumber":null,"paymentNotes":null,"tinNumber":null,"createdAt":"2026-09-22T10:16:22.944Z","updatedAt":"2026-09-24T08:10:29.289Z","verified":false,"classes":[],"trainerPass":{"enabled":false,"feeTzs":0,"period":"monthly"},"homepageVisible":true,"homepagePriority":0,"rating":"0.00","reviewCount":0}},{"id":"visit_3","memberId":"usr_dev_member","gymId":"gym_dev_owner","timestamp":"2026-12-29T18:00:00.000Z","method":"gym_scanned","subscriptionType":"platform_pass","passTier":"premium","visitNumberInCycle":1,"gymTier":"standard","creditsDeductedTzs":0,"visitConsumed":true,"gym":{"id":"gym_dev_owner","name":"Test Gym Mikocheni","tier":"standard","location":"Mikocheni, Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":5000,"ratePerDay":5000,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":["https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800"],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":["lockers","showers"],"equipment":[],"paymentBank":null,"paymentNumber":null,"paymentNotes":null,"tinNumber":null,"createdAt":"2026-09-22T10:16:22.944Z","updatedAt":"2026-09-24T08:10:29.289Z","verified":false,"classes":[],"trainerPass":{"enabled":false,"feeTzs":0,"period":"monthly"},"homepageVisible":true,"homepagePriority":0,"rating":"0.00","reviewCount":0}},{"id":"visit_6","memberId":"usr_dev_member","gymId":"gym_dev_owner","timestamp":"2026-12-26T18:00:00.000Z","method":"gym_scanned","subscriptionType":"platform_pass","passTier":"premium","visitNumberInCycle":1,"gymTier":"standard","creditsDeductedTzs":0,"visitConsumed":true,"gym":{"id":"gym_dev_owner","name":"Test Gym Mikocheni","tier":"standard","location":"Mikocheni, Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":5000,"ratePerDay":5000,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":["https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800"],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":["lockers","showers"],"equipment":[],"paymentBank":null,"paymentNumber":null,"paymentNotes":null,"tinNumber":null,"createdAt":"2026-09-22T10:16:22.944Z","updatedAt":"2026-09-24T08:10:29.289Z","verified":false,"classes":[],"trainerPass":{"enabled":false,"feeTzs":0,"period":"monthly"},"homepageVisible":true,"homepagePriority":0,"rating":"0.00","reviewCount":0}},{"id":"visit_8","memberId":"usr_dev_member","gymId":"gym_dev_owner","timestamp":"2026-12-24T18:00:00.000Z","method":"gym_scanned","subscriptionType":"platform_pass","passTier":"premium","visitNumberInCycle":1,"gymTier":"standard","creditsDeductedTzs":0,"visitConsumed":true,"gym":{"id":"gym_dev_owner","name":"Test Gym Mikocheni","tier":"standard","location":"Mikocheni, Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":5000,"ratePerDay":5000,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":["https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800"],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":["lockers","showers"],"equipment":[],"paymentBank":null,"paymentN...<truncated>
+[REST] <-- 200 GET http://fixtures.local/subscription-tiers
+[REST] response: [{"key":"basic","label":"Basic","monthlyPrice":30000,"visits":12,"gymAccess":"standard"},{"key":"pro","label":"Pro","monthlyPrice":60000,"visits":30,"gymAccess":"midtier"},{"key":"premium","label":"Premium","monthlyPrice":100000,"visits":30,"gymAccess":"premium"},{"key":"executive","label":"Executive","monthlyPrice":200000,"visits":30,"gymAccess":"luxury_executive"}]
+[REST] <-- 200 GET http://fixtures.local/me/favorites/gyms
+[REST] response: {"favoriteGymIds":[]}
+[REST] <-- 200 GET http://fixtures.local/me/trainer-connections
+[REST] response: {"connections":[{"id":"tmr_661ecdaa-d73","trainerId":"trn_dev","memberId":"usr_dev_member","status":"active","permissions":{"goals":false,"steps":false,"streaks":false,"distance":false,"challenges":false,"activeMinutes":false,"workoutDetails":false,"workoutHistory":false},"requestedAt":"2026-09-24T08:02:26.715Z","connectedAt":"2026-09-24T08:02:26.730Z","endedAt":null,"endedBy":null,"createdAt":"2026-09-24T08:02:26.715Z","updatedAt":"2026-09-24T08:05:54.996Z","trainer":{"id":"trn_dev","displayName":"Dev Trainer","photoUrl":"https://images.unsplash.com/photo-1567013127542-490d757e51fc?w=400","specialties":["strength","mobility"]}}]}
+[REST] <-- 200 GET http://fixtures.local/me/gym-sharing
+[REST] response: {"gyms":[{"gym":{"id":"gym_dev_owner","name":"Dev Owner Gym","location":"Mikocheni, Dar es Salaam"},"reasons":["visited"],"permissions":{"classAttendance":false,"gymWorkouts":false,"challenges":false}}]}
+[REST] <-- 200 GET http://fixtures.local/me/challenges
+[REST] response: {"challenges":[{"id":"chl_ba8088b3-368","name":"Smoke 1790236946677","description":null,"type":"gym_attendance","target":3,"startDate":"2026-09-24","endDate":"2026-09-30","creatorType":"gym","creatorId":"gym_dev_owner","createdBy":"usr_dev_owner","rewards":[],"visibility":"public","status":"cancelled","createdAt":"2026-09-24T08:02:26.680Z","updatedAt":"2026-09-24T08:02:26.697Z","mode":"individual","participantCount":1,"phase":"cancelled","joined":true,"myTeamId":null,"leaderboardOptIn":false,"teams":[],"creator":{"type":"gym","id":"gym_dev_owner","name":"Dev Owner Gym"}},{"id":"chl_8bfb88a4-0ef","name":"Smoke 1790236998892","description":null,"type":"gym_attendance","target":3,"startDate":"2026-09-24","endDate":"2026-09-30","creatorType":"gym","creatorId":"gym_dev_owner","createdBy":"usr_dev_owner","rewards":[],"visibility":"public","status":"cancelled","createdAt":"2026-09-24T08:03:18.894Z","updatedAt":"2026-09-24T08:03:18.911Z","mode":"individual","participantCount":1,"phase":"cancelled","joined":true,"myTeamId":null,"leaderboardOptIn":false,"teams":[],"creator":{"type":"gym","id":"gym_dev_owner","name":"Dev Owner Gym"}},{"id":"chl_3c34a1a5-784","name":"Smoke 1790237058359","description":null,"type":"gym_attendance","target":3,"startDate":"2026-09-24","endDate":"2026-09-30","creatorType":"gym","creatorId":"gym_dev_owner","createdBy":"usr_dev_owner","rewards":[],"visibility":"public","status":"cancelled","createdAt":"2026-09-24T08:04:18.362Z","updatedAt":"2026-09-24T08:04:18.379Z","mode":"individual","participantCount":1,"phase":"cancelled","joined":true,"myTeamId":null,"leaderboardOptIn":false,"teams":[],"creator":{"type":"gym","id":"gym_dev_owner","name":"Dev Owner Gym"}},{"id":"chl_d208392e-9bc","name":"Smoke 1790237116688","description":null,"type":"gym_attendance","target":3,"startDate":"2026-09-24","endDate":"2026-09-30","creatorType":"gym","creatorId":"gym_dev_owner","createdBy":"usr_dev_owner","rewards":[],"visibility":"public","status":"cancelled","createdAt":"2026-09-24T08:05:16.691Z","updatedAt":"2026-09-24T08:05:16.708Z","mode":"individual","participantCount":1,"phase":"cancelled","joined":true,"myTeamId":null,"leaderboardOptIn":false,"teams":[],"creator":{"type":"gym","id":"gym_dev_owner","name":"Dev Owner Gym"}},{"id":"chl_601bb151-2b8","name":"Smoke 1790237154917","description":null,"type":"gym_attendance","target":3,"startDate":"2026-09-24","endDate":"2026-09-30","creatorType":"gym","creatorId":"gym_dev_owner","createdBy":"usr_dev_owner","rewards":[],"visibility":"public","status":"cancelled","createdAt":"2026-09-24T08:05:54.920Z","updatedAt":"2026-09-24T08:05:54.935Z","mode":"individual","participantCount":1,"phase":"cancelled","joined":true,"myTeamId":null,"leaderboardOptIn":false,"teams":[],"creator":{"type":"gym","id":"gym_dev_owner","name":"Dev Owner Gym"}}]}
+[REST] <-- 404 GET http://fixtures.local/b2b/me/benefits
+[REST] response: {"error":"not_recorded"}
+[REST] <-- 200 GET http://fixtures.local/events/options
+[REST] response: {"discovery":true}
+[REST] --> GET http://fixtures.local/events?availability=open&limit=2
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 200 GET http://fixtures.local/me/loyalty/cards?all=true
+[REST] response: {"cards":[{"enrolmentId":"e1","campaignId":"c1","gymId":"gym_1","gymName":"Test Gym Mikocheni","gymImage":null,"eligibility":null,"membershipNotice":null,"heldRewards":0,"campaignStatus":"active","campaignStartsAt":"2026-12-12T07:00:00.000Z","campaignEndsAt":"2027-02-10T07:00:00.000Z","name":{"en":"Visit 10 times","sw":"Tembelea mara 10"},"rewardName":{"en":"Complimentary smoothie","sw":"Smoothie ya bure"},"rewardDescription":{"en":"One smoothie at the gym bar","sw":"Smoothie moja kwenye bar ya gym"},"rewardImageUrl":null,"terms":{"en":"One stamp a day.","sw":"Muhuri mmoja kwa siku."},"termsVersion":1,"status":"active","periodNo":1,"joinedAt":"2026-12-14T07:00:00.000Z","endedAt":null,"endReason":null,"stamps":7,"stampsRequired":10,"remaining":3,"lastQualifyingVisitAt":"2026-12-31T18:00:00.000Z","completed":false,"completedAt":null,"reward":{"status":"reserved","issuedAt":null,"expiresAt":null}}]}
+[REST] <-- 200 GET http://fixtures.local/me
+[REST] response: {"user":{"id":"usr_dev_member","firebaseUid":null,"phone":"+255700000010","email":"dev.member@fitflex.test","displayName":"Amina Test","photoUrl":"assets/photos/hero/hero_profile.webp","userType":"member","accountStatus":"active","approvalStatus":"approved","verified":false,"passwordHash":null,"approvalNote":null,"onboardingCompleted":true,"portalUser":false,"aclPermissions":[],"memberProfile":{"gender":null,"heightCm":null,"weightKg":null,"dateOfBirth":null,"fitnessGoal":null,"fitnessGoals":[],"fitnessLevel":null,"preferredWorkoutTimes":[],"notificationPreferences":{}},"gymId":null,"gymIds":[],"createdAt":"2026-09-24T07:39:40.576Z","updatedAt":"2026-09-24T08:13:39.452Z","vendorProfile":null,"vendorId":null,"vendorRole":null,"vendorPermissions":[],"corporateId":null,"publicId":"FM664","userCode":"FM664"},"subscription":{"id":"sub_dev_member","memberId":"usr_dev_member","type":"platform_pass","tier":"pro","status":"active","startedAt":"2026-12-20T07:00:00.000Z","cycleStartedAt":"2026-12-20T07:00:00.000Z","renewsAt":"2027-01-19T07:00:00.000Z","expiresAt":"2027-01-19T07:00:00.000Z","homeGymId":null,"paymentRef":"DEV_MOCK","createdAt":"2026-09-24T07:39:40.609Z","plan":null},"pendingPayment":null,"visitsUsed":7,"visitCap":18}
+[REST] --> GET http://fixtures.local/me/loyalty/cards?all=true
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 404 GET http://fixtures.local/events?availability=open&limit=2
+[REST] response: {"error":"not_recorded"}
+[REST] --> GET http://fixtures.local/me/gym-passes
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 200 GET http://fixtures.local/me/loyalty/cards?all=true
+[REST] response: {"cards":[{"enrolmentId":"e1","campaignId":"c1","gymId":"gym_1","gymName":"Test Gym Mikocheni","gymImage":null,"eligibility":null,"membershipNotice":null,"heldRewards":0,"campaignStatus":"active","campaignStartsAt":"2026-12-12T07:00:00.000Z","campaignEndsAt":"2027-02-10T07:00:00.000Z","name":{"en":"Visit 10 times","sw":"Tembelea mara 10"},"rewardName":{"en":"Complimentary smoothie","sw":"Smoothie ya bure"},"rewardDescription":{"en":"One smoothie at the gym bar","sw":"Smoothie moja kwenye bar ya gym"},"rewardImageUrl":null,"terms":{"en":"One stamp a day.","sw":"Muhuri mmoja kwa siku."},"termsVersion":1,"status":"active","periodNo":1,"joinedAt":"2026-12-14T07:00:00.000Z","endedAt":null,"endReason":null,"stamps":7,"stampsRequired":10,"remaining":3,"lastQualifyingVisitAt":"2026-12-31T18:00:00.000Z","completed":false,"completedAt":null,"reward":{"status":"reserved","issuedAt":null,"expiresAt":null}}]}
+[REST] <-- 404 GET http://fixtures.local/me/gym-passes
+[REST] response: {"error":"not_recorded"}
+[REST] --> GET http://fixtures.local/me/qr
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 200 GET http://fixtures.local/me/qr
+[REST] response: {"token":"<redacted>","expiresAt":"2026-09-24T08:14:00.000Z","rotatesEverySeconds":60}
+[REST] --> GET http://fixtures.local/me/recovery
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 404 GET http://fixtures.local/me/recovery
+[REST] response: {"error":"not_recorded"}
+[REST] --> POST http://fixtures.local/me/payments/p1/proof
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] request: {"kind":"sms","text":"<redacted>"}
+[REST] <-- 200 POST http://fixtures.local/me/payments/p1/proof
+[REST] response: {"found":{"reference":"<redacted>","amountTzs":60000,"amountMatches":true}}
+::endgroup::
+::group::✅ today: lipa (sw, dark)
+[REST] --> GET http://fixtures.local/auth/options
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 404 GET http://fixtures.local/auth/options
+[REST] response: {"error":"not_recorded"}
+[REST] --> POST http://fixtures.local/auth/pin/login
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] request: {}
+[REST] --> POST http://fixtures.local/auth/pin/reset/start
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] request: {}
+[REST] <-- 200 GET http://fixtures.local/me
+[REST] response: {"user":{"id":"usr_dev_member","firebaseUid":null,"phone":"+255700000010","email":"dev.member@fitflex.test","displayName":"Amina Test","photoUrl":"assets/photos/hero/hero_profile.webp","userType":"member","accountStatus":"active","approvalStatus":"approved","verified":false,"passwordHash":null,"approvalNote":null,"onboardingCompleted":true,"portalUser":false,"aclPermissions":[],"memberProfile":{"gender":null,"heightCm":null,"weightKg":null,"dateOfBirth":null,"fitnessGoal":null,"fitnessGoals":[],"fitnessLevel":null,"preferredWorkoutTimes":[],"notificationPreferences":{}},"gymId":null,"gymIds":[],"createdAt":"2026-09-24T07:39:40.576Z","updatedAt":"2026-09-24T08:13:39.452Z","vendorProfile":null,"vendorId":null,"vendorRole":null,"vendorPermissions":[],"corporateId":null,"publicId":"FM664","userCode":"FM664"},"subscription":{"id":"sub_dev_member","memberId":"usr_dev_member","type":"platform_pass","tier":"pro","status":"active","startedAt":"2026-12-20T07:00:00.000Z","cycleStartedAt":"2026-12-20T07:00:00.000Z","renewsAt":"2027-01-19T07:00:00.000Z","expiresAt":"2027-01-19T07:00:00.000Z","homeGymId":null,"paymentRef":"DEV_MOCK","createdAt":"2026-09-24T07:39:40.609Z","plan":null},"pendingPayment":null,"visitsUsed":7,"visitCap":18}
+[REST] --> GET http://fixtures.local/me/personas
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 200 POST http://fixtures.local/auth/pin/login
+[REST] response: {}
+[REST] <-- 200 POST http://fixtures.local/auth/pin/reset/start
+[REST] response: {}
+[REST] <-- 404 GET http://fixtures.local/me/personas
+[REST] response: {"error":"not_recorded"}
+[REST] --> GET http://fixtures.local/me/invitations
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 404 GET http://fixtures.local/me/invitations
+[REST] response: {"error":"not_recorded"}
+[REST] --> GET http://fixtures.local/me/identifiers
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 404 GET http://fixtures.local/me/identifiers
+[REST] response: {"error":"not_recorded"}
+[REST] --> GET http://fixtures.local/me/notifications
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> PUT http://fixtures.local/me/communication-preferences
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] request: {"locale":"sw"}
+[REST] --> GET http://fixtures.local/me/recovery
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 404 GET http://fixtures.local/me/notifications
+[REST] response: {"error":"not_recorded"}
+[REST] <-- 200 PUT http://fixtures.local/me/communication-preferences
+[REST] response: {}
+[REST] <-- 404 GET http://fixtures.local/me/recovery
+[REST] response: {"error":"not_recorded"}
+[REST] --> GET http://fixtures.local/me
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/gyms
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/trainers
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me/checkins
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/subscription-tiers
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me/favorites/gyms
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me/trainer-connections
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me/gym-sharing
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me/challenges
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/b2b/me/benefits
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/events/options
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me/loyalty/cards?all=true
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 200 GET http://fixtures.local/me
+[REST] response: {"user":{"id":"usr_dev_member","firebaseUid":null,"phone":"+255700000010","email":"dev.member@fitflex.test","displayName":"Amina Test","photoUrl":"assets/photos/hero/hero_profile.webp","userType":"member","accountStatus":"active","approvalStatus":"approved","verified":false,"passwordHash":null,"approvalNote":null,"onboardingCompleted":true,"portalUser":false,"aclPermissions":[],"memberProfile":{"gender":null,"heightCm":null,"weightKg":null,"dateOfBirth":null,"fitnessGoal":null,"fitnessGoals":[],"fitnessLevel":null,"preferredWorkoutTimes":[],"notificationPreferences":{}},"gymId":null,"gymIds":[],"createdAt":"2026-09-24T07:39:40.576Z","updatedAt":"2026-09-24T08:13:39.452Z","vendorProfile":null,"vendorId":null,"vendorRole":null,"vendorPermissions":[],"corporateId":null,"publicId":"FM664","userCode":"FM664"},"subscription":{"id":"sub_dev_member","memberId":"usr_dev_member","type":"platform_pass","tier":"pro","status":"active","startedAt":"2026-12-20T07:00:00.000Z","cycleStartedAt":"2026-12-20T07:00:00.000Z","renewsAt":"2027-01-19T07:00:00.000Z","expiresAt":"2027-01-19T07:00:00.000Z","homeGymId":null,"paymentRef":"DEV_MOCK","createdAt":"2026-09-24T07:39:40.609Z","plan":null},"pendingPayment":null,"visitsUsed":7,"visitCap":18}
+[REST] <-- 200 GET http://fixtures.local/gyms
+[REST] response: [{"id":"gym_50106d","name":"Test Gym Mikocheni","tier":"standard","location":"Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":0,"ratePerDay":0,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":[],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":[],"equipment":[],"paymentBank":null,"paymentNumber":null,"paymentNotes":null,"tinNumber":null,"createdAt":"2026-09-22T10:16:21.202Z","updatedAt":"2026-09-22T10:16:21.201Z","verified":true,"classes":[],"trainerPass":{"feeTzs":0,"period":"monthly","enabled":false},"homepageVisible":true,"homepagePriority":900,"rating":"0.00","reviewCount":0},{"id":"gym_be3be6","name":"Test Gym Masaki","tier":"standard","location":"Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":0,"ratePerDay":0,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":[],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":[],"equipment":[],"paymentBank":null,"paymentNumber":null,"paymentNotes":null,"tinNumber":null,"createdAt":"2026-09-22T10:16:39.543Z","updatedAt":"2026-09-22T10:16:39.542Z","verified":true,"classes":[],"trainerPass":{"feeTzs":0,"period":"monthly","enabled":false},"homepageVisible":true,"homepagePriority":900,"rating":"0.00","reviewCount":0},{"id":"gym_d235ae","name":"Test Gym Mbezi","tier":"standard","location":"Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":0,"ratePerDay":0,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":[],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":[],"equipment":[],"paymentBank":null,"paymentNumber":null,"paymentNotes":null,"tinNumber":null,"createdAt":"2026-09-22T10:29:55.331Z","updatedAt":"2026-09-22T10:29:55.331Z","verified":false,"classes":[],"trainerPass":{"feeTzs":0,"period":"monthly","enabled":false},"homepageVisible":true,"homepagePriority":900,"rating":"0.00","reviewCount":0}]
+[REST] <-- 200 GET http://fixtures.local/trainers
+[REST] response: [{"id":"trn_e7781397","userId":null,"email":"high-priority-trainer-4f736656-1663-418e-a8ae-6c828f807f30@example.com","phone":null,"displayName":"Neema Test","photoUrl":null,"gender":null,"specialties":["Strength"],"bio":"","rating":0,"reviewCount":0,"hourlyRateTzs":15000,"experienceYears":0,"status":"active","approvalStatus":"approved","pendingGymIds":[],"availability":[],"createdAt":"2026-09-22T10:16:21.207Z","updatedAt":"2026-09-22T10:16:21.207Z","verified":true,"images":[],"imageThumbnails":[],"sessionRateCurrency":"TZS","homepageVisible":true,"homepagePriority":900,"gymIds":[],"gyms":[],"pendingGyms":[]},{"id":"trn_3ed48f17","userId":null,"email":"high-priority-trainer-3773ab54-c32c-4a68-850b-ede6bbc41ed8@example.com","phone":null,"displayName":"Juma Test","photoUrl":null,"gender":null,"specialties":["Strength"],"bio":"","rating":0,"reviewCount":0,"hourlyRateTzs":15000,"experienceYears":0,"status":"active","approvalStatus":"approved","pendingGymIds":[],"availability":[],"createdAt":"2026-09-22T10:16:39.548Z","updatedAt":"2026-09-22T10:16:39.548Z","verified":false,"images":[],"imageThumbnails":[],"sessionRateCurrency":"TZS","homepageVisible":true,"homepagePriority":900,"gymIds":[],"gyms":[],"pendingGyms":[]},{"id":"trn_1e3d362f","userId":null,"email":"high-priority-trainer-59eff0fb-e75c-429e-b569-fc9abcffcfab@example.com","phone":null,"displayName":"Asha Test","photoUrl":null,"gender":null,"specialties":["Strength"],"bio":"","rating":0,"reviewCount":0,"hourlyRateTzs":15000,"experienceYears":0,"status":"active","approvalStatus":"approved","pendingGymIds":[],"availability":[],"createdAt":"2026-09-22T10:29:55.337Z","updatedAt":"2026-09-22T10:29:55.336Z","verified":false,"images":[],"imageThumbnails":[],"sessionRateCurrency":"TZS","homepageVisible":true,"homepagePriority":900,"gymIds":[],"gyms":[],"pendingGyms":[]}]
+[REST] <-- 200 GET http://fixtures.local/me/checkins
+[REST] response: [{"id":"visit_1","memberId":"usr_dev_member","gymId":"gym_dev_owner","timestamp":"2026-12-31T18:00:00.000Z","method":"gym_scanned","subscriptionType":"platform_pass","passTier":"premium","visitNumberInCycle":1,"gymTier":"standard","creditsDeductedTzs":0,"visitConsumed":true,"gym":{"id":"gym_dev_owner","name":"Test Gym Mikocheni","tier":"standard","location":"Mikocheni, Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":5000,"ratePerDay":5000,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":["https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800"],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":["lockers","showers"],"equipment":[],"paymentBank":null,"paymentNumber":null,"paymentNotes":null,"tinNumber":null,"createdAt":"2026-09-22T10:16:22.944Z","updatedAt":"2026-09-24T08:10:29.289Z","verified":false,"classes":[],"trainerPass":{"enabled":false,"feeTzs":0,"period":"monthly"},"homepageVisible":true,"homepagePriority":0,"rating":"0.00","reviewCount":0}},{"id":"visit_3","memberId":"usr_dev_member","gymId":"gym_dev_owner","timestamp":"2026-12-29T18:00:00.000Z","method":"gym_scanned","subscriptionType":"platform_pass","passTier":"premium","visitNumberInCycle":1,"gymTier":"standard","creditsDeductedTzs":0,"visitConsumed":true,"gym":{"id":"gym_dev_owner","name":"Test Gym Mikocheni","tier":"standard","location":"Mikocheni, Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":5000,"ratePerDay":5000,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":["https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800"],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":["lockers","showers"],"equipment":[],"paymentBank":null,"paymentNumber":null,"paymentNotes":null,"tinNumber":null,"createdAt":"2026-09-22T10:16:22.944Z","updatedAt":"2026-09-24T08:10:29.289Z","verified":false,"classes":[],"trainerPass":{"enabled":false,"feeTzs":0,"period":"monthly"},"homepageVisible":true,"homepagePriority":0,"rating":"0.00","reviewCount":0}},{"id":"visit_6","memberId":"usr_dev_member","gymId":"gym_dev_owner","timestamp":"2026-12-26T18:00:00.000Z","method":"gym_scanned","subscriptionType":"platform_pass","passTier":"premium","visitNumberInCycle":1,"gymTier":"standard","creditsDeductedTzs":0,"visitConsumed":true,"gym":{"id":"gym_dev_owner","name":"Test Gym Mikocheni","tier":"standard","location":"Mikocheni, Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":5000,"ratePerDay":5000,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":["https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800"],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":["lockers","showers"],"equipment":[],"paymentBank":null,"paymentNumber":null,"paymentNotes":null,"tinNumber":null,"createdAt":"2026-09-22T10:16:22.944Z","updatedAt":"2026-09-24T08:10:29.289Z","verified":false,"classes":[],"trainerPass":{"enabled":false,"feeTzs":0,"period":"monthly"},"homepageVisible":true,"homepagePriority":0,"rating":"0.00","reviewCount":0}},{"id":"visit_8","memberId":"usr_dev_member","gymId":"gym_dev_owner","timestamp":"2026-12-24T18:00:00.000Z","method":"gym_scanned","subscriptionType":"platform_pass","passTier":"premium","visitNumberInCycle":1,"gymTier":"standard","creditsDeductedTzs":0,"visitConsumed":true,"gym":{"id":"gym_dev_owner","name":"Test Gym Mikocheni","tier":"standard","location":"Mikocheni, Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":5000,"ratePerDay":5000,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":["https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800"],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":["lockers","showers"],"equipment":[],"paymentBank":null,"paymentN...<truncated>
+[REST] <-- 200 GET http://fixtures.local/subscription-tiers
+[REST] response: [{"key":"basic","label":"Basic","monthlyPrice":30000,"visits":12,"gymAccess":"standard"},{"key":"pro","label":"Pro","monthlyPrice":60000,"visits":30,"gymAccess":"midtier"},{"key":"premium","label":"Premium","monthlyPrice":100000,"visits":30,"gymAccess":"premium"},{"key":"executive","label":"Executive","monthlyPrice":200000,"visits":30,"gymAccess":"luxury_executive"}]
+[REST] <-- 200 GET http://fixtures.local/me/favorites/gyms
+[REST] response: {"favoriteGymIds":[]}
+[REST] <-- 200 GET http://fixtures.local/me/trainer-connections
+[REST] response: {"connections":[{"id":"tmr_661ecdaa-d73","trainerId":"trn_dev","memberId":"usr_dev_member","status":"active","permissions":{"goals":false,"steps":false,"streaks":false,"distance":false,"challenges":false,"activeMinutes":false,"workoutDetails":false,"workoutHistory":false},"requestedAt":"2026-09-24T08:02:26.715Z","connectedAt":"2026-09-24T08:02:26.730Z","endedAt":null,"endedBy":null,"createdAt":"2026-09-24T08:02:26.715Z","updatedAt":"2026-09-24T08:05:54.996Z","trainer":{"id":"trn_dev","displayName":"Dev Trainer","photoUrl":"https://images.unsplash.com/photo-1567013127542-490d757e51fc?w=400","specialties":["strength","mobility"]}}]}
+[REST] <-- 200 GET http://fixtures.local/me/gym-sharing
+[REST] response: {"gyms":[{"gym":{"id":"gym_dev_owner","name":"Dev Owner Gym","location":"Mikocheni, Dar es Salaam"},"reasons":["visited"],"permissions":{"classAttendance":false,"gymWorkouts":false,"challenges":false}}]}
+[REST] <-- 200 GET http://fixtures.local/me/challenges
+[REST] response: {"challenges":[{"id":"chl_ba8088b3-368","name":"Smoke 1790236946677","description":null,"type":"gym_attendance","target":3,"startDate":"2026-09-24","endDate":"2026-09-30","creatorType":"gym","creatorId":"gym_dev_owner","createdBy":"usr_dev_owner","rewards":[],"visibility":"public","status":"cancelled","createdAt":"2026-09-24T08:02:26.680Z","updatedAt":"2026-09-24T08:02:26.697Z","mode":"individual","participantCount":1,"phase":"cancelled","joined":true,"myTeamId":null,"leaderboardOptIn":false,"teams":[],"creator":{"type":"gym","id":"gym_dev_owner","name":"Dev Owner Gym"}},{"id":"chl_8bfb88a4-0ef","name":"Smoke 1790236998892","description":null,"type":"gym_attendance","target":3,"startDate":"2026-09-24","endDate":"2026-09-30","creatorType":"gym","creatorId":"gym_dev_owner","createdBy":"usr_dev_owner","rewards":[],"visibility":"public","status":"cancelled","createdAt":"2026-09-24T08:03:18.894Z","updatedAt":"2026-09-24T08:03:18.911Z","mode":"individual","participantCount":1,"phase":"cancelled","joined":true,"myTeamId":null,"leaderboardOptIn":false,"teams":[],"creator":{"type":"gym","id":"gym_dev_owner","name":"Dev Owner Gym"}},{"id":"chl_3c34a1a5-784","name":"Smoke 1790237058359","description":null,"type":"gym_attendance","target":3,"startDate":"2026-09-24","endDate":"2026-09-30","creatorType":"gym","creatorId":"gym_dev_owner","createdBy":"usr_dev_owner","rewards":[],"visibility":"public","status":"cancelled","createdAt":"2026-09-24T08:04:18.362Z","updatedAt":"2026-09-24T08:04:18.379Z","mode":"individual","participantCount":1,"phase":"cancelled","joined":true,"myTeamId":null,"leaderboardOptIn":false,"teams":[],"creator":{"type":"gym","id":"gym_dev_owner","name":"Dev Owner Gym"}},{"id":"chl_d208392e-9bc","name":"Smoke 1790237116688","description":null,"type":"gym_attendance","target":3,"startDate":"2026-09-24","endDate":"2026-09-30","creatorType":"gym","creatorId":"gym_dev_owner","createdBy":"usr_dev_owner","rewards":[],"visibility":"public","status":"cancelled","createdAt":"2026-09-24T08:05:16.691Z","updatedAt":"2026-09-24T08:05:16.708Z","mode":"individual","participantCount":1,"phase":"cancelled","joined":true,"myTeamId":null,"leaderboardOptIn":false,"teams":[],"creator":{"type":"gym","id":"gym_dev_owner","name":"Dev Owner Gym"}},{"id":"chl_601bb151-2b8","name":"Smoke 1790237154917","description":null,"type":"gym_attendance","target":3,"startDate":"2026-09-24","endDate":"2026-09-30","creatorType":"gym","creatorId":"gym_dev_owner","createdBy":"usr_dev_owner","rewards":[],"visibility":"public","status":"cancelled","createdAt":"2026-09-24T08:05:54.920Z","updatedAt":"2026-09-24T08:05:54.935Z","mode":"individual","participantCount":1,"phase":"cancelled","joined":true,"myTeamId":null,"leaderboardOptIn":false,"teams":[],"creator":{"type":"gym","id":"gym_dev_owner","name":"Dev Owner Gym"}}]}
+[REST] <-- 404 GET http://fixtures.local/b2b/me/benefits
+[REST] response: {"error":"not_recorded"}
+[REST] <-- 200 GET http://fixtures.local/events/options
+[REST] response: {"discovery":true}
+[REST] --> GET http://fixtures.local/events?availability=open&limit=2
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 200 GET http://fixtures.local/me/loyalty/cards?all=true
+[REST] response: {"cards":[{"enrolmentId":"e1","campaignId":"c1","gymId":"gym_1","gymName":"Test Gym Mikocheni","gymImage":null,"eligibility":null,"membershipNotice":null,"heldRewards":0,"campaignStatus":"active","campaignStartsAt":"2026-12-12T07:00:00.000Z","campaignEndsAt":"2027-02-10T07:00:00.000Z","name":{"en":"Visit 10 times","sw":"Tembelea mara 10"},"rewardName":{"en":"Complimentary smoothie","sw":"Smoothie ya bure"},"rewardDescription":{"en":"One smoothie at the gym bar","sw":"Smoothie moja kwenye bar ya gym"},"rewardImageUrl":null,"terms":{"en":"One stamp a day.","sw":"Muhuri mmoja kwa siku."},"termsVersion":1,"status":"active","periodNo":1,"joinedAt":"2026-12-14T07:00:00.000Z","endedAt":null,"endReason":null,"stamps":7,"stampsRequired":10,"remaining":3,"lastQualifyingVisitAt":"2026-12-31T18:00:00.000Z","completed":false,"completedAt":null,"reward":{"status":"reserved","issuedAt":null,"expiresAt":null}}]}
+[REST] <-- 200 GET http://fixtures.local/me
+[REST] response: {"user":{"id":"usr_dev_member","firebaseUid":null,"phone":"+255700000010","email":"dev.member@fitflex.test","displayName":"Amina Test","photoUrl":"assets/photos/hero/hero_profile.webp","userType":"member","accountStatus":"active","approvalStatus":"approved","verified":false,"passwordHash":null,"approvalNote":null,"onboardingCompleted":true,"portalUser":false,"aclPermissions":[],"memberProfile":{"gender":null,"heightCm":null,"weightKg":null,"dateOfBirth":null,"fitnessGoal":null,"fitnessGoals":[],"fitnessLevel":null,"preferredWorkoutTimes":[],"notificationPreferences":{}},"gymId":null,"gymIds":[],"createdAt":"2026-09-24T07:39:40.576Z","updatedAt":"2026-09-24T08:13:39.452Z","vendorProfile":null,"vendorId":null,"vendorRole":null,"vendorPermissions":[],"corporateId":null,"publicId":"FM664","userCode":"FM664"},"subscription":{"id":"sub_dev_member","memberId":"usr_dev_member","type":"platform_pass","tier":"pro","status":"active","startedAt":"2026-12-20T07:00:00.000Z","cycleStartedAt":"2026-12-20T07:00:00.000Z","renewsAt":"2027-01-19T07:00:00.000Z","expiresAt":"2027-01-19T07:00:00.000Z","homeGymId":null,"paymentRef":"DEV_MOCK","createdAt":"2026-09-24T07:39:40.609Z","plan":null},"pendingPayment":null,"visitsUsed":7,"visitCap":18}
+[REST] --> GET http://fixtures.local/me/loyalty/cards?all=true
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 404 GET http://fixtures.local/events?availability=open&limit=2
+[REST] response: {"error":"not_recorded"}
+[REST] --> GET http://fixtures.local/me/gym-passes
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 200 GET http://fixtures.local/me/loyalty/cards?all=true
+[REST] response: {"cards":[{"enrolmentId":"e1","campaignId":"c1","gymId":"gym_1","gymName":"Test Gym Mikocheni","gymImage":null,"eligibility":null,"membershipNotice":null,"heldRewards":0,"campaignStatus":"active","campaignStartsAt":"2026-12-12T07:00:00.000Z","campaignEndsAt":"2027-02-10T07:00:00.000Z","name":{"en":"Visit 10 times","sw":"Tembelea mara 10"},"rewardName":{"en":"Complimentary smoothie","sw":"Smoothie ya bure"},"rewardDescription":{"en":"One smoothie at the gym bar","sw":"Smoothie moja kwenye bar ya gym"},"rewardImageUrl":null,"terms":{"en":"One stamp a day.","sw":"Muhuri mmoja kwa siku."},"termsVersion":1,"status":"active","periodNo":1,"joinedAt":"2026-12-14T07:00:00.000Z","endedAt":null,"endReason":null,"stamps":7,"stampsRequired":10,"remaining":3,"lastQualifyingVisitAt":"2026-12-31T18:00:00.000Z","completed":false,"completedAt":null,"reward":{"status":"reserved","issuedAt":null,"expiresAt":null}}]}
+[REST] <-- 404 GET http://fixtures.local/me/gym-passes
+[REST] response: {"error":"not_recorded"}
+[REST] --> GET http://fixtures.local/me/qr
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 200 GET http://fixtures.local/me/qr
+[REST] response: {"token":"<redacted>","expiresAt":"2026-09-24T08:14:00.000Z","rotatesEverySeconds":60}
+[REST] --> GET http://fixtures.local/me/recovery
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 404 GET http://fixtures.local/me/recovery
+[REST] response: {"error":"not_recorded"}
+[REST] --> POST http://fixtures.local/me/payments/p1/proof
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] request: {"kind":"sms","text":"<redacted>"}
+[REST] <-- 200 POST http://fixtures.local/me/payments/p1/proof
+[REST] response: {"found":{"reference":"<redacted>","amountTzs":60000,"amountMatches":true}}
+::endgroup::
+::group::✅ today: lipa (en, light)
+[REST] --> GET http://fixtures.local/auth/options
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 404 GET http://fixtures.local/auth/options
+[REST] response: {"error":"not_recorded"}
+[REST] --> POST http://fixtures.local/auth/pin/login
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] request: {}
+[REST] --> POST http://fixtures.local/auth/pin/reset/start
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] request: {}
+[REST] <-- 200 GET http://fixtures.local/me
+[REST] response: {"user":{"id":"usr_dev_member","firebaseUid":null,"phone":"+255700000010","email":"dev.member@fitflex.test","displayName":"Amina Test","photoUrl":"assets/photos/hero/hero_profile.webp","userType":"member","accountStatus":"active","approvalStatus":"approved","verified":false,"passwordHash":null,"approvalNote":null,"onboardingCompleted":true,"portalUser":false,"aclPermissions":[],"memberProfile":{"gender":null,"heightCm":null,"weightKg":null,"dateOfBirth":null,"fitnessGoal":null,"fitnessGoals":[],"fitnessLevel":null,"preferredWorkoutTimes":[],"notificationPreferences":{}},"gymId":null,"gymIds":[],"createdAt":"2026-09-24T07:39:40.576Z","updatedAt":"2026-09-24T08:13:39.452Z","vendorProfile":null,"vendorId":null,"vendorRole":null,"vendorPermissions":[],"corporateId":null,"publicId":"FM664","userCode":"FM664"},"subscription":{"id":"sub_dev_member","memberId":"usr_dev_member","type":"platform_pass","tier":"pro","status":"active","startedAt":"2026-12-20T07:00:00.000Z","cycleStartedAt":"2026-12-20T07:00:00.000Z","renewsAt":"2027-01-19T07:00:00.000Z","expiresAt":"2027-01-19T07:00:00.000Z","homeGymId":null,"paymentRef":"DEV_MOCK","createdAt":"2026-09-24T07:39:40.609Z","plan":null},"pendingPayment":null,"visitsUsed":7,"visitCap":18}
+[REST] --> GET http://fixtures.local/me/personas
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 200 POST http://fixtures.local/auth/pin/login
+[REST] response: {}
+[REST] <-- 200 POST http://fixtures.local/auth/pin/reset/start
+[REST] response: {}
+[REST] <-- 404 GET http://fixtures.local/me/personas
+[REST] response: {"error":"not_recorded"}
+[REST] --> GET http://fixtures.local/me/invitations
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 404 GET http://fixtures.local/me/invitations
+[REST] response: {"error":"not_recorded"}
+[REST] --> GET http://fixtures.local/me/identifiers
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 404 GET http://fixtures.local/me/identifiers
+[REST] response: {"error":"not_recorded"}
+[REST] --> GET http://fixtures.local/me/notifications
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> PUT http://fixtures.local/me/communication-preferences
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] request: {"locale":"en"}
+[REST] --> GET http://fixtures.local/me/recovery
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 404 GET http://fixtures.local/me/notifications
+[REST] response: {"error":"not_recorded"}
+[REST] <-- 200 PUT http://fixtures.local/me/communication-preferences
+[REST] response: {}
+[REST] <-- 404 GET http://fixtures.local/me/recovery
+[REST] response: {"error":"not_recorded"}
+[REST] --> GET http://fixtures.local/me
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/gyms
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/trainers
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me/checkins
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/subscription-tiers
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me/favorites/gyms
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me/trainer-connections
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me/gym-sharing
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me/challenges
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/b2b/me/benefits
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/events/options
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me/loyalty/cards?all=true
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 200 GET http://fixtures.local/me
+[REST] response: {"user":{"id":"usr_dev_member","firebaseUid":null,"phone":"+255700000010","email":"dev.member@fitflex.test","displayName":"Amina Test","photoUrl":"assets/photos/hero/hero_profile.webp","userType":"member","accountStatus":"active","approvalStatus":"approved","verified":false,"passwordHash":null,"approvalNote":null,"onboardingCompleted":true,"portalUser":false,"aclPermissions":[],"memberProfile":{"gender":null,"heightCm":null,"weightKg":null,"dateOfBirth":null,"fitnessGoal":null,"fitnessGoals":[],"fitnessLevel":null,"preferredWorkoutTimes":[],"notificationPreferences":{}},"gymId":null,"gymIds":[],"createdAt":"2026-09-24T07:39:40.576Z","updatedAt":"2026-09-24T08:13:39.452Z","vendorProfile":null,"vendorId":null,"vendorRole":null,"vendorPermissions":[],"corporateId":null,"publicId":"FM664","userCode":"FM664"},"subscription":{"id":"sub_dev_member","memberId":"usr_dev_member","type":"platform_pass","tier":"pro","status":"active","startedAt":"2026-12-20T07:00:00.000Z","cycleStartedAt":"2026-12-20T07:00:00.000Z","renewsAt":"2027-01-19T07:00:00.000Z","expiresAt":"2027-01-19T07:00:00.000Z","homeGymId":null,"paymentRef":"DEV_MOCK","createdAt":"2026-09-24T07:39:40.609Z","plan":null},"pendingPayment":null,"visitsUsed":7,"visitCap":18}
+[REST] <-- 200 GET http://fixtures.local/gyms
+[REST] response: [{"id":"gym_50106d","name":"Test Gym Mikocheni","tier":"standard","location":"Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":0,"ratePerDay":0,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":[],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":[],"equipment":[],"paymentBank":null,"paymentNumber":null,"paymentNotes":null,"tinNumber":null,"createdAt":"2026-09-22T10:16:21.202Z","updatedAt":"2026-09-22T10:16:21.201Z","verified":true,"classes":[],"trainerPass":{"feeTzs":0,"period":"monthly","enabled":false},"homepageVisible":true,"homepagePriority":900,"rating":"0.00","reviewCount":0},{"id":"gym_be3be6","name":"Test Gym Masaki","tier":"standard","location":"Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":0,"ratePerDay":0,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":[],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":[],"equipment":[],"paymentBank":null,"paymentNumber":null,"paymentNotes":null,"tinNumber":null,"createdAt":"2026-09-22T10:16:39.543Z","updatedAt":"2026-09-22T10:16:39.542Z","verified":true,"classes":[],"trainerPass":{"feeTzs":0,"period":"monthly","enabled":false},"homepageVisible":true,"homepagePriority":900,"rating":"0.00","reviewCount":0},{"id":"gym_d235ae","name":"Test Gym Mbezi","tier":"standard","location":"Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":0,"ratePerDay":0,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":[],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":[],"equipment":[],"paymentBank":null,"paymentNumber":null,"paymentNotes":null,"tinNumber":null,"createdAt":"2026-09-22T10:29:55.331Z","updatedAt":"2026-09-22T10:29:55.331Z","verified":false,"classes":[],"trainerPass":{"feeTzs":0,"period":"monthly","enabled":false},"homepageVisible":true,"homepagePriority":900,"rating":"0.00","reviewCount":0}]
+[REST] <-- 200 GET http://fixtures.local/trainers
+[REST] response: [{"id":"trn_e7781397","userId":null,"email":"high-priority-trainer-4f736656-1663-418e-a8ae-6c828f807f30@example.com","phone":null,"displayName":"Neema Test","photoUrl":null,"gender":null,"specialties":["Strength"],"bio":"","rating":0,"reviewCount":0,"hourlyRateTzs":15000,"experienceYears":0,"status":"active","approvalStatus":"approved","pendingGymIds":[],"availability":[],"createdAt":"2026-09-22T10:16:21.207Z","updatedAt":"2026-09-22T10:16:21.207Z","verified":true,"images":[],"imageThumbnails":[],"sessionRateCurrency":"TZS","homepageVisible":true,"homepagePriority":900,"gymIds":[],"gyms":[],"pendingGyms":[]},{"id":"trn_3ed48f17","userId":null,"email":"high-priority-trainer-3773ab54-c32c-4a68-850b-ede6bbc41ed8@example.com","phone":null,"displayName":"Juma Test","photoUrl":null,"gender":null,"specialties":["Strength"],"bio":"","rating":0,"reviewCount":0,"hourlyRateTzs":15000,"experienceYears":0,"status":"active","approvalStatus":"approved","pendingGymIds":[],"availability":[],"createdAt":"2026-09-22T10:16:39.548Z","updatedAt":"2026-09-22T10:16:39.548Z","verified":false,"images":[],"imageThumbnails":[],"sessionRateCurrency":"TZS","homepageVisible":true,"homepagePriority":900,"gymIds":[],"gyms":[],"pendingGyms":[]},{"id":"trn_1e3d362f","userId":null,"email":"high-priority-trainer-59eff0fb-e75c-429e-b569-fc9abcffcfab@example.com","phone":null,"displayName":"Asha Test","photoUrl":null,"gender":null,"specialties":["Strength"],"bio":"","rating":0,"reviewCount":0,"hourlyRateTzs":15000,"experienceYears":0,"status":"active","approvalStatus":"approved","pendingGymIds":[],"availability":[],"createdAt":"2026-09-22T10:29:55.337Z","updatedAt":"2026-09-22T10:29:55.336Z","verified":false,"images":[],"imageThumbnails":[],"sessionRateCurrency":"TZS","homepageVisible":true,"homepagePriority":900,"gymIds":[],"gyms":[],"pendingGyms":[]}]
+[REST] <-- 200 GET http://fixtures.local/me/checkins
+[REST] response: [{"id":"visit_1","memberId":"usr_dev_member","gymId":"gym_dev_owner","timestamp":"2026-12-31T18:00:00.000Z","method":"gym_scanned","subscriptionType":"platform_pass","passTier":"premium","visitNumberInCycle":1,"gymTier":"standard","creditsDeductedTzs":0,"visitConsumed":true,"gym":{"id":"gym_dev_owner","name":"Test Gym Mikocheni","tier":"standard","location":"Mikocheni, Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":5000,"ratePerDay":5000,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":["https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800"],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":["lockers","showers"],"equipment":[],"paymentBank":null,"paymentNumber":null,"paymentNotes":null,"tinNumber":null,"createdAt":"2026-09-22T10:16:22.944Z","updatedAt":"2026-09-24T08:10:29.289Z","verified":false,"classes":[],"trainerPass":{"enabled":false,"feeTzs":0,"period":"monthly"},"homepageVisible":true,"homepagePriority":0,"rating":"0.00","reviewCount":0}},{"id":"visit_3","memberId":"usr_dev_member","gymId":"gym_dev_owner","timestamp":"2026-12-29T18:00:00.000Z","method":"gym_scanned","subscriptionType":"platform_pass","passTier":"premium","visitNumberInCycle":1,"gymTier":"standard","creditsDeductedTzs":0,"visitConsumed":true,"gym":{"id":"gym_dev_owner","name":"Test Gym Mikocheni","tier":"standard","location":"Mikocheni, Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":5000,"ratePerDay":5000,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":["https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800"],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":["lockers","showers"],"equipment":[],"paymentBank":null,"paymentNumber":null,"paymentNotes":null,"tinNumber":null,"createdAt":"2026-09-22T10:16:22.944Z","updatedAt":"2026-09-24T08:10:29.289Z","verified":false,"classes":[],"trainerPass":{"enabled":false,"feeTzs":0,"period":"monthly"},"homepageVisible":true,"homepagePriority":0,"rating":"0.00","reviewCount":0}},{"id":"visit_6","memberId":"usr_dev_member","gymId":"gym_dev_owner","timestamp":"2026-12-26T18:00:00.000Z","method":"gym_scanned","subscriptionType":"platform_pass","passTier":"premium","visitNumberInCycle":1,"gymTier":"standard","creditsDeductedTzs":0,"visitConsumed":true,"gym":{"id":"gym_dev_owner","name":"Test Gym Mikocheni","tier":"standard","location":"Mikocheni, Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":5000,"ratePerDay":5000,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":["https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800"],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":["lockers","showers"],"equipment":[],"paymentBank":null,"paymentNumber":null,"paymentNotes":null,"tinNumber":null,"createdAt":"2026-09-22T10:16:22.944Z","updatedAt":"2026-09-24T08:10:29.289Z","verified":false,"classes":[],"trainerPass":{"enabled":false,"feeTzs":0,"period":"monthly"},"homepageVisible":true,"homepagePriority":0,"rating":"0.00","reviewCount":0}},{"id":"visit_8","memberId":"usr_dev_member","gymId":"gym_dev_owner","timestamp":"2026-12-24T18:00:00.000Z","method":"gym_scanned","subscriptionType":"platform_pass","passTier":"premium","visitNumberInCycle":1,"gymTier":"standard","creditsDeductedTzs":0,"visitConsumed":true,"gym":{"id":"gym_dev_owner","name":"Test Gym Mikocheni","tier":"standard","location":"Mikocheni, Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":5000,"ratePerDay":5000,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":["https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800"],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":["lockers","showers"],"equipment":[],"paymentBank":null,"paymentN...<truncated>
+[REST] <-- 200 GET http://fixtures.local/subscription-tiers
+[REST] response: [{"key":"basic","label":"Basic","monthlyPrice":30000,"visits":12,"gymAccess":"standard"},{"key":"pro","label":"Pro","monthlyPrice":60000,"visits":30,"gymAccess":"midtier"},{"key":"premium","label":"Premium","monthlyPrice":100000,"visits":30,"gymAccess":"premium"},{"key":"executive","label":"Executive","monthlyPrice":200000,"visits":30,"gymAccess":"luxury_executive"}]
+[REST] <-- 200 GET http://fixtures.local/me/favorites/gyms
+[REST] response: {"favoriteGymIds":[]}
+[REST] <-- 200 GET http://fixtures.local/me/trainer-connections
+[REST] response: {"connections":[{"id":"tmr_661ecdaa-d73","trainerId":"trn_dev","memberId":"usr_dev_member","status":"active","permissions":{"goals":false,"steps":false,"streaks":false,"distance":false,"challenges":false,"activeMinutes":false,"workoutDetails":false,"workoutHistory":false},"requestedAt":"2026-09-24T08:02:26.715Z","connectedAt":"2026-09-24T08:02:26.730Z","endedAt":null,"endedBy":null,"createdAt":"2026-09-24T08:02:26.715Z","updatedAt":"2026-09-24T08:05:54.996Z","trainer":{"id":"trn_dev","displayName":"Dev Trainer","photoUrl":"https://images.unsplash.com/photo-1567013127542-490d757e51fc?w=400","specialties":["strength","mobility"]}}]}
+[REST] <-- 200 GET http://fixtures.local/me/gym-sharing
+[REST] response: {"gyms":[{"gym":{"id":"gym_dev_owner","name":"Dev Owner Gym","location":"Mikocheni, Dar es Salaam"},"reasons":["visited"],"permissions":{"classAttendance":false,"gymWorkouts":false,"challenges":false}}]}
+[REST] <-- 200 GET http://fixtures.local/me/challenges
+[REST] response: {"challenges":[{"id":"chl_ba8088b3-368","name":"Smoke 1790236946677","description":null,"type":"gym_attendance","target":3,"startDate":"2026-09-24","endDate":"2026-09-30","creatorType":"gym","creatorId":"gym_dev_owner","createdBy":"usr_dev_owner","rewards":[],"visibility":"public","status":"cancelled","createdAt":"2026-09-24T08:02:26.680Z","updatedAt":"2026-09-24T08:02:26.697Z","mode":"individual","participantCount":1,"phase":"cancelled","joined":true,"myTeamId":null,"leaderboardOptIn":false,"teams":[],"creator":{"type":"gym","id":"gym_dev_owner","name":"Dev Owner Gym"}},{"id":"chl_8bfb88a4-0ef","name":"Smoke 1790236998892","description":null,"type":"gym_attendance","target":3,"startDate":"2026-09-24","endDate":"2026-09-30","creatorType":"gym","creatorId":"gym_dev_owner","createdBy":"usr_dev_owner","rewards":[],"visibility":"public","status":"cancelled","createdAt":"2026-09-24T08:03:18.894Z","updatedAt":"2026-09-24T08:03:18.911Z","mode":"individual","participantCount":1,"phase":"cancelled","joined":true,"myTeamId":null,"leaderboardOptIn":false,"teams":[],"creator":{"type":"gym","id":"gym_dev_owner","name":"Dev Owner Gym"}},{"id":"chl_3c34a1a5-784","name":"Smoke 1790237058359","description":null,"type":"gym_attendance","target":3,"startDate":"2026-09-24","endDate":"2026-09-30","creatorType":"gym","creatorId":"gym_dev_owner","createdBy":"usr_dev_owner","rewards":[],"visibility":"public","status":"cancelled","createdAt":"2026-09-24T08:04:18.362Z","updatedAt":"2026-09-24T08:04:18.379Z","mode":"individual","participantCount":1,"phase":"cancelled","joined":true,"myTeamId":null,"leaderboardOptIn":false,"teams":[],"creator":{"type":"gym","id":"gym_dev_owner","name":"Dev Owner Gym"}},{"id":"chl_d208392e-9bc","name":"Smoke 1790237116688","description":null,"type":"gym_attendance","target":3,"startDate":"2026-09-24","endDate":"2026-09-30","creatorType":"gym","creatorId":"gym_dev_owner","createdBy":"usr_dev_owner","rewards":[],"visibility":"public","status":"cancelled","createdAt":"2026-09-24T08:05:16.691Z","updatedAt":"2026-09-24T08:05:16.708Z","mode":"individual","participantCount":1,"phase":"cancelled","joined":true,"myTeamId":null,"leaderboardOptIn":false,"teams":[],"creator":{"type":"gym","id":"gym_dev_owner","name":"Dev Owner Gym"}},{"id":"chl_601bb151-2b8","name":"Smoke 1790237154917","description":null,"type":"gym_attendance","target":3,"startDate":"2026-09-24","endDate":"2026-09-30","creatorType":"gym","creatorId":"gym_dev_owner","createdBy":"usr_dev_owner","rewards":[],"visibility":"public","status":"cancelled","createdAt":"2026-09-24T08:05:54.920Z","updatedAt":"2026-09-24T08:05:54.935Z","mode":"individual","participantCount":1,"phase":"cancelled","joined":true,"myTeamId":null,"leaderboardOptIn":false,"teams":[],"creator":{"type":"gym","id":"gym_dev_owner","name":"Dev Owner Gym"}}]}
+[REST] <-- 404 GET http://fixtures.local/b2b/me/benefits
+[REST] response: {"error":"not_recorded"}
+[REST] <-- 200 GET http://fixtures.local/events/options
+[REST] response: {"discovery":true}
+[REST] --> GET http://fixtures.local/events?availability=open&limit=2
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 200 GET http://fixtures.local/me/loyalty/cards?all=true
+[REST] response: {"cards":[{"enrolmentId":"e1","campaignId":"c1","gymId":"gym_1","gymName":"Test Gym Mikocheni","gymImage":null,"eligibility":null,"membershipNotice":null,"heldRewards":0,"campaignStatus":"active","campaignStartsAt":"2026-12-12T07:00:00.000Z","campaignEndsAt":"2027-02-10T07:00:00.000Z","name":{"en":"Visit 10 times","sw":"Tembelea mara 10"},"rewardName":{"en":"Complimentary smoothie","sw":"Smoothie ya bure"},"rewardDescription":{"en":"One smoothie at the gym bar","sw":"Smoothie moja kwenye bar ya gym"},"rewardImageUrl":null,"terms":{"en":"One stamp a day.","sw":"Muhuri mmoja kwa siku."},"termsVersion":1,"status":"active","periodNo":1,"joinedAt":"2026-12-14T07:00:00.000Z","endedAt":null,"endReason":null,"stamps":7,"stampsRequired":10,"remaining":3,"lastQualifyingVisitAt":"2026-12-31T18:00:00.000Z","completed":false,"completedAt":null,"reward":{"status":"reserved","issuedAt":null,"expiresAt":null}}]}
+[REST] <-- 200 GET http://fixtures.local/me
+[REST] response: {"user":{"id":"usr_dev_member","firebaseUid":null,"phone":"+255700000010","email":"dev.member@fitflex.test","displayName":"Amina Test","photoUrl":"assets/photos/hero/hero_profile.webp","userType":"member","accountStatus":"active","approvalStatus":"approved","verified":false,"passwordHash":null,"approvalNote":null,"onboardingCompleted":true,"portalUser":false,"aclPermissions":[],"memberProfile":{"gender":null,"heightCm":null,"weightKg":null,"dateOfBirth":null,"fitnessGoal":null,"fitnessGoals":[],"fitnessLevel":null,"preferredWorkoutTimes":[],"notificationPreferences":{}},"gymId":null,"gymIds":[],"createdAt":"2026-09-24T07:39:40.576Z","updatedAt":"2026-09-24T08:13:39.452Z","vendorProfile":null,"vendorId":null,"vendorRole":null,"vendorPermissions":[],"corporateId":null,"publicId":"FM664","userCode":"FM664"},"subscription":{"id":"sub_dev_member","memberId":"usr_dev_member","type":"platform_pass","tier":"pro","status":"active","startedAt":"2026-12-20T07:00:00.000Z","cycleStartedAt":"2026-12-20T07:00:00.000Z","renewsAt":"2027-01-19T07:00:00.000Z","expiresAt":"2027-01-19T07:00:00.000Z","homeGymId":null,"paymentRef":"DEV_MOCK","createdAt":"2026-09-24T07:39:40.609Z","plan":null},"pendingPayment":null,"visitsUsed":7,"visitCap":18}
+[REST] --> GET http://fixtures.local/me/loyalty/cards?all=true
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 404 GET http://fixtures.local/events?availability=open&limit=2
+[REST] response: {"error":"not_recorded"}
+[REST] --> GET http://fixtures.local/me/gym-passes
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 200 GET http://fixtures.local/me/loyalty/cards?all=true
+[REST] response: {"cards":[{"enrolmentId":"e1","campaignId":"c1","gymId":"gym_1","gymName":"Test Gym Mikocheni","gymImage":null,"eligibility":null,"membershipNotice":null,"heldRewards":0,"campaignStatus":"active","campaignStartsAt":"2026-12-12T07:00:00.000Z","campaignEndsAt":"2027-02-10T07:00:00.000Z","name":{"en":"Visit 10 times","sw":"Tembelea mara 10"},"rewardName":{"en":"Complimentary smoothie","sw":"Smoothie ya bure"},"rewardDescription":{"en":"One smoothie at the gym bar","sw":"Smoothie moja kwenye bar ya gym"},"rewardImageUrl":null,"terms":{"en":"One stamp a day.","sw":"Muhuri mmoja kwa siku."},"termsVersion":1,"status":"active","periodNo":1,"joinedAt":"2026-12-14T07:00:00.000Z","endedAt":null,"endReason":null,"stamps":7,"stampsRequired":10,"remaining":3,"lastQualifyingVisitAt":"2026-12-31T18:00:00.000Z","completed":false,"completedAt":null,"reward":{"status":"reserved","issuedAt":null,"expiresAt":null}}]}
+[REST] <-- 404 GET http://fixtures.local/me/gym-passes
+[REST] response: {"error":"not_recorded"}
+[REST] --> GET http://fixtures.local/me/qr
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 200 GET http://fixtures.local/me/qr
+[REST] response: {"token":"<redacted>","expiresAt":"2026-09-24T08:14:00.000Z","rotatesEverySeconds":60}
+[REST] --> GET http://fixtures.local/me/recovery
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 404 GET http://fixtures.local/me/recovery
+[REST] response: {"error":"not_recorded"}
+[REST] --> POST http://fixtures.local/me/payments/p1/proof
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] request: {"kind":"sms","text":"<redacted>"}
+[REST] <-- 200 POST http://fixtures.local/me/payments/p1/proof
+[REST] response: {"found":{"reference":"<redacted>","amountTzs":60000,"amountMatches":true}}
+::endgroup::
+::group::✅ today: lipa (en, dark)
+[REST] --> GET http://fixtures.local/auth/options
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 404 GET http://fixtures.local/auth/options
+[REST] response: {"error":"not_recorded"}
+[REST] --> POST http://fixtures.local/auth/pin/login
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] request: {}
+[REST] --> POST http://fixtures.local/auth/pin/reset/start
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] request: {}
+[REST] <-- 200 GET http://fixtures.local/me
+[REST] response: {"user":{"id":"usr_dev_member","firebaseUid":null,"phone":"+255700000010","email":"dev.member@fitflex.test","displayName":"Amina Test","photoUrl":"assets/photos/hero/hero_profile.webp","userType":"member","accountStatus":"active","approvalStatus":"approved","verified":false,"passwordHash":null,"approvalNote":null,"onboardingCompleted":true,"portalUser":false,"aclPermissions":[],"memberProfile":{"gender":null,"heightCm":null,"weightKg":null,"dateOfBirth":null,"fitnessGoal":null,"fitnessGoals":[],"fitnessLevel":null,"preferredWorkoutTimes":[],"notificationPreferences":{}},"gymId":null,"gymIds":[],"createdAt":"2026-09-24T07:39:40.576Z","updatedAt":"2026-09-24T08:13:39.452Z","vendorProfile":null,"vendorId":null,"vendorRole":null,"vendorPermissions":[],"corporateId":null,"publicId":"FM664","userCode":"FM664"},"subscription":{"id":"sub_dev_member","memberId":"usr_dev_member","type":"platform_pass","tier":"pro","status":"active","startedAt":"2026-12-20T07:00:00.000Z","cycleStartedAt":"2026-12-20T07:00:00.000Z","renewsAt":"2027-01-19T07:00:00.000Z","expiresAt":"2027-01-19T07:00:00.000Z","homeGymId":null,"paymentRef":"DEV_MOCK","createdAt":"2026-09-24T07:39:40.609Z","plan":null},"pendingPayment":null,"visitsUsed":7,"visitCap":18}
+[REST] --> GET http://fixtures.local/me/personas
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 200 POST http://fixtures.local/auth/pin/login
+[REST] response: {}
+[REST] <-- 200 POST http://fixtures.local/auth/pin/reset/start
+[REST] response: {}
+[REST] <-- 404 GET http://fixtures.local/me/personas
+[REST] response: {"error":"not_recorded"}
+[REST] --> GET http://fixtures.local/me/invitations
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 404 GET http://fixtures.local/me/invitations
+[REST] response: {"error":"not_recorded"}
+[REST] --> GET http://fixtures.local/me/identifiers
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 404 GET http://fixtures.local/me/identifiers
+[REST] response: {"error":"not_recorded"}
+[REST] --> GET http://fixtures.local/me/notifications
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> PUT http://fixtures.local/me/communication-preferences
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] request: {"locale":"en"}
+[REST] --> GET http://fixtures.local/me/recovery
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 404 GET http://fixtures.local/me/notifications
+[REST] response: {"error":"not_recorded"}
+[REST] <-- 200 PUT http://fixtures.local/me/communication-preferences
+[REST] response: {}
+[REST] <-- 404 GET http://fixtures.local/me/recovery
+[REST] response: {"error":"not_recorded"}
+[REST] --> GET http://fixtures.local/me
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/gyms
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/trainers
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me/checkins
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/subscription-tiers
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me/favorites/gyms
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me/trainer-connections
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me/gym-sharing
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me/challenges
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/b2b/me/benefits
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/events/options
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me/loyalty/cards?all=true
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] --> GET http://fixtures.local/me
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 200 GET http://fixtures.local/me
+[REST] response: {"user":{"id":"usr_dev_member","firebaseUid":null,"phone":"+255700000010","email":"dev.member@fitflex.test","displayName":"Amina Test","photoUrl":"assets/photos/hero/hero_profile.webp","userType":"member","accountStatus":"active","approvalStatus":"approved","verified":false,"passwordHash":null,"approvalNote":null,"onboardingCompleted":true,"portalUser":false,"aclPermissions":[],"memberProfile":{"gender":null,"heightCm":null,"weightKg":null,"dateOfBirth":null,"fitnessGoal":null,"fitnessGoals":[],"fitnessLevel":null,"preferredWorkoutTimes":[],"notificationPreferences":{}},"gymId":null,"gymIds":[],"createdAt":"2026-09-24T07:39:40.576Z","updatedAt":"2026-09-24T08:13:39.452Z","vendorProfile":null,"vendorId":null,"vendorRole":null,"vendorPermissions":[],"corporateId":null,"publicId":"FM664","userCode":"FM664"},"subscription":{"id":"sub_dev_member","memberId":"usr_dev_member","type":"platform_pass","tier":"pro","status":"active","startedAt":"2026-12-20T07:00:00.000Z","cycleStartedAt":"2026-12-20T07:00:00.000Z","renewsAt":"2027-01-19T07:00:00.000Z","expiresAt":"2027-01-19T07:00:00.000Z","homeGymId":null,"paymentRef":"DEV_MOCK","createdAt":"2026-09-24T07:39:40.609Z","plan":null},"pendingPayment":null,"visitsUsed":7,"visitCap":18}
+[REST] <-- 200 GET http://fixtures.local/gyms
+[REST] response: [{"id":"gym_50106d","name":"Test Gym Mikocheni","tier":"standard","location":"Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":0,"ratePerDay":0,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":[],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":[],"equipment":[],"paymentBank":null,"paymentNumber":null,"paymentNotes":null,"tinNumber":null,"createdAt":"2026-09-22T10:16:21.202Z","updatedAt":"2026-09-22T10:16:21.201Z","verified":true,"classes":[],"trainerPass":{"feeTzs":0,"period":"monthly","enabled":false},"homepageVisible":true,"homepagePriority":900,"rating":"0.00","reviewCount":0},{"id":"gym_be3be6","name":"Test Gym Masaki","tier":"standard","location":"Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":0,"ratePerDay":0,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":[],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":[],"equipment":[],"paymentBank":null,"paymentNumber":null,"paymentNotes":null,"tinNumber":null,"createdAt":"2026-09-22T10:16:39.543Z","updatedAt":"2026-09-22T10:16:39.542Z","verified":true,"classes":[],"trainerPass":{"feeTzs":0,"period":"monthly","enabled":false},"homepageVisible":true,"homepagePriority":900,"rating":"0.00","reviewCount":0},{"id":"gym_d235ae","name":"Test Gym Mbezi","tier":"standard","location":"Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":0,"ratePerDay":0,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":[],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":[],"equipment":[],"paymentBank":null,"paymentNumber":null,"paymentNotes":null,"tinNumber":null,"createdAt":"2026-09-22T10:29:55.331Z","updatedAt":"2026-09-22T10:29:55.331Z","verified":false,"classes":[],"trainerPass":{"feeTzs":0,"period":"monthly","enabled":false},"homepageVisible":true,"homepagePriority":900,"rating":"0.00","reviewCount":0}]
+[REST] <-- 200 GET http://fixtures.local/trainers
+[REST] response: [{"id":"trn_e7781397","userId":null,"email":"high-priority-trainer-4f736656-1663-418e-a8ae-6c828f807f30@example.com","phone":null,"displayName":"Neema Test","photoUrl":null,"gender":null,"specialties":["Strength"],"bio":"","rating":0,"reviewCount":0,"hourlyRateTzs":15000,"experienceYears":0,"status":"active","approvalStatus":"approved","pendingGymIds":[],"availability":[],"createdAt":"2026-09-22T10:16:21.207Z","updatedAt":"2026-09-22T10:16:21.207Z","verified":true,"images":[],"imageThumbnails":[],"sessionRateCurrency":"TZS","homepageVisible":true,"homepagePriority":900,"gymIds":[],"gyms":[],"pendingGyms":[]},{"id":"trn_3ed48f17","userId":null,"email":"high-priority-trainer-3773ab54-c32c-4a68-850b-ede6bbc41ed8@example.com","phone":null,"displayName":"Juma Test","photoUrl":null,"gender":null,"specialties":["Strength"],"bio":"","rating":0,"reviewCount":0,"hourlyRateTzs":15000,"experienceYears":0,"status":"active","approvalStatus":"approved","pendingGymIds":[],"availability":[],"createdAt":"2026-09-22T10:16:39.548Z","updatedAt":"2026-09-22T10:16:39.548Z","verified":false,"images":[],"imageThumbnails":[],"sessionRateCurrency":"TZS","homepageVisible":true,"homepagePriority":900,"gymIds":[],"gyms":[],"pendingGyms":[]},{"id":"trn_1e3d362f","userId":null,"email":"high-priority-trainer-59eff0fb-e75c-429e-b569-fc9abcffcfab@example.com","phone":null,"displayName":"Asha Test","photoUrl":null,"gender":null,"specialties":["Strength"],"bio":"","rating":0,"reviewCount":0,"hourlyRateTzs":15000,"experienceYears":0,"status":"active","approvalStatus":"approved","pendingGymIds":[],"availability":[],"createdAt":"2026-09-22T10:29:55.337Z","updatedAt":"2026-09-22T10:29:55.336Z","verified":false,"images":[],"imageThumbnails":[],"sessionRateCurrency":"TZS","homepageVisible":true,"homepagePriority":900,"gymIds":[],"gyms":[],"pendingGyms":[]}]
+[REST] <-- 200 GET http://fixtures.local/me/checkins
+[REST] response: [{"id":"visit_1","memberId":"usr_dev_member","gymId":"gym_dev_owner","timestamp":"2026-12-31T18:00:00.000Z","method":"gym_scanned","subscriptionType":"platform_pass","passTier":"premium","visitNumberInCycle":1,"gymTier":"standard","creditsDeductedTzs":0,"visitConsumed":true,"gym":{"id":"gym_dev_owner","name":"Test Gym Mikocheni","tier":"standard","location":"Mikocheni, Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":5000,"ratePerDay":5000,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":["https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800"],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":["lockers","showers"],"equipment":[],"paymentBank":null,"paymentNumber":null,"paymentNotes":null,"tinNumber":null,"createdAt":"2026-09-22T10:16:22.944Z","updatedAt":"2026-09-24T08:10:29.289Z","verified":false,"classes":[],"trainerPass":{"enabled":false,"feeTzs":0,"period":"monthly"},"homepageVisible":true,"homepagePriority":0,"rating":"0.00","reviewCount":0}},{"id":"visit_3","memberId":"usr_dev_member","gymId":"gym_dev_owner","timestamp":"2026-12-29T18:00:00.000Z","method":"gym_scanned","subscriptionType":"platform_pass","passTier":"premium","visitNumberInCycle":1,"gymTier":"standard","creditsDeductedTzs":0,"visitConsumed":true,"gym":{"id":"gym_dev_owner","name":"Test Gym Mikocheni","tier":"standard","location":"Mikocheni, Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":5000,"ratePerDay":5000,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":["https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800"],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":["lockers","showers"],"equipment":[],"paymentBank":null,"paymentNumber":null,"paymentNotes":null,"tinNumber":null,"createdAt":"2026-09-22T10:16:22.944Z","updatedAt":"2026-09-24T08:10:29.289Z","verified":false,"classes":[],"trainerPass":{"enabled":false,"feeTzs":0,"period":"monthly"},"homepageVisible":true,"homepagePriority":0,"rating":"0.00","reviewCount":0}},{"id":"visit_6","memberId":"usr_dev_member","gymId":"gym_dev_owner","timestamp":"2026-12-26T18:00:00.000Z","method":"gym_scanned","subscriptionType":"platform_pass","passTier":"premium","visitNumberInCycle":1,"gymTier":"standard","creditsDeductedTzs":0,"visitConsumed":true,"gym":{"id":"gym_dev_owner","name":"Test Gym Mikocheni","tier":"standard","location":"Mikocheni, Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":5000,"ratePerDay":5000,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":["https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800"],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":["lockers","showers"],"equipment":[],"paymentBank":null,"paymentNumber":null,"paymentNotes":null,"tinNumber":null,"createdAt":"2026-09-22T10:16:22.944Z","updatedAt":"2026-09-24T08:10:29.289Z","verified":false,"classes":[],"trainerPass":{"enabled":false,"feeTzs":0,"period":"monthly"},"homepageVisible":true,"homepagePriority":0,"rating":"0.00","reviewCount":0}},{"id":"visit_8","memberId":"usr_dev_member","gymId":"gym_dev_owner","timestamp":"2026-12-24T18:00:00.000Z","method":"gym_scanned","subscriptionType":"platform_pass","passTier":"premium","visitNumberInCycle":1,"gymTier":"standard","creditsDeductedTzs":0,"visitConsumed":true,"gym":{"id":"gym_dev_owner","name":"Test Gym Mikocheni","tier":"standard","location":"Mikocheni, Dar es Salaam","venueType":"physical","accessMode":"paid_visit","operatingHours":null,"perVisitRate":5000,"ratePerDay":5000,"ratePerWeek":0,"ratePerMonth":0,"commissionRate":12,"status":"active","images":["https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800"],"thumbnails":[],"coordinates":{"lat":null,"lng":null},"amenities":["lockers","showers"],"equipment":[],"paymentBank":null,"paymentN...<truncated>
+[REST] <-- 200 GET http://fixtures.local/subscription-tiers
+[REST] response: [{"key":"basic","label":"Basic","monthlyPrice":30000,"visits":12,"gymAccess":"standard"},{"key":"pro","label":"Pro","monthlyPrice":60000,"visits":30,"gymAccess":"midtier"},{"key":"premium","label":"Premium","monthlyPrice":100000,"visits":30,"gymAccess":"premium"},{"key":"executive","label":"Executive","monthlyPrice":200000,"visits":30,"gymAccess":"luxury_executive"}]
+[REST] <-- 200 GET http://fixtures.local/me/favorites/gyms
+[REST] response: {"favoriteGymIds":[]}
+[REST] <-- 200 GET http://fixtures.local/me/trainer-connections
+[REST] response: {"connections":[{"id":"tmr_661ecdaa-d73","trainerId":"trn_dev","memberId":"usr_dev_member","status":"active","permissions":{"goals":false,"steps":false,"streaks":false,"distance":false,"challenges":false,"activeMinutes":false,"workoutDetails":false,"workoutHistory":false},"requestedAt":"2026-09-24T08:02:26.715Z","connectedAt":"2026-09-24T08:02:26.730Z","endedAt":null,"endedBy":null,"createdAt":"2026-09-24T08:02:26.715Z","updatedAt":"2026-09-24T08:05:54.996Z","trainer":{"id":"trn_dev","displayName":"Dev Trainer","photoUrl":"https://images.unsplash.com/photo-1567013127542-490d757e51fc?w=400","specialties":["strength","mobility"]}}]}
+[REST] <-- 200 GET http://fixtures.local/me/gym-sharing
+[REST] response: {"gyms":[{"gym":{"id":"gym_dev_owner","name":"Dev Owner Gym","location":"Mikocheni, Dar es Salaam"},"reasons":["visited"],"permissions":{"classAttendance":false,"gymWorkouts":false,"challenges":false}}]}
+[REST] <-- 200 GET http://fixtures.local/me/challenges
+[REST] response: {"challenges":[{"id":"chl_ba8088b3-368","name":"Smoke 1790236946677","description":null,"type":"gym_attendance","target":3,"startDate":"2026-09-24","endDate":"2026-09-30","creatorType":"gym","creatorId":"gym_dev_owner","createdBy":"usr_dev_owner","rewards":[],"visibility":"public","status":"cancelled","createdAt":"2026-09-24T08:02:26.680Z","updatedAt":"2026-09-24T08:02:26.697Z","mode":"individual","participantCount":1,"phase":"cancelled","joined":true,"myTeamId":null,"leaderboardOptIn":false,"teams":[],"creator":{"type":"gym","id":"gym_dev_owner","name":"Dev Owner Gym"}},{"id":"chl_8bfb88a4-0ef","name":"Smoke 1790236998892","description":null,"type":"gym_attendance","target":3,"startDate":"2026-09-24","endDate":"2026-09-30","creatorType":"gym","creatorId":"gym_dev_owner","createdBy":"usr_dev_owner","rewards":[],"visibility":"public","status":"cancelled","createdAt":"2026-09-24T08:03:18.894Z","updatedAt":"2026-09-24T08:03:18.911Z","mode":"individual","participantCount":1,"phase":"cancelled","joined":true,"myTeamId":null,"leaderboardOptIn":false,"teams":[],"creator":{"type":"gym","id":"gym_dev_owner","name":"Dev Owner Gym"}},{"id":"chl_3c34a1a5-784","name":"Smoke 1790237058359","description":null,"type":"gym_attendance","target":3,"startDate":"2026-09-24","endDate":"2026-09-30","creatorType":"gym","creatorId":"gym_dev_owner","createdBy":"usr_dev_owner","rewards":[],"visibility":"public","status":"cancelled","createdAt":"2026-09-24T08:04:18.362Z","updatedAt":"2026-09-24T08:04:18.379Z","mode":"individual","participantCount":1,"phase":"cancelled","joined":true,"myTeamId":null,"leaderboardOptIn":false,"teams":[],"creator":{"type":"gym","id":"gym_dev_owner","name":"Dev Owner Gym"}},{"id":"chl_d208392e-9bc","name":"Smoke 1790237116688","description":null,"type":"gym_attendance","target":3,"startDate":"2026-09-24","endDate":"2026-09-30","creatorType":"gym","creatorId":"gym_dev_owner","createdBy":"usr_dev_owner","rewards":[],"visibility":"public","status":"cancelled","createdAt":"2026-09-24T08:05:16.691Z","updatedAt":"2026-09-24T08:05:16.708Z","mode":"individual","participantCount":1,"phase":"cancelled","joined":true,"myTeamId":null,"leaderboardOptIn":false,"teams":[],"creator":{"type":"gym","id":"gym_dev_owner","name":"Dev Owner Gym"}},{"id":"chl_601bb151-2b8","name":"Smoke 1790237154917","description":null,"type":"gym_attendance","target":3,"startDate":"2026-09-24","endDate":"2026-09-30","creatorType":"gym","creatorId":"gym_dev_owner","createdBy":"usr_dev_owner","rewards":[],"visibility":"public","status":"cancelled","createdAt":"2026-09-24T08:05:54.920Z","updatedAt":"2026-09-24T08:05:54.935Z","mode":"individual","participantCount":1,"phase":"cancelled","joined":true,"myTeamId":null,"leaderboardOptIn":false,"teams":[],"creator":{"type":"gym","id":"gym_dev_owner","name":"Dev Owner Gym"}}]}
+[REST] <-- 404 GET http://fixtures.local/b2b/me/benefits
+[REST] response: {"error":"not_recorded"}
+[REST] <-- 200 GET http://fixtures.local/events/options
+[REST] response: {"discovery":true}
+[REST] --> GET http://fixtures.local/events?availability=open&limit=2
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 200 GET http://fixtures.local/me/loyalty/cards?all=true
+[REST] response: {"cards":[{"enrolmentId":"e1","campaignId":"c1","gymId":"gym_1","gymName":"Test Gym Mikocheni","gymImage":null,"eligibility":null,"membershipNotice":null,"heldRewards":0,"campaignStatus":"active","campaignStartsAt":"2026-12-12T07:00:00.000Z","campaignEndsAt":"2027-02-10T07:00:00.000Z","name":{"en":"Visit 10 times","sw":"Tembelea mara 10"},"rewardName":{"en":"Complimentary smoothie","sw":"Smoothie ya bure"},"rewardDescription":{"en":"One smoothie at the gym bar","sw":"Smoothie moja kwenye bar ya gym"},"rewardImageUrl":null,"terms":{"en":"One stamp a day.","sw":"Muhuri mmoja kwa siku."},"termsVersion":1,"status":"active","periodNo":1,"joinedAt":"2026-12-14T07:00:00.000Z","endedAt":null,"endReason":null,"stamps":7,"stampsRequired":10,"remaining":3,"lastQualifyingVisitAt":"2026-12-31T18:00:00.000Z","completed":false,"completedAt":null,"reward":{"status":"reserved","issuedAt":null,"expiresAt":null}}]}
+[REST] <-- 200 GET http://fixtures.local/me
+[REST] response: {"user":{"id":"usr_dev_member","firebaseUid":null,"phone":"+255700000010","email":"dev.member@fitflex.test","displayName":"Amina Test","photoUrl":"assets/photos/hero/hero_profile.webp","userType":"member","accountStatus":"active","approvalStatus":"approved","verified":false,"passwordHash":null,"approvalNote":null,"onboardingCompleted":true,"portalUser":false,"aclPermissions":[],"memberProfile":{"gender":null,"heightCm":null,"weightKg":null,"dateOfBirth":null,"fitnessGoal":null,"fitnessGoals":[],"fitnessLevel":null,"preferredWorkoutTimes":[],"notificationPreferences":{}},"gymId":null,"gymIds":[],"createdAt":"2026-09-24T07:39:40.576Z","updatedAt":"2026-09-24T08:13:39.452Z","vendorProfile":null,"vendorId":null,"vendorRole":null,"vendorPermissions":[],"corporateId":null,"publicId":"FM664","userCode":"FM664"},"subscription":{"id":"sub_dev_member","memberId":"usr_dev_member","type":"platform_pass","tier":"pro","status":"active","startedAt":"2026-12-20T07:00:00.000Z","cycleStartedAt":"2026-12-20T07:00:00.000Z","renewsAt":"2027-01-19T07:00:00.000Z","expiresAt":"2027-01-19T07:00:00.000Z","homeGymId":null,"paymentRef":"DEV_MOCK","createdAt":"2026-09-24T07:39:40.609Z","plan":null},"pendingPayment":null,"visitsUsed":7,"visitCap":18}
+[REST] --> GET http://fixtures.local/me/loyalty/cards?all=true
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 404 GET http://fixtures.local/events?availability=open&limit=2
+[REST] response: {"error":"not_recorded"}
+[REST] --> GET http://fixtures.local/me/gym-passes
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 200 GET http://fixtures.local/me/loyalty/cards?all=true
+[REST] response: {"cards":[{"enrolmentId":"e1","campaignId":"c1","gymId":"gym_1","gymName":"Test Gym Mikocheni","gymImage":null,"eligibility":null,"membershipNotice":null,"heldRewards":0,"campaignStatus":"active","campaignStartsAt":"2026-12-12T07:00:00.000Z","campaignEndsAt":"2027-02-10T07:00:00.000Z","name":{"en":"Visit 10 times","sw":"Tembelea mara 10"},"rewardName":{"en":"Complimentary smoothie","sw":"Smoothie ya bure"},"rewardDescription":{"en":"One smoothie at the gym bar","sw":"Smoothie moja kwenye bar ya gym"},"rewardImageUrl":null,"terms":{"en":"One stamp a day.","sw":"Muhuri mmoja kwa siku."},"termsVersion":1,"status":"active","periodNo":1,"joinedAt":"2026-12-14T07:00:00.000Z","endedAt":null,"endReason":null,"stamps":7,"stampsRequired":10,"remaining":3,"lastQualifyingVisitAt":"2026-12-31T18:00:00.000Z","completed":false,"completedAt":null,"reward":{"status":"reserved","issuedAt":null,"expiresAt":null}}]}
+[REST] <-- 404 GET http://fixtures.local/me/gym-passes
+[REST] response: {"error":"not_recorded"}
+[REST] --> GET http://fixtures.local/me/qr
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 200 GET http://fixtures.local/me/qr
+[REST] response: {"token":"<redacted>","expiresAt":"2026-09-24T08:14:00.000Z","rotatesEverySeconds":60}
+[REST] --> GET http://fixtures.local/me/recovery
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] <-- 404 GET http://fixtures.local/me/recovery
+[REST] response: {"error":"not_recorded"}
+[REST] --> POST http://fixtures.local/me/payments/p1/proof
+[REST] headers: {content-type: application/json, x-fitflex-client: identity-v2, authorization: <redacted>}
+[REST] request: {"kind":"sms","text":"<redacted>"}
+[REST] <-- 200 POST http://fixtures.local/me/payments/p1/proof
+[REST] response: {"found":{"reference":"<redacted>","amountTzs":60000,"amountMatches":true}}
+::endgroup::
+
+🎉 4 tests passed.

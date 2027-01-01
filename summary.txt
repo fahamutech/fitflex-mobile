@@ -1,0 +1,4 @@
+commit=7c54b41474afd18a8ad2550c9872be3809c16f4f
+analyze=failure
+shots=success
+tests_switch_on=success
