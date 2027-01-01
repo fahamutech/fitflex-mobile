@@ -13,6 +13,7 @@ import '../../../shared/formatters.dart';
 import '../../../shared/i18n.dart';
 import '../../../shared/models.dart';
 import '../member_shell.dart';
+import 'lipa_namba_pay.dart';
 
 /// Where a payment attempt stands, as the server reports it.
 enum MomoStage { input, sending, waiting, success, failed, held, slow, ended }
@@ -208,19 +209,21 @@ bool momoOffers(
   return role == 'member' && _legacyMemberProducts.contains(productType);
 }
 
-/// Whether "Pay now" (mobile money) is switched on at all, from
-/// `GET /payments/options`; false when it cannot be reached.
-Future<bool> loadMobileMoneyOn(ApiClient api) async {
+/// How a payment can be made, from `GET /payments/options`; empty (nothing is
+/// offered) when it cannot be reached.
+Future<Map<String, dynamic>> loadPaymentOptions(ApiClient api) async {
   try {
-    return (await api.paymentOptions())['enabled'] == true;
+    return await api.paymentOptions();
   } catch (_) {
-    return false;
+    return const {};
   }
 }
 
-/// Offers mobile-money payment for a request that was just created, when the
-/// server has it switched on for this [productType] and [role]. Resolves true
-/// when the payment completed. Safe to call anywhere: with it off (or
+/// Offers payment for a request that was just created, when the server has it
+/// switched on for this [productType] and [role]: FitFlex's Lipa Namba while
+/// the server offers that (see [LipaNamba]), otherwise mobile money. Resolves
+/// true when the payment completed; a Lipa Namba payment never has, because
+/// staff still check it. Safe to call anywhere: with it off (or
 /// unreachable) it does nothing. [onCompleted] runs as soon as the server says
 /// the payment completed, so the list behind the sheet can be re-fetched.
 /// [options] is `GET /payments/options` when the caller already asked.
@@ -243,9 +246,19 @@ Future<bool> offerMobileMoney(
       return false;
     }
   }
-  if (!momoOffers(options, productType, role: role) || !context.mounted) {
+  if (!context.mounted) return false;
+  // Switched on by hand while AzamPay is not live: it is then the way to pay.
+  final lipa = LipaNamba.from(options, productType, role: role);
+  if (lipa != null) {
+    await openLipaNambaPage(
+      context,
+      lipa: lipa,
+      paymentRequestId: paymentRequestId,
+      amountTzs: amountTzs,
+    );
     return false;
   }
+  if (!momoOffers(options, productType, role: role)) return false;
   // Only what can be paid in this app counts towards "more than one way".
   final several = momoMethodsFor(options, amountTzs).length > 1;
   final phone =
@@ -1105,8 +1118,9 @@ class _MobileMoneyPayPanelState extends State<MobileMoneyPayPanel>
   }
 }
 
-/// "Pay now" under a pending payment, shown only while mobile money is on and
-/// the server takes this payment's product from this [role] (see [momoOffers]).
+/// The way to pay under a pending payment, shown only while the server takes
+/// this payment's product from this [role]: "Pay now" (see [momoOffers]), or
+/// the Lipa Namba page while that is offered (see [LipaNamba]).
 class PayNowButton extends StatefulWidget {
   const PayNowButton({
     super.key,
@@ -1133,19 +1147,23 @@ class PayNowButton extends StatefulWidget {
 }
 
 class _PayNowButtonState extends State<PayNowButton> {
-  Future<bool>? _available;
+  Future<Map<String, dynamic>>? _options;
 
   /// The product kind; an older server sends none, and a tier means a pass.
   String? get _product =>
       widget.request.productType ??
       (widget.request.tier.isNotEmpty ? MomoProduct.fitflexPass : null);
 
+  /// Paid by hand with a transaction ID before AzamPay: the server refuses a
+  /// second payment (409 manual_payment_submitted), so nothing is offered.
+  bool get _oldManual =>
+      widget.request.memberReference != null &&
+      widget.request.proofKind == null;
+
   @override
   void initState() {
     super.initState();
-    // Paid by hand with a transaction ID: the server refuses a second
-    // payment (409 manual_payment_submitted), so "Pay now" is not offered.
-    if (widget.request.memberReference == null && _product != null) {
+    if (!_oldManual && _product != null) {
       // Read without depending on it: initState may not register dependencies.
       final options =
           widget.options ??
@@ -1153,9 +1171,7 @@ class _PayNowButtonState extends State<PayNowButton> {
               .getInheritedWidgetOfExactType<AppScope>()!
               .api
               .paymentOptions();
-      _available = options
-          .then((o) => momoOffers(o, _product, role: widget.role))
-          .catchError((_) => false);
+      _options = options.catchError((_) => <String, dynamic>{});
     }
   }
 
@@ -1169,20 +1185,43 @@ class _PayNowButtonState extends State<PayNowButton> {
       // The completed payment is re-fetched behind the sheet.
       onCompleted: widget.onPaid,
     );
-    if (done && mounted) {
-      final shell = context.findAncestorStateOfType<MemberShellState>();
-      await shell?.refreshMe();
-    }
+    if (done) await _refresh();
+  }
+
+  Future<void> _openLipa(LipaNamba lipa) async {
+    final sent = await openLipaNambaPage(
+      context,
+      lipa: lipa,
+      paymentRequestId: widget.request.id,
+      amountTzs: widget.request.amountTzs,
+      sent: widget.request,
+    );
+    if (!sent) return;
+    widget.onPaid?.call();
+    await _refresh();
+  }
+
+  Future<void> _refresh() async {
+    if (!mounted) return;
+    await context.findAncestorStateOfType<MemberShellState>()?.refreshMe();
   }
 
   @override
   Widget build(BuildContext context) {
-    final available = _available;
-    if (available == null) return const SizedBox.shrink();
-    return FutureBuilder<bool>(
-      future: available,
+    final options = _options;
+    if (options == null || _oldManual) return const SizedBox.shrink();
+    return FutureBuilder<Map<String, dynamic>>(
+      future: options,
       builder: (context, snap) {
-        if (snap.data != true) return const SizedBox.shrink();
+        final o = snap.data;
+        if (o == null) return const SizedBox.shrink();
+        final lipa = LipaNamba.from(o, _product, role: widget.role);
+        if (lipa != null) return _lipa(context, lipa);
+        // A proof waits for staff: it is not paid a second time.
+        if (widget.request.proofKind != null ||
+            !momoOffers(o, _product, role: widget.role)) {
+          return const SizedBox.shrink();
+        }
         return Padding(
           padding: const EdgeInsets.only(bottom: FFTokens.spacingSm),
           child: SizedBox(
@@ -1196,6 +1235,31 @@ class _PayNowButtonState extends State<PayNowButton> {
           ),
         );
       },
+    );
+  }
+
+  Widget _lipa(BuildContext context, LipaNamba lipa) {
+    final sent = widget.request.proofKind != null;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: FFTokens.spacingSm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            context.tr(sent ? 'lipa.pendingSent' : 'lipa.pendingHint'),
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: FFTokens.spacingSm),
+          FFButton(
+            key: Key('lipa-namba-${widget.request.id}'),
+            label: context.tr(sent ? 'lipa.seeSent' : 'lipa.pay'),
+            icon: sent ? Icons.receipt_long_outlined : Icons.phone_android,
+            variant: sent ? FFButtonVariant.secondary : FFButtonVariant.primary,
+            maxLines: 2,
+            onPressed: () => _openLipa(lipa),
+          ),
+        ],
+      ),
     );
   }
 }

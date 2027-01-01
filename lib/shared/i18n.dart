@@ -919,6 +919,75 @@ class FFLocale extends ChangeNotifier {
       'momo.payNow': 'Pay now',
       'momo.pageBody':
           'Pay with mobile money. Your pass starts as soon as the payment goes through.',
+      // Paying FitFlex's Lipa Namba by hand, until AzamPay is live.
+      'lipa.title': 'Pay by Lipa Namba',
+      'lipa.pay': 'Pay by Lipa Namba',
+      'lipa.pageBody':
+          'Pay our Lipa Namba, then send us the SMS or the receipt. Your pass starts once we have checked the payment.',
+      'lipa.step1': '1. Pay {amount}',
+      'lipa.number': 'Lipa Namba',
+      'lipa.copied': 'Lipa Namba copied',
+      'lipa.name': 'Name',
+      'lipa.qrLabel': 'QR code for paying FitFlex',
+      'lipa.qrHelp': 'Or scan this QR with another phone.',
+      'lipa.checkName':
+          'Make sure you see this name on your phone before you put in your PIN.',
+      'lipa.step2': '2. Show us you have paid',
+      'lipa.step2Body': 'Choose one. The SMS is the easiest.',
+      'lipa.proof.sms': 'SMS',
+      'lipa.proof.receipt': 'Receipt',
+      'lipa.proof.transaction_id': 'Transaction ID',
+      'lipa.paste': 'Paste the SMS',
+      'lipa.smsLabel': 'The payment SMS',
+      'lipa.smsHelp':
+          'Copy the whole message you got after paying and paste it here. We do not keep your balance.',
+      'lipa.receiptHelp':
+          'If you paid in an app, send its receipt or a screenshot of it.',
+      'lipa.receiptPhoto': 'Choose a photo or screenshot',
+      'lipa.receiptPdf': 'Choose a PDF',
+      'lipa.idHelp': 'It is in the payment SMS, for example QGH7XK2L9P.',
+      'lipa.send': 'Send',
+      'lipa.sentTitle': 'We have it',
+      'lipa.sentBody':
+          'We are checking your payment. We will let you know once it is approved.',
+      'lipa.amount': 'Amount',
+      'lipa.youSent': 'You sent',
+      'lipa.amountDiffers':
+          'Your SMS says {sms}, but the price is {price}. If you pasted the wrong SMS, send the right one.',
+      'lipa.replace': 'Send a different one',
+      'lipa.keep': 'Keep what I sent',
+      'lipa.pendingHint':
+          'Pay our Lipa Namba, then send us the SMS or the receipt.',
+      'lipa.pendingSent': 'We have what you sent and are checking it.',
+      'lipa.seeSent': 'See what you sent',
+      'lipa.err.nothingToPaste':
+          'There is nothing to paste. Copy the payment SMS first.',
+      'lipa.err.smsRequired': 'Paste the payment SMS.',
+      'lipa.err.smsTooLong':
+          'This is too long. Paste only the payment SMS.',
+      'lipa.err.smsUnknown':
+          'This does not look like a payment SMS. Copy the whole message and paste it again, or send the receipt.',
+      'lipa.err.idRequired': 'Write the transaction ID.',
+      'lipa.err.idInvalid':
+          'Check the transaction ID, it is not complete. You can paste the SMS instead.',
+      'lipa.err.receiptRequired': 'Choose the receipt first.',
+      'lipa.err.receiptType': 'Send a photo or a PDF.',
+      'lipa.err.receiptUnreadable':
+          'We could not open this file. Choose another one.',
+      'lipa.err.receiptLocked':
+          'This PDF is locked. Send a screenshot of it instead.',
+      'lipa.err.receiptTooLarge': 'This file is bigger than 10 MB.',
+      'lipa.err.used':
+          'This has already been sent for another payment. Send the one for this payment.',
+      'lipa.err.checked':
+          'We have already checked this payment, so it cannot be changed.',
+      'lipa.err.decided': 'This payment is no longer waiting.',
+      'lipa.err.promptOpen':
+          'A payment request is still open on your phone. Wait a few minutes, then try again.',
+      'lipa.err.off':
+          'This way of paying is not available right now. Contact support if you have already paid.',
+      'lipa.err.tooMany':
+          'You have tried many times. Wait an hour, or contact support.',
       'manualPay.idLabel': 'Transaction ID',
       'manualPay.idShown': 'Transaction ID: {id}',
       'manualPay.paidFrom': 'Paid from',
@@ -1838,7 +1907,7 @@ class FFLocale extends ChangeNotifier {
           'this gym is not taking subscriptions right now',
       'error.reason.tierNotAvailable': 'this pass is not on sale right now',
       'error.reason.manualPaymentSubmitted':
-          'this payment was already sent with a transaction ID and is waiting for approval',
+          'you have already sent proof of this payment and it is waiting for approval',
       'pay.product.fitflexPass': 'FitFlex Pass',
       'pay.product.gymPlan': 'Gym plan',
       'pay.product.trainerSession': 'Trainer session',
@@ -11199,6 +11268,74 @@ class FFLocale extends ChangeNotifier {
       'momo.payNow': 'Lipa sasa',
       'momo.pageBody':
           'Lipa kwa mtandao wa simu. Pasi yako inaanza mara malipo yanapokamilika.',
+      // Kulipa Lipa Namba ya FitFlex, hadi AzamPay iwe live.
+      'lipa.title': 'Lipa kwa Lipa Namba',
+      'lipa.pay': 'Lipa kwa Lipa Namba',
+      'lipa.pageBody':
+          'Lipa kwenye Lipa Namba yetu, kisha tutumie SMS au receipt. Pasi yako inaanza tukishahakiki malipo.',
+      'lipa.step1': '1. Lipa {amount}',
+      'lipa.number': 'Lipa Namba',
+      'lipa.copied': 'Lipa Namba imenakiliwa',
+      'lipa.name': 'Jina',
+      'lipa.qrLabel': 'QR ya kulipa FitFlex',
+      'lipa.qrHelp': 'Au scan QR hii kwa simu nyingine.',
+      'lipa.checkName':
+          'Hakikisha unaona jina hili kwenye simu yako kabla ya kuweka PIN.',
+      'lipa.step2': '2. Tuonyeshe kuwa umelipa',
+      'lipa.step2Body': 'Chagua moja. SMS ndiyo rahisi zaidi.',
+      'lipa.proof.sms': 'SMS',
+      'lipa.proof.receipt': 'Receipt',
+      'lipa.proof.transaction_id': 'Transaction ID',
+      'lipa.paste': 'Paste SMS',
+      'lipa.smsLabel': 'SMS ya muamala',
+      'lipa.smsHelp':
+          'Copy message yote uliyopata baada ya kulipa, kisha paste hapa. Hatuhifadhi salio lako.',
+      'lipa.receiptHelp':
+          'Kama umelipa kwenye app, tuma receipt yake au screenshot.',
+      'lipa.receiptPhoto': 'Chagua picha au screenshot',
+      'lipa.receiptPdf': 'Chagua PDF',
+      'lipa.idHelp': 'Ipo kwenye SMS ya muamala, mfano QGH7XK2L9P.',
+      'lipa.send': 'Tuma',
+      'lipa.sentTitle': 'Tumepokea',
+      'lipa.sentBody':
+          'Tunahakiki malipo yako. Tutakujulisha yakikubaliwa.',
+      'lipa.amount': 'Kiasi',
+      'lipa.youSent': 'Umetuma',
+      'lipa.amountDiffers':
+          'SMS yako inasema {sms}, lakini bei ni {price}. Kama umepaste SMS isiyo sahihi, tuma iliyo sahihi.',
+      'lipa.replace': 'Tuma nyingine',
+      'lipa.keep': 'Acha niliyotuma',
+      'lipa.pendingHint':
+          'Lipa kwenye Lipa Namba yetu, kisha tutumie SMS au receipt.',
+      'lipa.pendingSent': 'Tumepokea ulichotuma na tunahakiki.',
+      'lipa.seeSent': 'Ona ulichotuma',
+      'lipa.err.nothingToPaste':
+          'Hakuna cha kupaste. Copy kwanza SMS ya muamala.',
+      'lipa.err.smsRequired': 'Paste SMS ya muamala.',
+      'lipa.err.smsTooLong': 'Hii ni ndefu sana. Paste SMS ya muamala tu.',
+      'lipa.err.smsUnknown':
+          'Hii haionekani kama SMS ya muamala. Copy message yote kisha paste tena, au tuma receipt.',
+      'lipa.err.idRequired': 'Andika transaction ID.',
+      'lipa.err.idInvalid':
+          'Angalia transaction ID, haijakamilika. Unaweza kupaste SMS badala yake.',
+      'lipa.err.receiptRequired': 'Chagua receipt kwanza.',
+      'lipa.err.receiptType': 'Tuma picha au PDF.',
+      'lipa.err.receiptUnreadable':
+          'Hatukuweza kufungua file hii. Chagua nyingine.',
+      'lipa.err.receiptLocked':
+          'PDF hii imefungwa. Tuma screenshot yake badala yake.',
+      'lipa.err.receiptTooLarge': 'File hii inazidi MB 10.',
+      'lipa.err.used':
+          'Hii imeshatumwa kwa malipo mengine. Tuma ya malipo haya.',
+      'lipa.err.checked':
+          'Tumeshahakiki malipo haya, kwa hiyo hayawezi kubadilishwa.',
+      'lipa.err.decided': 'Malipo haya hayasubiri tena.',
+      'lipa.err.promptOpen':
+          'Bado kuna ombi la malipo kwenye simu yako. Subiri dakika chache, kisha jaribu tena.',
+      'lipa.err.off':
+          'Njia hii ya malipo haipatikani kwa sasa. Wasiliana na support kama umeshalipa.',
+      'lipa.err.tooMany':
+          'Umejaribu mara nyingi. Subiri saa moja, au wasiliana na support.',
       'manualPay.idLabel': 'Namba ya muamala',
       'manualPay.idShown': 'Namba ya muamala: {id}',
       'manualPay.paidFrom': 'Imelipwa kutoka',
@@ -12150,7 +12287,7 @@ class FFLocale extends ChangeNotifier {
       // Swahili for native review.
       'error.reason.tierNotAvailable': 'pasi hii haiuzwi kwa sasa',
       'error.reason.manualPaymentSubmitted':
-          'malipo haya yameshatumwa kwa namba ya muamala na yanasubiri idhini',
+          'umeshatuma uthibitisho wa malipo haya na yanasubiri idhini',
       'pay.product.fitflexPass': 'FitFlex Pass',
       'pay.product.gymPlan': 'Mpango wa gym',
       'pay.product.trainerSession':

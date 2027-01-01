@@ -925,6 +925,57 @@ class ApiClient {
   Future<Map<String, dynamic>> paymentOptions() async =>
       await _request('GET', '/payments/options') as Map<String, dynamic>;
 
+  /// Says a pending request was paid to FitFlex's Lipa Namba (LIPA_NAMBA_
+  /// PAYMENTS): the confirmation [sms] as it came, or the [transactionId].
+  /// Answers `{paymentRequest, found: {reference, amountTzs, amountMatches}}`.
+  Future<Map<String, dynamic>> sendPaymentProof(
+    String paymentRequestId, {
+    String? sms,
+    String? transactionId,
+  }) async =>
+      await _request(
+            'POST',
+            '/me/payments/${_seg(paymentRequestId)}/proof',
+            body: sms != null
+                ? {'kind': 'sms', 'text': sms}
+                : {'kind': 'transaction_id', 'transactionId': transactionId},
+          )
+          as Map<String, dynamic>;
+
+  /// The same with a receipt: a picture or a PDF, up to 10 MB.
+  Future<Map<String, dynamic>> sendPaymentReceipt(
+    String paymentRequestId, {
+    required List<int> bytes,
+    required String filename,
+  }) async {
+    final uri = Uri.parse(
+      '$baseUrl/me/payments/${_seg(paymentRequestId)}/proof/receipt',
+    );
+    final request = http.MultipartRequest('POST', uri)
+      ..files.add(
+        http.MultipartFile.fromBytes('file', bytes, filename: filename),
+      );
+    request.headers['x-fitflex-client'] = kIdentityV2Client;
+    if (_token != null) request.headers['authorization'] = 'Bearer $_token';
+    _log.multipart('POST', uri, bytes.length);
+    final streamed = await request.send().timeout(const Duration(seconds: 90));
+    final res = await http.Response.fromStream(streamed);
+    _log.response('POST', uri, res.statusCode, res.body);
+    final ok = res.statusCode >= 200 && res.statusCode < 300;
+    final decoded = res.body.isEmpty
+        ? null
+        : ok
+        ? jsonDecode(res.body)
+        : _decodeErrorBody(res.body);
+    if (ok) {
+      return decoded is Map
+          ? Map<String, dynamic>.from(decoded)
+          : <String, dynamic>{};
+    }
+    if (res.statusCode == 401 && onUnauthorized != null) onUnauthorized!();
+    throw ApiException(res.statusCode, decoded);
+  }
+
   /// Ask the member's phone to approve a pending payment request.
   ///
   /// [network] is the wallet that pays (`Mpesa`, `Tigo`, `Airtel`,
