@@ -922,6 +922,76 @@ class FFLocale extends ChangeNotifier {
       'momo.payNow': 'Pay now',
       'momo.pageBody':
           'Pay with mobile money. Your pass starts as soon as the payment goes through.',
+      // Paying FitFlex's Lipa Namba by hand, until AzamPay is live.
+      'lipa.title': 'Pay by Lipa Namba',
+      'lipa.pay': 'Pay by Lipa Namba',
+      'lipa.pageBody':
+          'Pay our Lipa Namba, then send us the SMS or the receipt. Your pass starts once we have checked the payment.',
+      'lipa.step1': '1. Pay {amount}',
+      'lipa.number': 'Lipa Namba',
+      'lipa.copy': 'Copy',
+      'lipa.copied': 'Lipa Namba copied',
+      'lipa.name': 'Name',
+      'lipa.qrLabel': 'QR code for paying FitFlex',
+      'lipa.qrHelp': 'Or scan this QR with another phone.',
+      'lipa.checkName':
+          'Make sure you see this name on your phone before you put in your PIN.',
+      'lipa.step2': '2. Show us you have paid',
+      'lipa.step2Body': 'Choose one. The SMS is the easiest.',
+      'lipa.proof.sms': 'SMS',
+      'lipa.proof.receipt': 'Receipt',
+      'lipa.proof.transaction_id': 'Transaction ID',
+      'lipa.paste': 'Paste the SMS',
+      'lipa.smsLabel': 'The payment SMS',
+      'lipa.smsHelp':
+          'Copy the whole message you got after paying and paste it here. We do not keep your balance.',
+      'lipa.receiptHelp':
+          'If you paid in an app, send its receipt or a screenshot of it.',
+      'lipa.receiptPhoto': 'Choose a photo or screenshot',
+      'lipa.receiptPdf': 'Choose a PDF',
+      'lipa.idHelp': 'It is in the payment SMS, for example QGH7XK2L9P.',
+      'lipa.send': 'Send',
+      'lipa.sentTitle': 'We have it',
+      'lipa.sentBody':
+          'We are checking your payment. We will let you know once it is approved.',
+      'lipa.amount': 'Amount',
+      'lipa.youSent': 'You sent',
+      'lipa.amountDiffers':
+          'Your SMS says {sms}, but the price is {price}. If you pasted the wrong SMS, send the right one.',
+      'lipa.replace': 'Send a different one',
+      'lipa.keep': 'Keep what I sent',
+      'lipa.pendingHint':
+          'Pay our Lipa Namba, then send us the SMS or the receipt.',
+      'lipa.pendingSent': 'We have what you sent and are checking it.',
+      'lipa.seeSent': 'See what you sent',
+      'lipa.err.nothingToPaste':
+          'There is nothing to paste. Copy the payment SMS first.',
+      'lipa.err.smsRequired': 'Paste the payment SMS.',
+      'lipa.err.smsTooLong':
+          'This is too long. Paste only the payment SMS.',
+      'lipa.err.smsUnknown':
+          'This does not look like a payment SMS. Copy the whole message and paste it again, or send the receipt.',
+      'lipa.err.idRequired': 'Write the transaction ID.',
+      'lipa.err.idInvalid':
+          'Check the transaction ID, it is not complete. You can paste the SMS instead.',
+      'lipa.err.receiptRequired': 'Choose the receipt first.',
+      'lipa.err.receiptType': 'Send a photo or a PDF.',
+      'lipa.err.receiptUnreadable':
+          'We could not open this file. Choose another one.',
+      'lipa.err.receiptLocked':
+          'This PDF is locked. Send a screenshot of it instead.',
+      'lipa.err.receiptTooLarge': 'This file is bigger than 10 MB.',
+      'lipa.err.used':
+          'This has already been sent for another payment. Send the one for this payment.',
+      'lipa.err.checked':
+          'We have already checked this payment, so it cannot be changed.',
+      'lipa.err.decided': 'This payment is no longer waiting.',
+      'lipa.err.promptOpen':
+          'A payment request is still open on your phone. Wait a few minutes, then try again.',
+      'lipa.err.off':
+          'This way of paying is not available right now. Contact support if you have already paid.',
+      'lipa.err.tooMany':
+          'You have tried many times. Wait an hour, or contact support.',
       'manualPay.idLabel': 'Transaction ID',
       'manualPay.idShown': 'Transaction ID: {id}',
       'manualPay.paidFrom': 'Paid from',
@@ -1716,6 +1786,8 @@ class FFLocale extends ChangeNotifier {
           'Some items are no longer available in the quantity you chose. Please review your cart.',
       'shop.errPriceChanged':
           'A price changed while you were checking out. Please review your cart and try again.',
+      'shop.errGymNoParcels':
+          'This gym does not hold parcels. Please choose another gym or home delivery.',
       'shop.errUnavailable':
           'An item in your cart is no longer available. Please remove it and try again.',
       'shop.errVendorUnavailable':
@@ -1841,7 +1913,7 @@ class FFLocale extends ChangeNotifier {
           'this gym is not taking subscriptions right now',
       'error.reason.tierNotAvailable': 'this pass is not on sale right now',
       'error.reason.manualPaymentSubmitted':
-          'this payment was already sent with a transaction ID and is waiting for approval',
+          'you have already sent proof of this payment and it is waiting for approval',
       'pay.product.fitflexPass': 'FitFlex Pass',
       'pay.product.gymPlan': 'Gym plan',
       'pay.product.trainerSession': 'Trainer session',
@@ -2500,6 +2572,7 @@ class FFLocale extends ChangeNotifier {
       'inbox.open.member': "View member",
       'inbox.open.gymTrainers': "View trainers",
       'inbox.open.gyms': "View my gyms",
+      'inbox.open.parcels': "View parcels",
       'inbox.open.earnings': "View earnings",
       'checkinAlerts.title': "Check-in notifications",
       'checkinAlerts.on':
@@ -2840,6 +2913,31 @@ class FFLocale extends ChangeNotifier {
       'healthConnect.switchTitle': 'Steps and workouts from your watch',
       'healthConnect.switchBody':
           'Reads your steps, distance and workouts from Health Connect and adds them to your activity. Workouts stay private. Turning it off stops reading; what was added stays.',
+      'strava.connect': 'Connect Strava',
+      'strava.connectBody': 'Then you can send this run to your Strava.',
+      'strava.send': 'Send to Strava',
+      'strava.sendBody': 'This run, with its route and name.',
+      'strava.confirmTitle': 'Send this run to Strava?',
+      'strava.confirmBody':
+          'Your route, times and the run\'s name go to your Strava account. Who can see them there is set in Strava.',
+      'strava.confirm': 'Send',
+      'strava.cancel': 'Not now',
+      'strava.processing': 'Strava is reading your run',
+      'strava.processingBody': 'Tap to check again.',
+      'strava.sent': 'On your Strava',
+      'strava.sentBody': 'This run was sent to Strava.',
+      'strava.view': 'Open it in Strava',
+      'strava.sentToast': 'Your run is on Strava.',
+      'strava.reconnect':
+          'Strava is no longer connected. Connect it again, then send.',
+      'strava.rejected': 'Strava couldn\'t use this run. Please try again.',
+      'strava.later':
+          'Strava isn\'t answering right now. Please try again in a few minutes.',
+      'strava.openFailed': 'Couldn\'t open Strava. Please try again.',
+      'strava.stopped': 'Strava disconnected. Runs already there stay there.',
+      'strava.switchTitle': 'Send runs to Strava',
+      'strava.switchBody':
+          'You choose each run yourself. Turning it off disconnects Strava; runs already there stay there.',
       'reward.yours': 'Your rewards',
       'reward.why.finished': 'Challenge completed',
       'reward.why.top': 'You placed #{n}',
@@ -3578,6 +3676,113 @@ class FFLocale extends ChangeNotifier {
       'owner.noInvoices': 'No invoices yet.',
       'owner.invoicePaid': 'Paid',
       'owner.invoiceUnpaid': 'Unpaid',
+      // Shop orders collected at a gym (docs/gym-parcels.md on the server).
+      'parcels.title': 'Parcels',
+      'parcels.tile': 'Parcels',
+      'parcels.accept': 'We hold parcels for members',
+      'parcels.acceptHint':
+          'Members can choose your gym when they order from the shop. Your front desk receives the parcel and hands it over.',
+      'parcels.acceptOff':
+          'Your gym does not hold parcels yet, so members cannot choose it in the shop. Only the gym owner can turn this on.',
+      'parcels.acceptStopped':
+          'No new orders will come. Parcels already here or on the way stay on this page.',
+      'parcels.tab.here': 'At the gym',
+      'parcels.tab.coming': 'Coming',
+      'parcels.tab.collected': 'Collected',
+      'parcels.none.here': 'No parcels are waiting here.',
+      'parcels.none.coming': 'Nothing is on the way.',
+      'parcels.none.collected': 'Nothing was collected in the last 30 days.',
+      'parcels.order': 'Order {ref}',
+      'parcels.from': 'From {seller}',
+      'parcels.takenIn': 'Received {when} by {who}',
+      'parcels.handedOver': 'Handed over {when} by {who}',
+      'parcels.someone': 'staff',
+      'parcels.takenBy': 'Collected by {name}',
+      'parcels.onWay': 'On the way',
+      'parcels.preparing': 'The seller is preparing it',
+      'parcels.goesBack':
+          'Cancelled. Give it back to the seller, not to the member.',
+      'parcels.noCode': 'No code: {reason}',
+      'parcels.receive': 'I have received it',
+      'parcels.received': 'Received. The member has been sent their code.',
+      'parcels.hand.title': 'Hand over a parcel',
+      'parcels.hand.code': 'Pickup code',
+      'parcels.hand.codeHint':
+          'The 6 digits the member has in the FitFlex app.',
+      'parcels.hand.check': 'Check',
+      'parcels.hand.noPhone': 'The member has no phone',
+      'parcels.hand.haveCode': 'The member has a code',
+      'parcels.hand.ref': 'Order number',
+      'parcels.hand.refHint': '6 letters and numbers, for example 09CE31.',
+      'parcels.hand.phone': 'Member’s phone number',
+      'parcels.hand.phoneHint':
+          'The one they use on FitFlex. Let them say it; do not help them.',
+      'parcels.hand.reason': 'Why is there no code?',
+      'parcels.reason.phone_off': 'The phone is off',
+      'parcels.reason.no_phone': 'They do not have their phone with them',
+      'parcels.reason.other': 'Another reason',
+      'parcels.match.title': 'This is {name}’s parcel',
+      'parcels.match.unnamed': 'The parcel was found',
+      'parcels.match.open':
+          'Open it together and check that it matches this list.',
+      'parcels.match.stillComing':
+          'Part of this order has not arrived yet. Tell the member before they go.',
+      'parcels.match.who': 'Who is taking it?',
+      'parcels.match.self': 'The member',
+      'parcels.match.other': 'Someone else, with the member’s code',
+      'parcels.match.otherName': 'Their name',
+      'parcels.match.phoneOnly':
+          'Without the code, only the member can take it. The gym owner will see that no code was used.',
+      'parcels.match.give': 'I have handed it over',
+      'parcels.match.problem': 'There is a problem with the item',
+      'parcels.match.back': 'Do not hand over',
+      'parcels.done': 'Done. {name} has the parcel.',
+      'parcels.doneUnnamed': 'Done. The parcel was handed over.',
+      'parcels.problem.title': 'What is wrong?',
+      'parcels.problem.wrong_item': 'It is the wrong item',
+      'parcels.problem.damaged': 'It is damaged',
+      'parcels.problem.missing': 'Something is missing',
+      'parcels.problem.other': 'Something else',
+      'parcels.problem.note': 'A few words for the seller',
+      'parcels.problem.send': 'Tell the seller',
+      'parcels.problem.which': 'Which parcel?',
+      'parcels.problemDone':
+          'The seller has been told. Keep the parcel at the gym.',
+      'parcels.err.code': 'The code has 6 digits.',
+      'parcels.err.phone': 'That phone number is not complete.',
+      'parcels.err.orderRef': 'The order number has 6 letters and numbers.',
+      'parcels.err.collectorName': 'Write the name of the person taking it.',
+      'parcels.err.reason': 'Choose why there is no code.',
+      'parcels.err.problem':
+          'Choose what is wrong. For something else, write a few words.',
+      'parcels.err.wrong_code':
+          'No parcel here has that code. Check the digits with the member, and that it is this gym.',
+      'parcels.err.no_match':
+          'The order number and phone number do not match a parcel here.',
+      'parcels.err.use_order_number':
+          'Two parcels share that code. Use the order number and phone number instead.',
+      'parcels.err.too_many_tries':
+          'Too many wrong tries. Try again in {minutes} min.',
+      'parcels.err.order_cancelled':
+          'This order was cancelled. Do not hand it over; it goes back to the seller.',
+      'parcels.err.parcel_not_found':
+          'That parcel was not found. Pull down to refresh.',
+      'parcels.err.parcel_not_here':
+          'That parcel is not at the gym. Pull down to refresh.',
+      'parcels.err.seller_not_accepted':
+          'The seller has not accepted this order yet, so it cannot be received.',
+      'parcels.err.code_needed_for_other':
+          'Someone else can take it only with the member’s code.',
+      'parcels.err.feature_disabled': 'Parcels are not on yet.',
+      'parcels.buyer.at': 'Collect at {gym}',
+      'parcels.buyer.code': 'Your pickup code',
+      'parcels.buyer.codeHint':
+          'Order {ref}. Give the code to the front desk. Give it to someone else only if they are collecting for you.',
+      'parcels.buyer.here': 'at the gym',
+      'parcels.buyer.coming': 'not at the gym yet',
+      'parcels.buyer.collected': 'collected',
+      'parcels.vendor.confirms':
+          'The gym confirms when it has the parcel and when the buyer has collected it.',
       // The gym owner's book of money in and out (GYM_CASH_BOOK).
       'planSales.title': 'Plan sales',
       'planSales.open': 'Your gym’s plans bought in the app',
@@ -11430,6 +11635,75 @@ class FFLocale extends ChangeNotifier {
       'momo.payNow': 'Lipa sasa',
       'momo.pageBody':
           'Lipa kwa mtandao wa simu. Pasi yako inaanza mara malipo yanapokamilika.',
+      // Kulipa Lipa Namba ya FitFlex, hadi AzamPay iwe live.
+      'lipa.title': 'Lipa kwa Lipa Namba',
+      'lipa.pay': 'Lipa kwa Lipa Namba',
+      'lipa.pageBody':
+          'Lipa kwenye Lipa Namba yetu, kisha tutumie SMS au receipt. Pasi yako inaanza tukishahakiki malipo.',
+      'lipa.step1': '1. Lipa {amount}',
+      'lipa.number': 'Lipa Namba',
+      'lipa.copy': 'Copy',
+      'lipa.copied': 'Ume-copy Lipa Namba',
+      'lipa.name': 'Jina',
+      'lipa.qrLabel': 'QR ya kulipa FitFlex',
+      'lipa.qrHelp': 'Au scan QR hii kwa simu nyingine.',
+      'lipa.checkName':
+          'Hakikisha unaona jina hili kwenye simu yako kabla ya kuweka PIN.',
+      'lipa.step2': '2. Tuonyeshe kuwa umelipa',
+      'lipa.step2Body': 'Chagua moja. SMS ndiyo rahisi zaidi.',
+      'lipa.proof.sms': 'SMS',
+      'lipa.proof.receipt': 'Receipt',
+      'lipa.proof.transaction_id': 'Transaction ID',
+      'lipa.paste': 'Paste SMS',
+      'lipa.smsLabel': 'SMS ya muamala',
+      'lipa.smsHelp':
+          'Copy message yote uliyopata baada ya kulipa, kisha paste hapa. Hatuhifadhi salio lako.',
+      'lipa.receiptHelp':
+          'Kama umelipa kwenye app, tuma receipt yake au screenshot.',
+      'lipa.receiptPhoto': 'Chagua picha au screenshot',
+      'lipa.receiptPdf': 'Chagua PDF',
+      'lipa.idHelp': 'Ipo kwenye SMS ya muamala, mfano QGH7XK2L9P.',
+      'lipa.send': 'Tuma',
+      'lipa.sentTitle': 'Tumepokea',
+      'lipa.sentBody':
+          'Tunahakiki malipo yako. Tutakujulisha yakikubaliwa.',
+      'lipa.amount': 'Kiasi',
+      'lipa.youSent': 'Umetuma',
+      'lipa.amountDiffers':
+          'SMS yako inasema {sms}, lakini bei ni {price}. Kama umepaste SMS isiyo sahihi, tuma iliyo sahihi.',
+      'lipa.replace': 'Tuma nyingine',
+      'lipa.keep': 'Acha niliyotuma',
+      'lipa.pendingHint':
+          'Lipa kwenye Lipa Namba yetu, kisha tutumie SMS au receipt.',
+      'lipa.pendingSent': 'Tumepokea ulichotuma na tunahakiki.',
+      'lipa.seeSent': 'Ona ulichotuma',
+      'lipa.err.nothingToPaste':
+          'Hakuna cha kupaste. Copy kwanza SMS ya muamala.',
+      'lipa.err.smsRequired': 'Paste SMS ya muamala.',
+      'lipa.err.smsTooLong': 'Hii ni ndefu sana. Paste SMS ya muamala tu.',
+      'lipa.err.smsUnknown':
+          'Hii haionekani kama SMS ya muamala. Copy message yote kisha paste tena, au tuma receipt.',
+      'lipa.err.idRequired': 'Andika transaction ID.',
+      'lipa.err.idInvalid':
+          'Angalia transaction ID, haijakamilika. Unaweza kupaste SMS badala yake.',
+      'lipa.err.receiptRequired': 'Chagua receipt kwanza.',
+      'lipa.err.receiptType': 'Tuma picha au PDF.',
+      'lipa.err.receiptUnreadable':
+          'Hatukuweza kufungua file hii. Chagua nyingine.',
+      'lipa.err.receiptLocked':
+          'PDF hii imefungwa. Tuma screenshot yake badala yake.',
+      'lipa.err.receiptTooLarge': 'File hii inazidi MB 10.',
+      'lipa.err.used':
+          'Hii imeshatumwa kwa malipo mengine. Tuma ya malipo haya.',
+      'lipa.err.checked':
+          'Tumeshahakiki malipo haya, kwa hiyo hayawezi kubadilishwa.',
+      'lipa.err.decided': 'Malipo haya hayasubiri tena.',
+      'lipa.err.promptOpen':
+          'Bado kuna ombi la malipo kwenye simu yako. Subiri dakika chache, kisha jaribu tena.',
+      'lipa.err.off':
+          'Njia hii ya malipo haipatikani kwa sasa. Wasiliana na support kama umeshalipa.',
+      'lipa.err.tooMany':
+          'Umejaribu mara nyingi. Subiri saa moja, au wasiliana na support.',
       'manualPay.idLabel': 'Namba ya muamala',
       'manualPay.idShown': 'Namba ya muamala: {id}',
       'manualPay.paidFrom': 'Imelipwa kutoka',
@@ -12253,6 +12527,8 @@ class FFLocale extends ChangeNotifier {
           'Baadhi ya bidhaa hazipatikani tena kwa kiasi ulichochagua. Tafadhali kagua kikapu chako.',
       'shop.errPriceChanged':
           'Bei ilibadilika ulipokuwa unalipia. Tafadhali kagua kikapu chako na ujaribu tena.',
+      'shop.errGymNoParcels':
+          'Gym hii haipokei parcels. Chagua gym nyingine au delivery ya nyumbani.',
       'shop.errUnavailable':
           'Bidhaa iliyo kwenye kikapu chako haipatikani tena. Tafadhali iondoe na ujaribu tena.',
       'shop.errVendorUnavailable':
@@ -12381,7 +12657,7 @@ class FFLocale extends ChangeNotifier {
       // Swahili for native review.
       'error.reason.tierNotAvailable': 'pasi hii haiuzwi kwa sasa',
       'error.reason.manualPaymentSubmitted':
-          'malipo haya yameshatumwa kwa namba ya muamala na yanasubiri idhini',
+          'umeshatuma uthibitisho wa malipo haya na yanasubiri idhini',
       'pay.product.fitflexPass': 'FitFlex Pass',
       'pay.product.gymPlan': 'Mpango wa gym',
       'pay.product.trainerSession':
@@ -13052,6 +13328,7 @@ class FFLocale extends ChangeNotifier {
       'inbox.open.gymTrainers':
           "Angalia ma-trainer", // TODO(sw-review): 2026-10-19 glossary fix
       'inbox.open.gyms': "Angalia gym zangu",
+      'inbox.open.parcels': "Angalia parcels",
       'inbox.open.earnings': "Angalia mapato",
       'checkinAlerts.title': "Arifa za kuingia",
       'checkinAlerts.on': "Unapata arifa kila mwanachama anapoingia.",
@@ -13397,6 +13674,49 @@ class FFLocale extends ChangeNotifier {
           'Hatua na mazoezi kutoka kwenye watch yako',
       'healthConnect.switchBody': // TODO(sw-review)
           'Inasoma hatua, umbali na mazoezi yako kutoka Health Connect na kuyaongeza kwenye shughuli zako. Mazoezi yanabaki kuwa siri yako. Ukizima, kusoma kunasimama; vilivyoongezwa vinabaki.',
+      // Swahili draft: needs native review.
+      'strava.connect': // TODO(sw-review)
+          'Unganisha Strava',
+      'strava.connectBody': // TODO(sw-review)
+          'Kisha unaweza kutuma run hii kwenye Strava yako.',
+      'strava.send': // TODO(sw-review)
+          'Tuma kwenye Strava',
+      'strava.sendBody': // TODO(sw-review)
+          'Run hii, pamoja na njia na jina lake.',
+      'strava.confirmTitle': // TODO(sw-review)
+          'Tuma run hii kwenye Strava?',
+      'strava.confirmBody': // TODO(sw-review)
+          'Njia yako, muda na jina la run vitaenda kwenye account yako ya Strava. Nani anaziona huko unachagua ndani ya Strava.',
+      'strava.confirm': // TODO(sw-review)
+          'Tuma',
+      'strava.cancel': // TODO(sw-review)
+          'Si sasa',
+      'strava.processing': // TODO(sw-review)
+          'Strava inasoma run yako',
+      'strava.processingBody': // TODO(sw-review)
+          'Gusa kuangalia tena.',
+      'strava.sent': // TODO(sw-review)
+          'Iko kwenye Strava yako',
+      'strava.sentBody': // TODO(sw-review)
+          'Run hii imetumwa kwenye Strava.',
+      'strava.view': // TODO(sw-review)
+          'Ifungue kwenye Strava',
+      'strava.sentToast': // TODO(sw-review)
+          'Run yako iko kwenye Strava.',
+      'strava.reconnect': // TODO(sw-review)
+          'Strava haijaunganishwa tena. Iunganishe, kisha tuma.',
+      'strava.rejected': // TODO(sw-review)
+          'Strava imeshindwa kusoma run hii. Jaribu tena.',
+      'strava.later': // TODO(sw-review)
+          'Strava haijibu kwa sasa. Jaribu tena baada ya dakika chache.',
+      'strava.openFailed': // TODO(sw-review)
+          'Imeshindwa kufungua Strava. Jaribu tena.',
+      'strava.stopped': // TODO(sw-review)
+          'Strava imetenganishwa. Run zilizopo huko zinabaki.',
+      'strava.switchTitle': // TODO(sw-review)
+          'Tuma run kwenye Strava',
+      'strava.switchBody': // TODO(sw-review)
+          'Unachagua kila run mwenyewe. Ukizima, Strava inatenganishwa; run zilizopo huko zinabaki.',
       'reward.yours': 'Zawadi zako',
       'reward.why.finished': 'Challenge imekamilika',
       'reward.why.top': 'Umeshika nafasi ya {n}',
@@ -14076,6 +14396,111 @@ class FFLocale extends ChangeNotifier {
       'owner.noInvoices': 'Hakuna ankara bado.',
       'owner.invoicePaid': 'Imelipwa',
       'owner.invoiceUnpaid': 'Haijalipwa',
+      // Shop orders collected at a gym (docs/gym-parcels.md on the server).
+      'parcels.title': 'Parcels',
+      'parcels.tile': 'Parcels',
+      'parcels.accept': 'Tunapokea parcels za members',
+      'parcels.acceptHint':
+          'Members wataweza kuchagua gym yako wanapoagiza kwenye duka. Reception yako inapokea parcel na kumkabidhi.',
+      'parcels.acceptOff':
+          'Gym yako bado haipokei parcels, kwa hiyo members hawawezi kuichagua kwenye duka. Mmiliki wa gym peke yake ndiye anaweza kuwasha.',
+      'parcels.acceptStopped':
+          'Hakuna oda mpya zitakazokuja. Parcels zilizopo au zilizo njiani zinabaki kwenye page hii.',
+      'parcels.tab.here': 'Zipo gym',
+      'parcels.tab.coming': 'Zinakuja',
+      'parcels.tab.collected': 'Zimechukuliwa',
+      'parcels.none.here': 'Hakuna parcel inayosubiri hapa.',
+      'parcels.none.coming': 'Hakuna parcel iliyo njiani.',
+      'parcels.none.collected': 'Hakuna iliyochukuliwa ndani ya siku 30.',
+      'parcels.order': 'Oda {ref}',
+      'parcels.from': 'Kutoka {seller}',
+      'parcels.takenIn': 'Imepokelewa {when} na {who}',
+      'parcels.handedOver': 'Imekabidhiwa {when} na {who}',
+      'parcels.someone': 'staff',
+      'parcels.takenBy': 'Amechukua {name}',
+      'parcels.onWay': 'Iko njiani',
+      'parcels.preparing': 'Muuzaji anaiandaa',
+      'parcels.goesBack': 'Imeghairiwa. Mrudishie muuzaji, usimpe member.',
+      'parcels.noCode': 'Bila code: {reason}',
+      'parcels.receive': 'Nimepokea',
+      'parcels.received': 'Imepokelewa. Member ametumiwa code yake.',
+      'parcels.hand.title': 'Kabidhi parcel',
+      'parcels.hand.code': 'Code ya kuchukua',
+      'parcels.hand.codeHint':
+          'Namba 6 ambazo member anaziona kwenye app ya FitFlex.',
+      'parcels.hand.check': 'Angalia',
+      'parcels.hand.noPhone': 'Member hana simu',
+      'parcels.hand.haveCode': 'Member ana code',
+      'parcels.hand.ref': 'Namba ya oda',
+      'parcels.hand.refHint': 'Herufi na namba 6, mfano 09CE31.',
+      'parcels.hand.phone': 'Namba ya simu ya member',
+      'parcels.hand.phoneHint':
+          'Anayotumia FitFlex. Mwache aitaje mwenyewe, usimsaidie.',
+      'parcels.hand.reason': 'Kwa nini hakuna code?',
+      'parcels.reason.phone_off': 'Simu imezimika',
+      'parcels.reason.no_phone': 'Hajaja na simu',
+      'parcels.reason.other': 'Sababu nyingine',
+      'parcels.match.title': 'Hii ni parcel ya {name}',
+      'parcels.match.unnamed': 'Parcel imepatikana',
+      'parcels.match.open':
+          'Ifungueni pamoja na hakikisheni inalingana na list hii.',
+      'parcels.match.stillComing':
+          'Sehemu ya oda hii bado haijafika. Mwambie member kabla hajaondoka.',
+      'parcels.match.who': 'Nani anachukua?',
+      'parcels.match.self': 'Member mwenyewe',
+      'parcels.match.other': 'Mtu mwingine, mwenye code ya member',
+      'parcels.match.otherName': 'Jina lake',
+      'parcels.match.phoneOnly':
+          'Bila code, member mwenyewe tu ndiye anaweza kuchukua. Mmiliki wa gym ataona kuwa code haikutumika.',
+      'parcels.match.give': 'Nimekabidhi',
+      'parcels.match.problem': 'Kuna tatizo na bidhaa',
+      'parcels.match.back': 'Usikabidhi',
+      'parcels.done': 'Tayari. {name} ana parcel yake.',
+      'parcels.doneUnnamed': 'Tayari. Parcel imekabidhiwa.',
+      'parcels.problem.title': 'Tatizo ni nini?',
+      'parcels.problem.wrong_item': 'Bidhaa si sahihi',
+      'parcels.problem.damaged': 'Imeharibika',
+      'parcels.problem.missing': 'Kuna kitu hakipo',
+      'parcels.problem.other': 'Kitu kingine',
+      'parcels.problem.note': 'Maneno machache kwa muuzaji',
+      'parcels.problem.send': 'Mwambie muuzaji',
+      'parcels.problem.which': 'Parcel ipi?',
+      'parcels.problemDone': 'Muuzaji ameambiwa. Baki na parcel hapa gym.',
+      'parcels.err.code': 'Code ina namba 6.',
+      'parcels.err.phone': 'Namba ya simu haijakamilika.',
+      'parcels.err.orderRef': 'Namba ya oda ina herufi na namba 6.',
+      'parcels.err.collectorName': 'Andika jina la anayechukua.',
+      'parcels.err.reason': 'Chagua kwa nini hakuna code.',
+      'parcels.err.problem':
+          'Chagua tatizo. Kama ni kitu kingine, andika maneno machache.',
+      'parcels.err.wrong_code':
+          'Hakuna parcel hapa yenye code hiyo. Hakikisha namba na member, na kama ni gym hii.',
+      'parcels.err.no_match':
+          'Namba ya oda na namba ya simu hazilingani na parcel yoyote hapa.',
+      'parcels.err.use_order_number':
+          'Parcels mbili zina code hiyo. Tumia namba ya oda na namba ya simu.',
+      'parcels.err.too_many_tries':
+          'Umekosea mara nyingi. Jaribu tena baada ya dakika {minutes}.',
+      'parcels.err.order_cancelled':
+          'Oda hii imeghairiwa. Usikabidhi, inarudi kwa muuzaji.',
+      'parcels.err.parcel_not_found':
+          'Parcel hiyo haijapatikana. Vuta chini uone upya.',
+      'parcels.err.parcel_not_here':
+          'Parcel hiyo haipo gym. Vuta chini uone upya.',
+      'parcels.err.seller_not_accepted':
+          'Muuzaji bado hajaikubali oda hii, kwa hiyo haiwezi kupokelewa.',
+      'parcels.err.code_needed_for_other':
+          'Mtu mwingine anaweza kuchukua akiwa na code ya member tu.',
+      'parcels.err.feature_disabled': 'Parcels bado hazijawashwa.',
+      'parcels.buyer.at': 'Chukua {gym}',
+      'parcels.buyer.code': 'Code yako ya kuchukua',
+      'parcels.buyer.codeHint':
+          'Oda {ref}. Mpe staff wa reception code hii. Mpe mtu mwingine kama tu anakuchukulia.',
+      'parcels.buyer.here': 'ipo gym',
+      'parcels.buyer.coming': 'bado haijafika gym',
+      'parcels.buyer.collected': 'imechukuliwa',
+      'parcels.vendor.confirms':
+          'Gym ndiyo inathibitisha ikipokea parcel na mteja akiichukua.',
       // The gym owner's book of money in and out (GYM_CASH_BOOK).
       'planSales.title': 'Mauzo ya plans',
       'planSales.open': 'Plans za gym yako zilizonunuliwa kwenye app',

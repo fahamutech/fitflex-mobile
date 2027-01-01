@@ -11,6 +11,7 @@ import 'member_shell.dart';
 import '../../shared/social.dart';
 import 'widgets/run_widgets.dart';
 import 'widgets/share_picker.dart';
+import 'widgets/strava_send.dart';
 import '../../shared/formatters.dart';
 
 /// A saved run: numbers, splits and the route (which only the member sees).
@@ -142,6 +143,7 @@ class _MemberRunDetailPageState extends State<MemberRunDetailPage> {
                   ),
                   onTap: () => editActivitySharing(context, a),
                 ),
+                StravaRunTile(activity: a),
                 const SizedBox(height: FFTokens.spacingMd),
                 RunSummaryGrid(
                   distanceKm: a.distanceKm ?? 0,

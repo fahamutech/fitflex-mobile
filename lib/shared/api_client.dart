@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import 'cash_book/cash_book_models.dart';
 import 'plan_sales/plan_sales_models.dart';
+import 'gym_parcels/gym_parcels.dart';
 import 'models.dart';
 import 'promotion.dart';
 import 'rest_log.dart';
@@ -926,6 +927,57 @@ class ApiClient {
   /// `environment` is 'sandbox' while it is being tested (no real money).
   Future<Map<String, dynamic>> paymentOptions() async =>
       await _request('GET', '/payments/options') as Map<String, dynamic>;
+
+  /// Says a pending request was paid to FitFlex's Lipa Namba (LIPA_NAMBA_
+  /// PAYMENTS): the confirmation [sms] as it came, or the [transactionId].
+  /// Answers `{paymentRequest, found: {reference, amountTzs, amountMatches}}`.
+  Future<Map<String, dynamic>> sendPaymentProof(
+    String paymentRequestId, {
+    String? sms,
+    String? transactionId,
+  }) async =>
+      await _request(
+            'POST',
+            '/me/payments/${_seg(paymentRequestId)}/proof',
+            body: sms != null
+                ? {'kind': 'sms', 'text': sms}
+                : {'kind': 'transaction_id', 'transactionId': transactionId},
+          )
+          as Map<String, dynamic>;
+
+  /// The same with a receipt: a picture or a PDF, up to 10 MB.
+  Future<Map<String, dynamic>> sendPaymentReceipt(
+    String paymentRequestId, {
+    required List<int> bytes,
+    required String filename,
+  }) async {
+    final uri = Uri.parse(
+      '$baseUrl/me/payments/${_seg(paymentRequestId)}/proof/receipt',
+    );
+    final request = http.MultipartRequest('POST', uri)
+      ..files.add(
+        http.MultipartFile.fromBytes('file', bytes, filename: filename),
+      );
+    request.headers['x-fitflex-client'] = kIdentityV2Client;
+    if (_token != null) request.headers['authorization'] = 'Bearer $_token';
+    _log.multipart('POST', uri, bytes.length);
+    final streamed = await request.send().timeout(const Duration(seconds: 90));
+    final res = await http.Response.fromStream(streamed);
+    _log.response('POST', uri, res.statusCode, res.body);
+    final ok = res.statusCode >= 200 && res.statusCode < 300;
+    final decoded = res.body.isEmpty
+        ? null
+        : ok
+        ? jsonDecode(res.body)
+        : _decodeErrorBody(res.body);
+    if (ok) {
+      return decoded is Map
+          ? Map<String, dynamic>.from(decoded)
+          : <String, dynamic>{};
+    }
+    if (res.statusCode == 401 && onUnauthorized != null) onUnauthorized!();
+    throw ApiException(res.statusCode, decoded);
+  }
 
   /// Ask the member's phone to approve a pending payment request.
   ///
@@ -2014,6 +2066,17 @@ class ApiClient {
             )
             as Map,
       );
+
+  // ── A recorded run to the member's own Strava (STRAVA_SEND) ──────────
+  Future<Map<String, dynamic>> stravaStatus() => _map('GET', '/me/strava');
+  Future<Map<String, dynamic>> connectStrava({bool web = false}) =>
+      _map('POST', '/me/strava/connect', body: {'web': web});
+  Future<Map<String, dynamic>> disconnectStrava() =>
+      _map('DELETE', '/me/strava');
+  Future<Map<String, dynamic>> runOnStrava(String activityId) =>
+      _map('GET', '/me/activities/${_e(activityId)}/strava');
+  Future<Map<String, dynamic>> sendRunToStrava(String activityId) =>
+      _map('POST', '/me/activities/${_e(activityId)}/strava');
 
   // ── Sharing between members ──────────────────────────────────────────
   Future<Map<String, dynamic>> _map(
@@ -4065,6 +4128,53 @@ class ApiClient {
   /// One statement with its member lines and applied adjustments.
   Future<Map<String, dynamic>> ownerSettlement(String id) async =>
       await _request('GET', '/owner/settlements/${Uri.encodeComponent(id)}');
+
+  // ── Shop orders collected at a gym (GYM_PARCELS) ─────────────────────
+
+  Future<Map<String, dynamic>> _gymParcels(
+    String method,
+    String gymId, [
+    String rest = '',
+    Object? body,
+  ]) async => await _request(
+    method,
+    '/owner/gyms/${Uri.encodeComponent(gymId)}/parcels$rest',
+    body: body,
+  );
+
+  Future<ParcelDesk> gymParcels(String gymId) async =>
+      ParcelDesk.fromJson(await _gymParcels('GET', gymId));
+
+  Future<void> gymParcelsAccept(String gymId, bool accepts) =>
+      _gymParcels('PUT', gymId, '/settings', {'accepts': accepts});
+
+  Future<void> gymParcelReceive(String gymId, String parcelId) =>
+      _gymParcels('POST', gymId, '/receive', {'parcelId': parcelId});
+
+  /// [proof]: `{code}`, or `{orderRef, phone}`. Changes nothing.
+  Future<ParcelMatch> gymParcelCheck(
+    String gymId,
+    Map<String, String> proof,
+  ) async =>
+      ParcelMatch.fromJson(await _gymParcels('POST', gymId, '/check', proof));
+
+  Future<void> gymParcelHandOver(String gymId, Map<String, dynamic> body) =>
+      _gymParcels('POST', gymId, '/hand-over', body);
+
+  Future<void> gymParcelProblem(String gymId, Map<String, dynamic> body) =>
+      _gymParcels('POST', gymId, '/problem', body);
+
+  /// The gyms an order can be collected at: those that hold parcels. Every
+  /// gym while the server has parcels off, as before.
+  Future<List<dynamic>> pickupGyms() async {
+    try {
+      final out = await _request('GET', '/shop/pickup-gyms');
+      return List<dynamic>.from((out as Map)['gyms'] as List);
+    } on ApiException catch (e) {
+      if (e.status != 404) rethrow;
+      return listGyms();
+    }
+  }
 
   // ── The gym owner's book of money in and out (GYM_CASH_BOOK) ──────────
 

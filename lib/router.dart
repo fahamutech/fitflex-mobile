@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'shared/cash_book/cash_book_flag.dart';
 import 'shared/plan_sales/plan_sales_flag.dart';
+import 'shared/gym_parcels/gym_parcels_flag.dart';
 import 'shared/auth_state.dart';
 import 'shared/acquisition_source_prompt.dart';
 import 'shared/app_update/app_update.dart';
@@ -92,6 +93,7 @@ import 'screens/owner/owner_qr_scanner_page.dart';
 import 'screens/owner/owner_shop_page.dart';
 import 'screens/owner/owner_staff_page.dart';
 import 'screens/owner/owner_shell.dart';
+import 'screens/owner/parcels/owner_parcels_page.dart';
 import 'screens/owner/members/members_list_page.dart';
 import 'screens/owner/members/member_detail_page.dart';
 import 'screens/owner/members/member_history_page.dart';
@@ -299,6 +301,11 @@ abstract class AppRoutes {
   static String partnerCampaignEdit(String gymId, String id, {String? field}) =>
       '${partnerCampaign(gymId, id)}/edit${field == null ? '' : '?f=${Uri.encodeQueryComponent(field)}'}';
   static const ownerEarnings = '/owner/earnings';
+
+  /// Shop orders collected at the gym (GYM_PARCELS).
+  static const ownerParcels = '/owner/gyms/:gymId/parcels';
+  static String ownerParcelsFor(String gymId) =>
+      '/owner/gyms/${Uri.encodeComponent(gymId)}/parcels';
 
   /// A gym's money in and out (GYM_CASH_BOOK).
   static const ownerCashBook = '/owner/gyms/:gymId/cash-book';
@@ -1570,6 +1577,15 @@ GoRouter buildRouter(AuthState auth) {
         name: 'ownerEarnings',
         builder: (context, state) => const OwnerEarningsPage(),
       ),
+      if (gymParcelsEnabled)
+        GoRoute(
+          path: AppRoutes.ownerParcels,
+          name: 'ownerParcels',
+          builder: (context, state) {
+            final gymId = state.pathParameters['gymId']!;
+            return OwnerParcelsPage(key: ValueKey(gymId), gymId: gymId);
+          },
+        ),
       if (gymCashBookEnabled)
         GoRoute(
           path: AppRoutes.ownerCashBook,

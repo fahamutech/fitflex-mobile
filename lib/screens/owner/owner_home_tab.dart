@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../shared/cash_book/cash_book_flag.dart';
+import '../../shared/gym_parcels/gym_parcels_flag.dart';
 import '../../shared/components/components.dart';
 import '../../shared/design_tokens.dart';
 import '../../shared/tone_theme.dart';
@@ -623,6 +624,14 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
           title: context.tr('cashBook.tile'),
           semanticLabel: context.tr('cashBook.title'),
           onTap: () => context.push(AppRoutes.ownerCashBookFor(gymId)),
+        ),
+      // Shop orders members collect here: the owner, and staff at the desk.
+      if (gymParcelsEnabled && gymId != null && data.canAccess('checkins'))
+        OwnerAction(
+          key: const Key('owner-parcels'),
+          icon: Icons.inventory_2_outlined,
+          title: context.tr('parcels.tile'),
+          onTap: () => context.push(AppRoutes.ownerParcelsFor(gymId)),
         ),
       if (data.canAccess('trainers'))
         OwnerAction(

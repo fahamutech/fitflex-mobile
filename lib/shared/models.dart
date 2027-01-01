@@ -688,6 +688,10 @@ class PaymentRequest {
 
   /// The mobile-money number the member says they paid from (+255…).
   final String? payerPhone;
+
+  /// What the member sent after paying the Lipa Namba: `sms`, `receipt` or
+  /// `transaction_id`. Null while nothing was sent.
+  final String? proofKind;
   final String? note;
   final String requestedAt;
   final String? decidedAt;
@@ -710,6 +714,7 @@ class PaymentRequest {
     this.reference,
     this.memberReference,
     this.payerPhone,
+    this.proofKind,
     this.note,
     required this.requestedAt,
     this.decidedAt,
@@ -740,6 +745,7 @@ class PaymentRequest {
     payerPhone: (json['payerPhone'] as String?)?.trim().isEmpty == true
         ? null
         : json['payerPhone'] as String?,
+    proofKind: json['proofKind'] as String?,
     note: json['note'] as String?,
     requestedAt: json['requestedAt'] as String? ?? '',
     decidedAt: json['decidedAt'] as String?,

@@ -124,6 +124,12 @@ final _gymPassContact = RegExp(
   r'"(link|text|email|phone|contact)"\s*:\s*("(?:[^"\\]|\\.)*"|-?\d+)',
 );
 
+/// What a member sends to show they paid a Lipa Namba
+/// (`/me/payments/:id/proof`): the SMS can hold their balance.
+final _paymentProof = RegExp(
+  r'"(text|transactionId|reference|memberReference)"\s*:\s*"(?:[^"\\]|\\.)*"',
+);
+
 /// Redacts secret values from a JSON text and truncates long bodies. With a
 /// gym-pass [path], invite links and contacts are redacted too.
 String redactBody(String body, {String? path}) {
@@ -134,6 +140,12 @@ String redactBody(String body, {String? path}) {
   if (path != null && path.contains('gym-pass')) {
     text = text.replaceAllMapped(
       _gymPassContact,
+      (m) => '"${m.group(1)}":"<redacted>"',
+    );
+  }
+  if (path != null && path.endsWith('/proof')) {
+    text = text.replaceAllMapped(
+      _paymentProof,
       (m) => '"${m.group(1)}":"<redacted>"',
     );
   }
