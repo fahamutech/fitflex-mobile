@@ -580,6 +580,7 @@ class _EntryRow extends StatelessWidget {
         icon: cashCategoryIcon(e.isIn, e.category),
         title: cashEntryTitle(context, e),
         sub: [
+          ?cashSoldTo(context, e),
           cashDayShort(e.onDate),
           cashText(context, 'method.${e.method}'),
           if (e.note != null) e.note!,

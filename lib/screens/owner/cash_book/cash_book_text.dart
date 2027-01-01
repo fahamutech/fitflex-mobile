@@ -33,13 +33,21 @@ String cashPassName(BuildContext context, String kind, String? name) =>
 String cashCategoryName(BuildContext context, bool isIn, String category) =>
     context.tr('cashBook.${isIn ? 'in' : 'out'}.$category');
 
-/// What an entry was for: "Day pass x 3", "Electricity".
-String cashEntryTitle(BuildContext context, CashEntry e) {
-  final p = e.pass;
-  if (p == null) return cashCategoryName(context, e.isIn, e.category);
-  final name = cashPassName(context, p.kind, p.name);
-  return p.quantity > 1 ? '$name x ${p.quantity}' : name;
-}
+/// What an entry was for: "Day pass", "Electricity".
+String cashEntryTitle(BuildContext context, CashEntry e) => switch (e.pass) {
+  final p? => cashPassName(context, p.kind, p.name),
+  null => cashCategoryName(context, e.isIn, e.category),
+};
+
+/// Who bought a pass: "Asha Mfano", and whether they have accepted yet.
+String? cashSoldTo(BuildContext context, CashEntry e) => switch (e.soldTo) {
+  null => null,
+  final to => [
+    to.name ?? context.tr('cashBook.member.unknown'),
+    if (to.state != 'member')
+      '(${context.tr('cashBook.member.${to.state == 'invited' ? 'invited' : 'lapsed'}')})',
+  ].join(' '),
+};
 
 IconData cashCategoryIcon(bool isIn, String category) => switch (category) {
   'pass' => Icons.confirmation_number_outlined,
