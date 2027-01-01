@@ -18,6 +18,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fitflexmobile/main.dart';
+import 'package:fitflexmobile/screens/member/widgets/lipa_namba_pay.dart';
 import 'package:fitflexmobile/shared/api_client.dart';
 import 'package:fitflexmobile/shared/auth_state.dart';
 import 'package:fitflexmobile/shared/feature_tour.dart';
@@ -216,6 +217,14 @@ Map<String, dynamic> _buildFixtures() {
 MockClient _client() => MockClient((req) async {
   final role = (req.headers['authorization'] ?? '').replaceFirst('Bearer ', '');
   final key = '${req.method} ${req.url.path}';
+  if (req.url.path.endsWith('/proof')) {
+    return http.Response(
+      jsonEncode({
+        'found': {'reference': 'QGH7XK2L9P', 'amountTzs': 60000, 'amountMatches': true},
+      }),
+      200,
+    );
+  }
   if (req.method != 'GET') return http.Response('{}', 200);
   final body = ((_fixtures[role] as Map?) ?? const {})[key];
   if (body == null) {
@@ -291,124 +300,74 @@ void main() {
     debugLoyaltyRewardsOverride = null;
   });
 
-  for (final entry in _pages.entries) {
-    final role = entry.key;
-    for (final lang in ['en', 'sw']) {
-      for (final mode in ['light', 'dark']) {
-        testWidgets('$_look: $role ($lang, $mode)', skip: !_shots, (
-          tester,
-        ) async {
-          tester.view.physicalSize = const Size(390 * 2, 844 * 2);
-          tester.view.devicePixelRatio = 2;
-          addTearDown(tester.view.reset);
-          await http.runWithClient(() async {
-            final me = ((_fixtures[role] as Map?)?['GET /me'] as Map?)?['user'];
-            SharedPreferences.setMockInitialValues({
-              'token': role,
-              'role': role,
-              'user': jsonEncode(me ?? {'id': 'u_$role', 'userType': role}),
-              'locale': lang,
-              'lang_selected': true,
-              ThemeNotifier.prefsKey: mode,
-            });
-            final api = ApiClient(baseUrl: 'http://fixtures.local');
-            final auth = AuthState(api);
-            await auth.hydrate();
-            final theme = ThemeNotifier();
-            await theme.load();
-            await tester.pumpWidget(
-              FitFlexApp(
-                api: api,
-                auth: auth,
-                locale: FFLocale()..set(Locale(lang)),
-                themeNotifier: theme,
-              ),
-            );
-            await _settle(tester, 14);
-            for (final (name, path) in entry.value) {
-              final ctx = tester.element(find.byType(Navigator).first);
-              GoRouter.of(ctx).go(path);
-              await _settle(tester);
-              await _shot(tester, '$name-$lang-$mode');
-              final list = find.byType(Scrollable);
-              if (_long.contains(name) && list.evaluate().isNotEmpty) {
-                await tester.drag(list.first, const Offset(0, -620));
-                await _settle(tester, 2);
-                await _shot(tester, '$name-more-$lang-$mode');
-              }
-            }
-            await tester.pumpWidget(const SizedBox());
-            await tester.pump(const Duration(seconds: 31));
-          }, _client);
-        });
-      }
-    }
-  }
-
-  // The feature tour (FEATURE_TOUR) as it opens over each role's home, on an
-  // ordinary phone and on a small one with large text.
-  for (final role in _pages.keys) {
-    for (final lang in ['en', 'sw']) {
-      for (final (mode, size, scale) in [
-        ('light', const Size(390, 844), 1.0),
-        ('dark', const Size(390, 844), 1.0),
-        ('small', const Size(320, 568), 1.3),
-      ]) {
-        testWidgets('$_look: tour, $role ($lang, $mode)', skip: !_shots, (
-          tester,
-        ) async {
-          tester.view.physicalSize = size * 2;
-          tester.view.devicePixelRatio = 2;
-          tester.platformDispatcher.textScaleFactorTestValue = scale;
-          debugFeatureTourOverride = true;
-          addTearDown(() {
-            debugFeatureTourOverride = null;
-            tester.platformDispatcher.clearTextScaleFactorTestValue();
-            tester.view.reset();
+  for (final lang in ['sw', 'en']) {
+    for (final mode in ['light', 'dark']) {
+      testWidgets('$_look: lipa ($lang, $mode)', skip: !_shots, (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(390 * 2, 1130 * 2);
+        tester.view.devicePixelRatio = 2;
+        addTearDown(tester.view.reset);
+        await http.runWithClient(() async {
+          const role = 'member';
+          final me = ((_fixtures[role] as Map?)?['GET /me'] as Map?)?['user'];
+          SharedPreferences.setMockInitialValues({
+            'token': role,
+            'role': role,
+            'user': jsonEncode(me),
+            'locale': lang,
+            'lang_selected': true,
+            ThemeNotifier.prefsKey: mode,
           });
-          PackageInfo.setMockInitialValues(
-            appName: 'FitFlex',
-            packageName: 'test',
-            version: '1',
-            buildNumber: '1',
-            buildSignature: '',
+          final api = ApiClient(baseUrl: 'http://fixtures.local');
+          final auth = AuthState(api);
+          await auth.hydrate();
+          final theme = ThemeNotifier();
+          await theme.load();
+          await tester.pumpWidget(
+            FitFlexApp(
+              api: api,
+              auth: auth,
+              locale: FFLocale()..set(Locale(lang)),
+              themeNotifier: theme,
+            ),
           );
-          await http.runWithClient(() async {
-            final me = ((_fixtures[role] as Map?)?['GET /me'] as Map?)?['user'];
-            SharedPreferences.setMockInitialValues({
-              'token': role,
-              'role': role,
-              'user': jsonEncode(me ?? {'id': 'u_$role', 'userType': role}),
-              'locale': lang,
-              'lang_selected': true,
-              ThemeNotifier.prefsKey: mode == 'dark' ? 'dark' : 'light',
-            });
-            final api = ApiClient(baseUrl: 'http://fixtures.local');
-            final auth = AuthState(api);
-            await auth.hydrate();
-            final theme = ThemeNotifier();
-            await theme.load();
-            await tester.pumpWidget(
-              FitFlexApp(
-                api: api,
-                auth: auth,
-                locale: FFLocale()..set(Locale(lang)),
-                themeNotifier: theme,
-              ),
-            );
-            await _settle(tester, 14);
-            final next = find.byKey(const Key('feature-tour-next'));
-            for (var i = 1; next.evaluate().isNotEmpty; i++) {
-              await _shot(tester, 'tour-$role-$i-$lang-$mode');
-              await tester.ensureVisible(next);
-              await tester.tap(next);
-              await _settle(tester, 2);
-            }
-            await tester.pumpWidget(const SizedBox());
-            await tester.pump(const Duration(seconds: 31));
-          }, _client);
-        });
-      }
+          await _settle(tester, 14);
+          openLipaNambaPage(
+            tester.element(find.byType(Scaffold).first),
+            lipa: const LipaNamba(
+              number: '5123456',
+              accountName: 'FITFLEX (MFANO)',
+              network: 'M-Pesa',
+              qr: 'QR ya mfano, si ya malipo',
+              proofs: ['sms', 'receipt', 'transaction_id'],
+            ),
+            paymentRequestId: 'p1',
+            amountTzs: 60000,
+          );
+          await _settle(tester);
+          await _shot(tester, 'lipa-1-$lang-$mode');
+          Future<void> tap(String k) async {
+            await tester.ensureVisible(find.byKey(Key(k)));
+            await tester.tap(find.byKey(Key(k)));
+            await _settle(tester, 2);
+          }
+
+          await tap('lipa-proof-receipt');
+          await _shot(tester, 'lipa-2-receipt-$lang-$mode');
+          await tap('lipa-proof-transaction_id');
+          await _shot(tester, 'lipa-3-id-$lang-$mode');
+          await tap('lipa-proof-sms');
+          await tester.enterText(
+            find.byKey(const Key('lipa-sms')),
+            'QGH7XK2L9P Imethibitishwa. TSh 60,000.00 imelipwa kwa FITFLEX (MFANO) tarehe 2/1/27.',
+          );
+          await tap('lipa-send');
+          await _shot(tester, 'lipa-4-sent-$lang-$mode');
+          await tester.pumpWidget(const SizedBox());
+          await tester.pump(const Duration(seconds: 31));
+        }, _client);
+      });
     }
   }
 }
