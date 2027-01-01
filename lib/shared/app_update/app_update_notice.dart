@@ -68,6 +68,7 @@ class _AppUpdateArrivalState extends State<AppUpdateArrival>
       await widget.updates.offered(update);
       if (!mounted || !_homeOnTop) return;
       final root = Navigator.of(context, rootNavigator: true).context;
+      if (!root.mounted) return;
       await showFFSheet<void>(
         root,
         title: root.tr('update.title'),
