@@ -8,8 +8,6 @@
 // have: the confirmation SMS as it came, a receipt (photo or PDF), or the
 // transaction ID. Nothing is active until staff find the money and approve.
 
-import 'dart:typed_data';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -660,7 +658,7 @@ class _PayCard extends StatelessWidget {
               const SizedBox(width: FFTokens.spacingSm),
               FFButton(
                 key: const Key('lipa-copy'),
-                label: context.tr('common.copy'),
+                label: context.tr('lipa.copy'),
                 icon: Icons.copy,
                 size: FFButtonSize.sm,
                 variant: FFButtonVariant.secondary,
@@ -724,7 +722,7 @@ class _Line extends StatelessWidget {
           child: Text(label, style: Theme.of(context).textTheme.bodyMedium),
         ),
         const SizedBox(width: FFTokens.spacingSm),
-        Flexible(
+        Expanded(
           child: Text(
             value,
             textAlign: TextAlign.end,

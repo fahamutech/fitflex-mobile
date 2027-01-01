@@ -3,13 +3,12 @@
 // transaction ID. Nothing here ever says "paid": staff approve.
 // Contract: fitflex-functions docs/lipa-namba-payments.md. All made up.
 
-import 'dart:typed_data';
-
 import 'package:fitflexmobile/screens/member/member_payment_page.dart';
 import 'package:fitflexmobile/screens/member/member_shell.dart';
 import 'package:fitflexmobile/screens/member/widgets/lipa_namba_pay.dart';
 import 'package:fitflexmobile/screens/member/widgets/mobile_money_pay.dart';
 import 'package:fitflexmobile/shared/models.dart';
+import 'package:fitflexmobile/shared/rest_log.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -131,6 +130,15 @@ void main() {
         );
       }
     });
+  });
+
+  test('what was sent is never printed, in a debug build either', () {
+    final line = redactBody(
+      '{"kind":"sms","text":"$_sms","found":{"reference":"QGH7XK2L9P"}}',
+      path: _proof,
+    );
+    expect(line, contains('"kind":"sms"'));
+    expect(line, isNot(contains('QGH7XK2L9P')));
   });
 
   apiTest('the number can be copied; the name and the QR are shown', (
