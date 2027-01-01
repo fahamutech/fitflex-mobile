@@ -29,6 +29,10 @@ jobs:
       PHOTO_HERO_UI: ${{ vars.PHOTO_HERO_UI || 'false' }}
       PHOTO_FOOTER_UI: ${{ vars.PHOTO_FOOTER_UI || 'false' }}
       EVENTS_DISCOVERY: ${{ vars.EVENTS_DISCOVERY || 'false' }}
+      # Gyms' own passes (GYM_CUSTOM_PASSES): the same repository variable as the
+      # Android builds. Without it a gym that sells only its own passes has
+      # nothing to buy here. The server's GYM_CUSTOM_PASSES decides as well.
+      GYM_CUSTOM_PASSES: ${{ vars.GYM_CUSTOM_PASSES || 'false' }}
       # Feature tour: on in the RC preview only (owner, 2026-12-22).
       FEATURE_TOUR: 'true'
       # One-click role sign-in (dev panel, /auth/dev/login) and no Firebase,
@@ -59,7 +63,7 @@ jobs:
         run: flutter test test/photo_hero_release_guard_test.dart --dart-define=PHOTO_HERO_UI=true --dart-define=PHOTO_HERO_RELEASE=true
 
       - name: Build web release
-        run: flutter build web --release --dart-define=API_BASE="$API_BASE" --dart-define=SHOP_HOME_V2="$SHOP_HOME_V2" --dart-define=PHOTO_HERO_UI="$PHOTO_HERO_UI" --dart-define=PHOTO_FOOTER_UI="$PHOTO_FOOTER_UI" --dart-define=EVENTS_DISCOVERY="$EVENTS_DISCOVERY" --dart-define=FEATURE_TOUR="$FEATURE_TOUR" --dart-define=MOCK_AUTH="$MOCK_AUTH"
+        run: flutter build web --release --dart-define=API_BASE="$API_BASE" --dart-define=SHOP_HOME_V2="$SHOP_HOME_V2" --dart-define=PHOTO_HERO_UI="$PHOTO_HERO_UI" --dart-define=PHOTO_FOOTER_UI="$PHOTO_FOOTER_UI" --dart-define=EVENTS_DISCOVERY="$EVENTS_DISCOVERY" --dart-define=GYM_CUSTOM_PASSES="$GYM_CUSTOM_PASSES" --dart-define=FEATURE_TOUR="$FEATURE_TOUR" --dart-define=MOCK_AUTH="$MOCK_AUTH"
 
       - name: Deploy to Firebase Hosting (preview channel rc)
         id: deploy

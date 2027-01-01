@@ -1415,6 +1415,41 @@ class ApiClient {
     return (out['plans'] as List?) ?? const [];
   }
 
+  /// Owner: all of a gym's own passes, on sale or not (scope `gyms`).
+  Future<List<dynamic>> ownerPassPlans(String gymId) async {
+    final out = await _map('GET', '/owner/gyms/${_e(gymId)}/pass-plans');
+    return (out['plans'] as List?) ?? const [];
+  }
+
+  /// Owner: adds a pass → `{plan}`. `status: inactive` keeps it off sale.
+  Future<Map<String, dynamic>> ownerCreatePassPlan(
+    String gymId,
+    Map<String, dynamic> plan,
+  ) => _map('POST', '/owner/gyms/${_e(gymId)}/pass-plans', body: plan);
+
+  /// Owner: changes a pass → `{plan}`. People who bought it keep what they
+  /// bought.
+  Future<Map<String, dynamic>> ownerUpdatePassPlan(
+    String gymId,
+    String planId,
+    Map<String, dynamic> plan,
+  ) => _map(
+    'PUT',
+    '/owner/gyms/${_e(gymId)}/pass-plans/${_e(planId)}',
+    body: plan,
+  );
+
+  /// Owner: puts a pass on sale or takes it off → `{plan}`.
+  Future<Map<String, dynamic>> ownerSetPassPlanOnSale(
+    String gymId,
+    String planId,
+    bool onSale,
+  ) => _map(
+    'POST',
+    '/owner/gyms/${_e(gymId)}/pass-plans/${_e(planId)}'
+        '/${onSale ? 'activate' : 'deactivate'}',
+  );
+
   /// Buys a custom pass. The price is the plan's; [others] are `{phone}` or
   /// `{email}` for the people covered besides the buyer. One payment request
   /// for the full price comes back as `paymentRequest`.

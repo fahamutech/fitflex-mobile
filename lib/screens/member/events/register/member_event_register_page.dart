@@ -682,6 +682,7 @@ class _MemberEventRegisterPageState extends State<MemberEventRegisterPage> {
         value: _who,
         teamsEnabled: _options.teams,
         corporateEnabled: _options.corporate,
+        eventType: d.summary.type,
         onChanged: (v) {
           setState(() => _who = v);
           _touch();
