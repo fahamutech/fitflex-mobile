@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="health_why_title">Why FitFlex reads Health Connect</string>
+    <string name="health_why_body">FitFlex reads your steps, distance and workouts to show them in your Progress and count them toward your goals and challenges. It only reads; it never changes your health data, and never uses it for adverts. You can stop it any time in FitFlex under Privacy &amp; data, or in Health Connect.</string>
+    <string name="health_why_policy">Privacy policy</string>
+    <string name="health_why_close">Close</string>
+    <string name="health_policy_url" translatable="false">https://www.fitflex.africa/legal/privacy/</string>
+</resources>

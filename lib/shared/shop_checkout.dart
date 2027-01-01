@@ -233,6 +233,7 @@ String? shopCheckoutErrorKey(Object error) {
     'product_not_found' => 'shop.errUnavailable',
     'vendor_unavailable' => 'shop.errVendorUnavailable',
     'variant_not_found' => 'shop.errUnavailable',
+    'gym_no_parcels' => 'shop.errGymNoParcels',
     'variant_required' => 'shop.errVariantRequired',
     'idempotency_key_reused' => 'shop.errChanged',
     _ => null,

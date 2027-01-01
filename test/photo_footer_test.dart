@@ -11,6 +11,7 @@ import 'package:fitflexmobile/screens/member/member_shell.dart';
 import 'package:fitflexmobile/screens/member/member_shop_tab.dart';
 import 'package:fitflexmobile/screens/member/widgets/gym_card.dart';
 import 'package:fitflexmobile/shared/activity/activity.dart';
+import 'package:fitflexmobile/shared/activity_merged_flag.dart';
 import 'package:fitflexmobile/shared/api_client.dart';
 import 'package:fitflexmobile/shared/auth_state.dart';
 import 'package:fitflexmobile/shared/components/components.dart';
@@ -230,6 +231,11 @@ Future<void> _toEnd(WidgetTester tester, String scrollKey) async {
 }
 
 void main() {
+  // Today and Progress as two sections; the merged one has its own tests
+  // (activity_progress_merged_test.dart).
+  setUp(() => debugActivityProgressMergedOverride = false);
+  tearDown(() => debugActivityProgressMergedOverride = null);
+
   setUpAll(loadAppFonts);
 
   // ── flag ───────────────────────────────────────────────────────────────

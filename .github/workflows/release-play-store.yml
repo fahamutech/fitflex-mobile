@@ -74,6 +74,46 @@ jobs:
       # server switch is on.
       GYM_CUSTOM_PASSES: ${{ vars.GYM_CUSTOM_PASSES || 'false' }}
       EVENTS_DISCOVERY: ${{ vars.EVENTS_DISCOVERY || 'false' }}
+      # What testers already have, for Play users too (owner, 2026-12-30). Each
+      # is ON unless its variable is false, so one part can be held back
+      # without holding the release. Nothing reaches Play without a play-v* tag
+      # or a manual run, and the testers' TESTERS_ variables are never read here.
+      # FitFlex Rewards (lib/shared/rewards/rewards_flag.dart): the last three
+      # also need LOYALTY_REWARDS. The web and TestFlight builds read the same
+      # variables but are off until they are true
+      # (test/rewards_switches_workflows_test.dart). The server's LOYALTY*
+      # switches decide everything.
+      LOYALTY_REWARDS: ${{ vars.LOYALTY_REWARDS || 'true' }}
+      LOYALTY_REDEMPTION: ${{ vars.LOYALTY_REDEMPTION || 'true' }}
+      LOYALTY_PARTNER_REDEMPTION: ${{ vars.LOYALTY_PARTNER_REDEMPTION || 'true' }}
+      LOYALTY_PARTNER_CAMPAIGNS: ${{ vars.LOYALTY_PARTNER_CAMPAIGNS || 'true' }}
+      # The light system look, with the member's photo on the Profile button
+      # (lib/shared/light_system_flag.dart).
+      LIGHT_SYSTEM_UI: ${{ vars.PLAY_LIGHT_SYSTEM_UI || 'true' }}
+      # Gyms listed for information only (lib/shared/gym_directory); the
+      # server's GYM_DIRECTORY_PUBLIC decides whether there are any.
+      GYM_DIRECTORY_MEMBER: ${{ vars.PLAY_GYM_DIRECTORY_MEMBER || 'true' }}
+      # Asking for a listed gym or reporting a mistake on one: OFF unless its
+      # variable is true, as it isn't confirmed on a phone yet. Needs the
+      # switch above and the server's GYM_DEMAND.
+      GYM_DEMAND_MEMBER: ${{ vars.PLAY_GYM_DEMAND_MEMBER || 'false' }}
+      # Checking in with the payment QR a gym already has (lib/shared/check_in),
+      # off unless its variable is true; the server's GYM_PAYMENT_QR decides.
+      PAYMENT_QR_CHECKIN: ${{ vars.PLAY_PAYMENT_QR_CHECKIN || 'false' }}
+      # The gym owner's book of money in and out (lib/shared/cash_book), off
+      # unless its variable is true; the server's GYM_CASH_BOOK decides.
+      GYM_CASH_BOOK: ${{ vars.PLAY_GYM_CASH_BOOK || 'false' }}
+      # The gym's own plans sold in the app, for its owner
+      # (lib/shared/plan_sales), off in the same way.
+      GYM_PLAN_SALES: ${{ vars.PLAY_GYM_PLAN_SALES || 'false' }}
+      # Shop orders collected at a gym (lib/shared/gym_parcels), off unless its
+      # variable is true; the server's GYM_PARCELS decides.
+      GYM_PARCELS: ${{ vars.PLAY_GYM_PARCELS || 'false' }}
+      # Feature tour (lib/shared/feature_tour.dart).
+      FEATURE_TOUR: ${{ vars.PLAY_FEATURE_TOUR || 'true' }}
+      # Update notice (lib/shared/app_update): Google Play itself says when a
+      # newer build is ready for this person. Variable off: no notice.
+      APP_UPDATES: ${{ vars.PLAY_APP_UPDATES || 'play' }}
 
     steps:
       - name: Checkout repository
@@ -215,7 +255,8 @@ jobs:
           flutter build appbundle --release \
             --build-name="${{ steps.ver.outputs.name }}" \
             --build-number="${{ steps.ver.outputs.code }}" \
-            --dart-define=API_BASE="$API_BASE" --dart-define=SHOP_HOME_V2="$SHOP_HOME_V2" --dart-define=PHOTO_HERO_UI="$PHOTO_HERO_UI" --dart-define=PHOTO_FOOTER_UI="$PHOTO_FOOTER_UI" --dart-define=PARTNER_MEDIA_UI="$PARTNER_MEDIA_UI" --dart-define=GYM_CUSTOM_PASSES="$GYM_CUSTOM_PASSES" --dart-define=EVENTS_DISCOVERY="$EVENTS_DISCOVERY"
+            --dart-define=API_BASE="$API_BASE" --dart-define=SHOP_HOME_V2="$SHOP_HOME_V2" --dart-define=PHOTO_HERO_UI="$PHOTO_HERO_UI" --dart-define=PHOTO_FOOTER_UI="$PHOTO_FOOTER_UI" --dart-define=PARTNER_MEDIA_UI="$PARTNER_MEDIA_UI" --dart-define=GYM_CUSTOM_PASSES="$GYM_CUSTOM_PASSES" --dart-define=EVENTS_DISCOVERY="$EVENTS_DISCOVERY" --dart-define=LOYALTY_REWARDS="$LOYALTY_REWARDS" --dart-define=LOYALTY_REDEMPTION="$LOYALTY_REDEMPTION" --dart-define=LOYALTY_PARTNER_REDEMPTION="$LOYALTY_PARTNER_REDEMPTION" --dart-define=LOYALTY_PARTNER_CAMPAIGNS="$LOYALTY_PARTNER_CAMPAIGNS" \
+            --dart-define=LIGHT_SYSTEM_UI="$LIGHT_SYSTEM_UI" --dart-define=GYM_DIRECTORY_MEMBER="$GYM_DIRECTORY_MEMBER" --dart-define=GYM_DEMAND_MEMBER="$GYM_DEMAND_MEMBER" --dart-define=PAYMENT_QR_CHECKIN="$PAYMENT_QR_CHECKIN" --dart-define=GYM_CASH_BOOK="$GYM_CASH_BOOK" --dart-define=GYM_PLAN_SALES="$GYM_PLAN_SALES" --dart-define=GYM_PARCELS="$GYM_PARCELS" --dart-define=FEATURE_TOUR="$FEATURE_TOUR" --dart-define=APP_UPDATES="$APP_UPDATES"
 
       - name: Write release notes
         env:

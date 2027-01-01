@@ -6,9 +6,11 @@ import '../../../shared/formatters.dart';
 import '../../../shared/i18n.dart';
 import '../../../shared/models.dart';
 import '../../../shared/pass_gyms.dart';
+import '../../../shared/pass_visits.dart';
 import '../member_shell.dart';
 import 'gym_card.dart';
 import 'pass_gyms_sheet.dart';
+import 'pass_level_visits.dart';
 import 'pass_state.dart';
 
 /// What the FitFlex Pass can do for this member at one gym.
@@ -36,6 +38,9 @@ class PassOffer {
     this.otherGyms = 0,
     this.gymVerified = true,
     this.noVisitsLeft = false,
+    this.visitsHere,
+    this.passVisits,
+    this.level,
   });
 
   final PassOfferKind kind;
@@ -54,6 +59,14 @@ class PassOffer {
 
   /// The member's pass opens this gym, but its visits are used up.
   final bool noVisitsLeft;
+
+  /// On an every-gym pass: how many times a month [tier] opens THIS gym, or
+  /// how many times the member's own pass still does.
+  final int? visitsHere;
+
+  /// The member's own every-gym pass, and the level this gym counts as.
+  final PassVisits? passVisits;
+  final String? level;
 }
 
 /// The offer for [gym], or null when there is nothing true to say: the passes
@@ -76,6 +89,19 @@ PassOffer? passOfferFor(Gym gym, MemberData data) {
     final current = data.passes.where((p) => p.id == held.tier).firstOrNull;
     // A pass no longer on sale: what it opens is not known here.
     if (current == null) return null;
+    final mine = data.me?.passVisits;
+    final level = passLevelOfGym(gym);
+    if (mine?.at(level) case final here?) {
+      return PassOffer(
+        PassOfferKind.covered,
+        currentTierId: current.id,
+        gymVerified: verified,
+        noVisitsLeft: here.left == 0,
+        visitsHere: here.left,
+        passVisits: mine,
+        level: level == passGymTierKey(gym.tier) ? level : null,
+      );
+    }
     if (passOpensGym(current.gymAccess, gym)) {
       return PassOffer(
         PassOfferKind.covered,
@@ -106,6 +132,10 @@ PassOffer? passOfferFor(Gym gym, MemberData data) {
     tier: opening.first,
     otherGyms: others(opening.first),
     gymVerified: verified,
+    visitsHere: opening.first.byLevel
+        .where((l) => l.level == passLevelOfGym(gym))
+        .firstOrNull
+        ?.max,
   );
 }
 
@@ -152,7 +182,13 @@ class FitflexPassOfferCard extends StatelessWidget {
       ),
       PassOfferKind.covered => (
         fill('passOffer.coveredTitle'),
-        offer.noVisitsLeft
+        offer.passVisits != null && offer.noVisitsLeft
+            ? passUsedUpSentence(context, offer.passVisits!, offer.level)
+            : offer.visitsHere != null
+            ? context
+                  .tr('passLevels.here')
+                  .replaceAll('{times}', passTimes(context, offer.visitsHere!))
+            : offer.noVisitsLeft
             ? context.tr('pass.state.noVisits')
             : offer.gymVerified
             ? context.tr('passOffer.coveredBody')
@@ -214,7 +250,19 @@ class FitflexPassOfferCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  tier.visitCap == null
+                  offer.visitsHere != null
+                      ? context
+                            .tr(
+                              offer.visitsHere! >= 30
+                                  ? 'passLevels.offerDaily'
+                                  : 'passLevels.offer',
+                            )
+                            .replaceAll('{tier}', tierName)
+                            .replaceAll(
+                              '{times}',
+                              passTimes(context, offer.visitsHere!),
+                            )
+                      : tier.visitCap == null
                       ? fill('passOffer.unlimited')
                       : fill(
                           'passOffer.visits',

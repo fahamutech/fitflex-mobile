@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Swahili draft: needs native review. -->
+    <string name="health_why_title">Kwa nini FitFlex inasoma Health Connect</string>
+    <string name="health_why_body">FitFlex inasoma hatua, umbali na mazoezi yako ili kuyaonyesha kwenye Maendeleo na kuyahesabu kwenye malengo na challenge zako. Inasoma tu; haibadilishi data yako ya afya, na haiitumii kwa matangazo. Unaweza kuizima wakati wowote kwenye FitFlex, sehemu ya Faragha na data, au kwenye Health Connect.</string>
+    <string name="health_why_policy">Sera ya faragha</string>
+    <string name="health_why_close">Funga</string>
+</resources>

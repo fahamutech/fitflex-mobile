@@ -18,7 +18,7 @@ import '../events_registration_gate.dart';
 import 'results_widgets.dart';
 
 /// Where "Report this image" goes (the FitFlex support mailbox).
-const eventsSupportEmail = 'support@fitflexaf.co.tz';
+const eventsSupportEmail = 'support@fitflex.africa';
 
 enum _Phase { loading, ready, error }
 

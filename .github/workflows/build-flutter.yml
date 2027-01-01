@@ -13,6 +13,12 @@ on:
     tags: ['v*']
   workflow_dispatch:
 
+# A newer push to a pull request stops the run of the older one: nobody needs that answer any more. A push to
+# release-candidate, a tag or a run by hand has a group of its own (the run id), so those runs are never stopped.
+concurrency:
+  group: build-flutter-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   build-android:
     name: Build Android APK
@@ -83,6 +89,24 @@ jobs:
       - name: Build debug APK
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && !startsWith(github.ref, 'refs/tags/v') }}
         run: flutter build apk --debug --dart-define=API_BASE="$API_BASE" --dart-define=SHOP_HOME_V2="$SHOP_HOME_V2" --dart-define=PHOTO_HERO_UI="$PHOTO_HERO_UI" --dart-define=PHOTO_FOOTER_UI="$PHOTO_FOOTER_UI"
+
+      # Health Connect stays out of a build unless HEALTH_CONNECT=true: the
+      # first check proves the normal app carries no health permission (Google
+      # Play wants a declaration for each), the second builds it switched on.
+      - name: Check Health Connect is out by default
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && !startsWith(github.ref, 'refs/tags/v') }}
+        run: |
+          manifest=$(find build/app/intermediates/merged_manifests/debug -name AndroidManifest.xml | head -1)
+          test -n "$manifest"
+          ! grep -n "permission.health\|healthdata" "$manifest"
+
+      - name: Build debug APK with Health Connect on
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && !startsWith(github.ref, 'refs/tags/v') }}
+        run: |
+          flutter build apk --debug --dart-define=API_BASE="$API_BASE" --dart-define=SHOP_HOME_V2="$SHOP_HOME_V2" --dart-define=PHOTO_HERO_UI="$PHOTO_HERO_UI" --dart-define=PHOTO_FOOTER_UI="$PHOTO_FOOTER_UI" --dart-define=HEALTH_CONNECT=true
+          manifest=$(find build/app/intermediates/merged_manifests/debug -name AndroidManifest.xml | head -1)
+          for p in READ_STEPS READ_DISTANCE READ_EXERCISE; do grep -q "android.permission.health.$p" "$manifest"; done
+          test "$(grep -c '<uses-permission android:name="android.permission.health' "$manifest")" = 3
 
       - name: Build release APK (tags only)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && startsWith(github.ref, 'refs/tags/v') }}

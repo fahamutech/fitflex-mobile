@@ -263,6 +263,7 @@ class EventTicketPayload {
     this.bibNumber,
     this.collectionPoints = const [],
     this.relation = '',
+    this.doorCheckIn = false,
   });
 
   final String ticketId;
@@ -292,6 +293,10 @@ class EventTicketPayload {
 
   /// `self` | `purchased` | `claimed` when the server says (informational).
   final String relation;
+
+  /// Scanning this ticket means "this person is here" (an added event type
+  /// with nothing to collect): [kit] then tells the check-in.
+  final bool doorCheckIn;
 
   bool get isActive => state == 'active';
 
@@ -334,6 +339,7 @@ class EventTicketPayload {
       bibNumber: _opt(json['bibNumber']),
       collectionPoints: KitCollectionPoint.listFrom(json['collectionPoints']),
       relation: _str(json['relation']),
+      doorCheckIn: json['doorCheckIn'] == true,
     );
   }
 }

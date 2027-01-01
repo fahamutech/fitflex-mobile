@@ -13,11 +13,13 @@ import '../../shared/api_error_message.dart';
 import '../../shared/i18n.dart';
 import '../../shared/models.dart';
 import '../../shared/pass_gyms.dart';
+import '../../shared/pass_visits.dart';
 import '../../shared/photo_footer_flag.dart';
 import '../../shared/photo_hero_flag.dart';
 import '../../shared/payment_labels.dart';
 import 'widgets/mobile_money_pay.dart';
 import 'widgets/pass_gyms_sheet.dart';
+import 'widgets/pass_level_visits.dart';
 import 'widgets/scheduled_renewals_card.dart';
 import 'member_shell.dart';
 
@@ -557,6 +559,7 @@ class _UpgradeGateState extends State<_UpgradeGate> {
               final selected = o['tier'] == _selected;
               final diff = ((o['differenceTzs'] as num?) ?? 0).toInt();
               final access = o['gymAccess'] as String?;
+              final levels = passVisitsByLevel(o['visitsByLevel']);
               final added = knowsCurrent
                   ? gymsAddedByUpgrade(currentAccess, access, memberData.gyms)
                   : const <Gym>[];
@@ -579,63 +582,80 @@ class _UpgradeGateState extends State<_UpgradeGate> {
                       ),
                       borderRadius: BorderRadius.circular(FFTokens.radiusXl),
                     ),
-                    child: Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                context.tr('pass.${o['tier']}'),
-                                style: theme.textTheme.titleMedium,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    context.tr('pass.${o['tier']}'),
+                                    style: theme.textTheme.titleMedium,
+                                  ),
+                                  if (added.isNotEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 2),
+                                      child: Text(
+                                        context
+                                            .tr('passGyms.added')
+                                            .replaceFirst(
+                                              '{n}',
+                                              '${added.length}',
+                                            ),
+                                        style: theme.textTheme.labelSmall
+                                            ?.copyWith(
+                                              color: theme.colorScheme.primary,
+                                            ),
+                                      ),
+                                    ),
+                                  if (memberData.gyms.isNotEmpty)
+                                    TextButton.icon(
+                                      style: TextButton.styleFrom(
+                                        padding: EdgeInsets.zero,
+                                        // 48dp, also on the web.
+                                        minimumSize: const Size(48, 48),
+                                        tapTargetSize:
+                                            MaterialTapTargetSize.padded,
+                                        visualDensity: VisualDensity.standard,
+                                        alignment: Alignment.centerLeft,
+                                      ),
+                                      onPressed: () => showPassGymsSheet(
+                                        context,
+                                        tierId: o['tier'] as String,
+                                        gymAccess: access,
+                                        gyms: memberData.gyms,
+                                        highlightIds: added
+                                            .map((g) => g.id)
+                                            .toSet(),
+                                        onChoose: () => setState(
+                                          () => _selected = o['tier'] as String,
+                                        ),
+                                      ),
+                                      icon: const Icon(
+                                        Icons.fitness_center,
+                                        size: 16,
+                                      ),
+                                      label: Text(context.tr('passGyms.view')),
+                                    ),
+                                ],
                               ),
-                              if (added.isNotEmpty)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 2),
-                                  child: Text(
-                                    context
-                                        .tr('passGyms.added')
-                                        .replaceFirst('{n}', '${added.length}'),
-                                    style: theme.textTheme.labelSmall?.copyWith(
-                                      color: theme.colorScheme.primary,
-                                    ),
-                                  ),
-                                ),
-                              if (memberData.gyms.isNotEmpty)
-                                TextButton.icon(
-                                  style: TextButton.styleFrom(
-                                    padding: EdgeInsets.zero,
-                                    // 48dp, also on the web.
-                                    minimumSize: const Size(48, 48),
-                                    tapTargetSize: MaterialTapTargetSize.padded,
-                                    visualDensity: VisualDensity.standard,
-                                    alignment: Alignment.centerLeft,
-                                  ),
-                                  onPressed: () => showPassGymsSheet(
-                                    context,
-                                    tierId: o['tier'] as String,
-                                    gymAccess: access,
-                                    gyms: memberData.gyms,
-                                    highlightIds: added
-                                        .map((g) => g.id)
-                                        .toSet(),
-                                    onChoose: () => setState(
-                                      () => _selected = o['tier'] as String,
-                                    ),
-                                  ),
-                                  icon: const Icon(
-                                    Icons.fitness_center,
-                                    size: 16,
-                                  ),
-                                  label: Text(context.tr('passGyms.view')),
-                                ),
-                            ],
+                            ),
+                            Text(
+                              '+ ${formatCurrency(diff)}',
+                              style: theme.textTheme.titleSmall,
+                            ),
+                          ],
+                        ),
+                        if (levels.isNotEmpty) ...[
+                          const SizedBox(height: FFTokens.spacingSm),
+                          PassLevelOffer(
+                            key: Key('upgrade-levels-${o['tier']}'),
+                            levels: levels,
                           ),
-                        ),
-                        Text(
-                          '+ ${formatCurrency(diff)}',
-                          style: theme.textTheme.titleSmall,
-                        ),
+                        ],
                       ],
                     ),
                   ),
@@ -853,79 +873,98 @@ class _SelectablePass extends StatelessWidget {
             borderRadius: BorderRadius.circular(FFTokens.radiusXl),
             boxShadow: selected ? FFTokens.shadowXs : null,
           ),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.tr('pass.${pass.id}'),
-                      style: Theme.of(context).textTheme.titleMedium,
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          context.tr('pass.${pass.id}'),
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 4),
+                        // A pass that opens every level says what it gives at
+                        // each one, full width, under this row.
+                        if (pass.byLevel.isEmpty)
+                          Text(
+                            pass.visitCap == null
+                                ? context.tr('pass.unlimited')
+                                : '${pass.visitCap} ${context.tr('pass.visits')}',
+                            style: Theme.of(context).textTheme.labelSmall,
+                          ),
+                        if (pass.byLevel.isEmpty &&
+                            pass.gymAccess != null &&
+                            pass.gymAccess!.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            // Wraps: at 360 wide Premium's "Standard + Mid-tier
+                            // + Premium gyms" is the point of the card, so it is
+                            // never cut.
+                            child: Text(
+                              passGymAccessLabel(context, pass.gymAccess),
+                              key: Key('pass-gym-access-${pass.id}'),
+                              style: Theme.of(context).textTheme.labelSmall
+                                  ?.copyWith(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.primary,
+                                  ),
+                            ),
+                          ),
+                        if (gymCount > 0)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Text(
+                              '$gymCount ${gymCount == 1 ? context.tr('gym.gym') : context.tr('gym.gyms')} · ${gymSplitSummary(context, accessibleGyms)}',
+                              style: Theme.of(context).textTheme.labelSmall,
+                            ),
+                          ),
+                        if (gyms.isNotEmpty)
+                          TextButton.icon(
+                            style: TextButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              // 48dp, also on the web.
+                              minimumSize: const Size(48, 48),
+                              tapTargetSize: MaterialTapTargetSize.padded,
+                              visualDensity: VisualDensity.standard,
+                              alignment: Alignment.centerLeft,
+                            ),
+                            onPressed: () => showPassGymsSheet(
+                              context,
+                              tierId: pass.id,
+                              gymAccess: pass.gymAccess,
+                              gyms: gyms,
+                              onChoose: onTap,
+                            ),
+                            icon: const Icon(Icons.fitness_center, size: 16),
+                            label: Text(context.tr('passGyms.view')),
+                          ),
+                      ],
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      pass.visitCap == null
-                          ? context.tr('pass.unlimited')
-                          : '${pass.visitCap} ${context.tr('pass.visits')}',
-                      style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                  Text(
+                    formatCurrency(pass.price),
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  if (selected) ...[
+                    const SizedBox(width: 8),
+                    Icon(
+                      Icons.check_circle,
+                      color: Theme.of(context).colorScheme.primary,
+                      size: 20,
                     ),
-                    if (pass.gymAccess != null && pass.gymAccess!.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        // Wraps: at 360 wide Premium's "Standard + Mid-tier
-                        // + Premium gyms" is the point of the card, so it is
-                        // never cut.
-                        child: Text(
-                          passGymAccessLabel(context, pass.gymAccess),
-                          key: Key('pass-gym-access-${pass.id}'),
-                          style: Theme.of(context).textTheme.labelSmall
-                              ?.copyWith(
-                                color: Theme.of(context).colorScheme.primary,
-                              ),
-                        ),
-                      ),
-                    if (gymCount > 0)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Text(
-                          '$gymCount ${gymCount == 1 ? context.tr('gym.gym') : context.tr('gym.gyms')} · ${gymSplitSummary(context, accessibleGyms)}',
-                          style: Theme.of(context).textTheme.labelSmall,
-                        ),
-                      ),
-                    if (gyms.isNotEmpty)
-                      TextButton.icon(
-                        style: TextButton.styleFrom(
-                          padding: EdgeInsets.zero,
-                          // 48dp, also on the web.
-                          minimumSize: const Size(48, 48),
-                          tapTargetSize: MaterialTapTargetSize.padded,
-                          visualDensity: VisualDensity.standard,
-                          alignment: Alignment.centerLeft,
-                        ),
-                        onPressed: () => showPassGymsSheet(
-                          context,
-                          tierId: pass.id,
-                          gymAccess: pass.gymAccess,
-                          gyms: gyms,
-                          onChoose: onTap,
-                        ),
-                        icon: const Icon(Icons.fitness_center, size: 16),
-                        label: Text(context.tr('passGyms.view')),
-                      ),
                   ],
-                ),
+                ],
               ),
-              Text(
-                formatCurrency(pass.price),
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-              if (selected) ...[
-                const SizedBox(width: 8),
-                Icon(
-                  Icons.check_circle,
-                  color: Theme.of(context).colorScheme.primary,
-                  size: 20,
+              if (pass.byLevel.isNotEmpty) ...[
+                const SizedBox(height: FFTokens.spacingSm),
+                PassLevelOffer(
+                  key: Key('pass-levels-${pass.id}'),
+                  levels: pass.byLevel,
                 ),
               ],
             ],

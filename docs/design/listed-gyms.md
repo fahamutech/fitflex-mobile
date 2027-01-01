@@ -4,11 +4,11 @@ Gyms that are in the FitFlex gym directory but are not FitFlex partners, shown t
 
 ## The switches
 
-`--dart-define=GYM_DIRECTORY_MEMBER=true` turns the screens on (`lib/shared/gym_directory/gym_directory_flag.dart`). Off by default. Only the testers' build can turn it on, through the repository variable `TESTERS_GYM_DIRECTORY_MEMBER` (not set); the Play release and the web deploy never read it.
+`--dart-define=GYM_DIRECTORY_MEMBER=true` turns the screens on (`lib/shared/gym_directory/gym_directory_flag.dart`). Off by default. The testers' build turns it on through the repository variable `TESTERS_GYM_DIRECTORY_MEMBER`; the Play release has it on unless `PLAY_GYM_DIRECTORY_MEMBER` is `false`. The web deploy and the iPhone build never read it.
 
 The server has its own switch, `GYM_DIRECTORY_PUBLIC` (`docs/public-gym-directory.md` in fitflex-functions). With it off the app shows nothing, whatever this build says.
 
-`--dart-define=GYM_DEMAND_MEMBER=true` adds asking for a gym and reporting a mistake (repository variable `TESTERS_GYM_DEMAND_MEMBER`, not set; the server's switch is `GYM_DEMAND`, `docs/gym-demand.md` in fitflex-functions). It needs the first switch too. While the server says no, the page looks as it did before.
+`--dart-define=GYM_DEMAND_MEMBER=true` adds asking for a gym and reporting a mistake (repository variables `TESTERS_GYM_DEMAND_MEMBER` for testers and `PLAY_GYM_DEMAND_MEMBER` for Play, which is off unless set to `true`; the server's switch is `GYM_DEMAND`, `docs/gym-demand.md` in fitflex-functions). It needs the first switch too. While the server says no, the page looks as it did before.
 
 ## What a member sees
 

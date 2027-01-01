@@ -220,10 +220,12 @@ class Activity {
     _ => DataOrigin.manual,
   };
 
-  /// A whole day's steps counted by the phone, not a session.
+  /// A whole day's steps (from the phone, or a watch through the health
+  /// store), not a session.
   bool get isDailyStepTotal =>
       source == ActivitySource.device &&
-      devicePlatform == DevicePlatform.phoneSensor;
+      (devicePlatform == DevicePlatform.phoneSensor ||
+          (externalId?.startsWith('steps:') ?? false));
 
   /// End time, when the duration is known.
   DateTime? get endedAt => durationMinutes == null

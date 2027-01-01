@@ -105,13 +105,20 @@ class _PartnerCampaignsPageState extends State<PartnerCampaignsPage> {
     if (settings == null) {
       return CampaignGate(error: _error ?? 'x', onRetry: _load);
     }
-    if (jmap(settings['enablement'])['enabled'] != true) {
+    final enablement = jmap(settings['enablement']);
+    if (enablement['enabled'] != true) {
+      // Why, as far as the server says (an older one sends no state).
+      final why = switch (enablement['state']) {
+        'opens_on_approval' => 'pc.notEnabled.approval',
+        'turned_off' => 'pc.notEnabled.off',
+        _ => 'pc.notEnabled',
+      };
       return Center(
         child: FFEmptyState(
           key: const Key('pc-not-enabled'),
           icon: Icons.storefront_outlined,
-          title: context.tr('pc.notEnabled.title'),
-          body: context.tr('pc.notEnabled.body'),
+          title: context.tr('$why.title'),
+          body: context.tr('$why.body'),
         ),
       );
     }

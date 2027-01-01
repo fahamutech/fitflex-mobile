@@ -1,8 +1,8 @@
 # Device integration: preparation notes
 
-Status: **phone step counting is built (Android)**. Health Connect,
-Apple Health and wearables are still to do; this page is the checklist
-for them.
+Status: **phone step counting is built (Android)**, and **Health Connect is
+built but switched off** (`HEALTH_CONNECT`). Apple Health and the wearables'
+own APIs are still to do; this page is the checklist for them.
 
 ## Android: the phone's own step counter (built)
 
@@ -61,25 +61,74 @@ Device data is still reported by the member's phone, so the server can't
 prove it came from a sensor. The sync endpoint should keep the plausibility
 limits the log endpoint uses.
 
-## Android: Health Connect
+## Android: Health Connect (built, off)
 
-- [ ] Pick the package (e.g. `health` on pub.dev, or a small platform
-      channel to `androidx.health.connect:connect-client`).
-- [ ] Raise `minSdk` to 26 (currently `max(flutter.minSdkVersion, 23)`).
-- [ ] Declare only the permissions we read:
-      `android.permission.health.READ_STEPS`, `READ_DISTANCE`,
-      `READ_EXERCISE`. Add `READ_HEALTH_DATA_HISTORY` only if we import more
-      than 30 days back.
-- [ ] Add the permissions-rationale activity
-      (`androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE`, and the
-      Android 14 `VIEW_PERMISSION_USAGE` / `HEALTH_PERMISSIONS` alias)
-      linking to our privacy policy.
-- [ ] Complete the Play Console health apps declaration, and update the
-      privacy policy.
-- [ ] Daily steps: use the aggregate API, which removes duplicates across
-      apps. Don't sum records.
-- [ ] Active minutes: Health Connect has no direct type, so derive them
-      from exercise sessions and say so in the UI.
+Watch apps (Samsung Health, Garmin Connect, Zepp, Mi Fitness, Fitbit…) keep
+steps and workouts in Health Connect on the phone. FitFlex reads them there,
+so one link covers every watch whose app shares with it.
+
+**Switch:** `--dart-define=HEALTH_CONNECT=true`. It decides both what the app
+shows and what Gradle packages. Without it the Android app has no Health
+Connect library, no health permission and no native code for it
+(`src/healthConnectOff` stands in), and the build workflow checks that.
+
+**How it works**
+
+- `HealthConnectBridge.kt` reads; `HealthConnectSource` carries it to Dart;
+  `HealthSync` decides what to send; the card is on Activity → Progress and
+  the switch in Privacy & data.
+- Reads `READ_STEPS`, `READ_DISTANCE`, `READ_EXERCISE`. No writing, no heart
+  rate, no sleep, no background or history permission.
+- Android 9 and up. 9 to 13 need the Health Connect app from Google Play; from
+  14 it's part of Android. Older phones can still install FitFlex and don't
+  see the card, so `minSdk` stays as it was (Google's library asks for 26;
+  the manifest overrides it and the bridge checks first).
+- Starts from the day the member connects. Reads when the app opens, when it
+  comes back and every 5 minutes while open, the last 7 days each time,
+  because a watch can hand over its data late.
+- Daily steps are Health Connect's own totals, which count steps seen by two
+  apps once. They go to `POST /me/device-activities` as `steps:yyyy-mm-dd`.
+- **One record a day.** The phone's own counter usually saw the same steps.
+  The server keeps one record per day across both, the higher count, and the
+  app lays its own count over it by the same rule.
+- Workouts carry their minutes and, when measured, distance. That distance is
+  taken out of the day's distance so it counts once. They are private.
+  (If the phone's own counter had the higher count that day, its distance is
+  an estimate from all its steps and still overlaps the workout's, as it does
+  today with a run recorded in FitFlex.)
+- The same workout from two apps (Garmin and Strava) is kept once. One that
+  overlaps a run recorded in FitFlex is left out by the server.
+- A workout deleted in FitFlex isn't put back by the next pass.
+
+**The server goes first.** The app needs the matching fitflex-functions change
+(one record a day; workouts in `/me/device-activities`). Against a server
+without it, a day counted by both sources would be added up, and a batch with
+a workout in it would be refused.
+
+**Before it's switched on for anyone**
+
+- [ ] The server change is live.
+- [ ] Tried on a real phone with a real watch: connect, steps, a workout,
+      refuse, withdraw access, sign out. Android 14+ and one of 9 to 13.
+- [ ] The privacy policy says FitFlex reads steps, distance and workouts from
+      Health Connect and why, and that they aren't used for adverts. It must be
+      the page `health_policy_url` opens.
+- [ ] Play Console: the Health apps declaration for the three permissions, and
+      the Data safety form.
+- [ ] `HEALTH_CONNECT` added to the release workflows (it's in none of them).
+- [ ] A Swahili speaker has read the new texts.
+
+## Strava: runs out, not in (built, switched off)
+
+`--dart-define=STRAVA_SEND=true` shows "Connect Strava" and then "Send to
+Strava" on a run FitFlex recorded, and a switch under Privacy & data while it
+is connected. The server does the talking to Strava and has a switch of the
+same name; how it works, its settings and what to do before turning it on are
+in fitflex-functions `docs/strava-send.md`.
+
+Nothing is read from Strava: its API policy lets a member's Strava data be
+shown only to that member. On Android a run from Strava can still arrive
+through Health Connect, which Strava writes to by itself.
 
 ## iOS: Apple Health (HealthKit)
 

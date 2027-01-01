@@ -9,17 +9,18 @@ import '../../shared/activity/goal.dart';
 import '../../shared/activity/progress_engine.dart';
 import '../../shared/activity/streaks.dart';
 import '../../shared/activity/workout.dart';
+import '../../shared/activity_merged_flag.dart';
 import '../../shared/components/components.dart';
 import '../../shared/design_tokens.dart';
 import '../../shared/i18n.dart';
-import '../../shared/light_system_flag.dart';
 import '../../shared/photo_footer_flag.dart';
 import '../../shared/photo_hero_flag.dart';
 import 'member_shell.dart';
 import 'events/events_discovery_view.dart';
 import 'widgets/programme_widgets.dart';
-import 'widgets/activity_period_card.dart';
+import 'widgets/activity_progress_section.dart';
 import 'widgets/home_hero.dart';
+import 'widgets/health_connect_card.dart';
 import 'widgets/phone_steps_card.dart';
 import 'widgets/run_widgets.dart';
 import 'widgets/activity_widgets.dart';
@@ -31,7 +32,8 @@ import 'widgets/training_offer.dart';
 import 'widgets/training_widgets.dart';
 import 'widgets/workout_widgets.dart';
 
-/// Member Activity tab: Today · Training · Challenges · Progress.
+/// Member Activity tab: Today · Training · Challenges · Progress. With
+/// [activityProgressMerged] on, Progress · Training · Challenges.
 class MemberActivityTab extends StatefulWidget {
   const MemberActivityTab({
     super.key,
@@ -42,7 +44,8 @@ class MemberActivityTab extends StatefulWidget {
   /// Injectable clock for tests.
   final DateTime? now;
 
-  /// `overview`, `workouts`, `challenges` or `progress`.
+  /// `overview`, `workouts`, `challenges` or `progress` (which opens the
+  /// merged section when Today and Progress are one).
   final String initialSection;
 
   @override
@@ -68,7 +71,10 @@ const activityHeroSections = <String, (FFHeroPhoto, String)>{
 };
 
 class _MemberActivityTabState extends State<MemberActivityTab> {
-  late String _section = widget.initialSection;
+  late String _section =
+      activityProgressMerged && widget.initialSection == 'progress'
+      ? 'overview'
+      : widget.initialSection;
   final _heroKey = GlobalKey();
   bool _precached = false;
 
@@ -198,10 +204,16 @@ class _MemberActivityTabState extends State<MemberActivityTab> {
       key: const Key('activity-sections'),
       value: _section,
       options: [
-        ('overview', context.tr('activity.overview')),
+        (
+          'overview',
+          context.tr(
+            activityProgressMerged ? 'activity.progress' : 'activity.overview',
+          ),
+        ),
         ('workouts', context.tr('activity.workouts')),
         ('challenges', context.tr('activity.challenges')),
-        ('progress', context.tr('activity.progress')),
+        if (!activityProgressMerged)
+          ('progress', context.tr('activity.progress')),
         // Events S2 (spec §11.1): only with the build flag and the server
         // probe on. The hero keeps the Activity photo set.
         if (data.eventsDiscovery) ('events', context.tr('activity.events')),
@@ -228,6 +240,11 @@ class _MemberActivityTabState extends State<MemberActivityTab> {
         'workouts' => _workouts(context, data, today),
         'challenges' => buildChallengesSection(context, data, today),
         'progress' => buildProgressSection(context, data, today),
+        _ when activityProgressMerged => buildActivityProgressSection(
+          context,
+          data,
+          today,
+        ),
         _ => _overview(context, data.activities, data.goals, today),
       },
   ];
@@ -366,16 +383,12 @@ class _MemberActivityTabState extends State<MemberActivityTab> {
     // Gym visits sit in the same list, with what was logged during them.
     final recent = recentTimeline(activities, data.checkins);
     return [
-      // DS v1.0 Activity board: Week / Month / Year, three tiles, bars.
-      if (kLightSystemUi) ...[
-        ActivityPeriodCard(data: data, now: today),
-        const SizedBox(height: FFTokens.spacingMd),
-      ],
       // Planning lives on the Workouts tab; Overview only surfaces a
       // workout that's actually on for today.
       if (todaysWorkouts(data.workouts, today).isNotEmpty)
         TodayWorkoutCard(data: data, now: today),
       FFSectionTitle(context.tr('activity.today')),
+      const HealthConnectCard(),
       const PhoneStepsCard(),
       const RecordRunButton(),
       if (activities.isEmpty)

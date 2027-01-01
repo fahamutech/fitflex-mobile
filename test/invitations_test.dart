@@ -107,7 +107,7 @@ class _FakeApi extends ApiClient {
     String orgType = 'gym',
   }) async {
     lookups.add('$orgType:$gymId');
-    return {'found': true, 'maskedName': 'N**** A*******'};
+    return {'found': true, 'maskedName': 'Neema A.'};
   }
 
   @override
@@ -403,7 +403,7 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('invite-check')));
       await tester.pumpAndSettle();
-      expect(find.text('N**** A******* uses FitFlex.'), findsOneWidget);
+      expect(find.text('Neema A. uses FitFlex.'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('invite-scope-members')));
       await tester.pumpAndSettle();

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'events/event_types_strings.dart';
 import 'ff_datetime.dart';
 import 'rewards/partner_campaign_strings.dart';
 import 'rewards/partner_campaign_strings_mobile.dart';
@@ -99,6 +100,8 @@ class FFLocale extends ChangeNotifier {
       // FitFlex Rewards M7-5: partner campaigns (generated from the portal).
       ...kCampaignStringsEn,
       ...kCampaignStringsMobileEn,
+      // Events beyond running races (event_types_strings.dart).
+      ...kEventTypesStringsEn,
       // Programmes P1: summary after a programme ends.
       'programmes.seeSummary': "See your summary",
       'programmes.finished': "You finished {title}!",
@@ -202,30 +205,57 @@ class FFLocale extends ChangeNotifier {
       'programmes.loadFailed': "Programmes couldn't be loaded.",
       'programmes.retry': "Try again",
       'app.title': 'FitFlex',
+      'update.title': 'A new version is ready',
+      'update.body': 'There is a newer FitFlex than the one on your phone.',
+      'update.bodyVersion': 'FitFlex {new} is out. You have {old}.',
+      'update.hint.testers':
+          'Firebase will open. Tap Download there, then install.',
+      'update.hint.play':
+          'Google Play will update the app and open it again for you.',
+      'update.hint.appStore': 'The App Store will open. Tap Update there.',
+      'update.now': 'Update now',
+      'update.later': 'Later',
+      'update.failed': "The update page didn't open. Please try again.",
       'tour.welcome': 'Welcome to FitFlex',
       'tour.return': 'Welcome back',
       'tour.update': 'Explore your updated app',
       'tour.skip': 'Skip',
       'tour.next': 'Next',
-      'tour.trainers': 'In Gyms, tap Trainers. Choose one, see their price and reviews, then book a session.',
-      'tour.checkInTab': 'At the gym, tap Check in and show your QR code. You need an active pass.',
-      'tour.checkInHome': 'At the gym, tap Show my QR on Home and show the code. You need an active pass.',
-      'tour.profileTop': 'Tap your photo at the top right. Here you will find your pass and:',
-      'tour.profileTab': 'Open Profile in the bottom bar. Here you will find your pass and:',
-      'tour.gyms': 'Find a gym near you. Tap one to see where it is, its details and its prices.',
+      'tour.trainers':
+          'In Gyms, tap Trainers. Choose one, see their price and reviews, then book a session.',
+      'tour.checkInTab':
+          'At the gym, tap Check in and show your QR code. You need an active pass.',
+      'tour.checkInHome':
+          'At the gym, tap Show my QR on Home and show the code. You need an active pass.',
+      'tour.profileTop':
+          'Tap your photo at the top right. Here you will find your pass and:',
+      'tour.profileTab':
+          'Open Profile in the bottom bar. Here you will find your pass and:',
+      'tour.gyms':
+          'Find a gym near you. Tap one to see where it is, its details and its prices.',
       'tour.activity': 'Log your workouts and see your progress.',
-      'tour.shop': 'Buy fitness products: supplements, sportswear, gym equipment, recovery products and more.',
-      'tour.clients': 'Open Clients to find the people you coach. Tap a name to see their details.',
-      'tour.qr': 'At the gym, open Show my QR on Home so staff can scan your code for check-in.',
-      'tour.manage': 'Open Manage Gyms to review your listings and keep gym details up to date.',
-      'tour.members': 'Open Members to look up a member and check their membership details.',
-      'tour.checkin': 'Choose Check-in on Home to scan a QR code when someone arrives.',
-      'tour.products': 'Open Products to review your catalog. Select a product to check its price and availability.',
-      'tour.orders': 'Open Orders to see incoming requests. Tap an order to review the items and its status.',
+      'tour.shop':
+          'Buy fitness products: supplements, sportswear, gym equipment, recovery products and more.',
+      'tour.clients':
+          'Open Clients to find the people you coach. Tap a name to see their details.',
+      'tour.qr':
+          'At the gym, open Show my QR on Home so staff can scan your code for check-in.',
+      'tour.manage':
+          'Open Manage Gyms to review your listings and keep gym details up to date.',
+      'tour.members':
+          'Open Members to look up a member and check their membership details.',
+      'tour.checkin':
+          'Choose Check-in on Home to scan a QR code when someone arrives.',
+      'tour.products':
+          'Open Products to review your catalog. Select a product to check its price and availability.',
+      'tour.orders':
+          'Open Orders to see incoming requests. Tap an order to review the items and its status.',
       'tour.messages': 'Tap the bell to see your notifications.',
       'tour.getStarted': 'Get started',
-      'tour.pass': 'One pass, many gyms. Pick a plan, pay in the app and start training. Your pass then shows on Home.',
-      'tour.activityEvents': 'Log your workouts, join events like a marathon, and see your progress.',
+      'tour.pass':
+          'One pass, many gyms. Pick a plan, pay in the app and start training. Your pass then shows on Home.',
+      'tour.activityEvents':
+          'Log your workouts, join events like a marathon, and see your progress.',
       'tour.take': 'Take a tour',
       // ACQUISITION_SOURCE_PROMPT: optional, asked once on the member home.
       'acquisition.title': 'How did you hear about FitFlex?',
@@ -628,7 +658,7 @@ class FFLocale extends ChangeNotifier {
           '4. PRIVACY\nWe collect personal information to deliver gym access services. Your data will not be sold to third parties. See our Privacy Policy for full details.\n\n'
           '5. ACCOUNT TERMINATION\nFitFlex reserves the right to suspend accounts that violate these Terms.\n\n'
           '6. CHANGES\nWe may update these Terms from time to time. Continued use after changes constitutes acceptance.\n\n'
-          'For questions contact: support@fitflexaf.co.tz',
+          'For questions contact: support@fitflex.africa',
       'auth.acceptTermsRequired':
           'Accept the Terms and Conditions to create an account.',
       'auth.passwordMin': 'Password must be at least 6 characters.',
@@ -895,6 +925,76 @@ class FFLocale extends ChangeNotifier {
       'momo.payNow': 'Pay now',
       'momo.pageBody':
           'Pay with mobile money. Your pass starts as soon as the payment goes through.',
+      // Paying FitFlex's Lipa Namba by hand, until AzamPay is live.
+      'lipa.title': 'Pay by Lipa Namba',
+      'lipa.pay': 'Pay by Lipa Namba',
+      'lipa.pageBody':
+          'Pay our Lipa Namba, then send us the SMS or the receipt. Your pass starts once we have checked the payment.',
+      'lipa.step1': '1. Pay {amount}',
+      'lipa.number': 'Lipa Namba',
+      'lipa.copy': 'Copy',
+      'lipa.copied': 'Lipa Namba copied',
+      'lipa.name': 'Name',
+      'lipa.qrLabel': 'QR code for paying FitFlex',
+      'lipa.qrHelp': 'Or scan this QR with another phone.',
+      'lipa.checkName':
+          'Make sure you see this name on your phone before you put in your PIN.',
+      'lipa.step2': '2. Show us you have paid',
+      'lipa.step2Body': 'Choose one. The SMS is the easiest.',
+      'lipa.proof.sms': 'SMS',
+      'lipa.proof.receipt': 'Receipt',
+      'lipa.proof.transaction_id': 'Transaction ID',
+      'lipa.paste': 'Paste the SMS',
+      'lipa.smsLabel': 'The payment SMS',
+      'lipa.smsHelp':
+          'Copy the whole message you got after paying and paste it here. We do not keep your balance.',
+      'lipa.receiptHelp':
+          'If you paid in an app, send its receipt or a screenshot of it.',
+      'lipa.receiptPhoto': 'Choose a photo or screenshot',
+      'lipa.receiptPdf': 'Choose a PDF',
+      'lipa.idHelp': 'It is in the payment SMS, for example QGH7XK2L9P.',
+      'lipa.send': 'Send',
+      'lipa.sentTitle': 'We have it',
+      'lipa.sentBody':
+          'We are checking your payment. We will let you know once it is approved.',
+      'lipa.amount': 'Amount',
+      'lipa.youSent': 'You sent',
+      'lipa.amountDiffers':
+          'Your SMS says {sms}, but the price is {price}. If you pasted the wrong SMS, send the right one.',
+      'lipa.replace': 'Send a different one',
+      'lipa.keep': 'Keep what I sent',
+      'lipa.pendingHint':
+          'Pay our Lipa Namba, then send us the SMS or the receipt.',
+      'lipa.pendingSent': 'We have what you sent and are checking it.',
+      'lipa.seeSent': 'See what you sent',
+      'lipa.err.nothingToPaste':
+          'There is nothing to paste. Copy the payment SMS first.',
+      'lipa.err.smsRequired': 'Paste the payment SMS.',
+      'lipa.err.smsTooLong':
+          'This is too long. Paste only the payment SMS.',
+      'lipa.err.smsUnknown':
+          'This does not look like a payment SMS. Copy the whole message and paste it again, or send the receipt.',
+      'lipa.err.idRequired': 'Write the transaction ID.',
+      'lipa.err.idInvalid':
+          'Check the transaction ID, it is not complete. You can paste the SMS instead.',
+      'lipa.err.receiptRequired': 'Choose the receipt first.',
+      'lipa.err.receiptType': 'Send a photo or a PDF.',
+      'lipa.err.receiptUnreadable':
+          'We could not open this file. Choose another one.',
+      'lipa.err.receiptLocked':
+          'This PDF is locked. Send a screenshot of it instead.',
+      'lipa.err.receiptTooLarge': 'This file is bigger than 10 MB.',
+      'lipa.err.used':
+          'This has already been sent for another payment. Send the one for this payment.',
+      'lipa.err.checked':
+          'We have already checked this payment, so it cannot be changed.',
+      'lipa.err.decided': 'This payment is no longer waiting.',
+      'lipa.err.promptOpen':
+          'A payment request is still open on your phone. Wait a few minutes, then try again.',
+      'lipa.err.off':
+          'This way of paying is not available right now. Contact support if you have already paid.',
+      'lipa.err.tooMany':
+          'You have tried many times. Wait an hour, or contact support.',
       'manualPay.idLabel': 'Transaction ID',
       'manualPay.idShown': 'Transaction ID: {id}',
       'manualPay.paidFrom': 'Paid from',
@@ -1133,6 +1233,13 @@ class FFLocale extends ChangeNotifier {
       'progress.records': 'Personal records',
       'progress.recordsCaption': 'Your best in the last 13 weeks',
       'progress.noRecords': 'Records appear once you log activity.',
+      'progress.otherGoals': 'Other goals',
+      'progress.allStreaks': 'All streaks',
+      'progress.trendsRecords': 'Trends and records',
+      'progress.activeDayRule':
+          'An active day has a workout, 30+ active minutes or a gym visit.',
+      'progress.activeDayLegend':
+          'Filled days had a workout, 30+ active minutes or a gym visit.',
       'record.longestRun': 'Longest run',
       'record.mostSteps': 'Most steps in a day',
       'record.longestWorkout': 'Longest workout',
@@ -1682,6 +1789,8 @@ class FFLocale extends ChangeNotifier {
           'Some items are no longer available in the quantity you chose. Please review your cart.',
       'shop.errPriceChanged':
           'A price changed while you were checking out. Please review your cart and try again.',
+      'shop.errGymNoParcels':
+          'This gym does not hold parcels. Please choose another gym or home delivery.',
       'shop.errUnavailable':
           'An item in your cart is no longer available. Please remove it and try again.',
       'shop.errVendorUnavailable':
@@ -1807,7 +1916,7 @@ class FFLocale extends ChangeNotifier {
           'this gym is not taking subscriptions right now',
       'error.reason.tierNotAvailable': 'this pass is not on sale right now',
       'error.reason.manualPaymentSubmitted':
-          'this payment was already sent with a transaction ID and is waiting for approval',
+          'you have already sent proof of this payment and it is waiting for approval',
       'pay.product.fitflexPass': 'FitFlex Pass',
       'pay.product.gymPlan': 'Gym plan',
       'pay.product.trainerSession': 'Trainer session',
@@ -2090,8 +2199,7 @@ class FFLocale extends ChangeNotifier {
       'member.paymentPendingAmount': 'Amount',
       'member.paymentPendingStatus': 'Status',
       'member.paymentPendingStatusValue': 'Pending admin approval',
-      'member.height': 'Height (cm)',
-      'member.weight': 'Weight (kg)',
+      'member.weight': 'Weight',
       'member.dateOfBirth': 'Date of birth',
       'member.dobPick': 'Choose date of birth',
       'member.dobFormat':
@@ -2467,6 +2575,7 @@ class FFLocale extends ChangeNotifier {
       'inbox.open.member': "View member",
       'inbox.open.gymTrainers': "View trainers",
       'inbox.open.gyms': "View my gyms",
+      'inbox.open.parcels': "View parcels",
       'inbox.open.earnings': "View earnings",
       'checkinAlerts.title': "Check-in notifications",
       'checkinAlerts.on':
@@ -2694,8 +2803,6 @@ class FFLocale extends ChangeNotifier {
       'community.code': 'Code',
       'community.ownerTile.trainer':
           'Groups for your clients to share activity with each other',
-      'community.ownerTile.owner':
-          'Groups for your members to share activity with each other',
       'community.ownerIntro.trainer':
           'Create groups your clients join with an invite code. They can share activities with the group. You manage it, but you only see a client\'s activity through the sharing they give you as their trainer.',
       'community.ownerIntro.owner':
@@ -2790,6 +2897,50 @@ class FFLocale extends ChangeNotifier {
       'phoneSteps.switchBody':
           'Reads this phone\'s step counter and adds each day\'s steps to your activity. Turning it off stops counting; days already added stay.',
       'origin.platform.phone_sensor': 'This phone',
+      'healthConnect.title': 'Connect your watch',
+      'healthConnect.body':
+          'See the steps and workouts from your watch in FitFlex, and count them toward your goals and challenges. It works with Samsung, Garmin, Amazfit, Xiaomi and Fitbit, through Health Connect on your phone. FitFlex only reads, starting from today.',
+      'healthConnect.enable': 'Connect',
+      'healthConnect.needsUpdate':
+          'Your phone needs the latest Health Connect from Google Play first. Then come back here to connect your watch.',
+      'healthConnect.update': 'Get Health Connect',
+      'healthConnect.refused':
+          'FitFlex can\'t see your watch\'s steps and workouts yet. Allow them in Health Connect, under App permissions, then tap Connect.',
+      'healthConnect.open': 'Open Health Connect',
+      'healthConnect.onToast':
+          'Connected. If nothing shows, turn on Health Connect sharing in your watch\'s own app.',
+      'healthConnect.deniedToast':
+          'Not connected. FitFlex needs your permission in Health Connect.',
+      'healthConnect.connected':
+          'Watch connected through Health Connect. Nothing showing? Turn on Health Connect sharing in your watch\'s app.',
+      'healthConnect.switchTitle': 'Steps and workouts from your watch',
+      'healthConnect.switchBody':
+          'Reads your steps, distance and workouts from Health Connect and adds them to your activity. Workouts stay private. Turning it off stops reading; what was added stays.',
+      'strava.connect': 'Connect Strava',
+      'strava.connectBody': 'Then you can send this run to your Strava.',
+      'strava.send': 'Send to Strava',
+      'strava.sendBody': 'This run, with its route and name.',
+      'strava.confirmTitle': 'Send this run to Strava?',
+      'strava.confirmBody':
+          'Your route, times and the run\'s name go to your Strava account. Who can see them there is set in Strava.',
+      'strava.confirm': 'Send',
+      'strava.cancel': 'Not now',
+      'strava.processing': 'Strava is reading your run',
+      'strava.processingBody': 'Tap to check again.',
+      'strava.sent': 'On your Strava',
+      'strava.sentBody': 'This run was sent to Strava.',
+      'strava.view': 'Open it in Strava',
+      'strava.sentToast': 'Your run is on Strava.',
+      'strava.reconnect':
+          'Strava is no longer connected. Connect it again, then send.',
+      'strava.rejected': 'Strava couldn\'t use this run. Please try again.',
+      'strava.later':
+          'Strava isn\'t answering right now. Please try again in a few minutes.',
+      'strava.openFailed': 'Couldn\'t open Strava. Please try again.',
+      'strava.stopped': 'Strava disconnected. Runs already there stay there.',
+      'strava.switchTitle': 'Send runs to Strava',
+      'strava.switchBody':
+          'You choose each run yourself. Turning it off disconnects Strava; runs already there stay there.',
       'reward.yours': 'Your rewards',
       'reward.why.finished': 'Challenge completed',
       'reward.why.top': 'You placed #{n}',
@@ -3110,7 +3261,24 @@ class FFLocale extends ChangeNotifier {
       'onboarding.level_advanced_desc':
           'Highly active. Ready for intense, structured training.',
       'onboarding.height': 'Height',
-      'onboarding.weight': 'Weight',
+      'onboarding.heightOptional': 'Height (optional)',
+      'onboarding.weightOptional': 'Weight (optional)',
+      'onboarding.bodyWhy':
+          'These help estimate your step distance and calories. You can change them later in your profile.',
+      'height.unit': 'Height unit',
+      'height.unitCm': 'cm',
+      'height.unitFtIn': 'ft, in',
+      'height.centimeters': 'Centimeters',
+      'height.feet': 'Feet',
+      'height.inches': 'Inches',
+      'height.cmProblem': 'Enter a height from {min} to {max} cm.',
+      'height.feetProblem': 'Enter a height from {min} to {max}.',
+      'height.feetMissing': 'Add the feet too, for example 5.',
+      'height.inchesProblem': 'Inches go from 0 to 11.',
+      'weight.unit': 'Weight unit',
+      'weight.kilograms': 'Kilograms',
+      'weight.pounds': 'Pounds',
+      'weight.problem': 'Enter a weight from {min} to {max} {unit}.',
       'onboarding.preferencesTitle': 'Workout preferences',
       'onboarding.preferencesSubtitle': 'When do you prefer to work out?',
       'onboarding.time_morning': 'Morning (6am - 12pm)',
@@ -3302,11 +3470,10 @@ class FFLocale extends ChangeNotifier {
       'ownerScan.gym': 'Gym',
       'ownerScan.chooseGym': 'Choose gym',
       'ownerScan.selectGymToVerify': 'Choose a gym to verify check-in',
-      'ownerScan.eligible': 'Pass valid — eligible for check-in',
+      'ownerScan.eligible': 'Allowed in',
       'ownerScan.approve': 'Approve check-in',
       'ownerScan.approved': 'Check-in approved!',
-      'ownerScan.cannotApprove':
-          'Member is not eligible for check-in at this gym.',
+      'ownerScan.cannotApprove': 'Not allowed in',
       'ownerScan.reason_select_gym': 'Choose a gym to verify check-in',
       'ownerScan.reason_no_active_pass': 'No active pass',
       'ownerScan.reason_subscription_inactive': 'Subscription is inactive',
@@ -3437,6 +3604,44 @@ class FFLocale extends ChangeNotifier {
       'passGyms.note':
           'Only active gyms are listed. A higher plan includes the gyms of the plans below it.',
       // The FitFlex Pass under a gym's own prices.
+      // A FitFlex Pass that opens every gym level (server switch PASS_ALL_GYMS).
+      'passLevels.level.standard': 'Standard',
+      'passLevels.level.midtier': 'Mid-tier',
+      'passLevels.level.premium': 'Premium',
+      'passLevels.level.luxury_executive': 'Luxury',
+      'passLevels.any': 'Enter any FitFlex gym.',
+      'passLevels.monthly': 'Visits a month:',
+      'passLevels.upTo': 'up to',
+      'passLevels.mix': 'Choose one level, or mix them.',
+      'passLevels.or': 'or',
+      'passLevels.join': ', or ',
+      'passLevels.times': '{n} times',
+      'passLevels.timesOne': '1 time',
+      'passLevels.daily': 'every day',
+      'passLevels.youHaveLeft': 'Visits you have left:',
+      'passLevels.leftList': 'You have left: {list}.',
+      'passLevels.here': 'With your pass you can come {times} this month.',
+      'passLevels.usedUp': 'Your {level} visits for this month are finished.',
+      'passLevels.usedUpHere':
+          'Your visits to this gym for this month are finished.',
+      'passLevels.still': 'You still have {list}.',
+      'passLevels.drop':
+          'If you check in here, your {level} visits drop from {from} to {to}.',
+      'passLevels.dropNone':
+          'If you check in here, you will have no {level} visits left this month.',
+      'passLevels.offer': '{tier}: come to this gym up to {times} a month',
+      'passLevels.offerDaily': '{tier}: come to this gym every day',
+      'ownerScan.visitsHere': 'Visits left at this gym',
+      'ownerScan.drop':
+          'Tell the member: after this visit, their {level} visits drop from {from} to {to}.',
+      'ownerScan.dropNone':
+          'Tell the member: after this visit they will have no {level} visits left this month.',
+      'ownerScan.usedUp': 'Their {level} visits for this month are finished.',
+      'ownerScan.usedUpHere':
+          'Their visits to this gym for this month are finished.',
+      'ownerScan.still': 'They still have {list}.',
+      'passLevels.checkIn': 'Check in',
+      'passLevels.notNow': 'Not now',
       'passOffer.title': 'One pass, many gyms',
       'passOffer.body':
           'Subscribe to FitFlex Pass to train at this gym and {n} other gyms.',
@@ -3474,6 +3679,268 @@ class FFLocale extends ChangeNotifier {
       'owner.noInvoices': 'No invoices yet.',
       'owner.invoicePaid': 'Paid',
       'owner.invoiceUnpaid': 'Unpaid',
+      // Shop orders collected at a gym (docs/gym-parcels.md on the server).
+      'parcels.title': 'Parcels',
+      'parcels.tile': 'Parcels',
+      'parcels.accept': 'We hold parcels for members',
+      'parcels.acceptHint':
+          'Members can choose your gym when they order from the shop. Your front desk receives the parcel and hands it over.',
+      'parcels.acceptOff':
+          'Your gym does not hold parcels yet, so members cannot choose it in the shop. Only the gym owner can turn this on.',
+      'parcels.acceptStopped':
+          'No new orders will come. Parcels already here or on the way stay on this page.',
+      'parcels.tab.here': 'At the gym',
+      'parcels.tab.coming': 'Coming',
+      'parcels.tab.collected': 'Collected',
+      'parcels.none.here': 'No parcels are waiting here.',
+      'parcels.none.coming': 'Nothing is on the way.',
+      'parcels.none.collected': 'Nothing was collected in the last 30 days.',
+      'parcels.order': 'Order {ref}',
+      'parcels.from': 'From {seller}',
+      'parcels.takenIn': 'Received {when} by {who}',
+      'parcels.handedOver': 'Handed over {when} by {who}',
+      'parcels.someone': 'staff',
+      'parcels.takenBy': 'Collected by {name}',
+      'parcels.onWay': 'On the way',
+      'parcels.preparing': 'The seller is preparing it',
+      'parcels.goesBack':
+          'Cancelled. Give it back to the seller, not to the member.',
+      'parcels.noCode': 'No code: {reason}',
+      'parcels.receive': 'I have received it',
+      'parcels.received': 'Received. The member has been sent their code.',
+      'parcels.hand.title': 'Hand over a parcel',
+      'parcels.hand.code': 'Pickup code',
+      'parcels.hand.codeHint':
+          'The 6 digits the member has in the FitFlex app.',
+      'parcels.hand.check': 'Check',
+      'parcels.hand.noPhone': 'The member has no phone',
+      'parcels.hand.haveCode': 'The member has a code',
+      'parcels.hand.ref': 'Order number',
+      'parcels.hand.refHint': '6 letters and numbers, for example 09CE31.',
+      'parcels.hand.phone': 'Member’s phone number',
+      'parcels.hand.phoneHint':
+          'The one they use on FitFlex. Let them say it; do not help them.',
+      'parcels.hand.reason': 'Why is there no code?',
+      'parcels.reason.phone_off': 'The phone is off',
+      'parcels.reason.no_phone': 'They do not have their phone with them',
+      'parcels.reason.other': 'Another reason',
+      'parcels.match.title': 'This is {name}’s parcel',
+      'parcels.match.unnamed': 'The parcel was found',
+      'parcels.match.open':
+          'Open it together and check that it matches this list.',
+      'parcels.match.stillComing':
+          'Part of this order has not arrived yet. Tell the member before they go.',
+      'parcels.match.who': 'Who is taking it?',
+      'parcels.match.self': 'The member',
+      'parcels.match.other': 'Someone else, with the member’s code',
+      'parcels.match.otherName': 'Their name',
+      'parcels.match.phoneOnly':
+          'Without the code, only the member can take it. The gym owner will see that no code was used.',
+      'parcels.match.give': 'I have handed it over',
+      'parcels.match.problem': 'There is a problem with the item',
+      'parcels.match.back': 'Do not hand over',
+      'parcels.done': 'Done. {name} has the parcel.',
+      'parcels.doneUnnamed': 'Done. The parcel was handed over.',
+      'parcels.problem.title': 'What is wrong?',
+      'parcels.problem.wrong_item': 'It is the wrong item',
+      'parcels.problem.damaged': 'It is damaged',
+      'parcels.problem.missing': 'Something is missing',
+      'parcels.problem.other': 'Something else',
+      'parcels.problem.note': 'A few words for the seller',
+      'parcels.problem.send': 'Tell the seller',
+      'parcels.problem.which': 'Which parcel?',
+      'parcels.problemDone':
+          'The seller has been told. Keep the parcel at the gym.',
+      'parcels.err.code': 'The code has 6 digits.',
+      'parcels.err.phone': 'That phone number is not complete.',
+      'parcels.err.orderRef': 'The order number has 6 letters and numbers.',
+      'parcels.err.collectorName': 'Write the name of the person taking it.',
+      'parcels.err.reason': 'Choose why there is no code.',
+      'parcels.err.problem':
+          'Choose what is wrong. For something else, write a few words.',
+      'parcels.err.wrong_code':
+          'No parcel here has that code. Check the digits with the member, and that it is this gym.',
+      'parcels.err.no_match':
+          'The order number and phone number do not match a parcel here.',
+      'parcels.err.use_order_number':
+          'Two parcels share that code. Use the order number and phone number instead.',
+      'parcels.err.too_many_tries':
+          'Too many wrong tries. Try again in {minutes} min.',
+      'parcels.err.order_cancelled':
+          'This order was cancelled. Do not hand it over; it goes back to the seller.',
+      'parcels.err.parcel_not_found':
+          'That parcel was not found. Pull down to refresh.',
+      'parcels.err.parcel_not_here':
+          'That parcel is not at the gym. Pull down to refresh.',
+      'parcels.err.seller_not_accepted':
+          'The seller has not accepted this order yet, so it cannot be received.',
+      'parcels.err.code_needed_for_other':
+          'Someone else can take it only with the member’s code.',
+      'parcels.err.feature_disabled': 'Parcels are not on yet.',
+      'parcels.buyer.at': 'Collect at {gym}',
+      'parcels.buyer.code': 'Your pickup code',
+      'parcels.buyer.codeHint':
+          'Order {ref}. Give the code to the front desk. Give it to someone else only if they are collecting for you.',
+      'parcels.buyer.here': 'at the gym',
+      'parcels.buyer.coming': 'not at the gym yet',
+      'parcels.buyer.collected': 'collected',
+      'parcels.vendor.confirms':
+          'The gym confirms when it has the parcel and when the buyer has collected it.',
+      // The gym owner's book of money in and out (GYM_CASH_BOOK).
+      'planSales.title': 'Plan sales',
+      'planSales.open': 'Your gym’s plans bought in the app',
+      'planSales.yours': 'Your share',
+      'planSales.paid': 'Customers paid',
+      'planSales.refunds': 'Refunds',
+      'planSales.commission': 'FitFlex commission',
+      'planSales.sold': 'Plans sold ({n})',
+      'planSales.split': 'Price {price}, commission {pct} ({commission})',
+      'planSales.trainer': '{plan} for a trainer',
+      'planSales.refunded': 'Refunded {amount}',
+      'planSales.none': 'No plan was bought in the app this month',
+      'planSales.noneSub': 'Plans you sell at reception are not listed here.',
+      'planSales.more': 'Only the newest 500 are listed. The totals count all.',
+      'planSales.note':
+          'This page shows sales. It does not show whether FitFlex has paid you yet.',
+      'planSales.from': 'Sales count from {day}.',
+      'cashBook.title': 'Money in and out',
+      'cashBook.tile': 'Expenses',
+      'cashBook.left': 'Left over in {month}',
+      'cashBook.notProfit':
+          'Money in minus money out. This is not your profit.',
+      'cashBook.in': 'Money in',
+      'cashBook.out': 'Money out',
+      'cashBook.fitflexPaid': 'Already paid to you by FitFlex',
+      'cashBook.desk': 'Memberships at reception',
+      'cashBook.deskSub': 'Recorded when you add or renew a member',
+      'cashBook.byYou': 'Recorded here',
+      'cashBook.notCounted': 'Not counted in money in',
+      'cashBook.waiting': 'FitFlex has not paid this yet',
+      'cashBook.appSales': 'Plans bought in the app ({n})',
+      'cashBook.appSalesSub': 'Members paid FitFlex',
+      'cashBook.noneOut': 'No expense recorded this month.',
+      'cashBook.entries': 'What you recorded',
+      'cashBook.seeAll': 'See all ({n})',
+      'cashBook.moreEntries':
+          'Only the newest 1,000 are listed. The totals count all of them.',
+      'cashBook.removed': 'Removed ({n})',
+      'cashBook.private':
+          "Your staff can't see this page. FitFlex does not pay these bills.",
+      'cashBook.monthBefore': 'Month before',
+      'cashBook.monthAfter': 'Month after',
+      'cashBook.missing.one': '1 day has no income recorded',
+      'cashBook.missing.many': '{n} days have no income recorded',
+      'cashBook.missing.fix': 'Complete',
+      'cashBook.missing.title': 'Days with no income',
+      'cashBook.missing.none': 'No income',
+      'cashBook.missing.record': 'Record',
+      'cashBook.addIn': 'Income',
+      'cashBook.addOut': 'Expense',
+      'cashBook.record.in': 'Record income',
+      'cashBook.record.out': 'Record an expense',
+      'cashBook.correct.in': 'Correct income',
+      'cashBook.correct.out': 'Correct an expense',
+      'cashBook.whatIn': 'What was it for?',
+      'cashBook.whatOut': 'Type of expense',
+      'cashBook.whichPass': 'Which pass?',
+      'cashBook.pass.daily': 'Day pass',
+      'cashBook.pass.weekly': 'Weekly pass',
+      'cashBook.pass.monthly': 'Monthly pass',
+      'cashBook.pass.custom': 'Gym pass',
+      'cashBook.pass.other': 'Another pass',
+      'cashBook.passName': 'Name of the pass',
+      'cashBook.length': 'How long does it run?',
+      'cashBook.lengthError': 'Enter a number from 1 to {max}',
+      'cashBook.unit.days': 'Days',
+      'cashBook.unit.weeks': 'Weeks',
+      'cashBook.unit.months': 'Months',
+      'cashBook.passNote':
+          'They can scan at the door and get a reminder before it ends. If they still have days left, this pass is added at the end.',
+      'cashBook.groupNote':
+          'This pass is for more than one person. Choose who paid here, then add the others under Members with no amount.',
+      'cashBook.saleFixed':
+          'You can change the amount, how it was paid and the note. To change the pass, the person or the day, remove it and record it again.',
+      'cashBook.member': 'Who did you sell it to?',
+      'cashBook.member.search': 'Search by name or phone',
+      'cashBook.member.none': 'No member found. Add them as new.',
+      'cashBook.member.more': '{n} more. Search to find them.',
+      'cashBook.member.new': 'Add a new member',
+      'cashBook.member.list': 'Choose from my members',
+      'cashBook.member.change': 'Change',
+      'cashBook.member.until': 'until {day}',
+      'cashBook.member.ended': 'ended {day}',
+      'cashBook.member.name': 'Full name',
+      'cashBook.member.contact': 'Phone number or email',
+      'cashBook.member.contactHelp':
+          'If they already use FitFlex, enter the one they signed up with. They keep the same account.',
+      'cashBook.member.contactError': 'Enter a phone number or an email',
+      'cashBook.member.required': 'Choose the member who bought this pass.',
+      'cashBook.member.unknown': 'Member',
+      'cashBook.member.invited': 'invited, not accepted yet',
+      'cashBook.member.lapsed': 'did not accept',
+      'cashBook.invited.title': 'Send them this link',
+      'cashBook.invited.body':
+          'The sale is recorded. {name} opens the link and accepts, and then the pass works at the door.',
+      'cashBook.error.alreadyMember':
+          'This person is already your member. Choose them from the list.',
+      'cashBook.error.alreadyInvited':
+          'This person already has an invitation from your gym that they have not accepted.',
+      'cashBook.onFitflex.title': 'They are already on FitFlex',
+      'cashBook.onFitflex.body':
+          '{contact} already has a FitFlex account. Ask them their name. If it is them, the pass goes to the account they have.',
+      'cashBook.onFitflex.who': 'Is this {name}?',
+      'cashBook.onFitflex.yes': 'Yes, it’s them',
+      'cashBook.onFitflex.no': 'No',
+      'cashBook.error.suspended':
+          'This member’s FitFlex account is suspended, so the pass would not work.',
+      'cashBook.error.inProgress':
+          'They are accepting the invitation right now. Try again in a few minutes.',
+      'cashBook.passGone':
+          'Your gym no longer sells this pass. Close this and open it again to see the current ones.',
+      'cashBook.amount': 'Amount (TSh)',
+      'cashBook.amountHelp':
+          'The price is {price}. Change it if they paid a different amount.',
+      'cashBook.amountError': 'Enter an amount from TSh 1 to TSh 1,000,000,000',
+      'cashBook.salariesHelp': 'Write the total only, with no names.',
+      'cashBook.day': 'Day',
+      'cashBook.method': 'How was it paid?',
+      'cashBook.method.cash': 'Cash',
+      'cashBook.method.mobile_money': 'Mobile money',
+      'cashBook.method.bank': 'Bank',
+      'cashBook.method.other': 'Other',
+      'cashBook.note': 'Note (optional)',
+      'cashBook.save': 'Save',
+      'cashBook.remove': 'Remove',
+      'cashBook.remove.title': 'Remove this?',
+      'cashBook.remove.body':
+          'It leaves the totals. You can still see it under "Removed".',
+      'cashBook.remove.saleBody':
+          'It leaves the totals, and the membership goes back to how it was before this sale.',
+      'cashBook.remove.kept':
+          'Removed. The membership was changed after this sale, so check it under Members.',
+      'cashBook.history': 'History',
+      'cashBook.history.added': 'Recorded',
+      'cashBook.history.corrected': 'Corrected',
+      'cashBook.history.removed': 'Removed',
+      'cashBook.history.was': 'it was {amount}',
+      'cashBook.in.pass': 'Passes',
+      'cashBook.in.drinks': 'Drinks',
+      'cashBook.in.products': 'Products',
+      'cashBook.in.studio_rent': 'Studio hire',
+      'cashBook.in.parking': 'Parking',
+      'cashBook.in.other': 'Other',
+      'cashBook.out.electricity': 'Electricity',
+      'cashBook.out.water': 'Water',
+      'cashBook.out.rent': 'Rent',
+      'cashBook.out.salaries': 'Salaries',
+      'cashBook.out.cleaning': 'Cleaning',
+      'cashBook.out.maintenance': 'Maintenance',
+      'cashBook.out.equipment': 'Equipment',
+      'cashBook.out.internet': 'Internet',
+      'cashBook.out.security': 'Security',
+      'cashBook.out.tax_licences': 'Tax and licences',
+      'cashBook.out.marketing': 'Advertising',
+      'cashBook.out.other': 'Other',
       'owner.statements': 'FitFlex statements',
       'owner.statementsHint':
           'What FitFlex owes your gym each month for pass and sponsored visits.',
@@ -3630,6 +4097,9 @@ class FFLocale extends ChangeNotifier {
       'role.staff': 'Gym Staff',
       'role.staffBody':
           'Sign in with the email and PIN your gym owner set up for you.',
+      // Under the account types: gym staff are added by their gym owner.
+      'role.staffHint': 'Work at a gym? The gym owner adds you.',
+      'role.staffSignIn': 'Already added? Sign in',
       'owner.pendingTrainerRequests': 'Pending trainer requests',
       'owner.approve': 'Approve',
       'owner.reject': 'Reject',
@@ -3649,7 +4119,8 @@ class FFLocale extends ChangeNotifier {
           "This person was added back on the FitFlex account they already had. They keep signing in with their own PIN, so the PIN you typed was not used.",
       'staff.errSharedWithOtherOwner':
           "This staff member also works at a gym owned by someone else. Their permissions and account status apply at both gyms, so you can't change them here. You can still change their name and which of your gyms they work at.",
-      'owner.errTrainerNotAtYourGym': "This trainer no longer works at any of your gyms.",
+      'owner.errTrainerNotAtYourGym':
+          "This trainer no longer works at any of your gyms.",
       'staff.noStaffTitle': 'No staff yet',
       'staff.noStaffBody':
           'Add receptionists or other staff and choose exactly what they can access.',
@@ -3694,8 +4165,7 @@ class FFLocale extends ChangeNotifier {
       'trainer.cancel': 'Cancel',
       // Communications (messages to members).
       'comms.title': 'Messages to members',
-      'comms.homeTile':
-          'Promotions, reminders and announcements for your members',
+      'comms.tile': 'Messages',
       'comms.subtitle': 'Reach your gym\'s members in the FitFlex app.',
       'comms.tab.overview': 'Overview',
       'comms.tab.campaigns': 'Campaigns',
@@ -7561,6 +8031,21 @@ class FFLocale extends ChangeNotifier {
       'ownerScan.eventTicket.title': 'This is an event ticket',
       'ownerScan.eventTicket.body':
           'Event tickets are scanned at Kit collection in the organizer portal, not here.',
+      // Check-in with the gym's own payment QR (shared/check_in).
+      'payQr.kind.fitflex': 'FitFlex QR',
+      'payQr.kind.payment': 'Payment QR',
+      'payQr.hint':
+          "Point your camera at the gym's payment QR. You are only checking in, not paying.",
+      'payQr.confirm.title': 'Are you at {gym}?',
+      'payQr.confirm.body': 'You will check in here. Nothing is paid.',
+      'payQr.confirm.far':
+          'Your phone looks about {km} km away from this gym. Check in only if you are there.',
+      'payQr.confirm.yes': 'Yes, check in',
+      'payQr.confirm.no': 'No',
+      'payQr.unknown.title': "We don't recognise this QR",
+      'payQr.unknown.body':
+          "The gym may have changed its payment QR. Scan the gym's FitFlex QR instead. If there is none, show your own QR at reception.",
+      'payQr.unknown.scanFitflex': 'Scan FitFlex QR',
       // Member gym scan: why the camera could not start.
       'memberScan.camera.denied':
           'Camera access is off. Allow the camera for FitFlex in your settings, then try again.',
@@ -8760,6 +9245,59 @@ class FFLocale extends ChangeNotifier {
       'kyc.country.GB': 'United Kingdom',
       'kyc.country.US': 'United States',
       'kyc.country.IN': 'India',
+      // Own passes on the owner's rate card.
+      'ownPass.rateCard': "Rate card",
+      'ownPass.mode.standard': "Day, week and month",
+      'ownPass.mode.standardHint':
+          "The usual prices. You can add custom passes too.",
+      'ownPass.mode.own': "Custom passes only",
+      'ownPass.mode.ownHint':
+          "Members see only the custom passes you set here.",
+      'ownPass.dayForPass': "Day price for FitFlex Pass (TSh)",
+      'ownPass.dayForPassHint':
+          "Nobody can buy it. It's used to work out your pay when a FitFlex Pass member visits.",
+      'ownPass.listTitle': "Your custom passes",
+      'ownPass.empty': "For example 3 months, 1 year or 1 month for a couple.",
+      'ownPass.add': "Add a pass",
+      'ownPass.addTitle': "Add a pass",
+      'ownPass.editTitle': "Change this pass",
+      'ownPass.length': "How long",
+      'ownPass.otherLength': "Other",
+      'ownPass.howMany': "How many",
+      'ownPass.unit.days': "Days",
+      'ownPass.unit.weeks': "Weeks",
+      'ownPass.unit.months': "Months",
+      'ownPass.year': "1 year",
+      'ownPass.who': "Who it covers",
+      'ownPass.who.individual': "1 person",
+      'ownPass.who.couples': "Couple",
+      'ownPass.who.group': "Group",
+      'ownPass.nameCouple': "couple",
+      'ownPass.nameGroup': "group",
+      'ownPass.groupSize': "Most people in the group",
+      'ownPass.price': "Price (TSh)",
+      'ownPass.priceForAll': "The full price for everyone on it, paid once.",
+      'ownPass.name': "Pass name",
+      'ownPass.includes': "What it includes (optional)",
+      'ownPass.includesHint': "Gym, sauna, steam room",
+      'ownPass.terms': "Your rules (optional)",
+      'ownPass.termsHint': "From 16 years. No pausing, transfer or refund.",
+      'ownPass.termsHelp': "Members must accept them before they pay.",
+      'ownPass.onSale': "On sale",
+      'ownPass.offSale': "Not on sale",
+      'ownPass.boughtNote':
+          "People who already bought it keep what they bought.",
+      'ownPass.save': "Save pass",
+      'ownPass.remove': "Remove this pass",
+      'ownPass.loadFailed':
+          "Your custom passes could not be loaded. Close this page and open it again.",
+      'ownPass.notAllSaved':
+          "Your gym is saved, but some passes are not. Add them again under Edit gym.",
+      'ownPass.error.range': "Enter a number from {min} to {max}.",
+      'ownPass.error.price': "Enter a price in whole shillings.",
+      'ownPass.error.needOne': "Add at least one custom pass that is on sale.",
+      'gymPass.sectionNoteOwnOnly':
+          "This gym's own passes. They are separate from FitFlex Pass.",
       // Custom Gym Passes (phase 4).
       'gymPass.sectionTitle': "Gym Membership Plans",
       'gymPass.sectionNote':
@@ -9187,29 +9725,36 @@ class FFLocale extends ChangeNotifier {
       'rewards.history.corrected': "Corrected",
       'rewards.history.redeemedOn': "Used on {when}",
       'rewards.history.correctedOn': "Corrected by FitFlex on {date}",
-    'rewards.unav.title': "{gym} couldn't hand over this reward on {when}.",
-    'rewards.unav.reason.out_of_stock': "The reward was out of stock.",
-    'rewards.unav.reason.item_damaged': "The reward was damaged.",
-    'rewards.unav.reason.service_unavailable': "The service wasn't running.",
-    'rewards.unav.reason.staff_unavailable': "No one was available to provide it.",
-    'rewards.unav.reason.other': "The gym couldn't provide it at the time.",
-    'rewards.unav.safe': "Your reward is safe. Nothing was used and you can still claim it.",
-    'rewards.unav.until': "You can still use it until {date}.",
-    'rewards.unav.review': "FitFlex is checking this with the gym. Your reward won't expire while we check.",
-    'rewards.unav.guidance': "Try again on your next visit, or call the gym first to check it's available.",
-    'rewards.unav.report': "Tell FitFlex it's still not sorted",
-    'rewards.unav.report.sent': "Thanks. FitFlex will look into it.",
-    'rewards.unav.report.already': "You've already told FitFlex about this.",
-    'rewards.unav.report.failed': "We couldn't send that. Check your connection and try again.",
-    'rewards.unav.report.done': "You told FitFlex on {when}. We'll look into it.",
-    'rewards.unav.extended': "Extended because the gym couldn't hand it over. It was due to end {date}.",
-    'rewards.unav.history': "When the gym couldn't hand it over",
-    'rewards.unav.open': "Not sorted yet",
-    'rewards.unav.resolved': "Sorted",
-    'rewards.unav.resolution.redeemed': "Handed over later",
-    'rewards.unav.resolution.admin_resolved': "Sorted by FitFlex",
-    'rewards.unav.resolution.admin_dismissed': "Closed by FitFlex",
-    'prewards.success.icon': "Success",
+      'rewards.unav.title': "{gym} couldn't hand over this reward on {when}.",
+      'rewards.unav.reason.out_of_stock': "The reward was out of stock.",
+      'rewards.unav.reason.item_damaged': "The reward was damaged.",
+      'rewards.unav.reason.service_unavailable': "The service wasn't running.",
+      'rewards.unav.reason.staff_unavailable':
+          "No one was available to provide it.",
+      'rewards.unav.reason.other': "The gym couldn't provide it at the time.",
+      'rewards.unav.safe':
+          "Your reward is safe. Nothing was used and you can still claim it.",
+      'rewards.unav.until': "You can still use it until {date}.",
+      'rewards.unav.review':
+          "FitFlex is checking this with the gym. Your reward won't expire while we check.",
+      'rewards.unav.guidance':
+          "Try again on your next visit, or call the gym first to check it's available.",
+      'rewards.unav.report': "Tell FitFlex it's still not sorted",
+      'rewards.unav.report.sent': "Thanks. FitFlex will look into it.",
+      'rewards.unav.report.already': "You've already told FitFlex about this.",
+      'rewards.unav.report.failed':
+          "We couldn't send that. Check your connection and try again.",
+      'rewards.unav.report.done':
+          "You told FitFlex on {when}. We'll look into it.",
+      'rewards.unav.extended':
+          "Extended because the gym couldn't hand it over. It was due to end {date}.",
+      'rewards.unav.history': "When the gym couldn't hand it over",
+      'rewards.unav.open': "Not sorted yet",
+      'rewards.unav.resolved': "Sorted",
+      'rewards.unav.resolution.redeemed': "Handed over later",
+      'rewards.unav.resolution.admin_resolved': "Sorted by FitFlex",
+      'rewards.unav.resolution.admin_dismissed': "Closed by FitFlex",
+      'prewards.success.icon': "Success",
       'rewards.code.title': "Your reward code",
       'rewards.code.making': "Getting your code…",
       'rewards.code.instructions':
@@ -9448,24 +9993,34 @@ class FFLocale extends ChangeNotifier {
       'prewards.history.clear': "Clear filters",
       'prewards.history.dates': "{from} to {to} (EAT)",
       'prewards.history.anyDate': "Any date",
-      'prewards.history.refHint': "Type the full reference, for example FFR-7K2M9Q.",
+      'prewards.history.refHint':
+          "Type the full reference, for example FFR-7K2M9Q.",
       'prewards.history.searchGo': "Search",
       'prewards.history.search': "Find a reference",
-      'prewards.status.refused.generic': "No confirmation was recorded. Ask the member to show a new code, or contact FitFlex support.",
+      'prewards.status.refused.generic':
+          "No confirmation was recorded. Ask the member to show a new code, or contact FitFlex support.",
       'prewards.status.refused.title': "Don't hand over the reward",
-      'prewards.status.expired': "The check ran out before any confirmation was recorded, so the reward was not given. Don't hand it over; ask the member to show a new code.",
-      'prewards.status.unable': "We couldn't find out what happened. Don't hand over yet. Check again, or look for the reference in recent redemptions.",
-      'prewards.status.notRecorded': "No confirmation was recorded, so the reward has not been given. If the member is still here and you are handing it over now, confirm it. Otherwise cancel.",
-      'prewards.status.processing': "FitFlex is still processing this confirmation. Don't hand over yet. Check again in a few seconds.",
-      'prewards.pending.elsewhere': "You have an unanswered confirmation at another gym. Switch to that gym and check what happened before handing anything over there.",
-      'prewards.pending.movedAway': "The gym changed while a confirmation was unanswered. It stays with the previous gym: switch back to it to check what happened. Don't hand anything over until you have.",
+      'prewards.status.expired':
+          "The check ran out before any confirmation was recorded, so the reward was not given. Don't hand it over; ask the member to show a new code.",
+      'prewards.status.unable':
+          "We couldn't find out what happened. Don't hand over yet. Check again, or look for the reference in recent redemptions.",
+      'prewards.status.notRecorded':
+          "No confirmation was recorded, so the reward has not been given. If the member is still here and you are handing it over now, confirm it. Otherwise cancel.",
+      'prewards.status.processing':
+          "FitFlex is still processing this confirmation. Don't hand over yet. Check again in a few seconds.",
+      'prewards.pending.elsewhere':
+          "You have an unanswered confirmation at another gym. Switch to that gym and check what happened before handing anything over there.",
+      'prewards.pending.movedAway':
+          "The gym changed while a confirmation was unanswered. It stays with the previous gym: switch back to it to check what happened. Don't hand anything over until you have.",
       'prewards.pending.lookInHistory': "Look in recent redemptions",
       'prewards.pending.cancel': "Don't hand over — cancel this check",
       'prewards.pending.confirmNow': "Confirm redemption now",
       'prewards.pending.checkAgain': "Check again",
       'prewards.pending.check': "Check what happened",
-      'prewards.pending.recovered': "The app was closed while a confirmation was being sent. Check what happened before you hand anything over.",
-      'prewards.pending.body': "We didn't get an answer, so we don't know yet whether the reward was given. Don't hand it over yet. Check what happened first.",
+      'prewards.pending.recovered':
+          "The app was closed while a confirmation was being sent. Check what happened before you hand anything over.",
+      'prewards.pending.body':
+          "We didn't get an answer, so we don't know yet whether the reward was given. Don't hand it over yet. Check what happened first.",
       'prewards.pending.retry': "Try again",
       'prewards.success.title': "Redemption successful",
       'prewards.success.handover':
@@ -9616,12 +10171,17 @@ class FFLocale extends ChangeNotifier {
       // Partner monetisation P6: Plans & billing (same wording as the partner portal).
       'pcc.nav': "Plans & billing",
       'pcc.title': "Plans & billing",
-      'pcc.subtitle': "Your plan, what it includes, add-ons, invoices, payments and usage. TEST data only: nothing here charges anyone.",
-      'pcc.subtitle.staff': "What your workplace's FitFlex plan includes. Only the account owner sees prices, invoices and payments.",
+      'pcc.subtitle':
+          "Your plan, what it includes, add-ons, invoices, payments and usage. TEST data only: nothing here charges anyone.",
+      'pcc.subtitle.staff':
+          "What your workplace's FitFlex plan includes. Only the account owner sees prices, invoices and payments.",
       'pcc.off.title': "Plans & billing is not available yet",
-      'pcc.off.body': "This area is switched off for now. Nothing about your access has changed.",
-      'pcc.testBanner': "TEST data. Nothing here is a real charge, invoice or fiscal receipt, and FitFlex does not limit any feature based on it.",
-      'pcc.err.load': "We could not load this. Check your connection and try again.",
+      'pcc.off.body':
+          "This area is switched off for now. Nothing about your access has changed.",
+      'pcc.testBanner':
+          "TEST data. Nothing here is a real charge, invoice or fiscal receipt, and FitFlex does not limit any feature based on it.",
+      'pcc.err.load':
+          "We could not load this. Check your connection and try again.",
       'pcc.retry': "Try again",
       'pcc.refresh': "Refresh",
       'pcc.close': "Close",
@@ -9632,23 +10192,37 @@ class FFLocale extends ChangeNotifier {
       'pcc.err.generic': "That did not work. Try again.",
       'pcc.err.code': "Refused: {code}",
       'pcc.err.forbidden': "Only the account owner can do this.",
-      'pcc.err.self_service_disabled': "This change is not open to partners yet. Contact FitFlex to make it.",
-      'pcc.err.payment_already_pending': "You already have a plan request waiting for payment.",
-      'pcc.err.trial_already_used': "Your account has already used its free trial.",
-      'pcc.err.not_a_downgrade': "That plan is not lower than your current one.",
+      'pcc.err.self_service_disabled':
+          "This change is not open to partners yet. Contact FitFlex to make it.",
+      'pcc.err.payment_already_pending':
+          "You already have a plan request waiting for payment.",
+      'pcc.err.trial_already_used':
+          "Your account has already used its free trial.",
+      'pcc.err.not_a_downgrade':
+          "That plan is not lower than your current one.",
       'pcc.err.already_scheduled': "This is already booked.",
       'pcc.err.nothing_to_resume': "There is nothing to resume.",
-      'pcc.err.invoice_already_issued': "FitFlex has already issued the invoice, so the request cannot be withdrawn here. Send an enquiry instead.",
-      'pcc.err.reason_required': "Please give a short reason (at least 5 characters).",
-      'pcc.err.too_many_open_enquiries': "You have {max} open questions. Wait for an answer before opening another. Payment and invoice problems can still be reported.",
-      'pcc.err.enquiry_closed': "This enquiry is closed. Open a new one if you need more help.",
-      'pcc.err.attempt_in_progress': "A payment for this invoice is already in progress. Wait for it to finish.",
-      'pcc.err.previous_payment_unresolved': "We do not know yet whether your last payment went through. Do not pay again: FitFlex will confirm it.",
-      'pcc.err.provider_payment_under_review': "A payment for this invoice is being checked by FitFlex. Do not pay again.",
-      'pcc.err.manual_payment_pending': "Your \"I have paid\" notice is being checked. Do not pay again.",
-      'pcc.err.rate_limited': "Too many payment tries. Try again in {seconds} seconds.",
+      'pcc.err.invoice_already_issued':
+          "FitFlex has already issued the invoice, so the request cannot be withdrawn here. Send an enquiry instead.",
+      'pcc.err.reason_required':
+          "Please give a short reason (at least 5 characters).",
+      'pcc.err.too_many_open_enquiries':
+          "You have {max} open questions. Wait for an answer before opening another. Payment and invoice problems can still be reported.",
+      'pcc.err.enquiry_closed':
+          "This enquiry is closed. Open a new one if you need more help.",
+      'pcc.err.attempt_in_progress':
+          "A payment for this invoice is already in progress. Wait for it to finish.",
+      'pcc.err.previous_payment_unresolved':
+          "We do not know yet whether your last payment went through. Do not pay again: FitFlex will confirm it.",
+      'pcc.err.provider_payment_under_review':
+          "A payment for this invoice is being checked by FitFlex. Do not pay again.",
+      'pcc.err.manual_payment_pending':
+          "Your \"I have paid\" notice is being checked. Do not pay again.",
+      'pcc.err.rate_limited':
+          "Too many payment tries. Try again in {seconds} seconds.",
       'pcc.err.nothing_to_pay': "Nothing is owed on this invoice.",
-      'pcc.err.amount_above_provider_limit': "This amount is above the mobile-money limit. Use \"I have paid\" instead.",
+      'pcc.err.amount_above_provider_limit':
+          "This amount is above the mobile-money limit. Use \"I have paid\" instead.",
       'pcc.err.invalid_phone': "Check the mobile number.",
       'pcc.tab.overview': "Overview",
       'pcc.tab.plan': "Plan",
@@ -9659,16 +10233,19 @@ class FFLocale extends ChangeNotifier {
       'pcc.tabs': "Plans & billing sections",
       'pcc.ov.plan': "Current plan",
       'pcc.ov.default': "FitFlex Free (operational plan)",
-      'pcc.ov.defaultNote': "Every feature that exists today stays open on the Free plan.",
+      'pcc.ov.defaultNote':
+          "Every feature that exists today stays open on the Free plan.",
       'pcc.ov.payable': "To pay now",
       'pcc.ov.payableSub': "{count} open invoices",
       'pcc.ov.overdue': "{count} overdue",
       'pcc.ov.nextDue': "Next due {date}",
       'pcc.ov.credit': "Account credit",
-      'pcc.ov.creditSub': "Not cash: it pays future FitFlex invoices only and cannot be withdrawn.",
+      'pcc.ov.creditSub':
+          "Not cash: it pays future FitFlex invoices only and cannot be withdrawn.",
       'pcc.ov.review': "Being checked",
       'pcc.ov.reviewSub': "{count} payments being checked by FitFlex",
-      'pcc.ov.unknown': "{count} payments with no answer yet. Do not pay again: FitFlex will confirm what happened.",
+      'pcc.ov.unknown':
+          "{count} payments with no answer yet. Do not pay again: FitFlex will confirm what happened.",
       'pcc.ov.unapplied': "Paid, not yet applied",
       'pcc.ov.unappliedSub': "FitFlex received the money and will apply it.",
       'pcc.ov.renewal': "Next renewal",
@@ -9677,13 +10254,17 @@ class FFLocale extends ChangeNotifier {
       'pcc.ov.limited': "{count} with limits",
       'pcc.ov.unlimited': "{count} unlimited",
       'pcc.ov.planned': "{count} coming later",
-      'pcc.ov.protected': "Some of your benefits are protected by an agreement with FitFlex.",
+      'pcc.ov.protected':
+          "Some of your benefits are protected by an agreement with FitFlex.",
       'pcc.ov.notices': "Latest updates",
       'pcc.ov.seePlan': "See what your plan includes",
       'pcc.ov.pending': "Plan request: waiting for payment",
-      'pcc.ov.awaitingIssue': "FitFlex is preparing your invoice. You can still withdraw the request.",
-      'pcc.ov.issued': "Your invoice is ready to pay. The new plan starts once the payment is confirmed.",
-      'pcc.ov.staffOnly': "You see what the plan includes. Prices, invoices and payments are for the account owner.",
+      'pcc.ov.awaitingIssue':
+          "FitFlex is preparing your invoice. You can still withdraw the request.",
+      'pcc.ov.issued':
+          "Your invoice is ready to pay. The new plan starts once the payment is confirmed.",
+      'pcc.ov.staffOnly':
+          "You see what the plan includes. Prices, invoices and payments are for the account owner.",
       'pcc.sub.status.trialing': "Free trial",
       'pcc.sub.status.payment_pending': "Waiting for payment",
       'pcc.sub.status.active': "Active",
@@ -9694,7 +10275,8 @@ class FFLocale extends ChangeNotifier {
       'pcc.sub.period': "{start} to {end}",
       'pcc.sub.trialEnds': "Trial ends {date}",
       'pcc.sub.graceEnds': "Grace ends {date}",
-      'pcc.sub.cancelBooked': "Ends on {date}; you then return to the Free plan.",
+      'pcc.sub.cancelBooked':
+          "Ends on {date}; you then return to the Free plan.",
       'pcc.sub.changeBooked': "Changes to {plan} on {date}.",
       'pcc.period.monthly': "Monthly",
       'pcc.period.quarterly': "Every 3 months",
@@ -9717,7 +10299,8 @@ class FFLocale extends ChangeNotifier {
       'pcc.ent.origin.none': "—",
       'pcc.ent.protectedUntil': "Protected until {date}",
       'pcc.ent.protected': "Protected",
-      'pcc.ent.note': "FitFlex does not block any feature based on this list while billing is in test.",
+      'pcc.ent.note':
+          "FitFlex does not block any feature based on this list while billing is in test.",
       'pcc.cat.title': "Plans",
       'pcc.cat.current': "Your plan",
       'pcc.cat.perPeriod': "{price} {period}",
@@ -9730,9 +10313,11 @@ class FFLocale extends ChangeNotifier {
       'pcc.cat.action.schedule_downgrade': "Move to this plan at renewal",
       'pcc.cat.action.cancel_to_default': "Return to Free at renewal",
       'pcc.cat.action.trial': "Start free trial",
-      'pcc.cat.rules': "No part-period charges or refunds. A higher plan starts once its payment is confirmed. A lower plan or a cancellation starts at the end of your paid period.",
+      'pcc.cat.rules':
+          "No part-period charges or refunds. A higher plan starts once its payment is confirmed. A lower plan or a cancellation starts at the end of your paid period.",
       'pcc.cat.staffNote': "Plans are chosen by the account owner.",
-      'pcc.cat.selfServiceOff': "Changing plans here is not switched on yet. FitFlex can make the change for you: send an enquiry.",
+      'pcc.cat.selfServiceOff':
+          "Changing plans here is not switched on yet. FitFlex can make the change for you: send an enquiry.",
       'pcc.cat.features': "Includes",
       'pcc.cat.period': "Billing period",
       'pcc.pv.title': "Check before you confirm",
@@ -9741,28 +10326,36 @@ class FFLocale extends ChangeNotifier {
       'pcc.pv.changes': "What changes",
       'pcc.pv.noChanges': "Nothing you use today changes.",
       'pcc.pv.kept': "kept by your {origin}",
-      'pcc.pv.overlap': "These add-ons would no longer be needed. You keep them until {date}; they do not renew.",
+      'pcc.pv.overlap':
+          "These add-ons would no longer be needed. You keep them until {date}; they do not renew.",
       'pcc.pv.price': "Price",
       'pcc.pv.discount': "Discount",
       'pcc.pv.tax': "TEST tax",
       'pcc.pv.total': "Total",
       'pcc.pv.credit': "Account credit FitFlex may apply",
       'pcc.pv.estimate': "Estimated to pay",
-      'pcc.pv.estimateNote': "An estimate. Nothing has been charged, invoiced or reserved.",
+      'pcc.pv.estimateNote':
+          "An estimate. Nothing has been charged, invoiced or reserved.",
       'pcc.pv.effective.now': "Takes effect now.",
-      'pcc.pv.effective.period_end': "Takes effect on {date}, the end of your paid period.",
-      'pcc.pv.effective.after_verified_payment': "Starts once FitFlex confirms your payment. FitFlex issues the invoice first.",
+      'pcc.pv.effective.period_end':
+          "Takes effect on {date}, the end of your paid period.",
+      'pcc.pv.effective.after_verified_payment':
+          "Starts once FitFlex confirms your payment. FitFlex issues the invoice first.",
       'pcc.pv.effective.not_possible': "This cannot be booked right now.",
       'pcc.pv.nextRenewal': "From then on: {price} {period}.",
       'pcc.pv.trial': "{days} days free, ending {date}. Nothing is charged.",
       'pcc.pv.trialUsed': "Your account has already used its trial.",
-      'pcc.pv.cancel': "You keep everything you paid for until the end of the period, then return to the Free plan. Nothing is refunded.",
+      'pcc.pv.cancel':
+          "You keep everything you paid for until the end of the period, then return to the Free plan. Nothing is refunded.",
       'pcc.pv.reason': "Reason",
       'pcc.pv.reasonHint': "A few words for FitFlex (at least 5 characters).",
-      'pcc.pv.withdraw': "Withdraw your plan request. Nothing has been charged.",
-      'pcc.pv.withdrawNotAllowed': "FitFlex has already issued the invoice. Send an enquiry to change it.",
+      'pcc.pv.withdraw':
+          "Withdraw your plan request. Nothing has been charged.",
+      'pcc.pv.withdrawNotAllowed':
+          "FitFlex has already issued the invoice. Send an enquiry to change it.",
       'pcc.pv.reviewNeeded': "You already have a request in progress.",
-      'pcc.done.subscribe': "Request sent. FitFlex will issue your invoice; the plan starts once the payment is confirmed.",
+      'pcc.done.subscribe':
+          "Request sent. FitFlex will issue your invoice; the plan starts once the payment is confirmed.",
       'pcc.done.trial': "Your free trial has started.",
       'pcc.done.schedule_change': "Booked for the end of your paid period.",
       'pcc.done.clear_scheduled_change': "The booked change was removed.",
@@ -9792,7 +10385,8 @@ class FFLocale extends ChangeNotifier {
       'pcc.ao.resume': "Keep it",
       'pcc.ao.notForSale': "Not for sale yet",
       'pcc.ao.notEligible': "Not available for your account",
-      'pcc.ao.orderOff': "Buying add-ons here is not switched on yet. Contact FitFlex through an enquiry.",
+      'pcc.ao.orderOff':
+          "Buying add-ons here is not switched on yet. Contact FitFlex through an enquiry.",
       'pcc.ao.price': "{price} {period}",
       'pcc.ao.oneTime': "one-time",
       'pcc.bill.invoices': "Invoices",
@@ -9824,24 +10418,28 @@ class FFLocale extends ChangeNotifier {
       'pcc.bill.method.push': "Mobile money (prompt on your phone)",
       'pcc.bill.method.manual': "I have already paid",
       'pcc.bill.phone': "Mobile number",
-      'pcc.bill.phoneHint': "The number that will get the payment prompt. We keep only the last three digits.",
+      'pcc.bill.phoneHint':
+          "The number that will get the payment prompt. We keep only the last three digits.",
       'pcc.bill.operator': "Network",
       'pcc.bill.send': "Send payment prompt",
-      'pcc.bill.pushOff': "Mobile-money prompts are not available right now. Use \"I have already paid\".",
+      'pcc.bill.pushOff':
+          "Mobile-money prompts are not available right now. Use \"I have already paid\".",
       'pcc.bill.sandbox': "AzamPay SANDBOX: no real money moves.",
       'pcc.bill.manual.amount': "Amount you paid (TSh)",
       'pcc.bill.manual.method': "How you paid",
       'pcc.bill.manual.reference': "Payment reference",
       'pcc.bill.manual.paidOn': "Date paid",
       'pcc.bill.manual.send': "Send to FitFlex",
-      'pcc.bill.manual.note': "FitFlex checks it, then a second person approves it. Nothing changes until then.",
+      'pcc.bill.manual.note':
+          "FitFlex checks it, then a second person approves it. Nothing changes until then.",
       'pcc.bill.manual.sent': "Sent. FitFlex will check your payment.",
       'pcc.bill.manual.m.mobile_money': "Mobile money",
       'pcc.bill.manual.m.bank_transfer': "Bank transfer",
       'pcc.bill.manual.m.cash_deposit': "Cash deposit",
       'pcc.bill.manual.m.cheque': "Cheque",
       'pcc.bill.manual.m.other': "Other",
-      'pcc.bill.held': "Until AzamPay confirms the amount in writing, every payment is checked by two FitFlex people before it counts. Your invoice shows as paid only after that.",
+      'pcc.bill.held':
+          "Until AzamPay confirms the amount in writing, every payment is checked by two FitFlex people before it counts. Your invoice shows as paid only after that.",
       'pcc.bill.dontPayAgain': "Do not pay again while this is open.",
       'pcc.bill.receipt': "Confirmation",
       'pcc.bill.receipt.applied': "Applied to invoice",
@@ -9851,35 +10449,48 @@ class FFLocale extends ChangeNotifier {
       'pcc.bill.method': "Method",
       'pcc.bill.refresh': "Check status",
       'pcc.bill.nextCheck': "Checking again in {seconds}s",
-      'pcc.bill.stopped': "Automatic checks stopped to save data. Tap \"Check status\" to look again.",
+      'pcc.bill.stopped':
+          "Automatic checks stopped to save data. Tap \"Check status\" to look again.",
       'pcc.bill.creditTitle': "Account credit",
-      'pcc.bill.creditBody': "{amount}. Not cash: FitFlex applies it to future FitFlex invoices. It cannot be withdrawn.",
+      'pcc.bill.creditBody':
+          "{amount}. Not cash: FitFlex applies it to future FitFlex invoices. It cannot be withdrawn.",
       'pcc.pay.initiating': "Starting payment",
       'pcc.pay.initiating.d': "Sending the payment prompt.",
       'pcc.pay.waiting_authorisation': "Waiting for you to approve",
-      'pcc.pay.waiting_authorisation.d': "Approve the prompt on your phone with your PIN.",
+      'pcc.pay.waiting_authorisation.d':
+          "Approve the prompt on your phone with your PIN.",
       'pcc.pay.pending_confirmation': "Waiting for confirmation",
-      'pcc.pay.pending_confirmation.d': "Waiting for AzamPay to confirm. This can take a few minutes.",
+      'pcc.pay.pending_confirmation.d':
+          "Waiting for AzamPay to confirm. This can take a few minutes.",
       'pcc.pay.verification_pending': "Payment reported, checking",
-      'pcc.pay.verification_pending.d': "AzamPay reported a payment. FitFlex is checking it.",
+      'pcc.pay.verification_pending.d':
+          "AzamPay reported a payment. FitFlex is checking it.",
       'pcc.pay.under_review': "Being checked by FitFlex",
-      'pcc.pay.under_review.d': "Two FitFlex people check this payment before it counts. Do not pay again.",
+      'pcc.pay.under_review.d':
+          "Two FitFlex people check this payment before it counts. Do not pay again.",
       'pcc.pay.outcome_unknown': "No answer yet",
-      'pcc.pay.outcome_unknown.d': "We do not know yet whether money moved. Do not pay again: FitFlex will confirm what happened.",
+      'pcc.pay.outcome_unknown.d':
+          "We do not know yet whether money moved. Do not pay again: FitFlex will confirm what happened.",
       'pcc.pay.failed': "Did not go through",
       'pcc.pay.failed.d': "No money was taken. You can try again.",
       'pcc.pay.confirmed': "Payment confirmed",
-      'pcc.pay.confirmed.d': "FitFlex confirmed your payment and is applying it.",
+      'pcc.pay.confirmed.d':
+          "FitFlex confirmed your payment and is applying it.",
       'pcc.pay.partially_settled': "Partly paid",
-      'pcc.pay.partially_settled.d': "Part of the invoice is paid; the rest is still due.",
+      'pcc.pay.partially_settled.d':
+          "Part of the invoice is paid; the rest is still due.",
       'pcc.pay.paid_not_applied': "Paid, not yet applied",
-      'pcc.pay.paid_not_applied.d': "FitFlex has your money and will apply it to your account.",
+      'pcc.pay.paid_not_applied.d':
+          "FitFlex has your money and will apply it to your account.",
       'pcc.pay.fulfilled': "Paid and applied",
-      'pcc.pay.fulfilled.d': "Applied to your invoice. Your plan or add-on is active once the invoice is paid.",
+      'pcc.pay.fulfilled.d':
+          "Applied to your invoice. Your plan or add-on is active once the invoice is paid.",
       'pcc.pay.reversed': "Reversed",
-      'pcc.pay.reversed.d': "This payment was reversed. FitFlex will contact you if anything is owed.",
+      'pcc.pay.reversed.d':
+          "This payment was reversed. FitFlex will contact you if anything is owed.",
       'pcc.pay.credited': "Extra kept as credit",
-      'pcc.pay.credited.d': "You paid more than the balance. The extra is account credit (not cash).",
+      'pcc.pay.credited.d':
+          "You paid more than the balance. The extra is account credit (not cash).",
       'pcc.use.title': "Usage this period",
       'pcc.use.meter': "What",
       'pcc.use.included': "Included",
@@ -9898,7 +10509,8 @@ class FFLocale extends ChangeNotifier {
       'pcc.use.periods': "Periods",
       'pcc.use.disputes': "Disputed usage",
       'pcc.use.alerts': "Alerts",
-      'pcc.use.essential': "Security and essential account messages are never counted as chargeable usage.",
+      'pcc.use.essential':
+          "Security and essential account messages are never counted as chargeable usage.",
       'pcc.use.none': "No metered features on your plan.",
       'pcc.use.dispute': "Dispute",
       'pcc.use.disputeSent': "Dispute sent. FitFlex will review it.",
@@ -9913,7 +10525,8 @@ class FFLocale extends ChangeNotifier {
       'pcc.help.new': "Ask FitFlex",
       'pcc.help.category': "Topic",
       'pcc.help.message': "Message",
-      'pcc.help.messageHint': "Tell us what happened (10 to 2000 characters). Do not include PINs or passwords.",
+      'pcc.help.messageHint':
+          "Tell us what happened (10 to 2000 characters). Do not include PINs or passwords.",
       'pcc.help.about': "About",
       'pcc.help.send': "Send",
       'pcc.help.sent': "Sent. Your reference is {ref}.",
@@ -9921,7 +10534,8 @@ class FFLocale extends ChangeNotifier {
       'pcc.help.you': "You",
       'pcc.help.fitflex': "FitFlex",
       'pcc.help.noEnquiries': "No enquiries yet.",
-      'pcc.help.noEffect': "An enquiry does not change any invoice or payment. FitFlex will answer here.",
+      'pcc.help.noEffect':
+          "An enquiry does not change any invoice or payment. FitFlex will answer here.",
       'pcc.help.cat.unrecognised_payment': "A payment I do not recognise",
       'pcc.help.cat.payment_not_confirmed': "My payment is not confirmed",
       'pcc.help.cat.invoice_discrepancy': "Something on an invoice looks wrong",
@@ -9940,70 +10554,108 @@ class FFLocale extends ChangeNotifier {
       'pcc.help.related.subscription': "Plan",
       'pcc.help.related.usage_event': "Usage",
       'pcc.notice.title': "Updates",
-      'pcc.notice.deliveryOff': "Shown here only. Nothing is sent by SMS, e-mail or push yet.",
+      'pcc.notice.deliveryOff':
+          "Shown here only. Nothing is sent by SMS, e-mail or push yet.",
       'pcc.notice.invoice_issued': "A new invoice is ready.",
       'pcc.notice.payment_due': "An invoice is due soon.",
-      'pcc.notice.payment_notice_received': "We received your \"I have paid\" notice.",
+      'pcc.notice.payment_notice_received':
+          "We received your \"I have paid\" notice.",
       'pcc.notice.payment_verified': "Your payment was confirmed.",
       'pcc.notice.payment_rejected': "We could not confirm a payment notice.",
       'pcc.notice.renewal_approaching': "Your plan renews soon.",
       'pcc.notice.trial_ending': "Your free trial ends soon.",
       'pcc.notice.grace_ending': "Your grace period ends soon.",
       'pcc.notice.subscription_changed': "Your plan changed.",
-      'pcc.notice.subscription_expired': "Your plan ended; you are on the Free plan.",
-      'pcc.notice.provider_payment_received': "We received your mobile-money payment.",
+      'pcc.notice.subscription_expired':
+          "Your plan ended; you are on the Free plan.",
+      'pcc.notice.provider_payment_received':
+          "We received your mobile-money payment.",
       'pcc.notice.provider_payment_held': "We are checking a payment.",
-      'pcc.notice.provider_payment_failed': "A payment did not go through. Nothing was taken.",
-      'pcc.notice.provider_payment_credit': "Extra money was kept as account credit.",
+      'pcc.notice.provider_payment_failed':
+          "A payment did not go through. Nothing was taken.",
+      'pcc.notice.provider_payment_credit':
+          "Extra money was kept as account credit.",
       'pcc.notice.usage_budget_warning': "You are close to your usage budget.",
-      'pcc.notice.usage_pack_warning': "A usage pack is running low or expiring.",
+      'pcc.notice.usage_pack_warning':
+          "A usage pack is running low or expiring.",
       'pcc.terms.title': "How billing works",
-      'pcc.terms.draft': "These explanations are drafts pending review by Tanzanian counsel. You are not asked to accept anything here.",
+      'pcc.terms.draft':
+          "These explanations are drafts pending review by Tanzanian counsel. You are not asked to accept anything here.",
       'pcc.terms.trial': "Free trial: {days} days, once per account.",
       'pcc.terms.due': "Invoices are due {days} days after they are issued.",
-      'pcc.terms.grace': "If a payment is late you keep access for {days} more days.",
+      'pcc.terms.grace':
+          "If a payment is late you keep access for {days} more days.",
       'pcc.terms.noProration': "No part-period charges or refunds.",
-      'pcc.terms.downgrade': "A lower plan or a cancellation starts at the end of the paid period.",
-      'pcc.terms.upgrade': "A higher plan starts once its payment is confirmed.",
-      'pcc.terms.credit': "Account credit is not cash. FitFlex applies it to future FitFlex invoices; it cannot be withdrawn.",
-      'pcc.terms.verify': "Payments are checked by FitFlex finance and approved by a second person.",
-      'pcc.terms.disputes': "Disagree with usage? Dispute it from the Usage tab. Anything else: send an enquiry. Only FitFlex changes financial records.",
-      'pcc.terms.documents': "Invoices here are TEST documents, not fiscal receipts.",
-      'pcc.pv.accountSetup': "FitFlex needs to finish setting up your billing account before a paid plan can start. Nothing has been charged.",
-      'pcc.err.tax_configuration_missing': "FitFlex needs to finish setting up your billing account before a paid plan can start. Open an enquiry if you need help.",
+      'pcc.terms.downgrade':
+          "A lower plan or a cancellation starts at the end of the paid period.",
+      'pcc.terms.upgrade':
+          "A higher plan starts once its payment is confirmed.",
+      'pcc.terms.credit':
+          "Account credit is not cash. FitFlex applies it to future FitFlex invoices; it cannot be withdrawn.",
+      'pcc.terms.verify':
+          "Payments are checked by FitFlex finance and approved by a second person.",
+      'pcc.terms.disputes':
+          "Disagree with usage? Dispute it from the Usage tab. Anything else: send an enquiry. Only FitFlex changes financial records.",
+      'pcc.terms.documents':
+          "Invoices here are TEST documents, not fiscal receipts.",
+      'pcc.pv.accountSetup':
+          "FitFlex needs to finish setting up your billing account before a paid plan can start. Nothing has been charged.",
+      'pcc.err.tax_configuration_missing':
+          "FitFlex needs to finish setting up your billing account before a paid plan can start. Open an enquiry if you need help.",
       'pcc.ao.choose': "Add to my account",
       'pcc.ao.previewTitle': "Check before you order",
       'pcc.ao.qtyLabel': "Quantity",
       'pcc.ao.order': "Order",
-      'pcc.ao.ordered': "Ordered. FitFlex will issue the invoice; the add-on starts once the payment is confirmed.",
-      'pcc.ao.orderNote': "Nothing starts and nothing is charged until FitFlex issues the invoice and confirms your payment.",
-      'pcc.ao.redundantWarn': "An add-on you already hold would no longer be needed. You keep it until its period ends; it does not renew.",
+      'pcc.ao.ordered':
+          "Ordered. FitFlex will issue the invoice; the add-on starts once the payment is confirmed.",
+      'pcc.ao.orderNote':
+          "Nothing starts and nothing is charged until FitFlex issues the invoice and confirms your payment.",
+      'pcc.ao.redundantWarn':
+          "An add-on you already hold would no longer be needed. You keep it until its period ends; it does not renew.",
       'pcc.err.addon_already_included': "Your plan already includes this.",
-      'pcc.err.addon_already_unlimited': "You already have this without a limit.",
-      'pcc.err.addon_not_eligible': "This add-on is not available for your account.",
-      'pcc.err.addon_dependency_missing': "This add-on needs another add-on first.",
-      'pcc.err.addon_incompatible': "This add-on cannot be held together with one you already have.",
-      'pcc.err.addon_overlaps_pending': "You already have an order for this waiting for payment.",
+      'pcc.err.addon_already_unlimited':
+          "You already have this without a limit.",
+      'pcc.err.addon_not_eligible':
+          "This add-on is not available for your account.",
+      'pcc.err.addon_dependency_missing':
+          "This add-on needs another add-on first.",
+      'pcc.err.addon_incompatible':
+          "This add-on cannot be held together with one you already have.",
+      'pcc.err.addon_overlaps_pending':
+          "You already have an order for this waiting for payment.",
       'pcc.err.addon_quantity_exceeded': "That quantity is more than allowed.",
       'pcc.err.addon_not_for_sale': "This add-on is not on sale.",
       'pcc.err.subscription_required': "This add-on needs a paid plan first.",
       'pcc.err.price_not_set': "This has no price yet.",
       'pcc.ao.qtyAdd': "Add one",
       'pcc.ao.qtyRemove': "Remove one",
-      'pcc.cat.billedElsewhere': "Your gym is billed to another owner, so plans are chosen on that owner's account. You can still see your own invoices and ask FitFlex.",
-      'pcc.err.billed_to_another_owner': "Your gym is billed to another owner, so plans are chosen on that owner's account.",
-      'pcc.err.self_service_rate_limited': "Too many plan requests today. Try again in {seconds} seconds.",
-      'pcc.err.awaiting_fitflex_reply': "FitFlex has not answered yet. You can add more once FitFlex replies.",
-      'pcc.err.enquiry_message_limit': "This conversation is full. Please start a new question.",
-      'pcc.err.billing_not_available': "Billing questions open once FitFlex sets up billing for your account.",
-      'pcc.err.too_many_open_financial_enquiries': "You have {max} open payment questions. To report a new payment problem, open it from the invoice or payment it is about, or add to one of your open questions.",
-      'pcc.err.duplicate_enquiry': "You already asked this in {reference}. Add to that conversation instead.",
-      'pcc.err.billing_owner_not_designated': "FitFlex has not yet recorded who pays for this gym, so plans and add-ons cannot be bought here. Your gym keeps everything it has now. Ask FitFlex to set the billing owner.",
-      'pcc.err.setup_under_review': "Your billing details are being reviewed. You can change them if FitFlex asks for a correction.",
-      'pcc.auth.notDesignated': "FitFlex has not yet recorded who pays for this gym. Until it does, plans and add-ons cannot be bought here. Your gym keeps all its current access, plans and benefits.",
-      'pcc.cat.notDesignated': "Plans cannot be chosen until FitFlex records this gym's billing owner. You can still see your own invoices and ask FitFlex.",
+      'pcc.cat.billedElsewhere':
+          "Your gym is billed to another owner, so plans are chosen on that owner's account. You can still see your own invoices and ask FitFlex.",
+      'pcc.err.billed_to_another_owner':
+          "Your gym is billed to another owner, so plans are chosen on that owner's account.",
+      'pcc.err.self_service_rate_limited':
+          "Too many plan requests today. Try again in {seconds} seconds.",
+      'pcc.err.awaiting_fitflex_reply':
+          "FitFlex has not answered yet. You can add more once FitFlex replies.",
+      'pcc.err.enquiry_message_limit':
+          "This conversation is full. Please start a new question.",
+      'pcc.err.billing_not_available':
+          "Billing questions open once FitFlex sets up billing for your account.",
+      'pcc.err.too_many_open_financial_enquiries':
+          "You have {max} open payment questions. To report a new payment problem, open it from the invoice or payment it is about, or add to one of your open questions.",
+      'pcc.err.duplicate_enquiry':
+          "You already asked this in {reference}. Add to that conversation instead.",
+      'pcc.err.billing_owner_not_designated':
+          "FitFlex has not yet recorded who pays for this gym, so plans and add-ons cannot be bought here. Your gym keeps everything it has now. Ask FitFlex to set the billing owner.",
+      'pcc.err.setup_under_review':
+          "Your billing details are being reviewed. You can change them if FitFlex asks for a correction.",
+      'pcc.auth.notDesignated':
+          "FitFlex has not yet recorded who pays for this gym. Until it does, plans and add-ons cannot be bought here. Your gym keeps all its current access, plans and benefits.",
+      'pcc.cat.notDesignated':
+          "Plans cannot be chosen until FitFlex records this gym's billing owner. You can still see your own invoices and ask FitFlex.",
       'pcc.setup.title': "Billing details",
-      'pcc.setup.intro': "FitFlex finance needs your business details before it can bill you. This never changes what your account can do today.",
+      'pcc.setup.intro':
+          "FitFlex finance needs your business details before it can bill you. This never changes what your account can do today.",
       'pcc.setup.state.not_started': "Not sent",
       'pcc.setup.state.pending_review': "Being reviewed",
       'pcc.setup.state.correction_required': "Correction needed",
@@ -10016,14 +10668,16 @@ class FFLocale extends ChangeNotifier {
       'pcc.setup.region': "Region",
       'pcc.setup.jurisdiction': "Tax configuration",
       'pcc.setup.notSure': "Not sure: let FitFlex decide",
-      'pcc.setup.jurisdictionHelp': "Only configurations FitFlex has approved are listed. FitFlex never decides this from your location.",
+      'pcc.setup.jurisdictionHelp':
+          "Only configurations FitFlex has approved are listed. FitFlex never decides this from your location.",
       'pcc.setup.send': "Send for review",
       'pcc.setup.resend': "Send corrected details",
       'pcc.setup.sent': "Sent. FitFlex finance will review it.",
       'pcc.setup.correction': "FitFlex asked for a correction",
       'pcc.setup.reference': "Reference",
       'pcc.setup.taxConfigured': "A tax configuration applies to your account.",
-      'pcc.setup.taxNotConfigured': "No tax configuration applies yet. FitFlex finance sets it after review, with a second person approving.",
+      'pcc.setup.taxNotConfigured':
+          "No tax configuration applies yet. FitFlex finance sets it after review, with a second person approving.",
       'pcc.setup.edit': "Change details",
       'pcc.bill.filter': "Show invoices",
       'pcc.bill.filter.all': "All",
@@ -10038,19 +10692,23 @@ class FFLocale extends ChangeNotifier {
       'report.review.confirmTitle': "Report this review?",
       'report.conversation.action': "Report this conversation",
       'report.conversation.confirmTitle': "Report this conversation?",
-      'report.conversation.confirmBody': "FitFlex staff will be able to read this conversation to review it.",
+      'report.conversation.confirmBody':
+          "FitFlex staff will be able to read this conversation to review it.",
       'report.confirmBody': "Our team will review this report.",
       'report.already': "You have already reported this.",
-      'report.tooMany': "You have sent several reports in a short time. Try again shortly.",
+      'report.tooMany':
+          "You have sent several reports in a short time. Try again shortly.",
       'report.gone': "This is no longer available, so it can't be reported.",
       'report.failed': "We couldn't send your report. Try again later.",
       'report.ownContent': "You can't report your own review.",
-      'report.tooManyOpen': "You have several reports waiting for review. Please try again after we've looked at them.",
+      'report.tooManyOpen':
+          "You have several reports waiting for review. Please try again after we've looked at them.",
       'report.accountRequired': "Reports can't be sent from this account.",
     },
     'sw': {
       ...kCampaignStringsSw,
       ...kCampaignStringsMobileSw,
+      ...kEventTypesStringsSw,
       // TODO(sw-review): Programmes P1 summary. Swahili drafts (28 Dec 2026), pending native review.
       'programmes.seeSummary': "Angalia muhtasari wako", // TODO(sw-review)
       'programmes.finished': "Umemaliza {title}!", // TODO(sw-review)
@@ -10059,7 +10717,8 @@ class FFLocale extends ChangeNotifier {
       'programmes.sum.workouts': "Mazoezi", // TODO(sw-review)
       'programmes.sum.checkins': "Mara za kuingia gym", // TODO(sw-review)
       'programmes.sum.bestStreak': "Mfululizo bora zaidi", // TODO(sw-review)
-      'programmes.findNext': "Tafuta programu yako inayofuata", // TODO(sw-review)
+      'programmes.findNext':
+          "Tafuta programu yako inayofuata", // TODO(sw-review)
       'programmes.backToTraining': "Rudi kwenye mazoezi", // TODO(sw-review)
       // TODO(sw-review): Programmes P1 (M2).
       // Swahili drafts (28 Dec 2026), pending native review.
@@ -10072,9 +10731,11 @@ class FFLocale extends ChangeNotifier {
       'programmes.restDay': "Siku ya mapumziko", // TODO(sw-review)
       'programmes.gymToday':
           "Siku ya gym: ingia kwenye gym yoyote ya FitFlex leo.", // TODO(sw-review)
-      'programmes.seeSuggested': "Angalia mazoezi yaliyopendekezwa", // TODO(sw-review)
+      'programmes.seeSuggested':
+          "Angalia mazoezi yaliyopendekezwa", // TODO(sw-review)
       'programmes.doneCheckin': "Imekamilika: umeingia gym", // TODO(sw-review)
-      'programmes.doneCheckinAt': "Imekamilika: umeingia gym saa {time}", // TODO(sw-review)
+      'programmes.doneCheckinAt':
+          "Imekamilika: umeingia gym saa {time}", // TODO(sw-review)
       'programmes.source.workout': "Mazoezi", // TODO(sw-review)
       'programmes.source.checkin': "Kuingia gym", // TODO(sw-review)
       'programmes.state.done': "Imekamilika", // TODO(sw-review)
@@ -10088,13 +10749,16 @@ class FFLocale extends ChangeNotifier {
           "Mazoezi ambayo hujaanza yataondolewa. Yale uliyomaliza yatabaki kwenye historia yako.", // TODO(sw-review)
       'workout.rest': "Mapumziko {time}", // TODO(sw-review)
       'workout.addRest': "+sek 15", // TODO(sw-review)
-      'workout.addRestLabel': "Ongeza sekunde 15 za mapumziko", // TODO(sw-review)
+      'workout.addRestLabel':
+          "Ongeza sekunde 15 za mapumziko", // TODO(sw-review)
       'workout.skipRest': "Ruka", // TODO(sw-review)
       'workout.skipRestLabel': "Ruka mapumziko", // TODO(sw-review)
       'workout.nextSet': "Seti inayofuata", // TODO(sw-review)
-      'workout.restLeft': "Zimebaki sekunde {n} za mapumziko", // TODO(sw-review)
+      'workout.restLeft':
+          "Zimebaki sekunde {n} za mapumziko", // TODO(sw-review)
       'workout.watchClip': "Tazama video", // TODO(sw-review)
-      'workout.clipTitle': "Itafunguka kwenye kicheza video chako", // TODO(sw-review)
+      'workout.clipTitle':
+          "Itafunguka kwenye kicheza video chako", // TODO(sw-review)
       'workout.clipBody':
           "Video hutumia data ya simu. Tumia Wi-Fi ukiweza.", // TODO(sw-review)
       'workout.clipDontShow': "Usionyeshe tena", // TODO(sw-review)
@@ -10136,7 +10800,8 @@ class FFLocale extends ChangeNotifier {
       'programmes.type.gym': "Gym", // TODO(sw-review)
       'programmes.type.home': "Nyumbani", // TODO(sw-review)
       'programmes.type.rest': "Mapumziko", // TODO(sw-review)
-      'programmes.gymAnyGym': "Ingia kwenye gym yoyote ya FitFlex", // TODO(sw-review)
+      'programmes.gymAnyGym':
+          "Ingia kwenye gym yoyote ya FitFlex", // TODO(sw-review)
       'programmes.minutes': "~Dak {n}", // TODO(sw-review)
       'programmes.start': "Anza programu", // TODO(sw-review)
       'programmes.goToMine': "Nenda kwenye programu yangu", // TODO(sw-review)
@@ -10146,7 +10811,8 @@ class FFLocale extends ChangeNotifier {
       'programmes.pickDate': "Chagua tarehe", // TODO(sw-review)
       'programmes.endsOn': "Inaisha {date}.", // TODO(sw-review)
       'programmes.startButton': "Anza", // TODO(sw-review)
-      'programmes.replaceTitle': "Badilisha mpango wako wa sasa?", // TODO(sw-review)
+      'programmes.replaceTitle':
+          "Badilisha mpango wako wa sasa?", // TODO(sw-review)
       'programmes.replaceBody':
           "Uko kwenye {plan}. Kuanza {programme} kutausitisha. Mazoezi uliyomaliza yatabaki kwenye historia yako.", // TODO(sw-review)
       'programmes.replaceTrainer':
@@ -10165,34 +10831,62 @@ class FFLocale extends ChangeNotifier {
           "Chagua tarehe ya kuanza ndani ya siku 30 zijazo.", // TODO(sw-review)
       'programmes.failed':
           "Hitilafu imetokea. Tafadhali jaribu tena.", // TODO(sw-review)
-      'programmes.loadFailed': "Imeshindikana kupakia programu.", // TODO(sw-review)
+      'programmes.loadFailed':
+          "Imeshindikana kupakia programu.", // TODO(sw-review)
       'programmes.retry': "Jaribu tena", // TODO(sw-review)
       'app.title': 'FitFlex',
+      // TODO(sw-review): the update notice (1 Jan 2027).
+      'update.title': 'Kuna update mpya',
+      'update.body': 'Kuna FitFlex mpya kuliko iliyo kwenye simu yako.',
+      'update.bodyVersion': 'FitFlex {new} imetoka. Wewe una {old}.',
+      'update.hint.testers':
+          'Firebase itafunguka. Gusa Download, kisha install.',
+      'update.hint.play': 'Google Play ita-update app, kisha itaifungua tena.',
+      'update.hint.appStore': 'App Store itafunguka. Gusa Update.',
+      'update.now': 'Update sasa',
+      'update.later': 'Baadaye',
+      'update.failed': 'Page ya update haijafunguka. Tafadhali jaribu tena.',
       'tour.welcome': 'Karibu FitFlex',
       'tour.return': 'Karibu tena',
       'tour.update': 'Fahamu toleo jipya',
       'tour.skip': 'Ruka',
       'tour.next': 'Endelea',
       // TODO(sw-review): the five member tips below (29 Dec 2026).
-      'tour.trainers': 'Kwenye Gym, gusa Ma-trainer. Chagua mmoja, ona bei na maoni yake, kisha book session.',
-      'tour.checkInTab': 'Ukifika gym, gusa Ingia na uonyeshe QR yako. Unahitaji pasi inayotumika.',
-      'tour.checkInHome': 'Ukifika gym, gusa Onyesha QR kwenye Home. Unahitaji pasi inayotumika.',
-      'tour.profileTop': 'Gusa picha yako juu kulia. Hapa utapata pasi yako na:',
-      'tour.profileTab': 'Fungua Wasifu kwenye menu ya chini. Hapa utapata pasi yako na:',
-      'tour.gyms': 'Tafuta gym iliyo karibu nawe. Gusa gym kuona ilipo, taarifa zake na bei zake.',
+      'tour.trainers':
+          'Kwenye Gym, gusa Ma-trainer. Chagua mmoja, ona bei na maoni yake, kisha book session.',
+      'tour.checkInTab':
+          'Ukifika gym, gusa Ingia na uonyeshe QR yako. Unahitaji pasi inayotumika.',
+      'tour.checkInHome':
+          'Ukifika gym, gusa Onyesha QR kwenye Home. Unahitaji pasi inayotumika.',
+      'tour.profileTop':
+          'Gusa picha yako juu kulia. Hapa utapata pasi yako na:',
+      'tour.profileTab':
+          'Fungua Wasifu kwenye menu ya chini. Hapa utapata pasi yako na:',
+      'tour.gyms':
+          'Tafuta gym iliyo karibu nawe. Gusa gym kuona ilipo, taarifa zake na bei zake.',
       'tour.activity': 'Rekodi mazoezi yako na uone maendeleo yako.',
-      'tour.shop': 'Nunua bidhaa za fitness: supplements, nguo za mazoezi, vifaa vya gym, bidhaa za recovery na zaidi.',
-      'tour.clients': 'Fungua Wateja kutafuta unaowafundisha. Gusa jina kuona maelezo ya mteja.',
-      'tour.qr': 'Ukiwa gym, chagua Onyesha QR yangu kwenye Home ili mhudumu askani msimbo wako kurekodi mahudhurio.',
-      'tour.manage': 'Fungua Simamia Gym kuona orodha ya gym na kusasisha taarifa zake.',
-      'tour.members': 'Fungua Wanachama kumtafuta mwanachama na kuona taarifa za uanachama wake.',
-      'tour.checkin': 'Chagua Mahudhurio kwenye Mwanzo kuskani msimbo wa QR mtu anapofika.',
-      'tour.products': 'Fungua Bidhaa kuona orodha yako. Chagua bidhaa kukagua bei na upatikanaji wake.',
-      'tour.orders': 'Fungua Oda kuona oda mpya. Gusa oda kuona bidhaa na hali ya oda hiyo.',
+      'tour.shop':
+          'Nunua bidhaa za fitness: supplements, nguo za mazoezi, vifaa vya gym, bidhaa za recovery na zaidi.',
+      'tour.clients':
+          'Fungua Wateja kutafuta unaowafundisha. Gusa jina kuona maelezo ya mteja.',
+      'tour.qr':
+          'Ukiwa gym, chagua Onyesha QR yangu kwenye Home ili mhudumu askani msimbo wako kurekodi mahudhurio.',
+      'tour.manage':
+          'Fungua Simamia Gym kuona orodha ya gym na kusasisha taarifa zake.',
+      'tour.members':
+          'Fungua Wanachama kumtafuta mwanachama na kuona taarifa za uanachama wake.',
+      'tour.checkin':
+          'Chagua Mahudhurio kwenye Mwanzo kuskani msimbo wa QR mtu anapofika.',
+      'tour.products':
+          'Fungua Bidhaa kuona orodha yako. Chagua bidhaa kukagua bei na upatikanaji wake.',
+      'tour.orders':
+          'Fungua Oda kuona oda mpya. Gusa oda kuona bidhaa na hali ya oda hiyo.',
       'tour.messages': 'Gusa kengele kuona notifications zako.',
       'tour.getStarted': 'Anza',
-      'tour.pass': 'Pasi moja, gym nyingi. Chagua plan, lipia kwenye app na uanze mazoezi. Pasi yako itaonekana kwenye Home.',
-      'tour.activityEvents': 'Rekodi mazoezi yako, jiunge na events kama marathon, na uone maendeleo yako.',
+      'tour.pass':
+          'Pasi moja, gym nyingi. Chagua plan, lipia kwenye app na uanze mazoezi. Pasi yako itaonekana kwenye Home.',
+      'tour.activityEvents':
+          'Rekodi mazoezi yako, jiunge na events kama marathon, na uone maendeleo yako.',
       'tour.take': 'Peruzi',
       // ACQUISITION_SOURCE_PROMPT.
       // TODO(sw-review): Swahili drafts pending native review.
@@ -10597,7 +11291,7 @@ class FFLocale extends ChangeNotifier {
       'auth.termsTitle': 'Vigezo na Masharti',
       'auth.acceptAndClose': 'Kubali',
       'auth.termsContent':
-          'Karibu FitFlex.\n\n1. MATUMIZI YA HUDUMA\nKwa kuunda akaunti unakubali kutumia FitFlex kwa mujibu wa sheria husika na Masharti haya.\n\n2. UANACHAMA\nPasi yako ya uanachama wa gym ni ya kibinafsi na haiwezi kuhamishiwa mtu mwingine. Kila kuingia kunathibitishwa kwa msimbo wa QR.\n\n3. MALIPO\nMalipo yanafanywa kulingana na mpango wa usajili uliochaguliwa. Marejesho yanategemea sera ya mmiliki wa gym.\n\n4. FARAGHA\nTunakusanya taarifa binafsi ili kutoa huduma za ufikiaji wa gym. Taarifa zako hazitauzwa kwa watu wengine. Angalia Sera yetu ya Faragha kwa maelezo kamili.\n\n5. KUSIMAMISHWA KWA AKAUNTI\nFitFlex ina haki ya kusimamisha akaunti zinazokiuka Masharti haya.\n\n6. MABADILIKO\nTunaweza kusasisha Masharti haya mara kwa mara. Kuendelea kutumia baada ya mabadiliko kunamaanisha umeyakubali.\n\nKwa maswali wasiliana: support@fitflexaf.co.tz',
+          'Karibu FitFlex.\n\n1. MATUMIZI YA HUDUMA\nKwa kuunda akaunti unakubali kutumia FitFlex kwa mujibu wa sheria husika na Masharti haya.\n\n2. UANACHAMA\nPasi yako ya uanachama wa gym ni ya kibinafsi na haiwezi kuhamishiwa mtu mwingine. Kila kuingia kunathibitishwa kwa msimbo wa QR.\n\n3. MALIPO\nMalipo yanafanywa kulingana na mpango wa usajili uliochaguliwa. Marejesho yanategemea sera ya mmiliki wa gym.\n\n4. FARAGHA\nTunakusanya taarifa binafsi ili kutoa huduma za ufikiaji wa gym. Taarifa zako hazitauzwa kwa watu wengine. Angalia Sera yetu ya Faragha kwa maelezo kamili.\n\n5. KUSIMAMISHWA KWA AKAUNTI\nFitFlex ina haki ya kusimamisha akaunti zinazokiuka Masharti haya.\n\n6. MABADILIKO\nTunaweza kusasisha Masharti haya mara kwa mara. Kuendelea kutumia baada ya mabadiliko kunamaanisha umeyakubali.\n\nKwa maswali wasiliana: support@fitflex.africa',
       'auth.acceptTermsRequired':
           'Kubali Vigezo na Masharti ili kufungua akaunti.',
       'auth.passwordMin': 'Nenosiri lazima liwe na herufi angalau 6.',
@@ -10946,6 +11640,75 @@ class FFLocale extends ChangeNotifier {
       'momo.payNow': 'Lipa sasa',
       'momo.pageBody':
           'Lipa kwa mtandao wa simu. Pasi yako inaanza mara malipo yanapokamilika.',
+      // Kulipa Lipa Namba ya FitFlex, hadi AzamPay iwe live.
+      'lipa.title': 'Lipa kwa Lipa Namba',
+      'lipa.pay': 'Lipa kwa Lipa Namba',
+      'lipa.pageBody':
+          'Lipa kwenye Lipa Namba yetu, kisha tutumie SMS au receipt. Pasi yako inaanza tukishahakiki malipo.',
+      'lipa.step1': '1. Lipa {amount}',
+      'lipa.number': 'Lipa Namba',
+      'lipa.copy': 'Copy',
+      'lipa.copied': 'Ume-copy Lipa Namba',
+      'lipa.name': 'Jina',
+      'lipa.qrLabel': 'QR ya kulipa FitFlex',
+      'lipa.qrHelp': 'Au scan QR hii kwa simu nyingine.',
+      'lipa.checkName':
+          'Hakikisha unaona jina hili kwenye simu yako kabla ya kuweka PIN.',
+      'lipa.step2': '2. Tuonyeshe kuwa umelipa',
+      'lipa.step2Body': 'Chagua moja. SMS ndiyo rahisi zaidi.',
+      'lipa.proof.sms': 'SMS',
+      'lipa.proof.receipt': 'Receipt',
+      'lipa.proof.transaction_id': 'Transaction ID',
+      'lipa.paste': 'Paste SMS',
+      'lipa.smsLabel': 'SMS ya muamala',
+      'lipa.smsHelp':
+          'Copy message yote uliyopata baada ya kulipa, kisha paste hapa. Hatuhifadhi salio lako.',
+      'lipa.receiptHelp':
+          'Kama umelipa kwenye app, tuma receipt yake au screenshot.',
+      'lipa.receiptPhoto': 'Chagua picha au screenshot',
+      'lipa.receiptPdf': 'Chagua PDF',
+      'lipa.idHelp': 'Ipo kwenye SMS ya muamala, mfano QGH7XK2L9P.',
+      'lipa.send': 'Tuma',
+      'lipa.sentTitle': 'Tumepokea',
+      'lipa.sentBody':
+          'Tunahakiki malipo yako. Tutakujulisha yakikubaliwa.',
+      'lipa.amount': 'Kiasi',
+      'lipa.youSent': 'Umetuma',
+      'lipa.amountDiffers':
+          'SMS yako inasema {sms}, lakini bei ni {price}. Kama umepaste SMS isiyo sahihi, tuma iliyo sahihi.',
+      'lipa.replace': 'Tuma nyingine',
+      'lipa.keep': 'Acha niliyotuma',
+      'lipa.pendingHint':
+          'Lipa kwenye Lipa Namba yetu, kisha tutumie SMS au receipt.',
+      'lipa.pendingSent': 'Tumepokea ulichotuma na tunahakiki.',
+      'lipa.seeSent': 'Ona ulichotuma',
+      'lipa.err.nothingToPaste':
+          'Hakuna cha kupaste. Copy kwanza SMS ya muamala.',
+      'lipa.err.smsRequired': 'Paste SMS ya muamala.',
+      'lipa.err.smsTooLong': 'Hii ni ndefu sana. Paste SMS ya muamala tu.',
+      'lipa.err.smsUnknown':
+          'Hii haionekani kama SMS ya muamala. Copy message yote kisha paste tena, au tuma receipt.',
+      'lipa.err.idRequired': 'Andika transaction ID.',
+      'lipa.err.idInvalid':
+          'Angalia transaction ID, haijakamilika. Unaweza kupaste SMS badala yake.',
+      'lipa.err.receiptRequired': 'Chagua receipt kwanza.',
+      'lipa.err.receiptType': 'Tuma picha au PDF.',
+      'lipa.err.receiptUnreadable':
+          'Hatukuweza kufungua file hii. Chagua nyingine.',
+      'lipa.err.receiptLocked':
+          'PDF hii imefungwa. Tuma screenshot yake badala yake.',
+      'lipa.err.receiptTooLarge': 'File hii inazidi MB 10.',
+      'lipa.err.used':
+          'Hii imeshatumwa kwa malipo mengine. Tuma ya malipo haya.',
+      'lipa.err.checked':
+          'Tumeshahakiki malipo haya, kwa hiyo hayawezi kubadilishwa.',
+      'lipa.err.decided': 'Malipo haya hayasubiri tena.',
+      'lipa.err.promptOpen':
+          'Bado kuna ombi la malipo kwenye simu yako. Subiri dakika chache, kisha jaribu tena.',
+      'lipa.err.off':
+          'Njia hii ya malipo haipatikani kwa sasa. Wasiliana na support kama umeshalipa.',
+      'lipa.err.tooMany':
+          'Umejaribu mara nyingi. Subiri saa moja, au wasiliana na support.',
       'manualPay.idLabel': 'Namba ya muamala',
       'manualPay.idShown': 'Namba ya muamala: {id}',
       'manualPay.paidFrom': 'Imelipwa kutoka',
@@ -11072,17 +11835,20 @@ class FFLocale extends ChangeNotifier {
           'Lipa kutoka akaunti yako ya benki kwa msimbo wa mara moja kutoka benki yako.', // TODO(sw-review)
       'momo.bank.bank': 'Benki', // TODO(sw-review)
       'momo.bank.chooseBank': 'Chagua benki yako.', // TODO(sw-review)
-      'momo.bank.stepsTitle': 'Jinsi ya kupata msimbo wa mara moja', // TODO(sw-review)
+      'momo.bank.stepsTitle':
+          'Jinsi ya kupata msimbo wa mara moja', // TODO(sw-review)
       'momo.bank.steps.CRDB':
           'Piga *150*03#, weka PIN yako ya SIM Banking, chagua 7 Other services, kisha 5 AzamPay, kisha Link AzamPay Account.', // TODO(sw-review)
       'momo.bank.steps.NMB':
           'Piga *150*66#, chagua 8 More, kisha 5 Register Sarafu, kisha 1 Select Account No.', // TODO(sw-review)
       'momo.bank.account': 'Namba ya akaunti ya benki', // TODO(sw-review)
       'momo.bank.phone': 'Namba ya simu iliyosajiliwa benki', // TODO(sw-review)
-      'momo.bank.otp': 'Msimbo wa mara moja kutoka benki yako', // TODO(sw-review)
+      'momo.bank.otp':
+          'Msimbo wa mara moja kutoka benki yako', // TODO(sw-review)
       'momo.bank.otpHelp':
           'Tunautuma AzamPay mara moja tu na hatuuhifadhi.', // TODO(sw-review)
-      'momo.bank.pay': 'Lipa {amount} kutoka akaunti yangu ya benki', // TODO(sw-review)
+      'momo.bank.pay':
+          'Lipa {amount} kutoka akaunti yangu ya benki', // TODO(sw-review)
       'momo.bank.rejected':
           'Malipo hayakukubaliwa. Hakikisha namba ya akaunti, namba ya simu na msimbo wa mara moja. Pata msimbo mpya kutoka benki yako, kisha ujaribu tena.', // TODO(sw-review)
       'momo.bank.waitingTitle': 'Tunasubiri benki yako', // TODO(sw-review)
@@ -11092,11 +11858,13 @@ class FFLocale extends ChangeNotifier {
           'Benki yako haikuthibitisha malipo haya kwa wakati. Unaweza kujaribu tena kwa msimbo mpya wa mara moja. Ikiwa pesa tayari imetoka kwenye akaunti yako, usilipe tena: wasiliana na msaada wa FitFlex.', // TODO(sw-review)
       'momo.page.intro':
           "Utalipa kwenye ukurasa wa malipo wa AzamPay katika kivinjari chako, kisha urudi kwenye app hii.", // TODO(sw-review)
-      'momo.page.open': "Fungua ukurasa wa malipo wa AzamPay", // TODO(sw-review)
+      'momo.page.open':
+          "Fungua ukurasa wa malipo wa AzamPay", // TODO(sw-review)
       'momo.page.reopen': 'Fungua ukurasa wa malipo tena', // TODO(sw-review)
       'momo.page.openFailed':
           "Hatukuweza kufungua ukurasa wa malipo. Jaribu tena.", // TODO(sw-review)
-      'momo.page.waitingTitle': 'Maliza kulipa kwenye kivinjari chako', // TODO(sw-review)
+      'momo.page.waitingTitle':
+          'Maliza kulipa kwenye kivinjari chako', // TODO(sw-review)
       'momo.page.waitingBody':
           "Lipa {amount} kwenye ukurasa wa AzamPay, kisha urudi hapa. Malipo yako yataonekana hapa AzamPay ikishatuthibitishia.", // TODO(sw-review)
       'momo.page.endedBody':
@@ -11188,6 +11956,18 @@ class FFLocale extends ChangeNotifier {
       'progress.records': 'Rekodi binafsi',
       'progress.recordsCaption': 'Matokeo yako bora katika wiki 13 zilizopita',
       'progress.noRecords': 'Rekodi zitaonekana ukianza kurekodi shughuli.',
+      // TODO(sw-review)
+      'progress.otherGoals': 'Malengo mengine',
+      // TODO(sw-review)
+      'progress.allStreaks': 'Mfululizo wote',
+      // TODO(sw-review)
+      'progress.trendsRecords': 'Mwenendo na rekodi',
+      // TODO(sw-review)
+      'progress.activeDayRule':
+          'Siku ya mazoezi ni siku uliyofanya mazoezi, dakika 30+ za shughuli, au ulienda gym.',
+      // TODO(sw-review)
+      'progress.activeDayLegend':
+          'Siku zenye rangi ulifanya mazoezi, dakika 30+ za shughuli, au ulienda gym.',
       'record.longestRun': 'Mbio ndefu zaidi',
       'record.mostSteps': 'Hatua nyingi zaidi kwa siku',
       'record.longestWorkout': 'Mazoezi marefu zaidi',
@@ -11752,6 +12532,8 @@ class FFLocale extends ChangeNotifier {
           'Baadhi ya bidhaa hazipatikani tena kwa kiasi ulichochagua. Tafadhali kagua kikapu chako.',
       'shop.errPriceChanged':
           'Bei ilibadilika ulipokuwa unalipia. Tafadhali kagua kikapu chako na ujaribu tena.',
+      'shop.errGymNoParcels':
+          'Gym hii haipokei parcels. Chagua gym nyingine au delivery ya nyumbani.',
       'shop.errUnavailable':
           'Bidhaa iliyo kwenye kikapu chako haipatikani tena. Tafadhali iondoe na ujaribu tena.',
       'shop.errVendorUnavailable':
@@ -11880,7 +12662,7 @@ class FFLocale extends ChangeNotifier {
       // Swahili for native review.
       'error.reason.tierNotAvailable': 'pasi hii haiuzwi kwa sasa',
       'error.reason.manualPaymentSubmitted':
-          'malipo haya yameshatumwa kwa namba ya muamala na yanasubiri idhini',
+          'umeshatuma uthibitisho wa malipo haya na yanasubiri idhini',
       'pay.product.fitflexPass': 'FitFlex Pass',
       'pay.product.gymPlan': 'Mpango wa gym',
       'pay.product.trainerSession':
@@ -12166,8 +12948,7 @@ class FFLocale extends ChangeNotifier {
       'member.paymentPendingAmount': 'Kiasi',
       'member.paymentPendingStatus': 'Hali',
       'member.paymentPendingStatusValue': 'Inasubiri idhini ya admin',
-      'member.height': 'Urefu (cm)',
-      'member.weight': 'Uzito (kg)',
+      'member.weight': 'Uzito',
       'member.dateOfBirth': 'Tarehe ya kuzaliwa',
       'member.dobPick': 'Chagua tarehe ya kuzaliwa',
       'member.dobFormat':
@@ -12192,7 +12973,8 @@ class FFLocale extends ChangeNotifier {
       'home.qr.refreshes': 'Unabadilika kila sekunde 60 kwa usalama',
       'qr.visitOf': 'Ziara ya {n} kati ya {total}', // TODO(sw-review)
       'qr.visitsLeft': 'zimebaki',
-      'qr.needsSignal': 'Msimbo unahitaji mtandao ili kujisasisha.', // TODO(sw-review)
+      'qr.needsSignal':
+          'Msimbo unahitaji mtandao ili kujisasisha.', // TODO(sw-review)
       'home.qr.lockedTitle': 'QR ya gym imefungwa',
       'home.qr.lockedBody':
           'Chagua pasi ya gym ya kulipia kisha subiri idhini ya admin ili QR ya kuingia ifunguke.',
@@ -12551,6 +13333,7 @@ class FFLocale extends ChangeNotifier {
       'inbox.open.gymTrainers':
           "Angalia ma-trainer", // TODO(sw-review): 2026-10-19 glossary fix
       'inbox.open.gyms': "Angalia gym zangu",
+      'inbox.open.parcels': "Angalia parcels",
       'inbox.open.earnings': "Angalia mapato",
       'checkinAlerts.title': "Arifa za kuingia",
       'checkinAlerts.on': "Unapata arifa kila mwanachama anapoingia.",
@@ -12779,8 +13562,6 @@ class FFLocale extends ChangeNotifier {
       'community.code': 'Msimbo',
       'community.ownerTile.trainer':
           'Vikundi ambavyo wateja wako hushiriki shughuli wao kwa wao',
-      'community.ownerTile.owner':
-          'Vikundi ambavyo wanachama wako hushiriki shughuli wao kwa wao',
       'community.ownerIntro.trainer':
           'Unda vikundi ambavyo wateja wako hujiunga kwa msimbo wa mwaliko. Wanaweza kushiriki shughuli na kikundi. Unavisimamia, lakini unaona shughuli za mteja kupitia tu ruhusa anazokupa kama trainer wake.',
       'community.ownerIntro.owner':
@@ -12877,6 +13658,70 @@ class FFLocale extends ChangeNotifier {
       'phoneSteps.switchBody':
           'Inasoma kihesabu hatua cha simu hii na kuongeza hatua za kila siku kwenye shughuli zako. Ukizima, kuhesabu kunasimama; siku zilizokwisha ongezwa zinabaki.',
       'origin.platform.phone_sensor': 'Simu hii',
+      // Swahili draft: needs native review.
+      'healthConnect.title': 'Unganisha watch yako', // TODO(sw-review)
+      'healthConnect.body': // TODO(sw-review)
+          'Ona hatua na mazoezi ya watch yako ndani ya FitFlex, na yahesabiwe kwenye malengo na challenge zako. Inafanya kazi na Samsung, Garmin, Amazfit, Xiaomi na Fitbit, kupitia Health Connect kwenye simu yako. FitFlex inasoma tu, kuanzia leo.',
+      'healthConnect.enable': 'Unganisha', // TODO(sw-review)
+      'healthConnect.needsUpdate': // TODO(sw-review)
+          'Simu yako inahitaji Health Connect mpya kutoka Google Play kwanza. Kisha rudi hapa kuunganisha watch yako.',
+      'healthConnect.update': 'Pata Health Connect', // TODO(sw-review)
+      'healthConnect.refused': // TODO(sw-review)
+          'FitFlex bado haioni hatua na mazoezi ya watch yako. Ruhusu kwenye Health Connect, sehemu ya ruhusa za app, kisha gusa Unganisha.',
+      'healthConnect.open': 'Fungua Health Connect', // TODO(sw-review)
+      'healthConnect.onToast': // TODO(sw-review)
+          'Imeunganishwa. Kama huoni kitu, washa Health Connect kwenye app ya watch yako.',
+      'healthConnect.deniedToast': // TODO(sw-review)
+          'Haijaunganishwa. FitFlex inahitaji ruhusa yako kwenye Health Connect.',
+      'healthConnect.connected': // TODO(sw-review)
+          'Watch imeunganishwa kupitia Health Connect. Huoni kitu? Washa Health Connect kwenye app ya watch yako.',
+      'healthConnect.switchTitle': // TODO(sw-review)
+          'Hatua na mazoezi kutoka kwenye watch yako',
+      'healthConnect.switchBody': // TODO(sw-review)
+          'Inasoma hatua, umbali na mazoezi yako kutoka Health Connect na kuyaongeza kwenye shughuli zako. Mazoezi yanabaki kuwa siri yako. Ukizima, kusoma kunasimama; vilivyoongezwa vinabaki.',
+      // Swahili draft: needs native review.
+      'strava.connect': // TODO(sw-review)
+          'Unganisha Strava',
+      'strava.connectBody': // TODO(sw-review)
+          'Kisha unaweza kutuma run hii kwenye Strava yako.',
+      'strava.send': // TODO(sw-review)
+          'Tuma kwenye Strava',
+      'strava.sendBody': // TODO(sw-review)
+          'Run hii, pamoja na njia na jina lake.',
+      'strava.confirmTitle': // TODO(sw-review)
+          'Tuma run hii kwenye Strava?',
+      'strava.confirmBody': // TODO(sw-review)
+          'Njia yako, muda na jina la run vitaenda kwenye account yako ya Strava. Nani anaziona huko unachagua ndani ya Strava.',
+      'strava.confirm': // TODO(sw-review)
+          'Tuma',
+      'strava.cancel': // TODO(sw-review)
+          'Si sasa',
+      'strava.processing': // TODO(sw-review)
+          'Strava inasoma run yako',
+      'strava.processingBody': // TODO(sw-review)
+          'Gusa kuangalia tena.',
+      'strava.sent': // TODO(sw-review)
+          'Iko kwenye Strava yako',
+      'strava.sentBody': // TODO(sw-review)
+          'Run hii imetumwa kwenye Strava.',
+      'strava.view': // TODO(sw-review)
+          'Ifungue kwenye Strava',
+      'strava.sentToast': // TODO(sw-review)
+          'Run yako iko kwenye Strava.',
+      'strava.reconnect': // TODO(sw-review)
+          'Strava haijaunganishwa tena. Iunganishe, kisha tuma.',
+      'strava.rejected': // TODO(sw-review)
+          'Strava imeshindwa kusoma run hii. Jaribu tena.',
+      'strava.later': // TODO(sw-review)
+          'Strava haijibu kwa sasa. Jaribu tena baada ya dakika chache.',
+      'strava.openFailed': // TODO(sw-review)
+          'Imeshindwa kufungua Strava. Jaribu tena.',
+      'strava.stopped': // TODO(sw-review)
+          'Strava imetenganishwa. Run zilizopo huko zinabaki.',
+      'strava.switchTitle': // TODO(sw-review)
+          'Tuma run kwenye Strava',
+      'strava.switchBody': // TODO(sw-review)
+          'Unachagua kila run mwenyewe. Ukizima, Strava inatenganishwa; run zilizopo huko zinabaki.',
       'reward.yours': 'Zawadi zako',
       'reward.why.finished': 'Challenge imekamilika',
       'reward.why.top': 'Umeshika nafasi ya {n}',
@@ -13212,7 +14057,24 @@ class FFLocale extends ChangeNotifier {
       'onboarding.level_advanced_desc':
           'Unafanya mazoezi sana. Uko tayari kwa mazoezi makali yenye mpangilio.',
       'onboarding.height': 'Urefu',
-      'onboarding.weight': 'Uzito',
+      'onboarding.heightOptional': 'Urefu (si lazima)',
+      'onboarding.weightOptional': 'Uzito (si lazima)',
+      'onboarding.bodyWhy':
+          'Zinasaidia kukadiria umbali wa hatua zako na calories. Unaweza kubadilisha baadaye kwenye wasifu wako.',
+      'height.unit': 'Kipimo cha urefu',
+      'height.unitCm': 'cm',
+      'height.unitFtIn': 'ft, in',
+      'height.centimeters': 'Centimeters',
+      'height.feet': 'Feet',
+      'height.inches': 'Inches',
+      'height.cmProblem': 'Weka urefu kuanzia {min} hadi {max} cm.',
+      'height.feetProblem': 'Weka urefu kuanzia {min} hadi {max}.',
+      'height.feetMissing': 'Weka na feet pia, kwa mfano 5.',
+      'height.inchesProblem': 'Inches ni kuanzia 0 hadi 11.',
+      'weight.unit': 'Kipimo cha uzito',
+      'weight.kilograms': 'Kilo',
+      'weight.pounds': 'Pounds',
+      'weight.problem': 'Weka uzito kuanzia {min} hadi {max} {unit}.',
       'onboarding.preferencesTitle': 'Mapendeleo ya mazoezi',
       'onboarding.preferencesSubtitle': 'Unapendelea kufanya mazoezi lini?',
       'onboarding.time_morning': 'Asubuhi (06:00 – 12:00)',
@@ -13320,16 +14182,14 @@ class FFLocale extends ChangeNotifier {
       'ownerScan.tier': 'Kiwango',
       'ownerScan.visits': 'Ziara zilizotumika',
       'ownerScan.noPass': 'Hakuna pasi hai',
-      'ownerScan.passUntil':
-          "Inatumika hadi {date}", // TODO(sw-review)
+      'ownerScan.passUntil': "Inatumika hadi {date}", // TODO(sw-review)
       'ownerScan.gym': 'Gym',
       'ownerScan.chooseGym': 'Chagua gym',
       'ownerScan.selectGymToVerify': 'Chagua gym kuthibitisha kuingia',
-      'ownerScan.eligible': 'Pasi halali — anaruhusiwa kuingia',
+      'ownerScan.eligible': 'Anaruhusiwa',
       'ownerScan.approve': 'Ruhusu kuingia',
       'ownerScan.approved': 'Ameruhusiwa kuingia!',
-      'ownerScan.cannotApprove':
-          'Mwanachama haruhusiwi kuingia kwenye gym hii.',
+      'ownerScan.cannotApprove': 'Haruhusiwi',
       'ownerScan.reason_select_gym': 'Chagua gym kuthibitisha kuingia',
       'ownerScan.reason_no_active_pass': 'Hakuna pasi hai',
       'ownerScan.reason_subscription_inactive': 'Uanachama hauko hai',
@@ -13467,6 +14327,42 @@ class FFLocale extends ChangeNotifier {
       'passGyms.note':
           'Gym zinazofanya kazi tu ndizo zimeorodheshwa. Mpango wa juu unajumuisha gym za mipango iliyo chini yake.',
       // The FitFlex Pass under a gym's own prices.
+      // Pasi inayofungua gym za level zote (switch ya server PASS_ALL_GYMS).
+      'passLevels.level.standard': 'Standard',
+      'passLevels.level.midtier': 'Mid-tier',
+      'passLevels.level.premium': 'Premium',
+      'passLevels.level.luxury_executive': 'Luxury',
+      'passLevels.any': 'Ingia gym yoyote ya FitFlex.',
+      'passLevels.monthly': 'Visits kwa mwezi:',
+      'passLevels.upTo': 'hadi',
+      'passLevels.mix': 'Chagua level moja, au changanya.',
+      'passLevels.or': 'au',
+      'passLevels.join': ', au ',
+      'passLevels.times': 'mara {n}',
+      'passLevels.timesOne': 'mara 1',
+      'passLevels.daily': 'kila siku',
+      'passLevels.youHaveLeft': 'Visits ulizobaki nazo:',
+      'passLevels.leftList': 'Umebaki na {list}.',
+      'passLevels.here': 'Kwa pass yako unaweza kuja {times} mwezi huu.',
+      'passLevels.usedUp': 'Umemaliza visits za {level} mwezi huu.',
+      'passLevels.usedUpHere': 'Umemaliza visits za gym hii mwezi huu.',
+      'passLevels.still': 'Bado una {list}.',
+      'passLevels.drop':
+          'Ukiingia hapa, utabaki na {level} mara {to} badala ya {from}.',
+      'passLevels.dropNone':
+          'Ukiingia hapa, hutabaki na visit ya {level} mwezi huu.',
+      'passLevels.offer': '{tier}: kuja gym hii hadi {times} kwa mwezi',
+      'passLevels.offerDaily': '{tier}: kuja gym hii kila siku',
+      'ownerScan.visitsHere': 'Visits zilizobaki kwenye gym hii',
+      'ownerScan.drop':
+          'Mwambie member: akiingia hapa, atabaki na {level} mara {to} badala ya {from}.',
+      'ownerScan.dropNone':
+          'Mwambie member: akiingia hapa, hatabaki na visit ya {level} mwezi huu.',
+      'ownerScan.usedUp': 'Amemaliza visits za {level} mwezi huu.',
+      'ownerScan.usedUpHere': 'Amemaliza visits za gym hii mwezi huu.',
+      'ownerScan.still': 'Bado ana {list}.',
+      'passLevels.checkIn': 'Ingia',
+      'passLevels.notNow': 'Sio sasa',
       'passOffer.title': 'Pasi moja, gym nyingi',
       'passOffer.body':
           'Subscribe FitFlex Pass ufanye mazoezi kwenye gym hii na gym nyingine {n}.',
@@ -13505,6 +14401,266 @@ class FFLocale extends ChangeNotifier {
       'owner.noInvoices': 'Hakuna ankara bado.',
       'owner.invoicePaid': 'Imelipwa',
       'owner.invoiceUnpaid': 'Haijalipwa',
+      // Shop orders collected at a gym (docs/gym-parcels.md on the server).
+      'parcels.title': 'Parcels',
+      'parcels.tile': 'Parcels',
+      'parcels.accept': 'Tunapokea parcels za members',
+      'parcels.acceptHint':
+          'Members wataweza kuchagua gym yako wanapoagiza kwenye duka. Reception yako inapokea parcel na kumkabidhi.',
+      'parcels.acceptOff':
+          'Gym yako bado haipokei parcels, kwa hiyo members hawawezi kuichagua kwenye duka. Mmiliki wa gym peke yake ndiye anaweza kuwasha.',
+      'parcels.acceptStopped':
+          'Hakuna oda mpya zitakazokuja. Parcels zilizopo au zilizo njiani zinabaki kwenye page hii.',
+      'parcels.tab.here': 'Zipo gym',
+      'parcels.tab.coming': 'Zinakuja',
+      'parcels.tab.collected': 'Zimechukuliwa',
+      'parcels.none.here': 'Hakuna parcel inayosubiri hapa.',
+      'parcels.none.coming': 'Hakuna parcel iliyo njiani.',
+      'parcels.none.collected': 'Hakuna iliyochukuliwa ndani ya siku 30.',
+      'parcels.order': 'Oda {ref}',
+      'parcels.from': 'Kutoka {seller}',
+      'parcels.takenIn': 'Imepokelewa {when} na {who}',
+      'parcels.handedOver': 'Imekabidhiwa {when} na {who}',
+      'parcels.someone': 'staff',
+      'parcels.takenBy': 'Amechukua {name}',
+      'parcels.onWay': 'Iko njiani',
+      'parcels.preparing': 'Muuzaji anaiandaa',
+      'parcels.goesBack': 'Imeghairiwa. Mrudishie muuzaji, usimpe member.',
+      'parcels.noCode': 'Bila code: {reason}',
+      'parcels.receive': 'Nimepokea',
+      'parcels.received': 'Imepokelewa. Member ametumiwa code yake.',
+      'parcels.hand.title': 'Kabidhi parcel',
+      'parcels.hand.code': 'Code ya kuchukua',
+      'parcels.hand.codeHint':
+          'Namba 6 ambazo member anaziona kwenye app ya FitFlex.',
+      'parcels.hand.check': 'Angalia',
+      'parcels.hand.noPhone': 'Member hana simu',
+      'parcels.hand.haveCode': 'Member ana code',
+      'parcels.hand.ref': 'Namba ya oda',
+      'parcels.hand.refHint': 'Herufi na namba 6, mfano 09CE31.',
+      'parcels.hand.phone': 'Namba ya simu ya member',
+      'parcels.hand.phoneHint':
+          'Anayotumia FitFlex. Mwache aitaje mwenyewe, usimsaidie.',
+      'parcels.hand.reason': 'Kwa nini hakuna code?',
+      'parcels.reason.phone_off': 'Simu imezimika',
+      'parcels.reason.no_phone': 'Hajaja na simu',
+      'parcels.reason.other': 'Sababu nyingine',
+      'parcels.match.title': 'Hii ni parcel ya {name}',
+      'parcels.match.unnamed': 'Parcel imepatikana',
+      'parcels.match.open':
+          'Ifungueni pamoja na hakikisheni inalingana na list hii.',
+      'parcels.match.stillComing':
+          'Sehemu ya oda hii bado haijafika. Mwambie member kabla hajaondoka.',
+      'parcels.match.who': 'Nani anachukua?',
+      'parcels.match.self': 'Member mwenyewe',
+      'parcels.match.other': 'Mtu mwingine, mwenye code ya member',
+      'parcels.match.otherName': 'Jina lake',
+      'parcels.match.phoneOnly':
+          'Bila code, member mwenyewe tu ndiye anaweza kuchukua. Mmiliki wa gym ataona kuwa code haikutumika.',
+      'parcels.match.give': 'Nimekabidhi',
+      'parcels.match.problem': 'Kuna tatizo na bidhaa',
+      'parcels.match.back': 'Usikabidhi',
+      'parcels.done': 'Tayari. {name} ana parcel yake.',
+      'parcels.doneUnnamed': 'Tayari. Parcel imekabidhiwa.',
+      'parcels.problem.title': 'Tatizo ni nini?',
+      'parcels.problem.wrong_item': 'Bidhaa si sahihi',
+      'parcels.problem.damaged': 'Imeharibika',
+      'parcels.problem.missing': 'Kuna kitu hakipo',
+      'parcels.problem.other': 'Kitu kingine',
+      'parcels.problem.note': 'Maneno machache kwa muuzaji',
+      'parcels.problem.send': 'Mwambie muuzaji',
+      'parcels.problem.which': 'Parcel ipi?',
+      'parcels.problemDone': 'Muuzaji ameambiwa. Baki na parcel hapa gym.',
+      'parcels.err.code': 'Code ina namba 6.',
+      'parcels.err.phone': 'Namba ya simu haijakamilika.',
+      'parcels.err.orderRef': 'Namba ya oda ina herufi na namba 6.',
+      'parcels.err.collectorName': 'Andika jina la anayechukua.',
+      'parcels.err.reason': 'Chagua kwa nini hakuna code.',
+      'parcels.err.problem':
+          'Chagua tatizo. Kama ni kitu kingine, andika maneno machache.',
+      'parcels.err.wrong_code':
+          'Hakuna parcel hapa yenye code hiyo. Hakikisha namba na member, na kama ni gym hii.',
+      'parcels.err.no_match':
+          'Namba ya oda na namba ya simu hazilingani na parcel yoyote hapa.',
+      'parcels.err.use_order_number':
+          'Parcels mbili zina code hiyo. Tumia namba ya oda na namba ya simu.',
+      'parcels.err.too_many_tries':
+          'Umekosea mara nyingi. Jaribu tena baada ya dakika {minutes}.',
+      'parcels.err.order_cancelled':
+          'Oda hii imeghairiwa. Usikabidhi, inarudi kwa muuzaji.',
+      'parcels.err.parcel_not_found':
+          'Parcel hiyo haijapatikana. Vuta chini uone upya.',
+      'parcels.err.parcel_not_here':
+          'Parcel hiyo haipo gym. Vuta chini uone upya.',
+      'parcels.err.seller_not_accepted':
+          'Muuzaji bado hajaikubali oda hii, kwa hiyo haiwezi kupokelewa.',
+      'parcels.err.code_needed_for_other':
+          'Mtu mwingine anaweza kuchukua akiwa na code ya member tu.',
+      'parcels.err.feature_disabled': 'Parcels bado hazijawashwa.',
+      'parcels.buyer.at': 'Chukua {gym}',
+      'parcels.buyer.code': 'Code yako ya kuchukua',
+      'parcels.buyer.codeHint':
+          'Oda {ref}. Mpe staff wa reception code hii. Mpe mtu mwingine kama tu anakuchukulia.',
+      'parcels.buyer.here': 'ipo gym',
+      'parcels.buyer.coming': 'bado haijafika gym',
+      'parcels.buyer.collected': 'imechukuliwa',
+      'parcels.vendor.confirms':
+          'Gym ndiyo inathibitisha ikipokea parcel na mteja akiichukua.',
+      // The gym owner's book of money in and out (GYM_CASH_BOOK).
+      'planSales.title': 'Mauzo ya plans',
+      'planSales.open': 'Plans za gym yako zilizonunuliwa kwenye app',
+      'planSales.yours': 'Sehemu yako',
+      'planSales.paid': 'Wateja wamelipa',
+      'planSales.refunds': 'Pesa zilizorudishwa',
+      'planSales.commission': 'Commission ya FitFlex',
+      'planSales.sold': 'Plans zilizouzwa ({n})',
+      'planSales.split': 'Bei {price}, commission {pct} ({commission})',
+      'planSales.trainer': '{plan} ya trainer',
+      'planSales.refunded': 'Imerudishwa {amount}',
+      'planSales.none': 'Hakuna plan iliyonunuliwa kwenye app mwezi huu',
+      'planSales.noneSub': 'Plans unazouza reception hazipo hapa.',
+      'planSales.more': 'Zinaonekana 500 mpya tu. Jumla inahesabu zote.',
+      'planSales.note':
+          'Ukurasa huu unaonyesha mauzo. Hauonyeshi kama FitFlex imeshakulipa.',
+      'planSales.from': 'Mauzo yanahesabiwa kuanzia {day}.',
+      'cashBook.title': 'Mapato na matumizi',
+      'cashBook.tile': 'Matumizi',
+      'cashBook.left': 'Pesa iliyobaki {month}',
+      'cashBook.notProfit': 'Pesa iliyoingia kutoa iliyotoka. Hii si faida.',
+      'cashBook.in': 'Pesa iliyoingia',
+      'cashBook.out': 'Pesa iliyotoka',
+      'cashBook.fitflexPaid': 'FitFlex imeshakulipa',
+      'cashBook.desk': 'Membership za reception',
+      'cashBook.deskSub': 'Zinajirekodi ukimuongeza au ukim-renew member',
+      'cashBook.byYou': 'Imerekodiwa hapa',
+      'cashBook.notCounted': 'Haijahesabiwa kwenye pesa iliyoingia',
+      'cashBook.waiting': 'FitFlex bado haijalipa',
+      'cashBook.appSales': 'Plans zilizonunuliwa kwenye app ({n})',
+      'cashBook.appSalesSub': 'Members wamelipa kwa FitFlex',
+      'cashBook.noneOut': 'Hakuna matumizi yaliyorekodiwa mwezi huu.',
+      'cashBook.entries': 'Ulizorekodi',
+      'cashBook.seeAll': 'Ona zote ({n})',
+      'cashBook.moreEntries':
+          'Zinaonekana 1,000 za mwisho tu. Jumla imehesabu zote.',
+      'cashBook.removed': 'Zilizoondolewa ({n})',
+      'cashBook.private':
+          'Staff wako hawaoni ukurasa huu. FitFlex hailipi bili hizi.',
+      'cashBook.monthBefore': 'Mwezi uliopita',
+      'cashBook.monthAfter': 'Mwezi unaofuata',
+      'cashBook.missing.one': 'Siku 1 haina mapato yaliyorekodiwa',
+      'cashBook.missing.many': 'Siku {n} hazina mapato yaliyorekodiwa',
+      'cashBook.missing.fix': 'Kamilisha',
+      'cashBook.missing.title': 'Siku zisizo na mapato',
+      'cashBook.missing.none': 'Hakukuwa na mapato',
+      'cashBook.missing.record': 'Rekodi',
+      'cashBook.addIn': 'Mapato',
+      'cashBook.addOut': 'Matumizi',
+      'cashBook.record.in': 'Rekodi mapato',
+      'cashBook.record.out': 'Rekodi matumizi',
+      'cashBook.correct.in': 'Sahihisha mapato',
+      'cashBook.correct.out': 'Sahihisha matumizi',
+      'cashBook.whatIn': 'Mapato ya nini?',
+      'cashBook.whatOut': 'Aina ya matumizi',
+      'cashBook.whichPass': 'Pass gani?',
+      'cashBook.pass.daily': 'Pass ya siku',
+      'cashBook.pass.weekly': 'Pass ya wiki',
+      'cashBook.pass.monthly': 'Pass ya mwezi',
+      'cashBook.pass.custom': 'Pass ya gym',
+      'cashBook.pass.other': 'Pass nyingine',
+      'cashBook.passName': 'Jina la pass',
+      'cashBook.length': 'Inadumu muda gani?',
+      'cashBook.lengthError': 'Andika namba kuanzia 1 hadi {max}',
+      'cashBook.unit.days': 'Siku',
+      'cashBook.unit.weeks': 'Wiki',
+      'cashBook.unit.months': 'Miezi',
+      'cashBook.passNote':
+          'Ataweza ku-scan mlangoni, na atapata reminder kabla haijaisha. Kama bado ana siku zilizobaki, pass hii inaongezwa mwishoni.',
+      'cashBook.groupNote':
+          'Pass hii ni ya mtu zaidi ya mmoja. Chagua aliyelipa hapa, kisha waongeze wengine kwenye Members bila kiasi.',
+      'cashBook.saleFixed':
+          'Unaweza kubadilisha kiasi, njia ya malipo na maelezo. Kubadilisha pass, mtu au tarehe, ondoa kisha rekodi upya.',
+      'cashBook.member': 'Umemuuzia nani?',
+      'cashBook.member.search': 'Tafuta kwa jina au simu',
+      'cashBook.member.none': 'Hatujampata. Muandikishe kama member mpya.',
+      'cashBook.member.more': 'Wengine {n}. Tafuta ili uwaone.',
+      'cashBook.member.new': 'Andikisha member mpya',
+      'cashBook.member.list': 'Chagua kwenye members wangu',
+      'cashBook.member.change': 'Badilisha',
+      'cashBook.member.until': 'hadi {day}',
+      'cashBook.member.ended': 'iliisha {day}',
+      'cashBook.member.name': 'Jina kamili',
+      'cashBook.member.contact': 'Namba ya simu au email',
+      'cashBook.member.contactHelp':
+          'Kama tayari yuko FitFlex, andika aliyojisajili nayo. Ataendelea na account ile ile.',
+      'cashBook.member.contactError': 'Andika namba ya simu au email',
+      'cashBook.member.required': 'Chagua member aliyenunua pass hii.',
+      'cashBook.member.unknown': 'Member',
+      'cashBook.member.invited': 'amealikwa, bado hajakubali',
+      'cashBook.member.lapsed': 'hakukubali',
+      'cashBook.invited.title': 'Mtumie link hii',
+      'cashBook.invited.body':
+          'Mauzo yamerekodiwa. {name} afungue link na akubali, kisha pass itafanya kazi mlangoni.',
+      'cashBook.error.alreadyMember':
+          'Mtu huyu tayari ni member wako. Mchague kwenye list.',
+      'cashBook.error.alreadyInvited':
+          'Mtu huyu tayari ana mwaliko wa gym yako ambao hajaukubali.',
+      'cashBook.onFitflex.title': 'Tayari yuko FitFlex',
+      'cashBook.onFitflex.body':
+          '{contact} tayari ina account ya FitFlex. Muulize jina lake. Kama ni yeye, pass itaenda kwenye account aliyonayo.',
+      'cashBook.onFitflex.who': 'Je, huyu ni {name}?',
+      'cashBook.onFitflex.yes': 'Ndiyo, ni yeye',
+      'cashBook.onFitflex.no': 'Hapana',
+      'cashBook.error.suspended':
+          'Account ya FitFlex ya member huyu imesimamishwa, kwa hiyo pass haitafanya kazi.',
+      'cashBook.error.inProgress':
+          'Anakubali mwaliko sasa hivi. Jaribu tena baada ya dakika chache.',
+      'cashBook.passGone':
+          'Gym yako haiuzi tena pass hii. Funga kisha fungua tena uone zilizopo sasa.',
+      'cashBook.amount': 'Kiasi (TSh)',
+      'cashBook.amountHelp':
+          'Bei ni {price}. Badilisha kama amelipa kiasi kingine.',
+      'cashBook.amountError':
+          'Andika kiasi kuanzia TSh 1 hadi TSh 1,000,000,000',
+      'cashBook.salariesHelp': 'Andika jumla tu, bila majina.',
+      'cashBook.day': 'Tarehe',
+      'cashBook.method': 'Imelipwa kwa',
+      'cashBook.method.cash': 'Cash',
+      'cashBook.method.mobile_money': 'Mobile money',
+      'cashBook.method.bank': 'Benki',
+      'cashBook.method.other': 'Nyingine',
+      'cashBook.note': 'Maelezo (si lazima)',
+      'cashBook.save': 'Save',
+      'cashBook.remove': 'Ondoa',
+      'cashBook.remove.title': 'Ondoa hii?',
+      'cashBook.remove.body':
+          'Itatoka kwenye jumla. Bado utaiona kwenye "Zilizoondolewa".',
+      'cashBook.remove.saleBody':
+          'Itatoka kwenye jumla, na membership yake itarudi kama ilivyokuwa kabla ya mauzo haya.',
+      'cashBook.remove.kept':
+          'Imeondolewa. Membership yake ilibadilika baada ya mauzo haya, kwa hiyo iangalie kwenye Members.',
+      'cashBook.history': 'Historia',
+      'cashBook.history.added': 'Imerekodiwa',
+      'cashBook.history.corrected': 'Imesahihishwa',
+      'cashBook.history.removed': 'Imeondolewa',
+      'cashBook.history.was': 'ilikuwa {amount}',
+      'cashBook.in.pass': 'Pass',
+      'cashBook.in.drinks': 'Vinywaji',
+      'cashBook.in.products': 'Bidhaa',
+      'cashBook.in.studio_rent': 'Kukodisha studio',
+      'cashBook.in.parking': 'Parking',
+      'cashBook.in.other': 'Nyingine',
+      'cashBook.out.electricity': 'Umeme',
+      'cashBook.out.water': 'Maji',
+      'cashBook.out.rent': 'Pango',
+      'cashBook.out.salaries': 'Mishahara',
+      'cashBook.out.cleaning': 'Usafi',
+      'cashBook.out.maintenance': 'Maintenance',
+      'cashBook.out.equipment': 'Vifaa',
+      'cashBook.out.internet': 'Internet',
+      'cashBook.out.security': 'Ulinzi',
+      'cashBook.out.tax_licences': 'Kodi na leseni',
+      'cashBook.out.marketing': 'Matangazo',
+      'cashBook.out.other': 'Nyingine',
       'owner.statements': 'Taarifa za FitFlex',
       'owner.statementsHint':
           'Kiasi ambacho FitFlex inadaiwa na gym yako kila mwezi kwa ziara za pasi na za wadhamini.',
@@ -13662,6 +14818,10 @@ class FFLocale extends ChangeNotifier {
       'time.daysAgo': 'siku zilizopita',
       'role.staff': 'Mfanyakazi wa Gym',
       'role.staffBody': 'Ingia kwa barua pepe na PIN aliyokupa mmiliki wa gym.',
+      // TODO(sw-review): draft wording.
+      'role.staffHint':
+          'Unafanya kazi gym? Mmiliki wa gym ndiye anayekuongeza.',
+      'role.staffSignIn': 'Umeshaongezwa? Ingia',
       'owner.pendingTrainerRequests': 'Maombi ya ma-trainer yanayosubiri',
       'owner.approve': 'Kubali',
       'owner.reject': 'Kataa',
@@ -13730,8 +14890,7 @@ class FFLocale extends ChangeNotifier {
       'trainer.cancel': 'Ghairi',
       // Communications (messages to members).
       'comms.title': 'Ujumbe kwa wanachama',
-      'comms.homeTile':
-          'Promosheni, vikumbusho na matangazo kwa wanachama wako',
+      'comms.tile': 'Ujumbe',
       'comms.subtitle': 'Wafikie wanachama wa gym yako kupitia app ya FitFlex.',
       'comms.tab.overview': 'Muhtasari',
       'comms.tab.campaigns': 'Kampeni',
@@ -17209,7 +18368,8 @@ class FFLocale extends ChangeNotifier {
       'events.handover.effects':
           'Ukihifadhi, kiungo cha zamani na QR ya tiketi vitaacha kufanya kazi, na mkimbiaji mpya atapata kiungo kipya kwa SMS. Unaweza kubadilisha mkimbiaji hadi usajili ufungwe, na si baada ya vifaa vya mbio kuchukuliwa.', // TODO(sw-review)
       'events.handover.submit': 'Hifadhi mkimbiaji mpya', // TODO(sw-review)
-      'events.handover.confirm.title': 'Badilisha mkimbiaji?', // TODO(sw-review)
+      'events.handover.confirm.title':
+          'Badilisha mkimbiaji?', // TODO(sw-review)
       'events.handover.confirm.body':
           '{old} hataweza tena kutumia tiketi hii. {new} atapata kiungo kipya na tiketi mpya.', // TODO(sw-review)
       'events.handover.confirm.go': 'Badilisha mkimbiaji', // TODO(sw-review)
@@ -17684,6 +18844,21 @@ class FFLocale extends ChangeNotifier {
       'ownerScan.eventTicket.title': 'Hii ni tiketi ya tukio',
       'ownerScan.eventTicket.body':
           'Tiketi za matukio huskaniwa kwenye Uchukuaji wa vifaa kwenye portal ya mwandaaji, si hapa.',
+      // Check-in with the gym's own payment QR (shared/check_in).
+      'payQr.kind.fitflex': 'QR ya FitFlex',
+      'payQr.kind.payment': 'QR ya malipo',
+      'payQr.hint':
+          'Elekeza kamera kwenye QR ya malipo ya gym. Unaingia tu, hulipi chochote.',
+      'payQr.confirm.title': 'Uko {gym}?',
+      'payQr.confirm.body': 'Utaingia kwenye gym hii. Hakuna malipo.',
+      'payQr.confirm.far':
+          'Simu yako inaonekana iko kama km {km} kutoka gym hii. Ingia tu kama upo hapo.',
+      'payQr.confirm.yes': 'Ndiyo, ingia',
+      'payQr.confirm.no': 'Hapana',
+      'payQr.unknown.title': 'QR hii hatuitambui',
+      'payQr.unknown.body':
+          'Huenda gym imebadilisha QR yake ya malipo. Skani QR ya FitFlex ya gym badala yake. Kama haipo, onyesha QR yako reception.',
+      'payQr.unknown.scanFitflex': 'Skani QR ya FitFlex',
       // Member gym scan camera errors. TODO(sw-review): no new translation;
       // these reuse the wording of the matching ownerScan.camera.* strings.
       'memberScan.camera.denied':
@@ -18917,54 +20092,99 @@ class FFLocale extends ChangeNotifier {
       'kyc.country.GB': 'Uingereza',
       'kyc.country.US': 'Marekani',
       'kyc.country.IN': 'India',
+      // Own passes on the owner's rate card.
+      'ownPass.rateCard': "Bei za gym", // TODO(sw-review)
+      'ownPass.mode.standard': "Siku, wiki na mwezi", // TODO(sw-review)
+      'ownPass.mode.standardHint':
+          "Bei za kawaida. Unaweza kuongeza custom passes pia.", // TODO(sw-review)
+      'ownPass.mode.own': "Custom passes tu", // TODO(sw-review)
+      'ownPass.mode.ownHint':
+          "Wateja wanaona custom passes unazoweka hapa tu.", // TODO(sw-review)
+      'ownPass.dayForPass':
+          "Bei ya siku kwa FitFlex Pass (TSh)", // TODO(sw-review)
+      'ownPass.dayForPassHint':
+          "Haiuzwi kwa wateja. Inatumika kuhesabu malipo yako mteja wa FitFlex Pass akija.", // TODO(sw-review)
+      'ownPass.listTitle': "Custom passes zako", // TODO(sw-review)
+      'ownPass.empty':
+          "Mfano: miezi 3, mwaka 1, au mwezi 1 kwa couple.", // TODO(sw-review)
+      'ownPass.add': "Ongeza pasi", // TODO(sw-review)
+      'ownPass.addTitle': "Ongeza pasi", // TODO(sw-review)
+      'ownPass.editTitle': "Badilisha pasi hii", // TODO(sw-review)
+      'ownPass.length': "Muda wa pasi", // TODO(sw-review)
+      'ownPass.otherLength': "Nyingine", // TODO(sw-review)
+      'ownPass.howMany': "Idadi", // TODO(sw-review)
+      'ownPass.unit.days': "Siku", // TODO(sw-review)
+      'ownPass.unit.weeks': "Wiki", // TODO(sw-review)
+      'ownPass.unit.months': "Miezi", // TODO(sw-review)
+      'ownPass.year': "Mwaka 1", // TODO(sw-review)
+      'ownPass.who': "Ni ya nani", // TODO(sw-review)
+      'ownPass.who.individual': "Mtu 1", // TODO(sw-review)
+      'ownPass.who.couples': "Couple", // TODO(sw-review)
+      'ownPass.who.group': "Kikundi", // TODO(sw-review)
+      'ownPass.nameCouple': "kwa couple", // TODO(sw-review)
+      'ownPass.nameGroup': "kwa kikundi", // TODO(sw-review)
+      'ownPass.groupSize':
+          "Idadi ya juu ya watu kwenye kikundi", // TODO(sw-review)
+      'ownPass.price': "Bei (TSh)", // TODO(sw-review)
+      'ownPass.priceForAll':
+          "Bei yote ya watu wote, inalipwa mara moja.", // TODO(sw-review)
+      'ownPass.name': "Jina la pasi", // TODO(sw-review)
+      'ownPass.includes': "Inajumuisha nini (si lazima)", // TODO(sw-review)
+      'ownPass.includesHint': "Gym, sauna, steam", // TODO(sw-review)
+      'ownPass.terms': "Masharti yako (si lazima)", // TODO(sw-review)
+      'ownPass.termsHint':
+          "Kuanzia miaka 16. Haisimamishwi, haihamishwi na hela hairudishwi.", // TODO(sw-review)
+      'ownPass.termsHelp':
+          "Mteja lazima ayakubali kabla ya kulipa.", // TODO(sw-review)
+      'ownPass.onSale': "Inauzwa", // TODO(sw-review)
+      'ownPass.offSale': "Haiuzwi", // TODO(sw-review)
+      'ownPass.boughtNote':
+          "Waliokwisha nunua wanabaki na walichonunua.", // TODO(sw-review)
+      'ownPass.save': "Hifadhi pasi", // TODO(sw-review)
+      'ownPass.remove': "Ondoa pasi hii", // TODO(sw-review)
+      'ownPass.loadFailed':
+          "Custom passes zako hazijafunguka. Funga page hii kisha uifungue tena.", // TODO(sw-review)
+      'ownPass.notAllSaved':
+          "Gym yako imehifadhiwa, ila baadhi ya pasi bado. Ziongeze tena kwenye Hariri gym.", // TODO(sw-review)
+      'ownPass.error.range':
+          "Weka namba kuanzia {min} hadi {max}.", // TODO(sw-review)
+      'ownPass.error.price': "Weka bei kwa shilingi kamili.", // TODO(sw-review)
+      'ownPass.error.needOne':
+          "Ongeza angalau custom pass moja inayouzwa.", // TODO(sw-review)
+      'gymPass.sectionNoteOwnOnly':
+          "Pasi za gym hii. Ni tofauti na FitFlex Pass.", // TODO(sw-review)
       // Custom Gym Passes (phase 4). Swahili drafts (28 Dec 2026), pending native review.
-      'gymPass.sectionTitle':
-          "Mipango ya Uanachama wa Gym", // TODO(sw-review)
+      'gymPass.sectionTitle': "Mipango ya Uanachama wa Gym", // TODO(sw-review)
       'gymPass.sectionNote':
           "Pasi zilizowekwa na gym hii. Ni tofauti na FitFlex Pass na mipango ya siku, wiki na mwezi.", // TODO(sw-review)
-      'gymPass.category.individual':
-          "Binafsi (mtu 1)", // TODO(sw-review)
-      'gymPass.category.couples':
-          "Wawili (watu 2)", // TODO(sw-review)
-      'gymPass.category.group':
-          "Kikundi (hadi watu {n})", // TODO(sw-review)
+      'gymPass.category.individual': "Binafsi (mtu 1)", // TODO(sw-review)
+      'gymPass.category.couples': "Wawili (watu 2)", // TODO(sw-review)
+      'gymPass.category.group': "Kikundi (hadi watu {n})", // TODO(sw-review)
       'gymPass.duration.day': "Siku {n}", // TODO(sw-review)
-      'gymPass.duration.days':
-          "Siku {n}", // TODO(sw-review)
-      'gymPass.duration.week':
-          "Wiki {n}", // TODO(sw-review)
-      'gymPass.duration.weeks':
-          "Wiki {n}", // TODO(sw-review)
-      'gymPass.duration.month':
-          "Mwezi {n}", // TODO(sw-review)
-      'gymPass.duration.months':
-          "Miezi {n}", // TODO(sw-review)
+      'gymPass.duration.days': "Siku {n}", // TODO(sw-review)
+      'gymPass.duration.week': "Wiki {n}", // TODO(sw-review)
+      'gymPass.duration.weeks': "Wiki {n}", // TODO(sw-review)
+      'gymPass.duration.month': "Mwezi {n}", // TODO(sw-review)
+      'gymPass.duration.months': "Miezi {n}", // TODO(sw-review)
       'gymPass.genericLabel': "Pasi ya gym", // TODO(sw-review)
-      'gymPass.buyTitle':
-          "Nunua pasi ya gym", // TODO(sw-review)
+      'gymPass.buyTitle': "Nunua pasi ya gym", // TODO(sw-review)
       'gymPass.buyAction': "Nunua pasi", // TODO(sw-review)
       'gymPass.price': "Bei", // TODO(sw-review)
       'gymPass.priceNote':
           "Bei hii imewekwa na gym. Unalipa mara moja kwa ajili ya watu wote walio kwenye pasi.", // TODO(sw-review)
-      'gymPass.coversYou':
-          "Pasi hii inakujumuisha wewe.", // TODO(sw-review)
+      'gymPass.coversYou': "Pasi hii inakujumuisha wewe.", // TODO(sw-review)
       'gymPass.othersHint':
           "Nani mwingine yumo kwenye pasi hii? Weka namba ya simu au barua pepe ya kila mtu (hadi watu {max} mbali na wewe).", // TODO(sw-review)
       'gymPass.notifyNote':
           "Watu unaowaongeza wanajulishwa tu, hawaombwi kukubali. Asiye na akaunti ya FitFlex atapata kiungo cha mwaliko, na atajiunga na pasi akishajisajili na kuthibitisha namba au barua pepe hiyo.", // TODO(sw-review)
-      'gymPass.personLabel':
-          "Mtu {n}", // TODO(sw-review)
-      'gymPass.personHint':
-          "Namba ya simu au barua pepe", // TODO(sw-review)
+      'gymPass.personLabel': "Mtu {n}", // TODO(sw-review)
+      'gymPass.personHint': "Namba ya simu au barua pepe", // TODO(sw-review)
       'gymPass.personLabelAdd':
           "Namba ya simu au barua pepe", // TODO(sw-review)
-      'gymPass.removeField':
-          "Mwondoe mtu huyu", // TODO(sw-review)
-      'gymPass.addAnother':
-          "Ongeza mtu mwingine", // TODO(sw-review)
+      'gymPass.removeField': "Mwondoe mtu huyu", // TODO(sw-review)
+      'gymPass.addAnother': "Ongeza mtu mwingine", // TODO(sw-review)
       'gymPass.terms': "Masharti", // TODO(sw-review)
-      'gymPass.acceptTerms':
-          "Nakubali masharti haya", // TODO(sw-review)
+      'gymPass.acceptTerms': "Nakubali masharti haya", // TODO(sw-review)
       'gymPass.buyFailed':
           "Imeshindikana kuanza ununuzi huu. Jaribu tena.", // TODO(sw-review)
       'gymPass.bought':
@@ -19007,91 +20227,60 @@ class FFLocale extends ChangeNotifier {
           "Aliyenunua pasi hawezi kuondolewa.", // TODO(sw-review)
       'gymPass.error.unavailable':
           "Pasi za gym hazipatikani kwa sasa.", // TODO(sw-review)
-      'gymPass.wait.seconds':
-          "sekunde {n}", // TODO(sw-review)
-      'gymPass.wait.minutes':
-          "dakika {n}", // TODO(sw-review)
-      'gymPass.mineTitle':
-          "Pasi zangu za gym", // TODO(sw-review)
-      'gymPass.mineTile':
-          "Pasi ulizonunua au unazoshiriki", // TODO(sw-review)
-      'gymPass.mineEmpty':
-          "Bado huna pasi za gym", // TODO(sw-review)
+      'gymPass.wait.seconds': "sekunde {n}", // TODO(sw-review)
+      'gymPass.wait.minutes': "dakika {n}", // TODO(sw-review)
+      'gymPass.mineTitle': "Pasi zangu za gym", // TODO(sw-review)
+      'gymPass.mineTile': "Pasi ulizonunua au unazoshiriki", // TODO(sw-review)
+      'gymPass.mineEmpty': "Bado huna pasi za gym", // TODO(sw-review)
       'gymPass.mineEmptyBody':
           "Ukinunua pasi, au mtu akikuongeza kwenye pasi yake, itaonekana hapa.", // TODO(sw-review)
       'gymPass.unavailable':
           "Pasi za gym hazipatikani kwa sasa.", // TODO(sw-review)
-      'gymPass.bought.title':
-          "Pasi nilizonunua", // TODO(sw-review)
-      'gymPass.covered.title':
-          "Pasi zinazonijumuisha", // TODO(sw-review)
-      'gymPass.status.pending_payment':
-          "Inasubiri malipo", // TODO(sw-review)
+      'gymPass.bought.title': "Pasi nilizonunua", // TODO(sw-review)
+      'gymPass.covered.title': "Pasi zinazonijumuisha", // TODO(sw-review)
+      'gymPass.status.pending_payment': "Inasubiri malipo", // TODO(sw-review)
       'gymPass.status.active': "Hai", // TODO(sw-review)
-      'gymPass.status.expired':
-          "Imeisha muda", // TODO(sw-review)
-      'gymPass.status.cancelled':
-          "Imeghairiwa", // TODO(sw-review)
-      'gymPass.person.awaiting_payment':
-          "Inasubiri malipo", // TODO(sw-review)
-      'gymPass.person.invited':
-          "Amealikwa", // TODO(sw-review)
-      'gymPass.person.pending_registration':
-          "Amealikwa", // TODO(sw-review)
+      'gymPass.status.expired': "Imeisha muda", // TODO(sw-review)
+      'gymPass.status.cancelled': "Imeghairiwa", // TODO(sw-review)
+      'gymPass.person.awaiting_payment': "Inasubiri malipo", // TODO(sw-review)
+      'gymPass.person.invited': "Amealikwa", // TODO(sw-review)
+      'gymPass.person.pending_registration': "Amealikwa", // TODO(sw-review)
       'gymPass.person.active': "Hai", // TODO(sw-review)
-      'gymPass.person.suspended':
-          "Amesimamishwa", // TODO(sw-review)
-      'gymPass.person.removed':
-          "Ameondolewa", // TODO(sw-review)
+      'gymPass.person.suspended': "Amesimamishwa", // TODO(sw-review)
+      'gymPass.person.removed': "Ameondolewa", // TODO(sw-review)
       'gymPass.person.you': "Wewe", // TODO(sw-review)
-      'gymPass.person.buyer':
-          "Mnunuzi wa pasi", // TODO(sw-review)
-      'gymPass.person.slot':
-          "Mtu {n}", // TODO(sw-review)
-      'gymPass.person.added':
-          "Mtu ameongezwa. Anajulishwa.", // TODO(sw-review)
+      'gymPass.person.buyer': "Mnunuzi wa pasi", // TODO(sw-review)
+      'gymPass.person.slot': "Mtu {n}", // TODO(sw-review)
+      'gymPass.person.added': "Mtu ameongezwa. Anajulishwa.", // TODO(sw-review)
       'gymPass.awaitingPayment':
           "Itaanza malipo yakikubaliwa.", // TODO(sw-review)
       'gymPass.sharedExpiry':
           "Wote walio kwenye pasi hii: inatumika hadi {date}", // TODO(sw-review)
       'gymPass.slots':
           "Nafasi {used} kati ya {limit} zimetumika", // TODO(sw-review)
-      'gymPass.addPerson':
-          "Ongeza mtu", // TODO(sw-review)
+      'gymPass.addPerson': "Ongeza mtu", // TODO(sw-review)
       'gymPass.addPersonConfirm': "Ongeza", // TODO(sw-review)
-      'gymPass.personMenu':
-          "Chaguo za mtu huyu", // TODO(sw-review)
-      'gymPass.action.suspend':
-          "Sitisha kuingia", // TODO(sw-review)
-      'gymPass.action.resume':
-          "Ruhusu kuingia tena", // TODO(sw-review)
-      'gymPass.action.remove':
-          "Ondoa kwenye pasi", // TODO(sw-review)
-      'gymPass.action.invite':
-          "Shiriki kiungo cha mwaliko", // TODO(sw-review)
+      'gymPass.personMenu': "Chaguo za mtu huyu", // TODO(sw-review)
+      'gymPass.action.suspend': "Sitisha kuingia", // TODO(sw-review)
+      'gymPass.action.resume': "Ruhusu kuingia tena", // TODO(sw-review)
+      'gymPass.action.remove': "Ondoa kwenye pasi", // TODO(sw-review)
+      'gymPass.action.invite': "Shiriki kiungo cha mwaliko", // TODO(sw-review)
       'gymPass.invite.none':
           "Hakuna kiungo cha mwaliko cha kushiriki kwa mtu huyu kwa sasa.", // TODO(sw-review)
-      'gymPass.removeTitle':
-          "Umwondoe mtu huyu?", // TODO(sw-review)
+      'gymPass.removeTitle': "Umwondoe mtu huyu?", // TODO(sw-review)
       'gymPass.removeBody':
           "Atapoteza ruhusa ya kutumia pasi hii. Hakuna pesa itakayorejeshwa na pasi itaendelea kutumika. Unaweza kumwongeza mtu mwingine mahali pake.", // TODO(sw-review)
       'gymPass.removeConfirm': "Ondoa", // TODO(sw-review)
-      'gymPass.cancelTitle':
-          "Ughairi ununuzi huu?", // TODO(sw-review)
+      'gymPass.cancelTitle': "Ughairi ununuzi huu?", // TODO(sw-review)
       'gymPass.cancelBody':
           "Pasi bado haijalipiwa. Ombi lake la malipo litaghairiwa pamoja nayo.", // TODO(sw-review)
-      'gymPass.cancelConfirm':
-          "Ghairi ununuzi", // TODO(sw-review)
-      'gymPass.cancelAction':
-          "Ghairi ununuzi", // TODO(sw-review)
-      'gymPass.leaveAction':
-          "Jitoe kwenye pasi hii", // TODO(sw-review)
-      'gymPass.leaveTitle':
-          "Ujitoe kwenye pasi hii?", // TODO(sw-review)
+      'gymPass.cancelConfirm': "Ghairi ununuzi", // TODO(sw-review)
+      'gymPass.cancelAction': "Ghairi ununuzi", // TODO(sw-review)
+      'gymPass.leaveAction': "Jitoe kwenye pasi hii", // TODO(sw-review)
+      'gymPass.leaveTitle': "Ujitoe kwenye pasi hii?", // TODO(sw-review)
       'gymPass.leaveBody':
           "Hatua hii ni ya kudumu. Utapoteza ruhusa ya kuitumia, hakuna pesa itakayorejeshwa, na mnunuzi wala gym hawataweza kukuongeza tena kwenye pasi hii au kwenye pasi nyingine yoyote atakayonunua mnunuzi huyu.", // TODO(sw-review)
-      'gymPass.leaveConfirm':
-          "Jitoe kwenye pasi", // TODO(sw-review)
+      'gymPass.leaveConfirm': "Jitoe kwenye pasi", // TODO(sw-review)
       'gymPass.showQr': "Onyesha QR yangu", // TODO(sw-review)
       'gymPass.error.referenceDuplicate':
           "Namba hii ya muamala ilishatumika. Ihakikishe kisha ujaribu tena.", // TODO(sw-review)
@@ -19101,12 +20290,9 @@ class FFLocale extends ChangeNotifier {
           "Umejaribu mara nyingi mno. Subiri kidogo kisha ujaribu tena.", // TODO(sw-review)
       'gymPass.error.cannotModifyBuyer':
           "Aliyenunua pasi hawezi kubadilishwa.", // TODO(sw-review)
-      'gymPass.error.notAllowed':
-          "Huwezi kufanya hivi.", // TODO(sw-review)
-      'gymPass.status.unknown':
-          "Haijulikani", // TODO(sw-review)
-      'gymPass.person.unknown':
-          "Haijulikani", // TODO(sw-review)
+      'gymPass.error.notAllowed': "Huwezi kufanya hivi.", // TODO(sw-review)
+      'gymPass.status.unknown': "Haijulikani", // TODO(sw-review)
+      'gymPass.person.unknown': "Haijulikani", // TODO(sw-review)
       'gymPass.payLater':
           "Ombi la pasi yako limetumwa, lakini malipo hayakukamilika. Kamilisha malipo kutoka Pasi zangu za gym.", // TODO(sw-review)
       'gymPass.closeSheet': "Funga", // TODO(sw-review)
@@ -19454,33 +20640,51 @@ class FFLocale extends ChangeNotifier {
           "Matatizo uliyoripoti na hatua zake", // TODO(sw-review)
       'rewards.history.stands': "Imetumika", // TODO(sw-review)
       'rewards.history.corrected': "Imerekebishwa", // TODO(sw-review)
-      'rewards.history.redeemedOn':
-          "Ilitumika {when}", // TODO(sw-review)
+      'rewards.history.redeemedOn': "Ilitumika {when}", // TODO(sw-review)
       'rewards.history.correctedOn':
           "Ilirekebishwa na FitFlex {date}", // TODO(sw-review)
-    'rewards.unav.title': "{gym} haikuweza kukupa zawadi hii {when}.", // TODO(sw-review)
-    'rewards.unav.reason.out_of_stock': "Zawadi ilikuwa imekwisha.", // TODO(sw-review)
-    'rewards.unav.reason.item_damaged': "Zawadi ilikuwa imeharibika.", // TODO(sw-review)
-    'rewards.unav.reason.service_unavailable': "Huduma haikuwa ikitolewa.", // TODO(sw-review)
-    'rewards.unav.reason.staff_unavailable': "Hakukuwa na mhudumu wa kuitoa.", // TODO(sw-review)
-    'rewards.unav.reason.other': "Gym haikuweza kuitoa wakati huo.", // TODO(sw-review)
-    'rewards.unav.safe': "Zawadi yako iko salama. Hakuna kilichotumika na bado unaweza kuidai.", // TODO(sw-review)
-    'rewards.unav.until': "Bado unaweza kuitumia hadi {date}.", // TODO(sw-review)
-    'rewards.unav.review': "FitFlex inafuatilia suala hili na gym. Zawadi yako haitaisha muda wakati tunafuatilia.", // TODO(sw-review)
-    'rewards.unav.guidance': "Jaribu tena utakapotembelea gym, au piga simu kwanza kuhakikisha ipo.", // TODO(sw-review)
-    'rewards.unav.report': "Waambie FitFlex bado halijatatuliwa", // TODO(sw-review)
-    'rewards.unav.report.sent': "Asante. FitFlex italifuatilia.", // TODO(sw-review)
-    'rewards.unav.report.already': "Tayari umeiarifu FitFlex kuhusu hili.", // TODO(sw-review)
-    'rewards.unav.report.failed': "Hatukuweza kutuma. Angalia mtandao wako kisha ujaribu tena.", // TODO(sw-review)
-    'rewards.unav.report.done': "Uliiarifu FitFlex {when}. Tutalifuatilia.", // TODO(sw-review)
-    'rewards.unav.extended': "Muda umeongezwa kwa sababu gym haikuweza kuitoa. Ilitakiwa kuisha {date}.", // TODO(sw-review)
-    'rewards.unav.history': "Gym iliposhindwa kuitoa", // TODO(sw-review)
-    'rewards.unav.open': "Bado halijatatuliwa", // TODO(sw-review)
-    'rewards.unav.resolved': "Limetatuliwa", // TODO(sw-review)
-    'rewards.unav.resolution.redeemed': "Ilitolewa baadaye", // TODO(sw-review)
-    'rewards.unav.resolution.admin_resolved': "Limetatuliwa na FitFlex", // TODO(sw-review)
-    'rewards.unav.resolution.admin_dismissed': "Limefungwa na FitFlex", // TODO(sw-review)
-    'prewards.success.icon': "Imefanikiwa", // TODO(sw-review)
+      'rewards.unav.title':
+          "{gym} haikuweza kukupa zawadi hii {when}.", // TODO(sw-review)
+      'rewards.unav.reason.out_of_stock':
+          "Zawadi ilikuwa imekwisha.", // TODO(sw-review)
+      'rewards.unav.reason.item_damaged':
+          "Zawadi ilikuwa imeharibika.", // TODO(sw-review)
+      'rewards.unav.reason.service_unavailable':
+          "Huduma haikuwa ikitolewa.", // TODO(sw-review)
+      'rewards.unav.reason.staff_unavailable':
+          "Hakukuwa na mhudumu wa kuitoa.", // TODO(sw-review)
+      'rewards.unav.reason.other':
+          "Gym haikuweza kuitoa wakati huo.", // TODO(sw-review)
+      'rewards.unav.safe':
+          "Zawadi yako iko salama. Hakuna kilichotumika na bado unaweza kuidai.", // TODO(sw-review)
+      'rewards.unav.until':
+          "Bado unaweza kuitumia hadi {date}.", // TODO(sw-review)
+      'rewards.unav.review':
+          "FitFlex inafuatilia suala hili na gym. Zawadi yako haitaisha muda wakati tunafuatilia.", // TODO(sw-review)
+      'rewards.unav.guidance':
+          "Jaribu tena utakapotembelea gym, au piga simu kwanza kuhakikisha ipo.", // TODO(sw-review)
+      'rewards.unav.report':
+          "Waambie FitFlex bado halijatatuliwa", // TODO(sw-review)
+      'rewards.unav.report.sent':
+          "Asante. FitFlex italifuatilia.", // TODO(sw-review)
+      'rewards.unav.report.already':
+          "Tayari umeiarifu FitFlex kuhusu hili.", // TODO(sw-review)
+      'rewards.unav.report.failed':
+          "Hatukuweza kutuma. Angalia mtandao wako kisha ujaribu tena.", // TODO(sw-review)
+      'rewards.unav.report.done':
+          "Uliiarifu FitFlex {when}. Tutalifuatilia.", // TODO(sw-review)
+      'rewards.unav.extended':
+          "Muda umeongezwa kwa sababu gym haikuweza kuitoa. Ilitakiwa kuisha {date}.", // TODO(sw-review)
+      'rewards.unav.history': "Gym iliposhindwa kuitoa", // TODO(sw-review)
+      'rewards.unav.open': "Bado halijatatuliwa", // TODO(sw-review)
+      'rewards.unav.resolved': "Limetatuliwa", // TODO(sw-review)
+      'rewards.unav.resolution.redeemed':
+          "Ilitolewa baadaye", // TODO(sw-review)
+      'rewards.unav.resolution.admin_resolved':
+          "Limetatuliwa na FitFlex", // TODO(sw-review)
+      'rewards.unav.resolution.admin_dismissed':
+          "Limefungwa na FitFlex", // TODO(sw-review)
+      'prewards.success.icon': "Imefanikiwa", // TODO(sw-review)
       'rewards.code.title': "Msimbo wa zawadi yako", // TODO(sw-review)
       'rewards.code.making': "Tunapata msimbo wako…", // TODO(sw-review)
       'rewards.code.instructions':
@@ -19754,28 +20958,43 @@ class FFLocale extends ChangeNotifier {
           "Imeghairiwa. Hakuna zawadi iliyotolewa.", // TODO(sw-review)
       'prewards.confirming': "Inathibitisha…", // TODO(sw-review)
       'prewards.pending.title': "Uthibitisho unasubiriwa", // TODO(sw-review)
-      'prewards.history.none': "Hakuna zawadi zinazolingana na vichujio hivi.", // TODO(sw-review)
+      'prewards.history.none':
+          "Hakuna zawadi zinazolingana na vichujio hivi.", // TODO(sw-review)
       'prewards.history.clear': "Futa vichujio", // TODO(sw-review)
       'prewards.history.dates': "{from} hadi {to} (EAT)", // TODO(sw-review)
       'prewards.history.anyDate': "Tarehe yoyote", // TODO(sw-review)
-      'prewards.history.refHint': "Andika namba kamili ya kumbukumbu, kwa mfano FFR-7K2M9Q.", // TODO(sw-review)
+      'prewards.history.refHint':
+          "Andika namba kamili ya kumbukumbu, kwa mfano FFR-7K2M9Q.", // TODO(sw-review)
       'prewards.history.searchGo': "Tafuta", // TODO(sw-review)
-      'prewards.history.search': "Tafuta namba ya kumbukumbu", // TODO(sw-review)
-      'prewards.status.refused.generic': "Hakuna uthibitisho uliorekodiwa. Mwombe mwanachama aonyeshe msimbo mpya, au wasiliana na huduma kwa wateja ya FitFlex.", // TODO(sw-review)
+      'prewards.history.search':
+          "Tafuta namba ya kumbukumbu", // TODO(sw-review)
+      'prewards.status.refused.generic':
+          "Hakuna uthibitisho uliorekodiwa. Mwombe mwanachama aonyeshe msimbo mpya, au wasiliana na huduma kwa wateja ya FitFlex.", // TODO(sw-review)
       'prewards.status.refused.title': "Usikabidhi zawadi", // TODO(sw-review)
-      'prewards.status.expired': "Muda wa ukaguzi uliisha kabla uthibitisho wowote haujarekodiwa, kwa hiyo zawadi haikutolewa. Usiikabidhi; mwombe mwanachama aonyeshe msimbo mpya.", // TODO(sw-review)
-      'prewards.status.unable': "Hatukuweza kujua kilichotokea. Usikabidhi bado. Kagua tena, au tafuta namba ya kumbukumbu kwenye zawadi zilizotolewa karibuni.", // TODO(sw-review)
-      'prewards.status.notRecorded': "Hakuna uthibitisho uliorekodiwa, kwa hiyo zawadi haijatolewa. Kama mwanachama bado yupo na unamkabidhi sasa, thibitisha. Vinginevyo ghairi.", // TODO(sw-review)
-      'prewards.status.processing': "FitFlex bado inashughulikia uthibitisho huu. Usikabidhi bado. Kagua tena baada ya sekunde chache.", // TODO(sw-review)
-      'prewards.pending.elsewhere': "Una uthibitisho ambao haujajibiwa kwenye gym nyingine. Badili hadi gym hiyo ukague kilichotokea kabla ya kukabidhi chochote huko.", // TODO(sw-review)
-      'prewards.pending.movedAway': "Gym ilibadilishwa wakati uthibitisho haujajibiwa. Unabaki kwenye gym iliyotangulia: rudi kwenye gym hiyo ukague kilichotokea. Usikabidhi chochote kabla ya hapo.", // TODO(sw-review)
-      'prewards.pending.lookInHistory': "Angalia zawadi zilizotolewa karibuni", // TODO(sw-review)
-      'prewards.pending.cancel': "Usikabidhi — ghairi ukaguzi huu", // TODO(sw-review)
-      'prewards.pending.confirmNow': "Thibitisha utoaji sasa", // TODO(sw-review)
+      'prewards.status.expired':
+          "Muda wa ukaguzi uliisha kabla uthibitisho wowote haujarekodiwa, kwa hiyo zawadi haikutolewa. Usiikabidhi; mwombe mwanachama aonyeshe msimbo mpya.", // TODO(sw-review)
+      'prewards.status.unable':
+          "Hatukuweza kujua kilichotokea. Usikabidhi bado. Kagua tena, au tafuta namba ya kumbukumbu kwenye zawadi zilizotolewa karibuni.", // TODO(sw-review)
+      'prewards.status.notRecorded':
+          "Hakuna uthibitisho uliorekodiwa, kwa hiyo zawadi haijatolewa. Kama mwanachama bado yupo na unamkabidhi sasa, thibitisha. Vinginevyo ghairi.", // TODO(sw-review)
+      'prewards.status.processing':
+          "FitFlex bado inashughulikia uthibitisho huu. Usikabidhi bado. Kagua tena baada ya sekunde chache.", // TODO(sw-review)
+      'prewards.pending.elsewhere':
+          "Una uthibitisho ambao haujajibiwa kwenye gym nyingine. Badili hadi gym hiyo ukague kilichotokea kabla ya kukabidhi chochote huko.", // TODO(sw-review)
+      'prewards.pending.movedAway':
+          "Gym ilibadilishwa wakati uthibitisho haujajibiwa. Unabaki kwenye gym iliyotangulia: rudi kwenye gym hiyo ukague kilichotokea. Usikabidhi chochote kabla ya hapo.", // TODO(sw-review)
+      'prewards.pending.lookInHistory':
+          "Angalia zawadi zilizotolewa karibuni", // TODO(sw-review)
+      'prewards.pending.cancel':
+          "Usikabidhi — ghairi ukaguzi huu", // TODO(sw-review)
+      'prewards.pending.confirmNow':
+          "Thibitisha utoaji sasa", // TODO(sw-review)
       'prewards.pending.checkAgain': "Kagua tena", // TODO(sw-review)
       'prewards.pending.check': "Kagua kilichotokea", // TODO(sw-review)
-      'prewards.pending.recovered': "Programu ilifungwa wakati uthibitisho ukitumwa. Kagua kilichotokea kabla ya kukabidhi chochote.", // TODO(sw-review)
-      'prewards.pending.body': "Hatukupata jibu, kwa hiyo bado hatujui kama zawadi imetolewa. Usiikabidhi bado. Kwanza kagua kilichotokea.", // TODO(sw-review)
+      'prewards.pending.recovered':
+          "Programu ilifungwa wakati uthibitisho ukitumwa. Kagua kilichotokea kabla ya kukabidhi chochote.", // TODO(sw-review)
+      'prewards.pending.body':
+          "Hatukupata jibu, kwa hiyo bado hatujui kama zawadi imetolewa. Usiikabidhi bado. Kwanza kagua kilichotokea.", // TODO(sw-review)
       'prewards.pending.retry': "Jaribu tena", // TODO(sw-review)
       'prewards.success.title':
           "Utoaji wa zawadi umefanikiwa", // TODO(sw-review)
@@ -19952,12 +21171,17 @@ class FFLocale extends ChangeNotifier {
       // TODO(sw-review): Partner monetisation P6 Plans & billing. Swahili drafts (28 Dec 2026), pending native review.
       'pcc.nav': "Mipango na bili", // TODO(sw-review)
       'pcc.title': "Mipango na bili", // TODO(sw-review)
-      'pcc.subtitle': "Mpango wako, unachojumuisha, nyongeza, ankara, malipo na matumizi. Data ya MAJARIBIO tu: hakuna chochote hapa kinachomtoza mtu yeyote.", // TODO(sw-review)
-      'pcc.subtitle.staff': "Kile ambacho mpango wa FitFlex wa mahali pako pa kazi unajumuisha. Mmiliki wa akaunti pekee ndiye anayeona bei, ankara na malipo.", // TODO(sw-review)
+      'pcc.subtitle':
+          "Mpango wako, unachojumuisha, nyongeza, ankara, malipo na matumizi. Data ya MAJARIBIO tu: hakuna chochote hapa kinachomtoza mtu yeyote.", // TODO(sw-review)
+      'pcc.subtitle.staff':
+          "Kile ambacho mpango wa FitFlex wa mahali pako pa kazi unajumuisha. Mmiliki wa akaunti pekee ndiye anayeona bei, ankara na malipo.", // TODO(sw-review)
       'pcc.off.title': "Mipango na bili bado haipatikani", // TODO(sw-review)
-      'pcc.off.body': "Sehemu hii imezimwa kwa sasa. Hakuna kilichobadilika kuhusu ufikiaji wako.", // TODO(sw-review)
-      'pcc.testBanner': "Data ya MAJARIBIO. Hakuna chochote hapa ambacho ni tozo halisi, ankara halisi au risiti halisi ya kodi, na FitFlex haizuii kipengele chochote kwa kutegemea data hii.", // TODO(sw-review)
-      'pcc.err.load': "Hatukuweza kupakia hii. Angalia intaneti yako kisha ujaribu tena.", // TODO(sw-review)
+      'pcc.off.body':
+          "Sehemu hii imezimwa kwa sasa. Hakuna kilichobadilika kuhusu ufikiaji wako.", // TODO(sw-review)
+      'pcc.testBanner':
+          "Data ya MAJARIBIO. Hakuna chochote hapa ambacho ni tozo halisi, ankara halisi au risiti halisi ya kodi, na FitFlex haizuii kipengele chochote kwa kutegemea data hii.", // TODO(sw-review)
+      'pcc.err.load':
+          "Hatukuweza kupakia hii. Angalia intaneti yako kisha ujaribu tena.", // TODO(sw-review)
       'pcc.retry': "Jaribu tena", // TODO(sw-review)
       'pcc.refresh': "Onyesha upya", // TODO(sw-review)
       'pcc.close': "Funga", // TODO(sw-review)
@@ -19967,24 +21191,40 @@ class FFLocale extends ChangeNotifier {
       'pcc.none': "Bado hakuna kitu hapa.", // TODO(sw-review)
       'pcc.err.generic': "Imeshindikana. Jaribu tena.", // TODO(sw-review)
       'pcc.err.code': "Imekataliwa: {code}", // TODO(sw-review)
-      'pcc.err.forbidden': "Mmiliki wa akaunti pekee ndiye anayeweza kufanya hivi.", // TODO(sw-review)
-      'pcc.err.self_service_disabled': "Mabadiliko haya bado hayajafunguliwa kwa washirika. Wasiliana na FitFlex ili yafanyike.", // TODO(sw-review)
-      'pcc.err.payment_already_pending': "Tayari una ombi la mpango linalosubiri malipo.", // TODO(sw-review)
-      'pcc.err.trial_already_used': "Akaunti yako imeshatumia jaribio lake la bure.", // TODO(sw-review)
-      'pcc.err.not_a_downgrade': "Mpango huo si wa chini kuliko wako wa sasa.", // TODO(sw-review)
+      'pcc.err.forbidden':
+          "Mmiliki wa akaunti pekee ndiye anayeweza kufanya hivi.", // TODO(sw-review)
+      'pcc.err.self_service_disabled':
+          "Mabadiliko haya bado hayajafunguliwa kwa washirika. Wasiliana na FitFlex ili yafanyike.", // TODO(sw-review)
+      'pcc.err.payment_already_pending':
+          "Tayari una ombi la mpango linalosubiri malipo.", // TODO(sw-review)
+      'pcc.err.trial_already_used':
+          "Akaunti yako imeshatumia jaribio lake la bure.", // TODO(sw-review)
+      'pcc.err.not_a_downgrade':
+          "Mpango huo si wa chini kuliko wako wa sasa.", // TODO(sw-review)
       'pcc.err.already_scheduled': "Hili limeshapangwa.", // TODO(sw-review)
       'pcc.err.nothing_to_resume': "Hakuna cha kuendeleza.", // TODO(sw-review)
-      'pcc.err.invoice_already_issued': "FitFlex imeshatoa ankara, kwa hiyo ombi haliwezi kuondolewa hapa. Tuma ulizo badala yake.", // TODO(sw-review)
-      'pcc.err.reason_required': "Tafadhali toa sababu fupi (angalau herufi 5).", // TODO(sw-review)
-      'pcc.err.too_many_open_enquiries': "Una maswali {max} yaliyo wazi. Subiri jibu kabla ya kufungua jingine. Matatizo ya malipo na ankara bado yanaweza kuripotiwa.", // TODO(sw-review)
-      'pcc.err.enquiry_closed': "Ulizo hili limefungwa. Fungua jipya ukihitaji msaada zaidi.", // TODO(sw-review)
-      'pcc.err.attempt_in_progress': "Malipo ya ankara hii tayari yanaendelea. Subiri yakamilike.", // TODO(sw-review)
-      'pcc.err.previous_payment_unresolved': "Bado hatujui kama malipo yako ya mwisho yalikamilika. Usilipe tena: FitFlex itathibitisha.", // TODO(sw-review)
-      'pcc.err.provider_payment_under_review': "Malipo ya ankara hii yanakaguliwa na FitFlex. Usilipe tena.", // TODO(sw-review)
-      'pcc.err.manual_payment_pending': 'Taarifa yako ya "Nimeshalipa" inakaguliwa. Usilipe tena.', // TODO(sw-review)
-      'pcc.err.rate_limited': "Majaribio ya malipo ni mengi mno. Jaribu tena baada ya sekunde {seconds}.", // TODO(sw-review)
-      'pcc.err.nothing_to_pay': "Hakuna kinachodaiwa kwenye ankara hii.", // TODO(sw-review)
-      'pcc.err.amount_above_provider_limit': 'Kiasi hiki kinazidi kikomo cha mtandao wa simu. Tumia "Nimeshalipa" badala yake.', // TODO(sw-review)
+      'pcc.err.invoice_already_issued':
+          "FitFlex imeshatoa ankara, kwa hiyo ombi haliwezi kuondolewa hapa. Tuma ulizo badala yake.", // TODO(sw-review)
+      'pcc.err.reason_required':
+          "Tafadhali toa sababu fupi (angalau herufi 5).", // TODO(sw-review)
+      'pcc.err.too_many_open_enquiries':
+          "Una maswali {max} yaliyo wazi. Subiri jibu kabla ya kufungua jingine. Matatizo ya malipo na ankara bado yanaweza kuripotiwa.", // TODO(sw-review)
+      'pcc.err.enquiry_closed':
+          "Ulizo hili limefungwa. Fungua jipya ukihitaji msaada zaidi.", // TODO(sw-review)
+      'pcc.err.attempt_in_progress':
+          "Malipo ya ankara hii tayari yanaendelea. Subiri yakamilike.", // TODO(sw-review)
+      'pcc.err.previous_payment_unresolved':
+          "Bado hatujui kama malipo yako ya mwisho yalikamilika. Usilipe tena: FitFlex itathibitisha.", // TODO(sw-review)
+      'pcc.err.provider_payment_under_review':
+          "Malipo ya ankara hii yanakaguliwa na FitFlex. Usilipe tena.", // TODO(sw-review)
+      'pcc.err.manual_payment_pending':
+          'Taarifa yako ya "Nimeshalipa" inakaguliwa. Usilipe tena.', // TODO(sw-review)
+      'pcc.err.rate_limited':
+          "Majaribio ya malipo ni mengi mno. Jaribu tena baada ya sekunde {seconds}.", // TODO(sw-review)
+      'pcc.err.nothing_to_pay':
+          "Hakuna kinachodaiwa kwenye ankara hii.", // TODO(sw-review)
+      'pcc.err.amount_above_provider_limit':
+          'Kiasi hiki kinazidi kikomo cha mtandao wa simu. Tumia "Nimeshalipa" badala yake.', // TODO(sw-review)
       'pcc.err.invalid_phone': "Hakikisha namba ya simu.", // TODO(sw-review)
       'pcc.tab.overview': "Muhtasari", // TODO(sw-review)
       'pcc.tab.plan': "Mpango", // TODO(sw-review)
@@ -19994,32 +21234,43 @@ class FFLocale extends ChangeNotifier {
       'pcc.tab.help': "Msaada na masharti", // TODO(sw-review)
       'pcc.tabs': "Sehemu za Mipango na bili", // TODO(sw-review)
       'pcc.ov.plan': "Mpango wa sasa", // TODO(sw-review)
-      'pcc.ov.default': "FitFlex Free (mpango wa uendeshaji)", // TODO(sw-review)
-      'pcc.ov.defaultNote': "Kila kipengele kilichopo leo kinabaki wazi kwenye mpango wa Free.", // TODO(sw-review)
+      'pcc.ov.default':
+          "FitFlex Free (mpango wa uendeshaji)", // TODO(sw-review)
+      'pcc.ov.defaultNote':
+          "Kila kipengele kilichopo leo kinabaki wazi kwenye mpango wa Free.", // TODO(sw-review)
       'pcc.ov.payable': "Cha kulipa sasa", // TODO(sw-review)
       'pcc.ov.payableSub': "Ankara {count} zilizo wazi", // TODO(sw-review)
       'pcc.ov.overdue': "{count} zimechelewa", // TODO(sw-review)
       'pcc.ov.nextDue': "Mwisho wa kulipa unaofuata: {date}", // TODO(sw-review)
       'pcc.ov.credit': "Salio la akaunti", // TODO(sw-review)
-      'pcc.ov.creditSub': "Si pesa taslimu: linalipia ankara zijazo za FitFlex tu na haliwezi kutolewa.", // TODO(sw-review)
+      'pcc.ov.creditSub':
+          "Si pesa taslimu: linalipia ankara zijazo za FitFlex tu na haliwezi kutolewa.", // TODO(sw-review)
       'pcc.ov.review': "Inakaguliwa", // TODO(sw-review)
-      'pcc.ov.reviewSub': "Malipo {count} yanakaguliwa na FitFlex", // TODO(sw-review)
-      'pcc.ov.unknown': "Malipo {count} bado hayana jibu. Usilipe tena: FitFlex itathibitisha kilichotokea.", // TODO(sw-review)
+      'pcc.ov.reviewSub':
+          "Malipo {count} yanakaguliwa na FitFlex", // TODO(sw-review)
+      'pcc.ov.unknown':
+          "Malipo {count} bado hayana jibu. Usilipe tena: FitFlex itathibitisha kilichotokea.", // TODO(sw-review)
       'pcc.ov.unapplied': "Imelipwa, bado haijaingizwa", // TODO(sw-review)
-      'pcc.ov.unappliedSub': "FitFlex imepokea pesa na itaiingiza.", // TODO(sw-review)
+      'pcc.ov.unappliedSub':
+          "FitFlex imepokea pesa na itaiingiza.", // TODO(sw-review)
       'pcc.ov.renewal': "Kuhuishwa kunakofuata", // TODO(sw-review)
       'pcc.ov.noRenewal': "Hakuna kuhuishwa kulikopangwa", // TODO(sw-review)
       'pcc.ov.included': "{count} vimejumuishwa", // TODO(sw-review)
       'pcc.ov.limited': "{count} vina kikomo", // TODO(sw-review)
       'pcc.ov.unlimited': "{count} bila kikomo", // TODO(sw-review)
       'pcc.ov.planned': "{count} vinakuja baadaye", // TODO(sw-review)
-      'pcc.ov.protected': "Baadhi ya manufaa yako yanalindwa na makubaliano na FitFlex.", // TODO(sw-review)
+      'pcc.ov.protected':
+          "Baadhi ya manufaa yako yanalindwa na makubaliano na FitFlex.", // TODO(sw-review)
       'pcc.ov.notices': "Taarifa za hivi karibuni", // TODO(sw-review)
-      'pcc.ov.seePlan': "Angalia mpango wako unajumuisha nini", // TODO(sw-review)
+      'pcc.ov.seePlan':
+          "Angalia mpango wako unajumuisha nini", // TODO(sw-review)
       'pcc.ov.pending': "Ombi la mpango: linasubiri malipo", // TODO(sw-review)
-      'pcc.ov.awaitingIssue': "FitFlex inaandaa ankara yako. Bado unaweza kuondoa ombi.", // TODO(sw-review)
-      'pcc.ov.issued': "Ankara yako iko tayari kulipwa. Mpango mpya utaanza malipo yakishathibitishwa.", // TODO(sw-review)
-      'pcc.ov.staffOnly': "Unaona kile ambacho mpango unajumuisha. Bei, ankara na malipo ni kwa mmiliki wa akaunti.", // TODO(sw-review)
+      'pcc.ov.awaitingIssue':
+          "FitFlex inaandaa ankara yako. Bado unaweza kuondoa ombi.", // TODO(sw-review)
+      'pcc.ov.issued':
+          "Ankara yako iko tayari kulipwa. Mpango mpya utaanza malipo yakishathibitishwa.", // TODO(sw-review)
+      'pcc.ov.staffOnly':
+          "Unaona kile ambacho mpango unajumuisha. Bei, ankara na malipo ni kwa mmiliki wa akaunti.", // TODO(sw-review)
       'pcc.sub.status.trialing': "Jaribio la bure", // TODO(sw-review)
       'pcc.sub.status.payment_pending': "Inasubiri malipo", // TODO(sw-review)
       'pcc.sub.status.active': "Hai", // TODO(sw-review)
@@ -20030,8 +21281,10 @@ class FFLocale extends ChangeNotifier {
       'pcc.sub.period': "{start} hadi {end}", // TODO(sw-review)
       'pcc.sub.trialEnds': "Jaribio linaisha {date}", // TODO(sw-review)
       'pcc.sub.graceEnds': "Muda wa ziada unaisha {date}", // TODO(sw-review)
-      'pcc.sub.cancelBooked': "Unaisha {date}; kisha utarudi kwenye mpango wa Free.", // TODO(sw-review)
-      'pcc.sub.changeBooked': "Utabadilika kuwa {plan} tarehe {date}.", // TODO(sw-review)
+      'pcc.sub.cancelBooked':
+          "Unaisha {date}; kisha utarudi kwenye mpango wa Free.", // TODO(sw-review)
+      'pcc.sub.changeBooked':
+          "Utabadilika kuwa {plan} tarehe {date}.", // TODO(sw-review)
       'pcc.period.monthly': "Kila mwezi", // TODO(sw-review)
       'pcc.period.quarterly': "Kila miezi 3", // TODO(sw-review)
       'pcc.period.annual': "Kila mwaka", // TODO(sw-review)
@@ -20044,7 +21297,8 @@ class FFLocale extends ChangeNotifier {
       'pcc.ent.status.limited': "Kikomo: {value}", // TODO(sw-review)
       'pcc.ent.status.unlimited': "Bila kikomo", // TODO(sw-review)
       'pcc.ent.status.not_included': "Hakijajumuishwa", // TODO(sw-review)
-      'pcc.ent.status.planned': "Kinakuja baadaye (hakiuzwi)", // TODO(sw-review)
+      'pcc.ent.status.planned':
+          "Kinakuja baadaye (hakiuzwi)", // TODO(sw-review)
       'pcc.ent.origin.plan': "Mpango", // TODO(sw-review)
       'pcc.ent.origin.add_on': "Nyongeza", // TODO(sw-review)
       'pcc.ent.origin.arrangement': "Makubaliano na FitFlex", // TODO(sw-review)
@@ -20053,56 +21307,84 @@ class FFLocale extends ChangeNotifier {
       'pcc.ent.origin.none': "—", // TODO(sw-review)
       'pcc.ent.protectedUntil': "Kinalindwa hadi {date}", // TODO(sw-review)
       'pcc.ent.protected': "Kinalindwa", // TODO(sw-review)
-      'pcc.ent.note': "FitFlex haizuii kipengele chochote kwa kutegemea orodha hii wakati bili iko kwenye majaribio.", // TODO(sw-review)
+      'pcc.ent.note':
+          "FitFlex haizuii kipengele chochote kwa kutegemea orodha hii wakati bili iko kwenye majaribio.", // TODO(sw-review)
       'pcc.cat.title': "Mipango", // TODO(sw-review)
       'pcc.cat.current': "Mpango wako", // TODO(sw-review)
       'pcc.cat.perPeriod': "{price} {period}", // TODO(sw-review)
-      'pcc.cat.withTax': "pamoja na kodi ya MAJARIBIO {tax}: {total}", // TODO(sw-review)
-      'pcc.cat.trial': "Jaribio la bure la siku {days} linapatikana", // TODO(sw-review)
+      'pcc.cat.withTax':
+          "pamoja na kodi ya MAJARIBIO {tax}: {total}", // TODO(sw-review)
+      'pcc.cat.trial':
+          "Jaribio la bure la siku {days} linapatikana", // TODO(sw-review)
       'pcc.cat.notPriced': "Bado hakuna bei iliyowekwa", // TODO(sw-review)
       'pcc.cat.notOffered': "Hautolewi", // TODO(sw-review)
-      'pcc.cat.requestPending': "Una ombi la mpango linaloendelea", // TODO(sw-review)
+      'pcc.cat.requestPending':
+          "Una ombi la mpango linaloendelea", // TODO(sw-review)
       'pcc.cat.action.subscribe': "Chagua mpango huu", // TODO(sw-review)
-      'pcc.cat.action.schedule_downgrade': "Hamia mpango huu wakati wa kuhuisha", // TODO(sw-review)
-      'pcc.cat.action.cancel_to_default': "Rudi kwenye Free wakati wa kuhuisha", // TODO(sw-review)
+      'pcc.cat.action.schedule_downgrade':
+          "Hamia mpango huu wakati wa kuhuisha", // TODO(sw-review)
+      'pcc.cat.action.cancel_to_default':
+          "Rudi kwenye Free wakati wa kuhuisha", // TODO(sw-review)
       'pcc.cat.action.trial': "Anza jaribio la bure", // TODO(sw-review)
-      'pcc.cat.rules': "Hakuna tozo wala marejesho ya sehemu ya kipindi. Mpango wa juu zaidi huanza malipo yake yakishathibitishwa. Mpango wa chini zaidi au kughairi huanza mwishoni mwa kipindi ulicholipia.", // TODO(sw-review)
-      'pcc.cat.staffNote': "Mipango huchaguliwa na mmiliki wa akaunti.", // TODO(sw-review)
-      'pcc.cat.selfServiceOff': "Kubadilisha mipango hapa bado hakujawashwa. FitFlex inaweza kukufanyia mabadiliko: tuma ulizo.", // TODO(sw-review)
+      'pcc.cat.rules':
+          "Hakuna tozo wala marejesho ya sehemu ya kipindi. Mpango wa juu zaidi huanza malipo yake yakishathibitishwa. Mpango wa chini zaidi au kughairi huanza mwishoni mwa kipindi ulicholipia.", // TODO(sw-review)
+      'pcc.cat.staffNote':
+          "Mipango huchaguliwa na mmiliki wa akaunti.", // TODO(sw-review)
+      'pcc.cat.selfServiceOff':
+          "Kubadilisha mipango hapa bado hakujawashwa. FitFlex inaweza kukufanyia mabadiliko: tuma ulizo.", // TODO(sw-review)
       'pcc.cat.features': "Unajumuisha", // TODO(sw-review)
       'pcc.cat.period': "Kipindi cha bili", // TODO(sw-review)
       'pcc.pv.title': "Kagua kabla ya kuthibitisha", // TODO(sw-review)
       'pcc.pv.from': "Kutoka", // TODO(sw-review)
       'pcc.pv.to': "Kwenda", // TODO(sw-review)
       'pcc.pv.changes': "Kinachobadilika", // TODO(sw-review)
-      'pcc.pv.noChanges': "Hakuna unachotumia leo kinachobadilika.", // TODO(sw-review)
+      'pcc.pv.noChanges':
+          "Hakuna unachotumia leo kinachobadilika.", // TODO(sw-review)
       'pcc.pv.kept': "kinabaki kupitia {origin}", // TODO(sw-review)
-      'pcc.pv.overlap': "Nyongeza hizi hazingehitajika tena. Utabaki nazo hadi {date}; hazitahuishwa.", // TODO(sw-review)
+      'pcc.pv.overlap':
+          "Nyongeza hizi hazingehitajika tena. Utabaki nazo hadi {date}; hazitahuishwa.", // TODO(sw-review)
       'pcc.pv.price': "Bei", // TODO(sw-review)
       'pcc.pv.discount': "Punguzo", // TODO(sw-review)
       'pcc.pv.tax': "Kodi ya MAJARIBIO", // TODO(sw-review)
       'pcc.pv.total': "Jumla", // TODO(sw-review)
-      'pcc.pv.credit': "Salio la akaunti ambalo FitFlex inaweza kulitumia", // TODO(sw-review)
+      'pcc.pv.credit':
+          "Salio la akaunti ambalo FitFlex inaweza kulitumia", // TODO(sw-review)
       'pcc.pv.estimate': "Makadirio ya kulipa", // TODO(sw-review)
-      'pcc.pv.estimateNote': "Ni makadirio. Hakuna kilichotozwa, kilichotolewa ankara wala kilichotengwa.", // TODO(sw-review)
+      'pcc.pv.estimateNote':
+          "Ni makadirio. Hakuna kilichotozwa, kilichotolewa ankara wala kilichotengwa.", // TODO(sw-review)
       'pcc.pv.effective.now': "Yanaanza kutumika sasa.", // TODO(sw-review)
-      'pcc.pv.effective.period_end': "Yanaanza kutumika {date}, mwisho wa kipindi ulicholipia.", // TODO(sw-review)
-      'pcc.pv.effective.after_verified_payment': "Yanaanza FitFlex ikishathibitisha malipo yako. FitFlex hutoa ankara kwanza.", // TODO(sw-review)
-      'pcc.pv.effective.not_possible': "Hili haliwezi kupangwa kwa sasa.", // TODO(sw-review)
-      'pcc.pv.nextRenewal': "Kuanzia hapo: {price} {period}.", // TODO(sw-review)
-      'pcc.pv.trial': "Siku {days} bure, zinaisha {date}. Hakuna kinachotozwa.", // TODO(sw-review)
-      'pcc.pv.trialUsed': "Akaunti yako imeshatumia jaribio lake.", // TODO(sw-review)
-      'pcc.pv.cancel': "Utabaki na kila kitu ulicholipia hadi mwisho wa kipindi, kisha utarudi kwenye mpango wa Free. Hakuna pesa itakayorejeshwa.", // TODO(sw-review)
+      'pcc.pv.effective.period_end':
+          "Yanaanza kutumika {date}, mwisho wa kipindi ulicholipia.", // TODO(sw-review)
+      'pcc.pv.effective.after_verified_payment':
+          "Yanaanza FitFlex ikishathibitisha malipo yako. FitFlex hutoa ankara kwanza.", // TODO(sw-review)
+      'pcc.pv.effective.not_possible':
+          "Hili haliwezi kupangwa kwa sasa.", // TODO(sw-review)
+      'pcc.pv.nextRenewal':
+          "Kuanzia hapo: {price} {period}.", // TODO(sw-review)
+      'pcc.pv.trial':
+          "Siku {days} bure, zinaisha {date}. Hakuna kinachotozwa.", // TODO(sw-review)
+      'pcc.pv.trialUsed':
+          "Akaunti yako imeshatumia jaribio lake.", // TODO(sw-review)
+      'pcc.pv.cancel':
+          "Utabaki na kila kitu ulicholipia hadi mwisho wa kipindi, kisha utarudi kwenye mpango wa Free. Hakuna pesa itakayorejeshwa.", // TODO(sw-review)
       'pcc.pv.reason': "Sababu", // TODO(sw-review)
-      'pcc.pv.reasonHint': "Maneno machache kwa FitFlex (angalau herufi 5).", // TODO(sw-review)
-      'pcc.pv.withdraw': "Ondoa ombi lako la mpango. Hakuna kilichotozwa.", // TODO(sw-review)
-      'pcc.pv.withdrawNotAllowed': "FitFlex imeshatoa ankara. Tuma ulizo ili kuibadilisha.", // TODO(sw-review)
-      'pcc.pv.reviewNeeded': "Tayari una ombi linaloendelea.", // TODO(sw-review)
-      'pcc.done.subscribe': "Ombi limetumwa. FitFlex itatoa ankara yako; mpango utaanza malipo yakishathibitishwa.", // TODO(sw-review)
+      'pcc.pv.reasonHint':
+          "Maneno machache kwa FitFlex (angalau herufi 5).", // TODO(sw-review)
+      'pcc.pv.withdraw':
+          "Ondoa ombi lako la mpango. Hakuna kilichotozwa.", // TODO(sw-review)
+      'pcc.pv.withdrawNotAllowed':
+          "FitFlex imeshatoa ankara. Tuma ulizo ili kuibadilisha.", // TODO(sw-review)
+      'pcc.pv.reviewNeeded':
+          "Tayari una ombi linaloendelea.", // TODO(sw-review)
+      'pcc.done.subscribe':
+          "Ombi limetumwa. FitFlex itatoa ankara yako; mpango utaanza malipo yakishathibitishwa.", // TODO(sw-review)
       'pcc.done.trial': "Jaribio lako la bure limeanza.", // TODO(sw-review)
-      'pcc.done.schedule_change': "Yamepangwa kwa mwisho wa kipindi ulicholipia.", // TODO(sw-review)
-      'pcc.done.clear_scheduled_change': "Mabadiliko yaliyopangwa yameondolewa.", // TODO(sw-review)
-      'pcc.done.cancel': "Kughairi kumepangwa kwa mwisho wa kipindi ulicholipia.", // TODO(sw-review)
+      'pcc.done.schedule_change':
+          "Yamepangwa kwa mwisho wa kipindi ulicholipia.", // TODO(sw-review)
+      'pcc.done.clear_scheduled_change':
+          "Mabadiliko yaliyopangwa yameondolewa.", // TODO(sw-review)
+      'pcc.done.cancel':
+          "Kughairi kumepangwa kwa mwisho wa kipindi ulicholipia.", // TODO(sw-review)
       'pcc.done.resume': "Mpango wako utaendelea.", // TODO(sw-review)
       'pcc.done.withdraw': "Ombi lako limeondolewa.", // TODO(sw-review)
       'pcc.act.cancel': "Ghairi mpango", // TODO(sw-review)
@@ -20119,8 +21401,10 @@ class FFLocale extends ChangeNotifier {
       'pcc.ao.status.grace': "Muda wa ziada", // TODO(sw-review)
       'pcc.ao.status.cancelled': "Imeghairiwa", // TODO(sw-review)
       'pcc.ao.status.expired': "Imeisha", // TODO(sw-review)
-      'pcc.ao.endsAtPeriodEnd': "Inaisha mwishoni mwa kipindi", // TODO(sw-review)
-      'pcc.ao.redundant': "Mpango wako sasa unajumuisha hii; haitahuishwa.", // TODO(sw-review)
+      'pcc.ao.endsAtPeriodEnd':
+          "Inaisha mwishoni mwa kipindi", // TODO(sw-review)
+      'pcc.ao.redundant':
+          "Mpango wako sasa unajumuisha hii; haitahuishwa.", // TODO(sw-review)
       'pcc.ao.fulfil.pending': "Huduma: itatolewa", // TODO(sw-review)
       'pcc.ao.fulfil.in_progress': "Huduma: inatolewa", // TODO(sw-review)
       'pcc.ao.fulfil.delivered': "Huduma: imetolewa", // TODO(sw-review)
@@ -20128,7 +21412,8 @@ class FFLocale extends ChangeNotifier {
       'pcc.ao.resume': "Endelea nayo", // TODO(sw-review)
       'pcc.ao.notForSale': "Bado haiuzwi", // TODO(sw-review)
       'pcc.ao.notEligible': "Haipatikani kwa akaunti yako", // TODO(sw-review)
-      'pcc.ao.orderOff': "Kununua nyongeza hapa bado hakujawashwa. Wasiliana na FitFlex kwa kutuma ulizo.", // TODO(sw-review)
+      'pcc.ao.orderOff':
+          "Kununua nyongeza hapa bado hakujawashwa. Wasiliana na FitFlex kwa kutuma ulizo.", // TODO(sw-review)
       'pcc.ao.price': "{price} {period}", // TODO(sw-review)
       'pcc.ao.oneTime': "mara moja tu", // TODO(sw-review)
       'pcc.bill.invoices': "Ankara", // TODO(sw-review)
@@ -20145,7 +21430,8 @@ class FFLocale extends ChangeNotifier {
       'pcc.bill.inv.partially_paid': "Imelipwa kwa sehemu", // TODO(sw-review)
       'pcc.bill.inv.paid': "Imelipwa", // TODO(sw-review)
       'pcc.bill.inv.void': "Imeghairiwa", // TODO(sw-review)
-      'pcc.bill.inv.credited': "Imerejeshwa kwa hati ya marejesho", // TODO(sw-review)
+      'pcc.bill.inv.credited':
+          "Imerejeshwa kwa hati ya marejesho", // TODO(sw-review)
       'pcc.bill.inv.uncollectible': "Imefungwa", // TODO(sw-review)
       'pcc.bill.overdue': "Imechelewa", // TODO(sw-review)
       'pcc.bill.lines': "Vipengele vya ankara", // TODO(sw-review)
@@ -20153,91 +21439,129 @@ class FFLocale extends ChangeNotifier {
       'pcc.bill.tax': "Kodi ya MAJARIBIO", // TODO(sw-review)
       'pcc.bill.paid': "Kimelipwa", // TODO(sw-review)
       'pcc.bill.credited': "Kilichorejeshwa", // TODO(sw-review)
-      'pcc.bill.notFiscal': "Hati ya MAJARIBIO. Si risiti ya kodi.", // TODO(sw-review)
+      'pcc.bill.notFiscal':
+          "Hati ya MAJARIBIO. Si risiti ya kodi.", // TODO(sw-review)
       'pcc.bill.pay': "Lipa", // TODO(sw-review)
       'pcc.bill.payTitle': "Lipa ankara {number}", // TODO(sw-review)
-      'pcc.bill.payAmount': "Kiasi cha kulipa: {amount} (kiasi chote kinachodaiwa)", // TODO(sw-review)
-      'pcc.bill.method.push': "Mtandao wa simu (ombi kwenye simu yako)", // TODO(sw-review)
+      'pcc.bill.payAmount':
+          "Kiasi cha kulipa: {amount} (kiasi chote kinachodaiwa)", // TODO(sw-review)
+      'pcc.bill.method.push':
+          "Mtandao wa simu (ombi kwenye simu yako)", // TODO(sw-review)
       'pcc.bill.method.manual': "Nimeshalipa", // TODO(sw-review)
       'pcc.bill.phone': "Namba ya simu", // TODO(sw-review)
-      'pcc.bill.phoneHint': "Namba itakayopokea ombi la malipo. Tunahifadhi tarakimu tatu za mwisho tu.", // TODO(sw-review)
+      'pcc.bill.phoneHint':
+          "Namba itakayopokea ombi la malipo. Tunahifadhi tarakimu tatu za mwisho tu.", // TODO(sw-review)
       'pcc.bill.operator': "Mtandao", // TODO(sw-review)
       'pcc.bill.send': "Tuma ombi la malipo", // TODO(sw-review)
-      'pcc.bill.pushOff': 'Maombi ya malipo kwa mtandao wa simu hayapatikani kwa sasa. Tumia "Nimeshalipa".', // TODO(sw-review)
-      'pcc.bill.sandbox': "AzamPay SANDBOX: hakuna pesa halisi inayohamishwa.", // TODO(sw-review)
+      'pcc.bill.pushOff':
+          'Maombi ya malipo kwa mtandao wa simu hayapatikani kwa sasa. Tumia "Nimeshalipa".', // TODO(sw-review)
+      'pcc.bill.sandbox':
+          "AzamPay SANDBOX: hakuna pesa halisi inayohamishwa.", // TODO(sw-review)
       'pcc.bill.manual.amount': "Kiasi ulicholipa (TSh)", // TODO(sw-review)
       'pcc.bill.manual.method': "Ulivyolipa", // TODO(sw-review)
-      'pcc.bill.manual.reference': "Namba ya kumbukumbu ya malipo", // TODO(sw-review)
+      'pcc.bill.manual.reference':
+          "Namba ya kumbukumbu ya malipo", // TODO(sw-review)
       'pcc.bill.manual.paidOn': "Tarehe ya kulipa", // TODO(sw-review)
       'pcc.bill.manual.send': "Tuma kwa FitFlex", // TODO(sw-review)
-      'pcc.bill.manual.note': "FitFlex inakagua, kisha mtu wa pili anaidhinisha. Hakuna kinachobadilika hadi hapo.", // TODO(sw-review)
-      'pcc.bill.manual.sent': "Imetumwa. FitFlex itakagua malipo yako.", // TODO(sw-review)
+      'pcc.bill.manual.note':
+          "FitFlex inakagua, kisha mtu wa pili anaidhinisha. Hakuna kinachobadilika hadi hapo.", // TODO(sw-review)
+      'pcc.bill.manual.sent':
+          "Imetumwa. FitFlex itakagua malipo yako.", // TODO(sw-review)
       'pcc.bill.manual.m.mobile_money': "Mtandao wa simu", // TODO(sw-review)
       'pcc.bill.manual.m.bank_transfer': "Uhamisho wa benki", // TODO(sw-review)
-      'pcc.bill.manual.m.cash_deposit': "Kuweka taslimu benki", // TODO(sw-review)
+      'pcc.bill.manual.m.cash_deposit':
+          "Kuweka taslimu benki", // TODO(sw-review)
       'pcc.bill.manual.m.cheque': "Hundi", // TODO(sw-review)
       'pcc.bill.manual.m.other': "Nyingine", // TODO(sw-review)
-      'pcc.bill.held': "Hadi AzamPay ithibitishe kiasi kwa maandishi, kila malipo hukaguliwa na watu wawili wa FitFlex kabla ya kuhesabiwa. Ankara yako itaonekana imelipwa baada ya hapo tu.", // TODO(sw-review)
-      'pcc.bill.dontPayAgain': "Usilipe tena wakati hili bado liko wazi.", // TODO(sw-review)
+      'pcc.bill.held':
+          "Hadi AzamPay ithibitishe kiasi kwa maandishi, kila malipo hukaguliwa na watu wawili wa FitFlex kabla ya kuhesabiwa. Ankara yako itaonekana imelipwa baada ya hapo tu.", // TODO(sw-review)
+      'pcc.bill.dontPayAgain':
+          "Usilipe tena wakati hili bado liko wazi.", // TODO(sw-review)
       'pcc.bill.receipt': "Uthibitisho", // TODO(sw-review)
-      'pcc.bill.receipt.applied': "Kimeingizwa kwenye ankara", // TODO(sw-review)
-      'pcc.bill.receipt.credit': "Ziada imehifadhiwa kama salio la akaunti", // TODO(sw-review)
+      'pcc.bill.receipt.applied':
+          "Kimeingizwa kwenye ankara", // TODO(sw-review)
+      'pcc.bill.receipt.credit':
+          "Ziada imehifadhiwa kama salio la akaunti", // TODO(sw-review)
       'pcc.bill.date': "Tarehe", // TODO(sw-review)
       'pcc.bill.amount': "Kiasi", // TODO(sw-review)
       'pcc.bill.method': "Njia", // TODO(sw-review)
       'pcc.bill.refresh': "Angalia hali", // TODO(sw-review)
-      'pcc.bill.nextCheck': "Tutaangalia tena baada ya sek {seconds}", // TODO(sw-review)
-      'pcc.bill.stopped': 'Ukaguzi wa kujirudia umesimamishwa ili kuokoa data. Gusa "Angalia hali" ili kuangalia tena.', // TODO(sw-review)
+      'pcc.bill.nextCheck':
+          "Tutaangalia tena baada ya sek {seconds}", // TODO(sw-review)
+      'pcc.bill.stopped':
+          'Ukaguzi wa kujirudia umesimamishwa ili kuokoa data. Gusa "Angalia hali" ili kuangalia tena.', // TODO(sw-review)
       'pcc.bill.creditTitle': "Salio la akaunti", // TODO(sw-review)
-      'pcc.bill.creditBody': "{amount}. Si pesa taslimu: FitFlex hulitumia kwenye ankara zijazo za FitFlex. Haliwezi kutolewa.", // TODO(sw-review)
+      'pcc.bill.creditBody':
+          "{amount}. Si pesa taslimu: FitFlex hulitumia kwenye ankara zijazo za FitFlex. Haliwezi kutolewa.", // TODO(sw-review)
       'pcc.pay.initiating': "Malipo yanaanza", // TODO(sw-review)
       'pcc.pay.initiating.d': "Tunatuma ombi la malipo.", // TODO(sw-review)
       'pcc.pay.waiting_authorisation': "Tunasubiri ukubali", // TODO(sw-review)
-      'pcc.pay.waiting_authorisation.d': "Kubali ombi kwenye simu yako kwa PIN yako.", // TODO(sw-review)
-      'pcc.pay.pending_confirmation': "Tunasubiri uthibitisho", // TODO(sw-review)
-      'pcc.pay.pending_confirmation.d': "Tunasubiri AzamPay ithibitishe. Hii inaweza kuchukua dakika chache.", // TODO(sw-review)
-      'pcc.pay.verification_pending': "Malipo yameripotiwa, yanakaguliwa", // TODO(sw-review)
-      'pcc.pay.verification_pending.d': "AzamPay imeripoti malipo. FitFlex inayakagua.", // TODO(sw-review)
+      'pcc.pay.waiting_authorisation.d':
+          "Kubali ombi kwenye simu yako kwa PIN yako.", // TODO(sw-review)
+      'pcc.pay.pending_confirmation':
+          "Tunasubiri uthibitisho", // TODO(sw-review)
+      'pcc.pay.pending_confirmation.d':
+          "Tunasubiri AzamPay ithibitishe. Hii inaweza kuchukua dakika chache.", // TODO(sw-review)
+      'pcc.pay.verification_pending':
+          "Malipo yameripotiwa, yanakaguliwa", // TODO(sw-review)
+      'pcc.pay.verification_pending.d':
+          "AzamPay imeripoti malipo. FitFlex inayakagua.", // TODO(sw-review)
       'pcc.pay.under_review': "Yanakaguliwa na FitFlex", // TODO(sw-review)
-      'pcc.pay.under_review.d': "Watu wawili wa FitFlex hukagua malipo haya kabla ya kuhesabiwa. Usilipe tena.", // TODO(sw-review)
+      'pcc.pay.under_review.d':
+          "Watu wawili wa FitFlex hukagua malipo haya kabla ya kuhesabiwa. Usilipe tena.", // TODO(sw-review)
       'pcc.pay.outcome_unknown': "Bado hakuna jibu", // TODO(sw-review)
-      'pcc.pay.outcome_unknown.d': "Bado hatujui kama pesa ilihama. Usilipe tena: FitFlex itathibitisha kilichotokea.", // TODO(sw-review)
+      'pcc.pay.outcome_unknown.d':
+          "Bado hatujui kama pesa ilihama. Usilipe tena: FitFlex itathibitisha kilichotokea.", // TODO(sw-review)
       'pcc.pay.failed': "Hayakukamilika", // TODO(sw-review)
-      'pcc.pay.failed.d': "Hakuna pesa iliyokatwa. Unaweza kujaribu tena.", // TODO(sw-review)
+      'pcc.pay.failed.d':
+          "Hakuna pesa iliyokatwa. Unaweza kujaribu tena.", // TODO(sw-review)
       'pcc.pay.confirmed': "Malipo yamethibitishwa", // TODO(sw-review)
-      'pcc.pay.confirmed.d': "FitFlex imethibitisha malipo yako na inayaingiza.", // TODO(sw-review)
+      'pcc.pay.confirmed.d':
+          "FitFlex imethibitisha malipo yako na inayaingiza.", // TODO(sw-review)
       'pcc.pay.partially_settled': "Imelipwa kwa sehemu", // TODO(sw-review)
-      'pcc.pay.partially_settled.d': "Sehemu ya ankara imelipwa; kilichobaki bado kinadaiwa.", // TODO(sw-review)
-      'pcc.pay.paid_not_applied': "Imelipwa, bado haijaingizwa", // TODO(sw-review)
-      'pcc.pay.paid_not_applied.d': "FitFlex ina pesa yako na itaiingiza kwenye akaunti yako.", // TODO(sw-review)
+      'pcc.pay.partially_settled.d':
+          "Sehemu ya ankara imelipwa; kilichobaki bado kinadaiwa.", // TODO(sw-review)
+      'pcc.pay.paid_not_applied':
+          "Imelipwa, bado haijaingizwa", // TODO(sw-review)
+      'pcc.pay.paid_not_applied.d':
+          "FitFlex ina pesa yako na itaiingiza kwenye akaunti yako.", // TODO(sw-review)
       'pcc.pay.fulfilled': "Imelipwa na kuingizwa", // TODO(sw-review)
-      'pcc.pay.fulfilled.d': "Imeingizwa kwenye ankara yako. Mpango wako au nyongeza yako inakuwa hai ankara ikishalipwa.", // TODO(sw-review)
+      'pcc.pay.fulfilled.d':
+          "Imeingizwa kwenye ankara yako. Mpango wako au nyongeza yako inakuwa hai ankara ikishalipwa.", // TODO(sw-review)
       'pcc.pay.reversed': "Yamebatilishwa", // TODO(sw-review)
-      'pcc.pay.reversed.d': "Malipo haya yamebatilishwa. FitFlex itawasiliana nawe ikiwa kuna chochote kinachodaiwa.", // TODO(sw-review)
+      'pcc.pay.reversed.d':
+          "Malipo haya yamebatilishwa. FitFlex itawasiliana nawe ikiwa kuna chochote kinachodaiwa.", // TODO(sw-review)
       'pcc.pay.credited': "Ziada imehifadhiwa kama salio", // TODO(sw-review)
-      'pcc.pay.credited.d': "Umelipa zaidi ya kiasi kinachodaiwa. Ziada ni salio la akaunti (si pesa taslimu).", // TODO(sw-review)
+      'pcc.pay.credited.d':
+          "Umelipa zaidi ya kiasi kinachodaiwa. Ziada ni salio la akaunti (si pesa taslimu).", // TODO(sw-review)
       'pcc.use.title': "Matumizi ya kipindi hiki", // TODO(sw-review)
       'pcc.use.meter': "Nini", // TODO(sw-review)
       'pcc.use.included': "Imejumuishwa", // TODO(sw-review)
       'pcc.use.used': "Imetumika", // TODO(sw-review)
       'pcc.use.left': "Imebaki", // TODO(sw-review)
       'pcc.use.unlimited': "Bila kikomo", // TODO(sw-review)
-      'pcc.use.unlimitedFree': "Bila kikomo kwenye mpango wa Free", // TODO(sw-review)
-      'pcc.use.operational': "Ya uendeshaji (hayatozwi kamwe)", // TODO(sw-review)
+      'pcc.use.unlimitedFree':
+          "Bila kikomo kwenye mpango wa Free", // TODO(sw-review)
+      'pcc.use.operational':
+          "Ya uendeshaji (hayatozwi kamwe)", // TODO(sw-review)
       'pcc.use.billable': "Yanayotozwa", // TODO(sw-review)
       'pcc.use.packs': "Vifurushi vilivyolipiwa kabla", // TODO(sw-review)
       'pcc.use.packLeft': "Vimebaki {left}", // TODO(sw-review)
       'pcc.use.expires': "Kinaisha muda {date}", // TODO(sw-review)
       'pcc.use.budget': "Bajeti ya ziada iliyoidhinishwa", // TODO(sw-review)
       'pcc.use.budgetLeft': "Imebaki {left} kati ya {cap}", // TODO(sw-review)
-      'pcc.use.rate': "Matumizi ya ziada: {price} kwa kila moja", // TODO(sw-review)
+      'pcc.use.rate':
+          "Matumizi ya ziada: {price} kwa kila moja", // TODO(sw-review)
       'pcc.use.periods': "Vipindi", // TODO(sw-review)
       'pcc.use.disputes': "Matumizi yaliyopingwa", // TODO(sw-review)
       'pcc.use.alerts': "Tahadhari", // TODO(sw-review)
-      'pcc.use.essential': "Ujumbe wa usalama na ujumbe muhimu wa akaunti hauhesabiwi kamwe kama matumizi yanayotozwa.", // TODO(sw-review)
-      'pcc.use.none': "Hakuna vipengele vinavyopimwa kwenye mpango wako.", // TODO(sw-review)
+      'pcc.use.essential':
+          "Ujumbe wa usalama na ujumbe muhimu wa akaunti hauhesabiwi kamwe kama matumizi yanayotozwa.", // TODO(sw-review)
+      'pcc.use.none':
+          "Hakuna vipengele vinavyopimwa kwenye mpango wako.", // TODO(sw-review)
       'pcc.use.dispute': "Pinga", // TODO(sw-review)
-      'pcc.use.disputeSent': "Pingamizi limetumwa. FitFlex italikagua.", // TODO(sw-review)
+      'pcc.use.disputeSent':
+          "Pingamizi limetumwa. FitFlex italikagua.", // TODO(sw-review)
       'pcc.use.period.open': "Wazi", // TODO(sw-review)
       'pcc.use.period.review': "Kinakaguliwa", // TODO(sw-review)
       'pcc.use.period.closed': "Kimefungwa", // TODO(sw-review)
@@ -20249,22 +21573,32 @@ class FFLocale extends ChangeNotifier {
       'pcc.help.new': "Uliza FitFlex", // TODO(sw-review)
       'pcc.help.category': "Mada", // TODO(sw-review)
       'pcc.help.message': "Ujumbe", // TODO(sw-review)
-      'pcc.help.messageHint': "Tuambie kilichotokea (herufi 10 hadi 2000). Usiweke PIN wala nenosiri.", // TODO(sw-review)
+      'pcc.help.messageHint':
+          "Tuambie kilichotokea (herufi 10 hadi 2000). Usiweke PIN wala nenosiri.", // TODO(sw-review)
       'pcc.help.about': "Kuhusu", // TODO(sw-review)
       'pcc.help.send': "Tuma", // TODO(sw-review)
-      'pcc.help.sent': "Imetumwa. Namba yako ya kumbukumbu ni {ref}.", // TODO(sw-review)
+      'pcc.help.sent':
+          "Imetumwa. Namba yako ya kumbukumbu ni {ref}.", // TODO(sw-review)
       'pcc.help.reply': "Jibu", // TODO(sw-review)
       'pcc.help.you': "Wewe", // TODO(sw-review)
       'pcc.help.fitflex': "FitFlex", // TODO(sw-review)
       'pcc.help.noEnquiries': "Bado hakuna maulizo.", // TODO(sw-review)
-      'pcc.help.noEffect': "Ulizo halibadilishi ankara wala malipo yoyote. FitFlex itajibu hapa.", // TODO(sw-review)
-      'pcc.help.cat.unrecognised_payment': "Malipo nisiyoyatambua", // TODO(sw-review)
-      'pcc.help.cat.payment_not_confirmed': "Malipo yangu hayajathibitishwa", // TODO(sw-review)
-      'pcc.help.cat.invoice_discrepancy': "Kuna kitu kwenye ankara kinaonekana si sahihi", // TODO(sw-review)
-      'pcc.help.cat.usage_dispute': "Matumizi nisiyokubaliana nayo", // TODO(sw-review)
-      'pcc.help.cat.missing_benefit': "Kitu nilicholipia hakipo", // TODO(sw-review)
-      'pcc.help.cat.account_credit': "Salio la akaunti yangu", // TODO(sw-review)
-      'pcc.help.cat.subscription_change': "Kubadilisha mpango wangu", // TODO(sw-review)
+      'pcc.help.noEffect':
+          "Ulizo halibadilishi ankara wala malipo yoyote. FitFlex itajibu hapa.", // TODO(sw-review)
+      'pcc.help.cat.unrecognised_payment':
+          "Malipo nisiyoyatambua", // TODO(sw-review)
+      'pcc.help.cat.payment_not_confirmed':
+          "Malipo yangu hayajathibitishwa", // TODO(sw-review)
+      'pcc.help.cat.invoice_discrepancy':
+          "Kuna kitu kwenye ankara kinaonekana si sahihi", // TODO(sw-review)
+      'pcc.help.cat.usage_dispute':
+          "Matumizi nisiyokubaliana nayo", // TODO(sw-review)
+      'pcc.help.cat.missing_benefit':
+          "Kitu nilicholipia hakipo", // TODO(sw-review)
+      'pcc.help.cat.account_credit':
+          "Salio la akaunti yangu", // TODO(sw-review)
+      'pcc.help.cat.subscription_change':
+          "Kubadilisha mpango wangu", // TODO(sw-review)
       'pcc.help.cat.cancellation': "Kughairi", // TODO(sw-review)
       'pcc.help.status.open': "Linasubiri FitFlex", // TODO(sw-review)
       'pcc.help.status.answered': "Limejibiwa", // TODO(sw-review)
@@ -20276,113 +21610,183 @@ class FFLocale extends ChangeNotifier {
       'pcc.help.related.subscription': "Mpango", // TODO(sw-review)
       'pcc.help.related.usage_event': "Matumizi", // TODO(sw-review)
       'pcc.notice.title': "Taarifa", // TODO(sw-review)
-      'pcc.notice.deliveryOff': "Zinaonyeshwa hapa tu. Bado hakuna kinachotumwa kwa SMS, barua pepe wala arifa kwenye simu.", // TODO(sw-review)
+      'pcc.notice.deliveryOff':
+          "Zinaonyeshwa hapa tu. Bado hakuna kinachotumwa kwa SMS, barua pepe wala arifa kwenye simu.", // TODO(sw-review)
       'pcc.notice.invoice_issued': "Ankara mpya iko tayari.", // TODO(sw-review)
-      'pcc.notice.payment_due': "Mwisho wa kulipa ankara unakaribia.", // TODO(sw-review)
-      'pcc.notice.payment_notice_received': 'Tumepokea taarifa yako ya "Nimeshalipa".', // TODO(sw-review)
-      'pcc.notice.payment_verified': "Malipo yako yamethibitishwa.", // TODO(sw-review)
-      'pcc.notice.payment_rejected': "Hatukuweza kuthibitisha taarifa ya malipo.", // TODO(sw-review)
-      'pcc.notice.renewal_approaching': "Mpango wako utahuishwa hivi karibuni.", // TODO(sw-review)
-      'pcc.notice.trial_ending': "Jaribio lako la bure linaisha hivi karibuni.", // TODO(sw-review)
-      'pcc.notice.grace_ending': "Muda wako wa ziada unaisha hivi karibuni.", // TODO(sw-review)
-      'pcc.notice.subscription_changed': "Mpango wako umebadilika.", // TODO(sw-review)
-      'pcc.notice.subscription_expired': "Mpango wako umeisha; uko kwenye mpango wa Free.", // TODO(sw-review)
-      'pcc.notice.provider_payment_received': "Tumepokea malipo yako ya mtandao wa simu.", // TODO(sw-review)
-      'pcc.notice.provider_payment_held': "Tunakagua malipo.", // TODO(sw-review)
-      'pcc.notice.provider_payment_failed': "Malipo hayakukamilika. Hakuna kilichokatwa.", // TODO(sw-review)
-      'pcc.notice.provider_payment_credit': "Pesa ya ziada imehifadhiwa kama salio la akaunti.", // TODO(sw-review)
-      'pcc.notice.usage_budget_warning': "Unakaribia kufikia bajeti yako ya matumizi.", // TODO(sw-review)
-      'pcc.notice.usage_pack_warning': "Kifurushi cha matumizi kinakaribia kuisha au kuisha muda.", // TODO(sw-review)
+      'pcc.notice.payment_due':
+          "Mwisho wa kulipa ankara unakaribia.", // TODO(sw-review)
+      'pcc.notice.payment_notice_received':
+          'Tumepokea taarifa yako ya "Nimeshalipa".', // TODO(sw-review)
+      'pcc.notice.payment_verified':
+          "Malipo yako yamethibitishwa.", // TODO(sw-review)
+      'pcc.notice.payment_rejected':
+          "Hatukuweza kuthibitisha taarifa ya malipo.", // TODO(sw-review)
+      'pcc.notice.renewal_approaching':
+          "Mpango wako utahuishwa hivi karibuni.", // TODO(sw-review)
+      'pcc.notice.trial_ending':
+          "Jaribio lako la bure linaisha hivi karibuni.", // TODO(sw-review)
+      'pcc.notice.grace_ending':
+          "Muda wako wa ziada unaisha hivi karibuni.", // TODO(sw-review)
+      'pcc.notice.subscription_changed':
+          "Mpango wako umebadilika.", // TODO(sw-review)
+      'pcc.notice.subscription_expired':
+          "Mpango wako umeisha; uko kwenye mpango wa Free.", // TODO(sw-review)
+      'pcc.notice.provider_payment_received':
+          "Tumepokea malipo yako ya mtandao wa simu.", // TODO(sw-review)
+      'pcc.notice.provider_payment_held':
+          "Tunakagua malipo.", // TODO(sw-review)
+      'pcc.notice.provider_payment_failed':
+          "Malipo hayakukamilika. Hakuna kilichokatwa.", // TODO(sw-review)
+      'pcc.notice.provider_payment_credit':
+          "Pesa ya ziada imehifadhiwa kama salio la akaunti.", // TODO(sw-review)
+      'pcc.notice.usage_budget_warning':
+          "Unakaribia kufikia bajeti yako ya matumizi.", // TODO(sw-review)
+      'pcc.notice.usage_pack_warning':
+          "Kifurushi cha matumizi kinakaribia kuisha au kuisha muda.", // TODO(sw-review)
       'pcc.terms.title': "Jinsi bili inavyofanya kazi", // TODO(sw-review)
-      'pcc.terms.draft': "Maelezo haya ni rasimu zinazosubiri kukaguliwa na wakili wa Tanzania. Huombwi kukubali chochote hapa.", // TODO(sw-review)
-      'pcc.terms.trial': "Jaribio la bure: siku {days}, mara moja kwa kila akaunti.", // TODO(sw-review)
-      'pcc.terms.due': "Ankara zinapaswa kulipwa ndani ya siku {days} baada ya kutolewa.", // TODO(sw-review)
-      'pcc.terms.grace': "Malipo yakichelewa, unaendelea kuwa na ufikiaji kwa siku {days} zaidi.", // TODO(sw-review)
-      'pcc.terms.noProration': "Hakuna tozo wala marejesho ya sehemu ya kipindi.", // TODO(sw-review)
-      'pcc.terms.downgrade': "Mpango wa chini zaidi au kughairi huanza mwishoni mwa kipindi kilicholipiwa.", // TODO(sw-review)
-      'pcc.terms.upgrade': "Mpango wa juu zaidi huanza malipo yake yakishathibitishwa.", // TODO(sw-review)
-      'pcc.terms.credit': "Salio la akaunti si pesa taslimu. FitFlex hulitumia kwenye ankara zijazo za FitFlex; haliwezi kutolewa.", // TODO(sw-review)
-      'pcc.terms.verify': "Malipo hukaguliwa na idara ya fedha ya FitFlex na kuidhinishwa na mtu wa pili.", // TODO(sw-review)
-      'pcc.terms.disputes': "Hukubaliani na matumizi? Yapinge kwenye kichupo cha Matumizi. Jambo jingine lolote: tuma ulizo. FitFlex pekee ndiyo hubadilisha kumbukumbu za fedha.", // TODO(sw-review)
-      'pcc.terms.documents': "Ankara zilizopo hapa ni hati za MAJARIBIO, si risiti za kodi.", // TODO(sw-review)
-      'pcc.pv.accountSetup': "FitFlex inahitaji kumaliza kuandaa akaunti yako ya bili kabla mpango wa kulipia haujaanza. Hakuna kilichotozwa.", // TODO(sw-review)
-      'pcc.err.tax_configuration_missing': "FitFlex inahitaji kumaliza kuandaa akaunti yako ya bili kabla mpango wa kulipia haujaanza. Fungua ulizo ukihitaji msaada.", // TODO(sw-review)
+      'pcc.terms.draft':
+          "Maelezo haya ni rasimu zinazosubiri kukaguliwa na wakili wa Tanzania. Huombwi kukubali chochote hapa.", // TODO(sw-review)
+      'pcc.terms.trial':
+          "Jaribio la bure: siku {days}, mara moja kwa kila akaunti.", // TODO(sw-review)
+      'pcc.terms.due':
+          "Ankara zinapaswa kulipwa ndani ya siku {days} baada ya kutolewa.", // TODO(sw-review)
+      'pcc.terms.grace':
+          "Malipo yakichelewa, unaendelea kuwa na ufikiaji kwa siku {days} zaidi.", // TODO(sw-review)
+      'pcc.terms.noProration':
+          "Hakuna tozo wala marejesho ya sehemu ya kipindi.", // TODO(sw-review)
+      'pcc.terms.downgrade':
+          "Mpango wa chini zaidi au kughairi huanza mwishoni mwa kipindi kilicholipiwa.", // TODO(sw-review)
+      'pcc.terms.upgrade':
+          "Mpango wa juu zaidi huanza malipo yake yakishathibitishwa.", // TODO(sw-review)
+      'pcc.terms.credit':
+          "Salio la akaunti si pesa taslimu. FitFlex hulitumia kwenye ankara zijazo za FitFlex; haliwezi kutolewa.", // TODO(sw-review)
+      'pcc.terms.verify':
+          "Malipo hukaguliwa na idara ya fedha ya FitFlex na kuidhinishwa na mtu wa pili.", // TODO(sw-review)
+      'pcc.terms.disputes':
+          "Hukubaliani na matumizi? Yapinge kwenye kichupo cha Matumizi. Jambo jingine lolote: tuma ulizo. FitFlex pekee ndiyo hubadilisha kumbukumbu za fedha.", // TODO(sw-review)
+      'pcc.terms.documents':
+          "Ankara zilizopo hapa ni hati za MAJARIBIO, si risiti za kodi.", // TODO(sw-review)
+      'pcc.pv.accountSetup':
+          "FitFlex inahitaji kumaliza kuandaa akaunti yako ya bili kabla mpango wa kulipia haujaanza. Hakuna kilichotozwa.", // TODO(sw-review)
+      'pcc.err.tax_configuration_missing':
+          "FitFlex inahitaji kumaliza kuandaa akaunti yako ya bili kabla mpango wa kulipia haujaanza. Fungua ulizo ukihitaji msaada.", // TODO(sw-review)
       'pcc.ao.choose': "Ongeza kwenye akaunti yangu", // TODO(sw-review)
       'pcc.ao.previewTitle': "Kagua kabla ya kuagiza", // TODO(sw-review)
       'pcc.ao.qtyLabel': "Idadi", // TODO(sw-review)
       'pcc.ao.order': "Agiza", // TODO(sw-review)
-      'pcc.ao.ordered': "Imeagizwa. FitFlex itatoa ankara; nyongeza itaanza malipo yakishathibitishwa.", // TODO(sw-review)
-      'pcc.ao.orderNote': "Hakuna kinachoanza wala kinachotozwa hadi FitFlex itoe ankara na kuthibitisha malipo yako.", // TODO(sw-review)
-      'pcc.ao.redundantWarn': "Nyongeza uliyo nayo tayari haingehitajika tena. Utabaki nayo hadi kipindi chake kiishe; haitahuishwa.", // TODO(sw-review)
-      'pcc.err.addon_already_included': "Mpango wako tayari unajumuisha hii.", // TODO(sw-review)
-      'pcc.err.addon_already_unlimited': "Tayari una hii bila kikomo.", // TODO(sw-review)
-      'pcc.err.addon_not_eligible': "Nyongeza hii haipatikani kwa akaunti yako.", // TODO(sw-review)
-      'pcc.err.addon_dependency_missing': "Nyongeza hii inahitaji nyongeza nyingine kwanza.", // TODO(sw-review)
-      'pcc.err.addon_incompatible': "Nyongeza hii haiwezi kuwa pamoja na nyongeza uliyo nayo tayari.", // TODO(sw-review)
-      'pcc.err.addon_overlaps_pending': "Tayari una oda ya hii inayosubiri malipo.", // TODO(sw-review)
-      'pcc.err.addon_quantity_exceeded': "Idadi hiyo inazidi inayoruhusiwa.", // TODO(sw-review)
+      'pcc.ao.ordered':
+          "Imeagizwa. FitFlex itatoa ankara; nyongeza itaanza malipo yakishathibitishwa.", // TODO(sw-review)
+      'pcc.ao.orderNote':
+          "Hakuna kinachoanza wala kinachotozwa hadi FitFlex itoe ankara na kuthibitisha malipo yako.", // TODO(sw-review)
+      'pcc.ao.redundantWarn':
+          "Nyongeza uliyo nayo tayari haingehitajika tena. Utabaki nayo hadi kipindi chake kiishe; haitahuishwa.", // TODO(sw-review)
+      'pcc.err.addon_already_included':
+          "Mpango wako tayari unajumuisha hii.", // TODO(sw-review)
+      'pcc.err.addon_already_unlimited':
+          "Tayari una hii bila kikomo.", // TODO(sw-review)
+      'pcc.err.addon_not_eligible':
+          "Nyongeza hii haipatikani kwa akaunti yako.", // TODO(sw-review)
+      'pcc.err.addon_dependency_missing':
+          "Nyongeza hii inahitaji nyongeza nyingine kwanza.", // TODO(sw-review)
+      'pcc.err.addon_incompatible':
+          "Nyongeza hii haiwezi kuwa pamoja na nyongeza uliyo nayo tayari.", // TODO(sw-review)
+      'pcc.err.addon_overlaps_pending':
+          "Tayari una oda ya hii inayosubiri malipo.", // TODO(sw-review)
+      'pcc.err.addon_quantity_exceeded':
+          "Idadi hiyo inazidi inayoruhusiwa.", // TODO(sw-review)
       'pcc.err.addon_not_for_sale': "Nyongeza hii haiuzwi.", // TODO(sw-review)
-      'pcc.err.subscription_required': "Nyongeza hii inahitaji mpango wa kulipia kwanza.", // TODO(sw-review)
+      'pcc.err.subscription_required':
+          "Nyongeza hii inahitaji mpango wa kulipia kwanza.", // TODO(sw-review)
       'pcc.err.price_not_set': "Hii bado haina bei.", // TODO(sw-review)
       'pcc.ao.qtyAdd': "Ongeza moja", // TODO(sw-review)
       'pcc.ao.qtyRemove': "Punguza moja", // TODO(sw-review)
-      'pcc.cat.billedElsewhere': "Bili ya gym yako inalipwa na mmiliki mwingine, kwa hiyo mipango huchaguliwa kwenye akaunti ya mmiliki huyo. Bado unaweza kuona ankara zako mwenyewe na kuuliza FitFlex.", // TODO(sw-review)
-      'pcc.err.billed_to_another_owner': "Bili ya gym yako inalipwa na mmiliki mwingine, kwa hiyo mipango huchaguliwa kwenye akaunti ya mmiliki huyo.", // TODO(sw-review)
-      'pcc.err.self_service_rate_limited': "Maombi ya mpango ni mengi mno leo. Jaribu tena baada ya sekunde {seconds}.", // TODO(sw-review)
-      'pcc.err.awaiting_fitflex_reply': "FitFlex bado haijajibu. Unaweza kuongeza zaidi FitFlex ikishajibu.", // TODO(sw-review)
-      'pcc.err.enquiry_message_limit': "Mazungumzo haya yamejaa. Tafadhali anzisha swali jipya.", // TODO(sw-review)
-      'pcc.err.billing_not_available': "Maswali ya bili yatafunguliwa FitFlex ikishaandaa bili ya akaunti yako.", // TODO(sw-review)
-      'pcc.err.too_many_open_financial_enquiries': "Una maswali {max} ya malipo yaliyo wazi. Ili kuripoti tatizo jipya la malipo, lifungue kutoka kwenye ankara au malipo linayohusu, au ongeza kwenye mojawapo ya maswali yako yaliyo wazi.", // TODO(sw-review)
-      'pcc.err.duplicate_enquiry': "Tayari uliuliza hili kwenye {reference}. Ongeza kwenye mazungumzo hayo badala yake.", // TODO(sw-review)
-      'pcc.err.billing_owner_not_designated': "FitFlex bado haijarekodi nani analipia gym hii, kwa hiyo mipango na nyongeza haziwezi kununuliwa hapa. Gym yako inabaki na kila kitu ilicho nacho sasa. Iombe FitFlex iweke mmiliki wa bili.", // TODO(sw-review)
-      'pcc.err.setup_under_review': "Taarifa zako za bili zinakaguliwa. Unaweza kuzibadilisha FitFlex ikiomba marekebisho.", // TODO(sw-review)
-      'pcc.auth.notDesignated': "FitFlex bado haijarekodi nani analipia gym hii. Hadi itakapofanya hivyo, mipango na nyongeza haziwezi kununuliwa hapa. Gym yako inabaki na ufikiaji, mipango na manufaa yake yote ya sasa.", // TODO(sw-review)
-      'pcc.cat.notDesignated': "Mipango haiwezi kuchaguliwa hadi FitFlex irekodi mmiliki wa bili wa gym hii. Bado unaweza kuona ankara zako mwenyewe na kuuliza FitFlex.", // TODO(sw-review)
+      'pcc.cat.billedElsewhere':
+          "Bili ya gym yako inalipwa na mmiliki mwingine, kwa hiyo mipango huchaguliwa kwenye akaunti ya mmiliki huyo. Bado unaweza kuona ankara zako mwenyewe na kuuliza FitFlex.", // TODO(sw-review)
+      'pcc.err.billed_to_another_owner':
+          "Bili ya gym yako inalipwa na mmiliki mwingine, kwa hiyo mipango huchaguliwa kwenye akaunti ya mmiliki huyo.", // TODO(sw-review)
+      'pcc.err.self_service_rate_limited':
+          "Maombi ya mpango ni mengi mno leo. Jaribu tena baada ya sekunde {seconds}.", // TODO(sw-review)
+      'pcc.err.awaiting_fitflex_reply':
+          "FitFlex bado haijajibu. Unaweza kuongeza zaidi FitFlex ikishajibu.", // TODO(sw-review)
+      'pcc.err.enquiry_message_limit':
+          "Mazungumzo haya yamejaa. Tafadhali anzisha swali jipya.", // TODO(sw-review)
+      'pcc.err.billing_not_available':
+          "Maswali ya bili yatafunguliwa FitFlex ikishaandaa bili ya akaunti yako.", // TODO(sw-review)
+      'pcc.err.too_many_open_financial_enquiries':
+          "Una maswali {max} ya malipo yaliyo wazi. Ili kuripoti tatizo jipya la malipo, lifungue kutoka kwenye ankara au malipo linayohusu, au ongeza kwenye mojawapo ya maswali yako yaliyo wazi.", // TODO(sw-review)
+      'pcc.err.duplicate_enquiry':
+          "Tayari uliuliza hili kwenye {reference}. Ongeza kwenye mazungumzo hayo badala yake.", // TODO(sw-review)
+      'pcc.err.billing_owner_not_designated':
+          "FitFlex bado haijarekodi nani analipia gym hii, kwa hiyo mipango na nyongeza haziwezi kununuliwa hapa. Gym yako inabaki na kila kitu ilicho nacho sasa. Iombe FitFlex iweke mmiliki wa bili.", // TODO(sw-review)
+      'pcc.err.setup_under_review':
+          "Taarifa zako za bili zinakaguliwa. Unaweza kuzibadilisha FitFlex ikiomba marekebisho.", // TODO(sw-review)
+      'pcc.auth.notDesignated':
+          "FitFlex bado haijarekodi nani analipia gym hii. Hadi itakapofanya hivyo, mipango na nyongeza haziwezi kununuliwa hapa. Gym yako inabaki na ufikiaji, mipango na manufaa yake yote ya sasa.", // TODO(sw-review)
+      'pcc.cat.notDesignated':
+          "Mipango haiwezi kuchaguliwa hadi FitFlex irekodi mmiliki wa bili wa gym hii. Bado unaweza kuona ankara zako mwenyewe na kuuliza FitFlex.", // TODO(sw-review)
       'pcc.setup.title': "Taarifa za bili", // TODO(sw-review)
-      'pcc.setup.intro': "Idara ya fedha ya FitFlex inahitaji taarifa za biashara yako kabla ya kukutoza bili. Hili halibadilishi kamwe kile ambacho akaunti yako inaweza kufanya leo.", // TODO(sw-review)
+      'pcc.setup.intro':
+          "Idara ya fedha ya FitFlex inahitaji taarifa za biashara yako kabla ya kukutoza bili. Hili halibadilishi kamwe kile ambacho akaunti yako inaweza kufanya leo.", // TODO(sw-review)
       'pcc.setup.state.not_started': "Hazijatumwa", // TODO(sw-review)
       'pcc.setup.state.pending_review': "Zinakaguliwa", // TODO(sw-review)
-      'pcc.setup.state.correction_required': "Marekebisho yanahitajika", // TODO(sw-review)
+      'pcc.setup.state.correction_required':
+          "Marekebisho yanahitajika", // TODO(sw-review)
       'pcc.setup.state.approved': "Zimeidhinishwa", // TODO(sw-review)
       'pcc.setup.legalName': "Jina la kisheria", // TODO(sw-review)
-      'pcc.setup.tradingName': "Jina la biashara (si lazima)", // TODO(sw-review)
+      'pcc.setup.tradingName':
+          "Jina la biashara (si lazima)", // TODO(sw-review)
       'pcc.setup.tin': "TIN (tarakimu 9, ikiwa umesajiliwa)", // TODO(sw-review)
       'pcc.setup.vrn': "VRN (ikiwa umesajiliwa VAT)", // TODO(sw-review)
       'pcc.setup.address': "Anwani", // TODO(sw-review)
       'pcc.setup.region': "Mkoa", // TODO(sw-review)
       'pcc.setup.jurisdiction': "Mpangilio wa kodi", // TODO(sw-review)
       'pcc.setup.notSure': "Sina uhakika: FitFlex iamue", // TODO(sw-review)
-      'pcc.setup.jurisdictionHelp': "Ni mipangilio iliyoidhinishwa na FitFlex pekee ndiyo imeorodheshwa. FitFlex haiamui hili kamwe kwa kutegemea mahali ulipo.", // TODO(sw-review)
+      'pcc.setup.jurisdictionHelp':
+          "Ni mipangilio iliyoidhinishwa na FitFlex pekee ndiyo imeorodheshwa. FitFlex haiamui hili kamwe kwa kutegemea mahali ulipo.", // TODO(sw-review)
       'pcc.setup.send': "Tuma zikaguliwe", // TODO(sw-review)
       'pcc.setup.resend': "Tuma taarifa zilizorekebishwa", // TODO(sw-review)
-      'pcc.setup.sent': "Zimetumwa. Idara ya fedha ya FitFlex itazikagua.", // TODO(sw-review)
+      'pcc.setup.sent':
+          "Zimetumwa. Idara ya fedha ya FitFlex itazikagua.", // TODO(sw-review)
       'pcc.setup.correction': "FitFlex imeomba marekebisho", // TODO(sw-review)
       'pcc.setup.reference': "Namba ya kumbukumbu", // TODO(sw-review)
-      'pcc.setup.taxConfigured': "Mpangilio wa kodi unatumika kwenye akaunti yako.", // TODO(sw-review)
-      'pcc.setup.taxNotConfigured': "Bado hakuna mpangilio wa kodi unaotumika. Idara ya fedha ya FitFlex huuweka baada ya ukaguzi, na mtu wa pili huidhinisha.", // TODO(sw-review)
+      'pcc.setup.taxConfigured':
+          "Mpangilio wa kodi unatumika kwenye akaunti yako.", // TODO(sw-review)
+      'pcc.setup.taxNotConfigured':
+          "Bado hakuna mpangilio wa kodi unaotumika. Idara ya fedha ya FitFlex huuweka baada ya ukaguzi, na mtu wa pili huidhinisha.", // TODO(sw-review)
       'pcc.setup.edit': "Badilisha taarifa", // TODO(sw-review)
       'pcc.bill.filter': "Onyesha ankara", // TODO(sw-review)
       'pcc.bill.filter.all': "Zote", // TODO(sw-review)
       'pcc.bill.filter.open': "Za kulipa", // TODO(sw-review)
       'pcc.bill.filter.paid': "Zimelipwa", // TODO(sw-review)
       'pcc.bill.filter.void': "Zimeghairiwa", // TODO(sw-review)
-      'pcc.entryHint': "Mpango wako, ankara, malipo na matumizi (MAJARIBIO)", // TODO(sw-review)
-      'pcc.entryHintStaff': "Kile ambacho mpango wa mahali pako pa kazi unajumuisha", // TODO(sw-review)
-      'pcc.mock.label': "JIBU LA KUIGIZA kwa majaribio: si jibu halisi la AzamPay", // TODO(sw-review)
+      'pcc.entryHint':
+          "Mpango wako, ankara, malipo na matumizi (MAJARIBIO)", // TODO(sw-review)
+      'pcc.entryHintStaff':
+          "Kile ambacho mpango wa mahali pako pa kazi unajumuisha", // TODO(sw-review)
+      'pcc.mock.label':
+          "JIBU LA KUIGIZA kwa majaribio: si jibu halisi la AzamPay", // TODO(sw-review)
       // TODO(sw-review): Report a review or a conversation (R8-C). Swahili drafts (28 Dec 2026), pending native review.
       'report.review.action': "Ripoti maoni haya", // TODO(sw-review)
       'report.review.confirmTitle': "Ripoti maoni haya?", // TODO(sw-review)
       'report.conversation.action': "Ripoti mazungumzo haya", // TODO(sw-review)
-      'report.conversation.confirmTitle': "Ripoti mazungumzo haya?", // TODO(sw-review)
-      'report.conversation.confirmBody': "Wafanyakazi wa FitFlex wataweza kusoma mazungumzo haya ili kuyakagua.", // TODO(sw-review)
+      'report.conversation.confirmTitle':
+          "Ripoti mazungumzo haya?", // TODO(sw-review)
+      'report.conversation.confirmBody':
+          "Wafanyakazi wa FitFlex wataweza kusoma mazungumzo haya ili kuyakagua.", // TODO(sw-review)
       'report.confirmBody': "Timu yetu itakagua ripoti hii.", // TODO(sw-review)
       'report.already': "Umesharipoti hili.", // TODO(sw-review)
-      'report.tooMany': "Umetuma ripoti kadhaa kwa muda mfupi. Jaribu tena baada ya muda mfupi.", // TODO(sw-review)
-      'report.gone': "Hili halipatikani tena, kwa hiyo haliwezi kuripotiwa.", // TODO(sw-review)
-      'report.failed': "Hatukuweza kutuma ripoti yako. Jaribu tena baadaye.", // TODO(sw-review)
-      'report.ownContent': "Huwezi kuripoti maoni yako mwenyewe.", // TODO(sw-review)
-      'report.tooManyOpen': "Una ripoti kadhaa zinazosubiri kukaguliwa. Tafadhali jaribu tena baada ya sisi kuzikagua.", // TODO(sw-review)
-      'report.accountRequired': "Ripoti haziwezi kutumwa kutoka kwenye akaunti hii.", // TODO(sw-review)
+      'report.tooMany':
+          "Umetuma ripoti kadhaa kwa muda mfupi. Jaribu tena baada ya muda mfupi.", // TODO(sw-review)
+      'report.gone':
+          "Hili halipatikani tena, kwa hiyo haliwezi kuripotiwa.", // TODO(sw-review)
+      'report.failed':
+          "Hatukuweza kutuma ripoti yako. Jaribu tena baadaye.", // TODO(sw-review)
+      'report.ownContent':
+          "Huwezi kuripoti maoni yako mwenyewe.", // TODO(sw-review)
+      'report.tooManyOpen':
+          "Una ripoti kadhaa zinazosubiri kukaguliwa. Tafadhali jaribu tena baada ya sisi kuzikagua.", // TODO(sw-review)
+      'report.accountRequired':
+          "Ripoti haziwezi kutumwa kutoka kwenye akaunti hii.", // TODO(sw-review)
     },
   };
 }

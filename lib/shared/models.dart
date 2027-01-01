@@ -5,6 +5,7 @@ import 'promotion.dart';
 // Keeps the mobile app aligned with the backend/portal data contract.
 
 import 'ff_datetime.dart';
+import 'pass_visits.dart';
 
 class Gym {
   final String id;
@@ -15,6 +16,10 @@ class Gym {
   final num? ratePerDay;
   final num? ratePerWeek;
   final num? ratePerMonth;
+
+  /// The gym sells only the passes it designed itself: no day, week or month
+  /// plan (the server then sends those prices as 0).
+  final bool ownPassesOnly;
   final num commissionRate;
   final String status;
   final String? accessMode;
@@ -41,6 +46,10 @@ class Gym {
   /// Set when this gym is promoted for what the customer is looking at.
   final PromotionTag? promotion;
 
+  /// The level a FitFlex Pass visit here counts as, when passes open every
+  /// gym level (pass_visits.dart). Null from a server without that.
+  final String? passLevel;
+
   Gym({
     required this.id,
     required this.name,
@@ -50,6 +59,7 @@ class Gym {
     this.ratePerDay,
     this.ratePerWeek,
     this.ratePerMonth,
+    this.ownPassesOnly = false,
     required this.commissionRate,
     required this.status,
     this.accessMode,
@@ -66,6 +76,7 @@ class Gym {
     this.rating = 0,
     this.reviewCount = 0,
     this.promotion,
+    this.passLevel,
   });
 
   factory Gym.fromJson(Map<String, dynamic> json) {
@@ -96,6 +107,7 @@ class Gym {
       ratePerDay: json['ratePerDay'] as num?,
       ratePerWeek: json['ratePerWeek'] as num?,
       ratePerMonth: json['ratePerMonth'] as num?,
+      ownPassesOnly: json['ownPassesOnly'] == true,
       commissionRate: json['commissionRate'] as num? ?? 0,
       status: json['status'] as String? ?? 'active',
       accessMode: json['accessMode'] as String?,
@@ -115,6 +127,7 @@ class Gym {
       rating: _numValue(json['rating']) ?? 0,
       reviewCount: (_numValue(json['reviewCount']) ?? 0).toInt(),
       promotion: PromotionTag.fromJson(json['promotion']),
+      passLevel: json['passLevel'] as String?,
     );
   }
 
@@ -128,6 +141,7 @@ class Gym {
     ratePerDay: ratePerDay,
     ratePerWeek: ratePerWeek,
     ratePerMonth: ratePerMonth,
+    ownPassesOnly: ownPassesOnly,
     commissionRate: commissionRate,
     status: status,
     accessMode: accessMode,
@@ -144,6 +158,7 @@ class Gym {
     rating: rating,
     reviewCount: reviewCount,
     promotion: promotion,
+    passLevel: passLevel,
   );
 
   bool get isFreeOnline => accessMode == 'free_online';
@@ -673,6 +688,10 @@ class PaymentRequest {
 
   /// The mobile-money number the member says they paid from (+255…).
   final String? payerPhone;
+
+  /// What the member sent after paying the Lipa Namba: `sms`, `receipt` or
+  /// `transaction_id`. Null while nothing was sent.
+  final String? proofKind;
   final String? note;
   final String requestedAt;
   final String? decidedAt;
@@ -695,6 +714,7 @@ class PaymentRequest {
     this.reference,
     this.memberReference,
     this.payerPhone,
+    this.proofKind,
     this.note,
     required this.requestedAt,
     this.decidedAt,
@@ -725,6 +745,7 @@ class PaymentRequest {
     payerPhone: (json['payerPhone'] as String?)?.trim().isEmpty == true
         ? null
         : json['payerPhone'] as String?,
+    proofKind: json['proofKind'] as String?,
     note: json['note'] as String?,
     requestedAt: json['requestedAt'] as String? ?? '',
     decidedAt: json['decidedAt'] as String?,
@@ -861,6 +882,10 @@ class MemberMeResponse {
   final int visitsUsed;
   final int? visitCap;
 
+  /// Visits left at each gym level, when the member's FitFlex Pass opens every
+  /// level. Null otherwise.
+  final PassVisits? passVisits;
+
   /// Ids of the member's active gym subscriptions (`entitlements`), and of
   /// the current one. Lets the app tell whether a pass it was just attached
   /// to is already loaded.
@@ -892,6 +917,7 @@ class MemberMeResponse {
     this.pendingPayments = const [],
     required this.visitsUsed,
     this.visitCap,
+    this.passVisits,
     this.knownSubscriptionIds = const {},
     this.hasActiveEntitlement = false,
     this.activeFitflexPass,
@@ -919,6 +945,7 @@ class MemberMeResponse {
     ],
     visitsUsed: (json['visitsUsed'] as num?)?.toInt() ?? 0,
     visitCap: (json['visitCap'] as num?)?.toInt(),
+    passVisits: PassVisits.fromJson(json['passVisits']),
     knownSubscriptionIds: {
       if (json['subscription'] is Map && json['subscription']['id'] != null)
         json['subscription']['id'].toString(),
@@ -975,12 +1002,17 @@ class PassTier {
   final String? label;
   final String? gymAccess;
 
+  /// For a pass that opens every gym level: the most visits at each level,
+  /// highest first. Empty otherwise.
+  final List<PassLevelLeft> byLevel;
+
   PassTier({
     required this.id,
     required this.price,
     this.visitCap,
     this.label,
     this.gymAccess,
+    this.byLevel = const [],
   });
 
   /// Parse from /passes (legacy) or /subscription-tiers (new).
@@ -994,6 +1026,7 @@ class PassTier {
             : (json['visits'] as num?)?.toInt()),
     label: json['label'] as String?,
     gymAccess: json['gymAccess'] as String?,
+    byLevel: passVisitsByLevel(json['visitsByLevel']),
   );
 }
 

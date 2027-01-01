@@ -180,7 +180,7 @@ void main() {
       expect(find.text('Partner Gym'), findsWidgets);
     });
 
-    test('only the testers\' build can turn it on', () {
+    test('only the testers\' build and the Play release can turn it on', () {
       String read(String f) =>
           File('.github/workflows/$f').readAsStringSync();
       expect(
@@ -198,9 +198,26 @@ void main() {
           contains('--dart-define=GYM_DEMAND_MEMBER="\$GYM_DEMAND_MEMBER"'),
         ),
       );
+      // Play users see the listed gyms; asking for one waits for its own
+      // variable (owner, 2026-12-30).
+      expect(
+        read('release-play-store.yml'),
+        allOf(
+          contains(
+            "GYM_DIRECTORY_MEMBER: \${{ vars.PLAY_GYM_DIRECTORY_MEMBER || 'true' }}\n",
+          ),
+          contains(
+            '--dart-define=GYM_DIRECTORY_MEMBER="\$GYM_DIRECTORY_MEMBER"',
+          ),
+          contains(
+            "GYM_DEMAND_MEMBER: \${{ vars.PLAY_GYM_DEMAND_MEMBER || 'false' }}\n",
+          ),
+          contains('--dart-define=GYM_DEMAND_MEMBER="\$GYM_DEMAND_MEMBER"'),
+        ),
+      );
       for (final f in [
         'deploy-web.yml',
-        'release-play-store.yml',
+        'ios-testflight.yml',
         'build-flutter.yml',
       ]) {
         expect(read(f), isNot(contains('GYM_DIRECTORY')), reason: f);

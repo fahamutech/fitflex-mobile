@@ -1,3 +1,5 @@
+import 'event_types.dart';
+
 /// What the server switched on for events (`GET /events/options`, spec §13).
 /// The endpoint is public and answers even while the server module is off
 /// (`discovery: false`), so a 404 or a network error simply means "off".
@@ -213,6 +215,7 @@ class EventsOptions {
     this.runs = const EventsRunsOptions(),
     this.waitlist = const EventsWaitlistOptions(),
     this.analytics = const EventsAnalyticsOptions(),
+    this.moreTypes = const [],
   });
 
   /// Everything off: the probe failed or the module is off.
@@ -267,6 +270,11 @@ class EventsOptions {
   final EventsWaitlistOptions waitlist;
   final EventsAnalyticsOptions analytics;
 
+  /// The added event types the server offers (`EVENTS_MORE_TYPES`): meet-up,
+  /// indoor cycling and so on. Empty while its switch is off or on an older
+  /// server; then only running events are listed, as before.
+  final List<String> moreTypes;
+
   /// Whether a payment can be started in the app at all (`provider`).
   /// `none` keeps the S3 "payment isn't open yet" slot.
   bool get paymentsOn => payment == 'provider';
@@ -295,6 +303,7 @@ class EventsOptions {
       runs: EventsRunsOptions.fromJson(json['runs']),
       waitlist: EventsWaitlistOptions.fromJson(json['waitlist']),
       analytics: EventsAnalyticsOptions.fromJson(json['analytics']),
+      moreTypes: moreEventTypesFrom(json['moreTypes']),
       currency: (json['currency']?.toString() ?? '').isEmpty
           ? 'TZS'
           : json['currency'].toString(),

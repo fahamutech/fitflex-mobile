@@ -5,6 +5,7 @@ import '../../../shared/design_tokens.dart';
 import '../../../shared/events/event_detail.dart' show EventRefundPolicy;
 import '../../../shared/events/event_summary.dart';
 import '../../../shared/events/event_time.dart';
+import '../../../shared/events/event_types.dart';
 import '../../../shared/i18n.dart';
 
 /// `availability` → pill tone and label (events S2 spec §11.3). The pill
@@ -69,9 +70,26 @@ String? refundPolicyLine(BuildContext context, EventRefundPolicy p) {
   return null;
 }
 
-/// `events.type.<type>` or the raw word for one the app does not know.
+/// `events.type.<type>`; a type this app does not know reads "Event", never
+/// the server's own code.
 String eventTypeLabel(BuildContext context, String type) {
   final key = 'events.type.$type';
   final text = context.tr(key);
-  return text == key ? type : text;
+  return text == key ? context.tr('events.type.other') : text;
+}
+
+/// The picture shown for an event without a cover.
+IconData eventTypeIcon(String type) => switch (type) {
+  'meetup' => Icons.groups_outlined,
+  'indoor_cycling' || 'cycling' => Icons.directions_bike,
+  'group_workout' => Icons.fitness_center,
+  'jog_walk' => Icons.directions_walk,
+  'hiking' => Icons.hiking,
+  _ => Icons.directions_run,
+};
+
+extension EventTypeText on BuildContext {
+  /// [eventText] in the language on screen.
+  String eventTr(String key, String? type, {bool door = false}) =>
+      eventText(FFLocaleScope.of(this), key, type, door: door);
 }

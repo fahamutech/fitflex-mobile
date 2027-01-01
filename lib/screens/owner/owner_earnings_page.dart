@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app_scope.dart';
+import '../../router.dart';
 import '../../shared/api_client.dart';
 import '../../shared/components/components.dart';
 import '../../shared/design_tokens.dart';
 import '../../shared/formatters.dart';
 import '../../shared/i18n.dart';
+import '../../shared/plan_sales/plan_sales_flag.dart';
 import '../../shared/widgets/payout_owner_marker.dart';
 import 'owner_shell.dart';
 import 'owner_statement_page.dart';
@@ -244,6 +247,42 @@ class _OwnerEarningsPageState extends State<OwnerEarningsPage> {
             ],
           ),
           const SizedBox(height: 24),
+
+          // Owners only: the gym's own plans that members bought in the app.
+          if (gymPlanSalesEnabled && data != null && !data.isStaff)
+            if (data.activeGymId case final gymId?)
+              Padding(
+                padding: const EdgeInsets.only(bottom: FFTokens.spacingLg),
+                child: FFCard(
+                  key: const Key('owner-plan-sales'),
+                  child: InkWell(
+                    onTap: () =>
+                        context.push(AppRoutes.ownerPlanSalesFor(gymId)),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.confirmation_number_outlined),
+                        const SizedBox(width: FFTokens.spacingMd),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                context.tr('planSales.title'),
+                                style: Theme.of(context).textTheme.titleSmall,
+                              ),
+                              Text(
+                                context.tr('planSales.open'),
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(Icons.chevron_right),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
 
           // FitFlex statements: what the settlement engine owes the gym.
           FFSectionTitle(context.tr('owner.statements')),

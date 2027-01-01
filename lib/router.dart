@@ -3,8 +3,13 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'shared/cash_book/cash_book_flag.dart';
+import 'shared/plan_sales/plan_sales_flag.dart';
+import 'shared/gym_parcels/gym_parcels_flag.dart';
 import 'shared/auth_state.dart';
 import 'shared/acquisition_source_prompt.dart';
+import 'shared/app_update/app_update.dart';
+import 'shared/app_update/app_update_notice.dart';
 import 'shared/feature_tour.dart';
 import 'shared/held_nav_extras.dart';
 import 'shared/inbox/inbox_controller.dart'
@@ -81,11 +86,14 @@ import 'shared/gym_directory/gym_directory_flag.dart';
 import 'shared/events_flag.dart';
 import 'screens/trainer/trainer_registration_page.dart';
 import 'screens/trainer/trainer_home_page.dart';
+import 'screens/owner/cash_book/owner_cash_book_page.dart';
+import 'screens/owner/plan_sales/owner_plan_sales_page.dart';
 import 'screens/owner/owner_registration_page.dart';
 import 'screens/owner/owner_qr_scanner_page.dart';
 import 'screens/owner/owner_shop_page.dart';
 import 'screens/owner/owner_staff_page.dart';
 import 'screens/owner/owner_shell.dart';
+import 'screens/owner/parcels/owner_parcels_page.dart';
 import 'screens/owner/members/members_list_page.dart';
 import 'screens/owner/members/member_detail_page.dart';
 import 'screens/owner/members/member_history_page.dart';
@@ -293,6 +301,21 @@ abstract class AppRoutes {
   static String partnerCampaignEdit(String gymId, String id, {String? field}) =>
       '${partnerCampaign(gymId, id)}/edit${field == null ? '' : '?f=${Uri.encodeQueryComponent(field)}'}';
   static const ownerEarnings = '/owner/earnings';
+
+  /// Shop orders collected at the gym (GYM_PARCELS).
+  static const ownerParcels = '/owner/gyms/:gymId/parcels';
+  static String ownerParcelsFor(String gymId) =>
+      '/owner/gyms/${Uri.encodeComponent(gymId)}/parcels';
+
+  /// A gym's money in and out (GYM_CASH_BOOK).
+  static const ownerCashBook = '/owner/gyms/:gymId/cash-book';
+  static String ownerCashBookFor(String gymId) =>
+      '/owner/gyms/${Uri.encodeComponent(gymId)}/cash-book';
+
+  /// The gym's own plans sold in the app (GYM_PLAN_SALES).
+  static const ownerPlanSales = '/owner/gyms/:gymId/plan-sales';
+  static String ownerPlanSalesFor(String gymId) =>
+      '/owner/gyms/${Uri.encodeComponent(gymId)}/plan-sales';
   static const ownerShop = '/owner/shop';
   static const ownerStaff = '/owner/staff';
 
@@ -695,7 +718,7 @@ class _BackToSignInState extends State<_BackToSignIn> {
 }
 
 GoRouter buildRouter(AuthState auth) {
-  Widget home(GoRouterState state, Widget child) {
+  Widget touredHome(GoRouterState state, Widget child) {
     // FEATURE_TOUR: off by default; deep links (a query or fragment) never
     // open the tour.
     if (!featureTourEnabled || state.uri.hasQuery || state.uri.hasFragment) {
@@ -706,6 +729,16 @@ GoRouter buildRouter(AuthState auth) {
       auth: auth,
       child: child,
     );
+  }
+
+  // APP_UPDATES: off unless the release workflow names where this build's
+  // updates come from.
+  Widget home(GoRouterState state, Widget child) {
+    final updates = AppUpdates.instance;
+    final page = touredHome(state, child);
+    return updates == null
+        ? page
+        : AppUpdateArrival(updates: updates, child: page);
   }
 
   // PARTNER_MEDIA_UI: lets partner homes know when a page over them closes
@@ -1544,6 +1577,29 @@ GoRouter buildRouter(AuthState auth) {
         name: 'ownerEarnings',
         builder: (context, state) => const OwnerEarningsPage(),
       ),
+      if (gymParcelsEnabled)
+        GoRoute(
+          path: AppRoutes.ownerParcels,
+          name: 'ownerParcels',
+          builder: (context, state) {
+            final gymId = state.pathParameters['gymId']!;
+            return OwnerParcelsPage(key: ValueKey(gymId), gymId: gymId);
+          },
+        ),
+      if (gymCashBookEnabled)
+        GoRoute(
+          path: AppRoutes.ownerCashBook,
+          name: 'ownerCashBook',
+          builder: (context, state) =>
+              OwnerCashBookPage(gymId: state.pathParameters['gymId']!),
+        ),
+      if (gymPlanSalesEnabled)
+        GoRoute(
+          path: AppRoutes.ownerPlanSales,
+          name: 'ownerPlanSales',
+          builder: (context, state) =>
+              OwnerPlanSalesPage(gymId: state.pathParameters['gymId']!),
+        ),
       GoRoute(
         path: AppRoutes.ownerStaff,
         name: 'ownerStaff',

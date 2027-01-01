@@ -347,7 +347,13 @@ class _MemberEventWaitlistJoinPageState
           });
           return;
         }
-        setState(() => _refusal = waitlistErrorMessage(locale, e));
+        setState(
+          () => _refusal = waitlistErrorMessage(
+            locale,
+            e,
+            eventType: _detail?.summary.type,
+          ),
+        );
         return;
       }
       snack.error(waitlistErrorMessage(locale, e));

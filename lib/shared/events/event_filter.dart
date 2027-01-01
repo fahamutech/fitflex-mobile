@@ -1,3 +1,5 @@
+import 'event_types.dart';
+
 /// What the member asked the event list for (spec §11.2 item 3). A pure
 /// model, like `GymFilter`: [toQuery] is exactly the `GET /events` query
 /// string the server accepts (§14.1); nothing else is sent.
@@ -32,7 +34,8 @@ class EventFilter {
   /// `5k`, `10k`, `21k`, `42k`, `other` (server buckets).
   final Set<String> distances;
 
-  /// `road`, `trail`, `fun`, `charity`, `virtual`.
+  /// [typeCodes], plus the added types the server offers
+  /// (`EventsOptions.moreTypes`).
   final Set<String> types;
   final String? region;
   final EventPriceFilter price;
@@ -41,7 +44,7 @@ class EventFilter {
   final EventSort sort;
 
   static const distanceBuckets = ['5k', '10k', '21k', '42k', 'other'];
-  static const typeCodes = ['road', 'trail', 'fun', 'charity', 'virtual'];
+  static const typeCodes = runningEventTypes;
 
   EventFilter copyWith({
     String? q,
@@ -94,7 +97,13 @@ class EventFilter {
 
   /// Query parameters for `GET /events` (§14.1). [now] resolves the relative
   /// date ranges; repeated keys (`type`, `distance`) are sent as lists.
-  Map<String, List<String>> toQuery({DateTime? now}) {
+  /// [moreTypes] are the added types the server offers: with any,
+  /// `moreTypes=1` asks for them too (without it the server lists running
+  /// events only).
+  Map<String, List<String>> toQuery({
+    DateTime? now,
+    List<String> moreTypes = const [],
+  }) {
     final out = <String, List<String>>{};
     final search = q.trim();
     if (search.isNotEmpty) out['q'] = [search];
@@ -102,8 +111,12 @@ class EventFilter {
     if (from != null) out['from'] = [_day(from)];
     if (to != null) out['to'] = [_day(to)];
     if (types.isNotEmpty) {
-      out['type'] = typeCodes.where(types.contains).toList();
+      out['type'] = [
+        ...typeCodes,
+        ...moreTypes,
+      ].where(types.contains).toList();
     }
+    if (moreTypes.isNotEmpty) out['moreTypes'] = const ['1'];
     if (distances.isNotEmpty) {
       out['distance'] = distanceBuckets.where(distances.contains).toList();
     }
@@ -149,7 +162,9 @@ class EventFilter {
 
   /// A stable key for caching and "did the filter change" checks.
   String get signature {
-    final parts = toQuery(now: DateTime.utc(2000)).entries.toList()
+    final query = toQuery(now: DateTime.utc(2000), moreTypes: moreEventTypes)
+      ..remove('moreTypes');
+    final parts = query.entries.toList()
       ..sort((a, b) => a.key.compareTo(b.key));
     return parts.map((e) => '${e.key}=${e.value.join(',')}').join('&');
   }
