@@ -10,6 +10,7 @@ import '../../shared/photo_footer_flag.dart';
 import '../../shared/design_tokens.dart';
 import '../../shared/tone_theme.dart';
 import '../../shared/formatters.dart';
+import '../../shared/gym_passes/gym_passes_flag.dart';
 import '../../shared/i18n.dart';
 import '../../shared/models.dart';
 import '../../shared/widgets/reviews_section.dart';
@@ -203,12 +204,15 @@ class _MemberGymDetailPageState extends State<MemberGymDetailPage> {
           // 5. Ratings
           _GymRatings(key: const Key('gym-section-ratings'), gym: gym),
 
-          // 6. Gym plans (A7)
-          FFSectionTitle(
-            context.tr('member.gymPlansTitle'),
-            key: const Key('gym-section-plans'),
-          ),
-          _GymPlansPreview(gym: gym, onSubscribe: () => _openPlans(gym)),
+          // 6. Gym plans (A7). A gym that sells only its own passes has none:
+          // 6b is its price list.
+          if (!(gym.ownPassesOnly && gymCustomPassesEnabled)) ...[
+            FFSectionTitle(
+              context.tr('member.gymPlansTitle'),
+              key: const Key('gym-section-plans'),
+            ),
+            _GymPlansPreview(gym: gym, onSubscribe: () => _openPlans(gym)),
+          ],
 
           // 6b. Custom gym passes (GYM_CUSTOM_PASSES): nothing when off.
           GymPassPlansSection(gym: gym, onBought: _afterGymPassBought),
@@ -256,7 +260,12 @@ class _MemberGymDetailPageState extends State<MemberGymDetailPage> {
             child: Text(
               gym.venueType == 'online'
                   ? context.tr('member.planBody')
-                  : '${context.tr('member.openNow')} - ${context.tr('member.qrCheckIn')} - ${formatCurrency(gym.perVisitRate)}',
+                  : [
+                      context.tr('member.openNow'),
+                      context.tr('member.qrCheckIn'),
+                      // Nobody can buy a day there: its price would mislead.
+                      if (!gym.ownPassesOnly) formatCurrency(gym.perVisitRate),
+                    ].join(' - '),
               style: TextStyle(
                 color: Theme.of(context).textTheme.bodySmall?.color,
                 height: 1.4,

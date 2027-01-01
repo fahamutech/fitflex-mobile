@@ -15,6 +15,10 @@ class Gym {
   final num? ratePerDay;
   final num? ratePerWeek;
   final num? ratePerMonth;
+
+  /// The gym sells only the passes it designed itself: no day, week or month
+  /// plan (the server then sends those prices as 0).
+  final bool ownPassesOnly;
   final num commissionRate;
   final String status;
   final String? accessMode;
@@ -50,6 +54,7 @@ class Gym {
     this.ratePerDay,
     this.ratePerWeek,
     this.ratePerMonth,
+    this.ownPassesOnly = false,
     required this.commissionRate,
     required this.status,
     this.accessMode,
@@ -96,6 +101,7 @@ class Gym {
       ratePerDay: json['ratePerDay'] as num?,
       ratePerWeek: json['ratePerWeek'] as num?,
       ratePerMonth: json['ratePerMonth'] as num?,
+      ownPassesOnly: json['ownPassesOnly'] == true,
       commissionRate: json['commissionRate'] as num? ?? 0,
       status: json['status'] as String? ?? 'active',
       accessMode: json['accessMode'] as String?,
@@ -128,6 +134,7 @@ class Gym {
     ratePerDay: ratePerDay,
     ratePerWeek: ratePerWeek,
     ratePerMonth: ratePerMonth,
+    ownPassesOnly: ownPassesOnly,
     commissionRate: commissionRate,
     status: status,
     accessMode: accessMode,

@@ -5,6 +5,7 @@ import '../../shared/api_client.dart';
 import '../../shared/api_error_message.dart';
 import '../../shared/components/components.dart';
 import '../../shared/design_tokens.dart';
+import '../../shared/gym_passes/own_passes_controller.dart';
 import '../../shared/i18n.dart';
 import '../../shared/widgets/gym_form_page.dart';
 import '../../shared/widgets/payout_owner_marker.dart';
@@ -128,12 +129,20 @@ class OwnerManageGymsPage extends StatelessWidget {
     if (!context.mounted) return;
     final api = AppScope.of(context).api;
     final message = context.tr('owner.gymAdded');
+    final passes = takeNewGymPasses(payload);
     try {
-      await api.ownerCreateGym(payload);
+      final created = await api.ownerCreateGym(payload);
+      final unsaved = passes.isEmpty
+          ? 0
+          : await OwnPassesController.createAll(api, _gymIdOf(created), passes);
       if (!context.mounted) return;
       final shell = context.findAncestorStateOfType<OwnerShellState>();
       await shell?.refreshAll();
       if (!context.mounted) return;
+      if (unsaved > 0) {
+        FFSnack.error(context, context.tr('ownPass.notAllSaved'));
+        return;
+      }
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(message)));
@@ -141,6 +150,12 @@ class OwnerManageGymsPage extends StatelessWidget {
       if (!context.mounted) return;
       FFSnack.error(context, apiErrorMessage(FFLocaleScope.of(context), e));
     }
+  }
+
+  /// The new gym's id, from `{gym}` or the gym itself.
+  static String _gymIdOf(Map<String, dynamic> created) {
+    final gym = created['gym'];
+    return (gym is Map ? gym['id'] : created['id'])?.toString() ?? '';
   }
 
   Future<void> _showEditGymDialog(
