@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:fitflexmobile/app_scope.dart';
-import 'package:fitflexmobile/screens/member/member_gym_detail_page.dart';
 import 'package:fitflexmobile/screens/member/member_shell.dart';
 import 'package:fitflexmobile/screens/member/widgets/gym_filters.dart';
 import 'package:fitflexmobile/screens/owner/owner_registration_page.dart';
