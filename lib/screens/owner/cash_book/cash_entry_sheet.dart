@@ -234,12 +234,14 @@ class _CashEntryFormState extends State<_CashEntryForm> {
       setState(() => _busy = false);
       final same = await showFFConfirmDialog(
         context,
-        title: cashText(context, 'onFitflex.title'),
+        title: name == null
+            ? cashText(context, 'onFitflex.title')
+            : cashText(context, 'onFitflex.who', {'name': name}),
         message: cashText(context, 'onFitflex.body', {
           'contact': _buyer.contact.text.trim(),
-          'name': name ?? cashText(context, 'member.unknown'),
         }),
         confirmLabel: cashText(context, 'onFitflex.yes'),
+        cancelLabel: cashText(context, 'onFitflex.no'),
         confirmKey: const Key('cash-on-fitflex-yes'),
         cancelKey: const Key('cash-on-fitflex-no'),
       );

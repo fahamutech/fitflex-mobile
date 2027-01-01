@@ -350,14 +350,14 @@ void main() {
   testWidgets('someone on FitFlex already: the owner says if it is them', (
     tester,
   ) async {
-    final api = _Api()..onFitflex = 'N**** S*******';
+    final api = _Api()..onFitflex = 'Neema S.';
     await _pump(tester, api);
     await _tap(tester, 'cash-add-in');
     await _tap(tester, 'cash-member-new');
     await _type(tester, 'cash-member-name', 'Neema');
     await _type(tester, 'cash-member-contact', '0712 345 678');
     await _tap(tester, 'cash-save');
-    expect(find.textContaining('0712 345 678 ni ya N****'), findsOneWidget);
+    expect(find.text('Je, huyu ni Neema S.?'), findsOneWidget);
     await tester.tap(find.byKey(const Key('cash-on-fitflex-no')));
     await tester.pumpAndSettle();
     expect(api.sent, isEmpty);

@@ -3644,8 +3644,10 @@ class FFLocale extends ChangeNotifier {
           'This person already has an invitation from your gym that they have not accepted.',
       'cashBook.onFitflex.title': 'They are already on FitFlex',
       'cashBook.onFitflex.body':
-          '{contact} belongs to {name}. Is it them? The pass goes to the account they already have.',
+          '{contact} already has a FitFlex account. Ask them their name. If it is them, the pass goes to the account they have.',
+      'cashBook.onFitflex.who': 'Is this {name}?',
       'cashBook.onFitflex.yes': 'Yes, it’s them',
+      'cashBook.onFitflex.no': 'No',
       'cashBook.error.suspended':
           'This member’s FitFlex account is suspended, so the pass would not work.',
       'cashBook.error.inProgress':
@@ -14101,8 +14103,10 @@ class FFLocale extends ChangeNotifier {
           'Mtu huyu tayari ana mwaliko wa gym yako ambao hajaukubali.',
       'cashBook.onFitflex.title': 'Tayari yuko FitFlex',
       'cashBook.onFitflex.body':
-          '{contact} ni ya {name}. Je, ni yeye? Pass itaenda kwenye account aliyonayo.',
+          '{contact} tayari ina account ya FitFlex. Muulize jina lake. Kama ni yeye, pass itaenda kwenye account aliyonayo.',
+      'cashBook.onFitflex.who': 'Je, huyu ni {name}?',
       'cashBook.onFitflex.yes': 'Ndiyo, ni yeye',
+      'cashBook.onFitflex.no': 'Hapana',
       'cashBook.error.suspended':
           'Account ya FitFlex ya member huyu imesimamishwa, kwa hiyo pass haitafanya kazi.',
       'cashBook.error.inProgress':
