@@ -10,6 +10,7 @@ import '../../shared/photo_footer_flag.dart';
 import '../../shared/design_tokens.dart';
 import '../../shared/tone_theme.dart';
 import '../../shared/formatters.dart';
+import '../../shared/gym_passes/gym_passes_flag.dart';
 import '../../shared/i18n.dart';
 import '../../shared/light_system_flag.dart';
 import '../../shared/models.dart';
@@ -37,6 +38,7 @@ class MemberGymDetailPage extends StatefulWidget {
 
 class _MemberGymDetailPageState extends State<MemberGymDetailPage> {
   bool _openingDirections = false;
+  final _ownPassesKey = GlobalKey();
 
   @override
   void initState() {
@@ -56,6 +58,22 @@ class _MemberGymDetailPageState extends State<MemberGymDetailPage> {
     } finally {
       if (mounted) setState(() => _openingDirections = false);
     }
+  }
+
+  /// Nothing but the gym's own passes is on sale here.
+  static bool _ownPassesOnly(Gym gym) =>
+      gym.ownPassesOnly && gymCustomPassesEnabled;
+
+  /// Subscribe at such a gym: back up to its passes, which are its price list.
+  Future<void> _showOwnPasses(BuildContext button) async {
+    const duration = Duration(milliseconds: 300);
+    // The list may have let go of its top part: go there first.
+    await Scrollable.of(
+      button,
+    ).position.animateTo(0, duration: duration, curve: Curves.easeOut);
+    final passes = _ownPassesKey.currentContext;
+    if (passes == null || !passes.mounted) return;
+    await Scrollable.ensureVisible(passes, duration: duration);
   }
 
   // A7: Subscribe → gym's own Daily/Weekly/Monthly plans.
@@ -228,15 +246,22 @@ class _MemberGymDetailPageState extends State<MemberGymDetailPage> {
           // 5. Ratings
           _GymRatings(key: const Key('gym-section-ratings'), gym: gym),
 
-          // 6. Gym plans (A7)
-          FFSectionTitle(
-            context.tr('member.gymPlansTitle'),
-            key: const Key('gym-section-plans'),
-          ),
-          _GymPlansPreview(gym: gym, onSubscribe: () => _openPlans(gym)),
+          // 6. Gym plans (A7). A gym that sells only its own passes has none:
+          // 6b is its price list.
+          if (!_ownPassesOnly(gym)) ...[
+            FFSectionTitle(
+              context.tr('member.gymPlansTitle'),
+              key: const Key('gym-section-plans'),
+            ),
+            _GymPlansPreview(gym: gym, onSubscribe: () => _openPlans(gym)),
+          ],
 
           // 6b. Custom gym passes (GYM_CUSTOM_PASSES): nothing when off.
-          GymPassPlansSection(gym: gym, onBought: _afterGymPassBought),
+          GymPassPlansSection(
+            key: _ownPassesKey,
+            gym: gym,
+            onBought: _afterGymPassBought,
+          ),
 
           // 6c. FitFlex Rewards (LOYALTY_REWARDS): nothing when off.
           GymRewardsSection(gymId: gym.id),
@@ -281,7 +306,12 @@ class _MemberGymDetailPageState extends State<MemberGymDetailPage> {
             child: Text(
               gym.venueType == 'online'
                   ? context.tr('member.planBody')
-                  : '${context.tr('member.openNow')} - ${context.tr('member.qrCheckIn')} - ${formatCurrency(gym.perVisitRate)}',
+                  : [
+                      context.tr('member.openNow'),
+                      context.tr('member.qrCheckIn'),
+                      // Nobody can buy a day there: its price would mislead.
+                      if (!gym.ownPassesOnly) formatCurrency(gym.perVisitRate),
+                    ].join(' - '),
               style: TextStyle(
                 color: Theme.of(context).textTheme.bodySmall?.color,
                 height: 1.4,
@@ -358,13 +388,17 @@ class _MemberGymDetailPageState extends State<MemberGymDetailPage> {
             children: [
               Expanded(
                 flex: 2,
-                child: FilledButton(
-                  key: const Key('gym-subscribe-button'),
-                  // Only this gym's own open plan payment holds the button.
-                  onPressed: data.pendingGymPlan(gym.id) != null
-                      ? null
-                      : () => _openPlans(gym),
-                  child: Text(context.tr('member.subscribe')),
+                child: Builder(
+                  builder: (button) => FilledButton(
+                    key: const Key('gym-subscribe-button'),
+                    // Only this gym's own open plan payment holds the button.
+                    onPressed: data.pendingGymPlan(gym.id) != null
+                        ? null
+                        : () => _ownPassesOnly(gym)
+                              ? _showOwnPasses(button)
+                              : _openPlans(gym),
+                    child: Text(context.tr('member.subscribe')),
+                  ),
                 ),
               ),
               const SizedBox(width: 10),

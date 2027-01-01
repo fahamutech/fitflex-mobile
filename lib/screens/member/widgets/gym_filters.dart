@@ -68,7 +68,9 @@ String gymTierLabel(BuildContext context, Gym gym) =>
     tierLabel(context, gymTierKey(gym));
 
 bool _matchesPrice(Gym g, String price) {
-  final rate = g.ratePerMonth ?? g.perVisitRate;
+  // A gym with only its own passes: the gym list doesn't carry their prices,
+  // so it is in no price band (NaN compares false) until none is chosen.
+  final rate = g.ownPassesOnly ? double.nan : g.ratePerMonth ?? g.perVisitRate;
   switch (price) {
     case '<60k':
       return rate < 60000;

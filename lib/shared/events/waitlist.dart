@@ -8,6 +8,7 @@ import '../api_client.dart';
 import '../api_error_message.dart';
 import '../i18n.dart';
 import 'event_summary.dart';
+import 'event_types.dart';
 import 'events_cache.dart';
 
 String _str(Object? v) => v?.toString() ?? '';
@@ -198,8 +199,12 @@ Map<String, dynamic> waitlistJoinBody({
 /// The words for a refused join, leave or reconfirm (spec §10.2, contract
 /// B). Every code the waitlist routes can answer has its own line; nothing
 /// falls through to the humanised raw code. An unknown code reads by its HTTP
-/// status.
-String waitlistErrorMessage(FFLocale locale, Object error) {
+/// status. [eventType] picks the words where the line speaks of a race.
+String waitlistErrorMessage(
+  FFLocale locale,
+  Object error, {
+  String? eventType,
+}) {
   if (error is ApiException) {
     final body = error.body;
     final reason = body is Map ? body['reason']?.toString() : null;
@@ -231,7 +236,7 @@ String waitlistErrorMessage(FFLocale locale, Object error) {
       'unpaid_places_limit' || 'payment_in_progress' => null,
       _ => null,
     };
-    if (key != null) return locale.t(key);
+    if (key != null) return eventText(locale, key, eventType);
     if (error.code == 'unpaid_places_limit') {
       return eventsErrorMessage(locale, error);
     }

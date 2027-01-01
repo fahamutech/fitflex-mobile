@@ -97,8 +97,9 @@ jobs:
       # switch above and the server's GYM_DEMAND. Off in the Play release.
       GYM_DEMAND_MEMBER: ${{ vars.TESTERS_GYM_DEMAND_MEMBER || 'false' }}
       # Checking in with the payment QR a gym already has (lib/shared/check_in),
-      # off unless its variable is true; the server's GYM_PAYMENT_QR decides.
-      PAYMENT_QR_CHECKIN: ${{ vars.TESTERS_PAYMENT_QR_CHECKIN || 'false' }}
+      # on for testers (owner, 2027-01-01); set the variable to false to switch
+      # it off. The server's GYM_PAYMENT_QR decides; the Play release is off.
+      PAYMENT_QR_CHECKIN: ${{ vars.TESTERS_PAYMENT_QR_CHECKIN || 'true' }}
       # Feature tour (lib/shared/feature_tour.dart), on for testers (owner,
       # 2026-12-29); set the variable to false to switch it off. The Play
       # release has its own variable; the iPhone build and the web deploy read
