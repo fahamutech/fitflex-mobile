@@ -9023,13 +9023,14 @@ class FFLocale extends ChangeNotifier {
       'ownPass.rateCard': "Rate card",
       'ownPass.mode.standard': "Day, week and month",
       'ownPass.mode.standardHint':
-          "The usual prices. You can add your own passes too.",
-      'ownPass.mode.own': "Only my own passes",
-      'ownPass.mode.ownHint': "Members see only the passes you set here.",
+          "The usual prices. You can add custom passes too.",
+      'ownPass.mode.own': "Custom passes only",
+      'ownPass.mode.ownHint':
+          "Members see only the custom passes you set here.",
       'ownPass.dayForPass': "Day price for FitFlex Pass (TSh)",
       'ownPass.dayForPassHint':
           "Nobody can buy it. It's used to work out your pay when a FitFlex Pass member visits.",
-      'ownPass.listTitle': "Your own passes",
+      'ownPass.listTitle': "Your custom passes",
       'ownPass.empty': "For example 3 months, 1 year or 1 month for a couple.",
       'ownPass.add': "Add a pass",
       'ownPass.addTitle': "Add a pass",
@@ -9063,12 +9064,12 @@ class FFLocale extends ChangeNotifier {
       'ownPass.save': "Save pass",
       'ownPass.remove': "Remove this pass",
       'ownPass.loadFailed':
-          "Your passes could not be loaded. Close this page and open it again.",
+          "Your custom passes could not be loaded. Close this page and open it again.",
       'ownPass.notAllSaved':
           "Your gym is saved, but some passes are not. Add them again under Edit gym.",
       'ownPass.error.range': "Enter a number from {min} to {max}.",
       'ownPass.error.price': "Enter a price in whole shillings.",
-      'ownPass.error.needOne': "Add at least one pass that is on sale.",
+      'ownPass.error.needOne': "Add at least one custom pass that is on sale.",
       'gymPass.sectionNoteOwnOnly':
           "This gym's own passes. They are separate from FitFlex Pass.",
       // Custom Gym Passes (phase 4).
@@ -19631,15 +19632,15 @@ class FFLocale extends ChangeNotifier {
       'ownPass.rateCard': "Bei za gym", // TODO(sw-review)
       'ownPass.mode.standard': "Siku, wiki na mwezi", // TODO(sw-review)
       'ownPass.mode.standardHint':
-          "Bei za kawaida. Unaweza kuongeza pasi zako pia.", // TODO(sw-review)
-      'ownPass.mode.own': "Pasi zangu tu", // TODO(sw-review)
+          "Bei za kawaida. Unaweza kuongeza custom passes pia.", // TODO(sw-review)
+      'ownPass.mode.own': "Custom passes tu", // TODO(sw-review)
       'ownPass.mode.ownHint':
-          "Wateja wanaona pasi unazoweka hapa tu.", // TODO(sw-review)
+          "Wateja wanaona custom passes unazoweka hapa tu.", // TODO(sw-review)
       'ownPass.dayForPass':
           "Bei ya siku kwa FitFlex Pass (TSh)", // TODO(sw-review)
       'ownPass.dayForPassHint':
           "Haiuzwi kwa wateja. Inatumika kuhesabu malipo yako mteja wa FitFlex Pass akija.", // TODO(sw-review)
-      'ownPass.listTitle': "Pasi zako", // TODO(sw-review)
+      'ownPass.listTitle': "Custom passes zako", // TODO(sw-review)
       'ownPass.empty':
           "Mfano: miezi 3, mwaka 1, au mwezi 1 kwa couple.", // TODO(sw-review)
       'ownPass.add': "Ongeza pasi", // TODO(sw-review)
@@ -19678,14 +19679,14 @@ class FFLocale extends ChangeNotifier {
       'ownPass.save': "Hifadhi pasi", // TODO(sw-review)
       'ownPass.remove': "Ondoa pasi hii", // TODO(sw-review)
       'ownPass.loadFailed':
-          "Pasi zako hazijafunguka. Funga page hii kisha uifungue tena.", // TODO(sw-review)
+          "Custom passes zako hazijafunguka. Funga page hii kisha uifungue tena.", // TODO(sw-review)
       'ownPass.notAllSaved':
           "Gym yako imehifadhiwa, ila baadhi ya pasi bado. Ziongeze tena kwenye Hariri gym.", // TODO(sw-review)
       'ownPass.error.range':
           "Weka namba kuanzia {min} hadi {max}.", // TODO(sw-review)
       'ownPass.error.price': "Weka bei kwa shilingi kamili.", // TODO(sw-review)
       'ownPass.error.needOne':
-          "Ongeza angalau pasi moja inayouzwa.", // TODO(sw-review)
+          "Ongeza angalau custom pass moja inayouzwa.", // TODO(sw-review)
       'gymPass.sectionNoteOwnOnly':
           "Pasi za gym hii. Ni tofauti na FitFlex Pass.", // TODO(sw-review)
       // Custom Gym Passes (phase 4). Swahili drafts (28 Dec 2026), pending native review.
