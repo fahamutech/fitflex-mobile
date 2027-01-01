@@ -103,6 +103,9 @@ jobs:
       # The gym owner's book of money in and out (lib/shared/cash_book), off
       # unless its variable is true; the server's GYM_CASH_BOOK decides.
       GYM_CASH_BOOK: ${{ vars.TESTERS_GYM_CASH_BOOK || 'false' }}
+      # Shop orders collected at a gym (lib/shared/gym_parcels), off unless its
+      # variable is true; the server's GYM_PARCELS decides.
+      GYM_PARCELS: ${{ vars.TESTERS_GYM_PARCELS || 'false' }}
       # Feature tour (lib/shared/feature_tour.dart), on for testers (owner,
       # 2026-12-29); set the variable to false to switch it off. The Play
       # release has its own variable; the iPhone build and the web deploy read
@@ -196,7 +199,7 @@ jobs:
             --build-number=$((100 + ${{ github.run_number }})) \
             --dart-define=API_BASE="$API_BASE" --dart-define=SHOP_HOME_V2="$SHOP_HOME_V2" --dart-define=PHOTO_HERO_UI="$PHOTO_HERO_UI" --dart-define=PHOTO_FOOTER_UI="$PHOTO_FOOTER_UI" --dart-define=HERO_IMAGES_REMOTE="$HERO_IMAGES_REMOTE" --dart-define=HERO_IMAGES_ALLOWED_HOSTS="$HERO_IMAGES_ALLOWED_HOSTS" --dart-define=PARTNER_MEDIA_UI="$PARTNER_MEDIA_UI" --dart-define=GYM_CUSTOM_PASSES="$GYM_CUSTOM_PASSES" --dart-define=EVENTS_DISCOVERY="$EVENTS_DISCOVERY" \
             --dart-define=LOYALTY_REWARDS="$LOYALTY_REWARDS" --dart-define=LOYALTY_REDEMPTION="$LOYALTY_REDEMPTION" --dart-define=LOYALTY_PARTNER_REDEMPTION="$LOYALTY_PARTNER_REDEMPTION" --dart-define=LOYALTY_PARTNER_CAMPAIGNS="$LOYALTY_PARTNER_CAMPAIGNS" \
-            --dart-define=LIGHT_SYSTEM_UI="$LIGHT_SYSTEM_UI" --dart-define=GYM_DIRECTORY_MEMBER="$GYM_DIRECTORY_MEMBER" --dart-define=GYM_DEMAND_MEMBER="$GYM_DEMAND_MEMBER" --dart-define=PAYMENT_QR_CHECKIN="$PAYMENT_QR_CHECKIN" --dart-define=GYM_CASH_BOOK="$GYM_CASH_BOOK" --dart-define=FEATURE_TOUR="$FEATURE_TOUR" --dart-define=APP_UPDATES="$APP_UPDATES"
+            --dart-define=LIGHT_SYSTEM_UI="$LIGHT_SYSTEM_UI" --dart-define=GYM_DIRECTORY_MEMBER="$GYM_DIRECTORY_MEMBER" --dart-define=GYM_DEMAND_MEMBER="$GYM_DEMAND_MEMBER" --dart-define=PAYMENT_QR_CHECKIN="$PAYMENT_QR_CHECKIN" --dart-define=GYM_CASH_BOOK="$GYM_CASH_BOOK" --dart-define=GYM_PARCELS="$GYM_PARCELS" --dart-define=FEATURE_TOUR="$FEATURE_TOUR" --dart-define=APP_UPDATES="$APP_UPDATES"
 
       # Testers first: nothing after this may stop a build reaching them.
       - name: Distribute to testers

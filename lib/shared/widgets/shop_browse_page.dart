@@ -11,6 +11,8 @@ import '../components/components.dart';
 import '../design_tokens.dart';
 import '../formatters.dart';
 import '../discovery_loader.dart';
+import '../gym_parcels/gym_parcels_flag.dart';
+import '../gym_parcels/order_pickup_info.dart';
 import '../i18n.dart';
 import '../light_system_flag.dart';
 import '../photo_footer_flag.dart';
@@ -2121,6 +2123,7 @@ class _ShopBrowseBodyState extends State<ShopBrowseBody> {
                   context,
                 ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
               ),
+              OrderPickupInfo(order: order),
               if (shopOrderPaymentKey(order) case final paymentKey?)
                 Text(
                   context.tr(paymentKey),
@@ -2931,7 +2934,11 @@ class _CheckoutSheetState extends State<_CheckoutSheet> {
     }
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
-        final rows = await AppScope.of(context).api.listGyms();
+        final api = AppScope.of(context).api;
+        // GYM_PARCELS: only gyms that hold parcels can be chosen.
+        final rows = await (gymParcelsEnabled
+            ? api.pickupGyms()
+            : api.listGyms());
         if (mounted) {
           setState(
             () => _gyms = rows.whereType<Map<String, dynamic>>().toList(),

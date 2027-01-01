@@ -5,6 +5,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 
 import 'cash_book/cash_book_models.dart';
+import 'gym_parcels/gym_parcels.dart';
 import 'models.dart';
 import 'promotion.dart';
 import 'rest_log.dart';
@@ -4064,6 +4065,53 @@ class ApiClient {
   /// One statement with its member lines and applied adjustments.
   Future<Map<String, dynamic>> ownerSettlement(String id) async =>
       await _request('GET', '/owner/settlements/${Uri.encodeComponent(id)}');
+
+  // ── Shop orders collected at a gym (GYM_PARCELS) ─────────────────────
+
+  Future<Map<String, dynamic>> _gymParcels(
+    String method,
+    String gymId, [
+    String rest = '',
+    Object? body,
+  ]) async => await _request(
+    method,
+    '/owner/gyms/${Uri.encodeComponent(gymId)}/parcels$rest',
+    body: body,
+  );
+
+  Future<ParcelDesk> gymParcels(String gymId) async =>
+      ParcelDesk.fromJson(await _gymParcels('GET', gymId));
+
+  Future<void> gymParcelsAccept(String gymId, bool accepts) =>
+      _gymParcels('PUT', gymId, '/settings', {'accepts': accepts});
+
+  Future<void> gymParcelReceive(String gymId, String parcelId) =>
+      _gymParcels('POST', gymId, '/receive', {'parcelId': parcelId});
+
+  /// [proof]: `{code}`, or `{orderRef, phone}`. Changes nothing.
+  Future<ParcelMatch> gymParcelCheck(
+    String gymId,
+    Map<String, String> proof,
+  ) async =>
+      ParcelMatch.fromJson(await _gymParcels('POST', gymId, '/check', proof));
+
+  Future<void> gymParcelHandOver(String gymId, Map<String, dynamic> body) =>
+      _gymParcels('POST', gymId, '/hand-over', body);
+
+  Future<void> gymParcelProblem(String gymId, Map<String, dynamic> body) =>
+      _gymParcels('POST', gymId, '/problem', body);
+
+  /// The gyms an order can be collected at: those that hold parcels. Every
+  /// gym while the server has parcels off, as before.
+  Future<List<dynamic>> pickupGyms() async {
+    try {
+      final out = await _request('GET', '/shop/pickup-gyms');
+      return List<dynamic>.from((out as Map)['gyms'] as List);
+    } on ApiException catch (e) {
+      if (e.status != 404) rethrow;
+      return listGyms();
+    }
+  }
 
   // ── The gym owner's book of money in and out (GYM_CASH_BOOK) ──────────
 

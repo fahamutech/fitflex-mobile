@@ -6,6 +6,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../api_client.dart';
+import '../gym_parcels/gym_parcels_flag.dart';
 import '../partner_media/partner_media_flag.dart';
 
 /// What kind of message this is, for filtering and labels.
@@ -407,7 +408,12 @@ String partnerLinkFor({required String side, required String type}) =>
         _ => '',
       },
       'vendor' => switch (type) {
-        'vendor_new_order' || 'vendor_order_cancelled' => 'orders',
+        'vendor_new_order' ||
+        'vendor_order_cancelled' ||
+        // GYM_PARCELS: what the gym did with a parcel of theirs.
+        'vendor_parcel_at_gym' ||
+        'vendor_parcel_collected' ||
+        'vendor_parcel_problem' => 'orders',
         'vendor_customer_enquiry' => 'customerQuestions',
         'vendor_product_approved' || 'vendor_product_rejected' => 'products',
         'vendor_payout_paid' => 'payments',
@@ -455,6 +461,7 @@ String partnerLinkFor({required String side, required String type}) =>
         'gym_membership_renewed' => 'memberPayments',
         'gym_trainer_request' => 'gymTrainers',
         'gym_review' => 'gyms',
+        'gym_parcel_on_the_way' when gymParcelsEnabled => 'parcels',
         'gym_statement_approved' || 'gym_payout_paid' => 'earnings',
         // FitFlex took down a home photo or logo (spec §44.3).
         partnerMediaTakenDownType when partnerMediaUi => 'brandMedia',
@@ -482,6 +489,7 @@ String? partnerRouteFor({
   bool ok(String? id) => id != null && _safeId.hasMatch(id);
   return switch (partnerLinkFor(side: side, type: type)) {
     // Trainers and vendors work from one home screen: say which part.
+    'parcels' when ok(gymId) => '/owner/gyms/$gymId/parcels',
     'clients' => '/trainer/home?open=clients',
     'sessions' => '/trainer/home?open=sessions',
     'enquiries' => '/trainer/home?open=enquiries',
