@@ -8858,6 +8858,58 @@ class FFLocale extends ChangeNotifier {
       'kyc.country.GB': 'United Kingdom',
       'kyc.country.US': 'United States',
       'kyc.country.IN': 'India',
+      // Own passes on the owner's rate card.
+      'ownPass.rateCard': "Rate card",
+      'ownPass.mode.standard': "Day, week and month",
+      'ownPass.mode.standardHint':
+          "The usual prices. You can add your own passes too.",
+      'ownPass.mode.own': "Only my own passes",
+      'ownPass.mode.ownHint': "Members see only the passes you set here.",
+      'ownPass.dayForPass': "Day price for FitFlex Pass (TSh)",
+      'ownPass.dayForPassHint':
+          "Nobody can buy it. It's used to work out your pay when a FitFlex Pass member visits.",
+      'ownPass.listTitle': "Your own passes",
+      'ownPass.empty': "For example 3 months, 1 year or 1 month for a couple.",
+      'ownPass.add': "Add a pass",
+      'ownPass.addTitle': "Add a pass",
+      'ownPass.editTitle': "Change this pass",
+      'ownPass.length': "How long",
+      'ownPass.otherLength': "Other",
+      'ownPass.howMany': "How many",
+      'ownPass.unit.days': "Days",
+      'ownPass.unit.weeks': "Weeks",
+      'ownPass.unit.months': "Months",
+      'ownPass.year': "1 year",
+      'ownPass.who': "Who it covers",
+      'ownPass.who.individual': "1 person",
+      'ownPass.who.couples': "Couple",
+      'ownPass.who.group': "Group",
+      'ownPass.nameCouple': "couple",
+      'ownPass.nameGroup': "group",
+      'ownPass.groupSize': "Most people in the group",
+      'ownPass.price': "Price (TSh)",
+      'ownPass.priceForAll': "The full price for everyone on it, paid once.",
+      'ownPass.name': "Pass name",
+      'ownPass.includes': "What it includes (optional)",
+      'ownPass.includesHint': "Gym, sauna, steam room",
+      'ownPass.terms': "Your rules (optional)",
+      'ownPass.termsHint': "From 16 years. No pausing, transfer or refund.",
+      'ownPass.termsHelp': "Members must accept them before they pay.",
+      'ownPass.onSale': "On sale",
+      'ownPass.offSale': "Not on sale",
+      'ownPass.boughtNote':
+          "People who already bought it keep what they bought.",
+      'ownPass.save': "Save pass",
+      'ownPass.remove': "Remove this pass",
+      'ownPass.loadFailed':
+          "Your passes could not be loaded. Close this page and open it again.",
+      'ownPass.notAllSaved':
+          "Your gym is saved, but some passes are not. Add them again under Edit gym.",
+      'ownPass.error.range': "Enter a number from {min} to {max}.",
+      'ownPass.error.price': "Enter a price in whole shillings.",
+      'ownPass.error.needOne': "Add at least one pass that is on sale.",
+      'gymPass.sectionNoteOwnOnly':
+          "This gym's own passes. They are separate from FitFlex Pass.",
       // Custom Gym Passes (phase 4).
       'gymPass.sectionTitle': "Gym Membership Plans",
       'gymPass.sectionNote':
@@ -19253,6 +19305,67 @@ class FFLocale extends ChangeNotifier {
       'kyc.country.GB': 'Uingereza',
       'kyc.country.US': 'Marekani',
       'kyc.country.IN': 'India',
+      // Own passes on the owner's rate card.
+      'ownPass.rateCard': "Bei za gym", // TODO(sw-review)
+      'ownPass.mode.standard': "Siku, wiki na mwezi", // TODO(sw-review)
+      'ownPass.mode.standardHint':
+          "Bei za kawaida. Unaweza kuongeza pasi zako pia.", // TODO(sw-review)
+      'ownPass.mode.own': "Pasi zangu tu", // TODO(sw-review)
+      'ownPass.mode.ownHint':
+          "Wateja wanaona pasi unazoweka hapa tu.", // TODO(sw-review)
+      'ownPass.dayForPass':
+          "Bei ya siku kwa FitFlex Pass (TSh)", // TODO(sw-review)
+      'ownPass.dayForPassHint':
+          "Haiuzwi kwa wateja. Inatumika kuhesabu malipo yako mteja wa FitFlex Pass akija.", // TODO(sw-review)
+      'ownPass.listTitle': "Pasi zako", // TODO(sw-review)
+      'ownPass.empty':
+          "Mfano: miezi 3, mwaka 1, au mwezi 1 kwa couple.", // TODO(sw-review)
+      'ownPass.add': "Ongeza pasi", // TODO(sw-review)
+      'ownPass.addTitle': "Ongeza pasi", // TODO(sw-review)
+      'ownPass.editTitle': "Badilisha pasi hii", // TODO(sw-review)
+      'ownPass.length': "Muda wa pasi", // TODO(sw-review)
+      'ownPass.otherLength': "Nyingine", // TODO(sw-review)
+      'ownPass.howMany': "Idadi", // TODO(sw-review)
+      'ownPass.unit.days': "Siku", // TODO(sw-review)
+      'ownPass.unit.weeks': "Wiki", // TODO(sw-review)
+      'ownPass.unit.months': "Miezi", // TODO(sw-review)
+      'ownPass.year': "Mwaka 1", // TODO(sw-review)
+      'ownPass.who': "Ni ya nani", // TODO(sw-review)
+      'ownPass.who.individual': "Mtu 1", // TODO(sw-review)
+      'ownPass.who.couples': "Couple", // TODO(sw-review)
+      'ownPass.who.group': "Kikundi", // TODO(sw-review)
+      'ownPass.nameCouple': "kwa couple", // TODO(sw-review)
+      'ownPass.nameGroup': "kwa kikundi", // TODO(sw-review)
+      'ownPass.groupSize':
+          "Idadi ya juu ya watu kwenye kikundi", // TODO(sw-review)
+      'ownPass.price': "Bei (TSh)", // TODO(sw-review)
+      'ownPass.priceForAll':
+          "Bei yote ya watu wote, inalipwa mara moja.", // TODO(sw-review)
+      'ownPass.name': "Jina la pasi", // TODO(sw-review)
+      'ownPass.includes': "Inajumuisha nini (si lazima)", // TODO(sw-review)
+      'ownPass.includesHint': "Gym, sauna, steam", // TODO(sw-review)
+      'ownPass.terms': "Masharti yako (si lazima)", // TODO(sw-review)
+      'ownPass.termsHint':
+          "Kuanzia miaka 16. Haisimamishwi, haihamishwi na hela hairudishwi.", // TODO(sw-review)
+      'ownPass.termsHelp':
+          "Mteja lazima ayakubali kabla ya kulipa.", // TODO(sw-review)
+      'ownPass.onSale': "Inauzwa", // TODO(sw-review)
+      'ownPass.offSale': "Haiuzwi", // TODO(sw-review)
+      'ownPass.boughtNote':
+          "Waliokwisha nunua wanabaki na walichonunua.", // TODO(sw-review)
+      'ownPass.save': "Hifadhi pasi", // TODO(sw-review)
+      'ownPass.remove': "Ondoa pasi hii", // TODO(sw-review)
+      'ownPass.loadFailed':
+          "Pasi zako hazijafunguka. Funga page hii kisha uifungue tena.", // TODO(sw-review)
+      'ownPass.notAllSaved':
+          "Gym yako imehifadhiwa, ila baadhi ya pasi bado. Ziongeze tena kwenye Hariri gym.", // TODO(sw-review)
+      'ownPass.error.range':
+          "Weka namba kuanzia {min} hadi {max}.", // TODO(sw-review)
+      'ownPass.error.price': "Weka bei kwa shilingi kamili.", // TODO(sw-review)
+      'ownPass.error.needOne':
+          "Ongeza angalau pasi moja inayouzwa.", // TODO(sw-review)
+      'gymPass.sectionNoteOwnOnly':
+          "Pasi za gym hii. Ni tofauti na FitFlex Pass.", // TODO(sw-review)
       // Custom Gym Passes (phase 4). Swahili drafts (28 Dec 2026), pending native review.
       'gymPass.sectionTitle': "Mipango ya Uanachama wa Gym", // TODO(sw-review)
       'gymPass.sectionNote':

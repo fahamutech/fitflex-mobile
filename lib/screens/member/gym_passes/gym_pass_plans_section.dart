@@ -45,7 +45,11 @@ class _GymPassPlansSectionState extends State<GymPassPlansSection> {
     try {
       final raw = await AppScope.of(context).api.gymPassPlans(widget.gym.id);
       if (!mounted) return;
-      setState(() => _plans = [for (final p in raw) ?GymPassPlan.fromJson(p)]);
+      setState(
+        () =>
+            _plans = [for (final p in raw) ?GymPassPlan.fromJson(p)]
+              ..sort(compareGymPassPlans),
+      );
     } catch (_) {
       // 404 feature_disabled (off on the server) or a failed request: no
       // section. Custom passes are an extra, never a blocker for the page.
@@ -74,7 +78,11 @@ class _GymPassPlansSectionState extends State<GymPassPlansSection> {
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Text(
-            context.tr('gymPass.sectionNote'),
+            context.tr(
+              widget.gym.ownPassesOnly
+                  ? 'gymPass.sectionNoteOwnOnly'
+                  : 'gymPass.sectionNote',
+            ),
             style: Theme.of(context).textTheme.labelSmall,
           ),
         ),
