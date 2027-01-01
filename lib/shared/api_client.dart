@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 
+import 'cash_book/cash_book_models.dart';
 import 'models.dart';
 import 'promotion.dart';
 import 'rest_log.dart';
@@ -4028,6 +4029,55 @@ class ApiClient {
   /// One statement with its member lines and applied adjustments.
   Future<Map<String, dynamic>> ownerSettlement(String id) async =>
       await _request('GET', '/owner/settlements/${Uri.encodeComponent(id)}');
+
+  // ── The gym owner's book of money in and out (GYM_CASH_BOOK) ──────────
+
+  static String _cashBook(String gymId, [String rest = '']) =>
+      '/owner/gyms/${Uri.encodeComponent(gymId)}/cash-book$rest';
+  static String _cashEntry(String gymId, String id) =>
+      _cashBook(gymId, '/entries/${Uri.encodeComponent(id)}');
+
+  /// One month ("2026-12"; this month when left out).
+  Future<CashBookMonth> ownerCashBook(String gymId, {String? month}) async =>
+      CashBookMonth.fromJson(
+        (await _request(
+                  'GET',
+                  _cashBook(gymId, month == null ? '' : '?month=$month'),
+                )
+                as Map)
+            .cast(),
+      );
+
+  /// `{ entry, already }`: already when this clientRef was saved before.
+  Future<Map<String, dynamic>> ownerCashBookAdd(
+    String gymId,
+    Map<String, dynamic> body,
+  ) async => await _request('POST', _cashBook(gymId, '/entries'), body: body);
+
+  Future<void> ownerCashBookCorrect(
+    String gymId,
+    String id,
+    Map<String, dynamic> body,
+  ) async => await _request('PUT', _cashEntry(gymId, id), body: body);
+
+  Future<void> ownerCashBookRemove(String gymId, String id) async =>
+      await _request('DELETE', _cashEntry(gymId, id));
+
+  /// Everything changed on an entry, newest first.
+  Future<List<CashEntryChange>> ownerCashBookHistory(
+    String gymId,
+    String id,
+  ) async {
+    final res = await _request('GET', _cashEntry(gymId, id));
+    return [
+      for (final c in (res['changes'] as List).whereType<Map>())
+        CashEntryChange.fromJson(c.cast()),
+    ];
+  }
+
+  /// There was no income to write down on [day].
+  Future<void> ownerCashBookNoneDay(String gymId, String day) async =>
+      await _request('PUT', _cashBook(gymId, '/none-days/$day'));
 
   Future<List<dynamic>> ownerGymCheckins(String gymId) async =>
       await _request('GET', '/owner/gyms/$gymId/checkins');

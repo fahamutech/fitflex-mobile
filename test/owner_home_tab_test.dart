@@ -5,6 +5,7 @@ import 'package:fitflexmobile/screens/owner/owner_shell.dart';
 import 'package:fitflexmobile/screens/owner/widgets/owner_action_grid.dart';
 import 'package:fitflexmobile/shared/api_client.dart';
 import 'package:fitflexmobile/shared/auth_state.dart';
+import 'package:fitflexmobile/shared/cash_book/cash_book_flag.dart';
 import 'package:fitflexmobile/shared/design_tokens.dart';
 import 'package:fitflexmobile/shared/i18n.dart';
 import 'package:fitflexmobile/shared/light_system_flag.dart';
@@ -180,6 +181,28 @@ void main() {
       expect(find.byKey(const Key('owner-communications')), findsNothing);
       expect(find.byKey(const Key('owner-trainers')), findsNothing);
       expect(find.byKey(const Key('owner-rewards-action')), findsNothing);
+    });
+
+    testWidgets('expenses: only with the switch on, and never for staff', (
+      tester,
+    ) async {
+      const tile = Key('owner-cash-book');
+      addTearDown(() => debugGymCashBookOverride = null);
+      await _pump(tester, now);
+      expect(find.byKey(tile), findsNothing);
+      debugGymCashBookOverride = true;
+      await tester.pumpWidget(const SizedBox());
+      await _pump(tester, now);
+      expect(find.byKey(tile), findsOneWidget);
+      expect(find.text('Expenses'), findsOneWidget);
+      expect(find.bySemanticsLabel('Money in and out'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await _pump(
+        tester,
+        now,
+        staffAccess: ['members', 'payments', 'communications', 'trainers'],
+      );
+      expect(find.byKey(tile), findsNothing);
     });
 
     // The app's own font: the test font is much wider than any real one.
