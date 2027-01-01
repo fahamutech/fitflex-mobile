@@ -92,6 +92,7 @@ class _Api extends ApiClient {
   ApiException? refuse;
   bool already = false;
   String? inviteToken;
+  String? onFitflex;
   String? membership;
   final searched = <String?>[];
 
@@ -133,6 +134,10 @@ class _Api extends ApiClient {
     String gymId,
     Map<String, dynamic> body,
   ) async {
+    if (onFitflex case final name?
+        when (body['member'] as Map)['existing'] != true) {
+      throw ApiException(409, {'error': 'on_fitflex', 'maskedName': name});
+    }
     sent.add(('add', body));
     if (refuse case final e?) throw e;
     return {
@@ -342,6 +347,34 @@ void main() {
     expect(api.asked, hasLength(2), reason: 'the month is read again');
   });
 
+  testWidgets('someone on FitFlex already: the owner says if it is them', (
+    tester,
+  ) async {
+    final api = _Api()..onFitflex = 'Neema S.';
+    await _pump(tester, api);
+    await _tap(tester, 'cash-add-in');
+    await _tap(tester, 'cash-member-new');
+    await _type(tester, 'cash-member-name', 'Neema');
+    await _type(tester, 'cash-member-contact', '0712 345 678');
+    await _tap(tester, 'cash-save');
+    expect(find.text('Je, huyu ni Neema S.?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('cash-on-fitflex-no')));
+    await tester.pumpAndSettle();
+    expect(api.sent, isEmpty);
+    expect(_value(tester, 'cash-member-contact'), '0712 345 678');
+
+    await _tap(tester, 'cash-save');
+    await tester.tap(find.byKey(const Key('cash-on-fitflex-yes')));
+    await tester.pumpAndSettle();
+    expect(api.sent.single.$2['member'], {
+      'name': 'Neema',
+      'phone': '0712 345 678',
+      'existing': true,
+    });
+    expect(api.sent.single.$2['clientRef'], isNotNull);
+    expect(find.byKey(const Key('cash-save')), findsNothing);
+  });
+
   testWidgets('a discount, a pass on no list, and a pass for two', (
     tester,
   ) async {
@@ -515,7 +548,6 @@ void main() {
       ('plan_not_offered', 'haiuzi tena pass hii'),
       ('already_a_member', 'Mchague kwenye list'),
       ('already_invited', 'ana mwaliko wa gym yako'),
-      ('email_already_registered', 'Tumia namba yake'),
       ('member_suspended', 'imesimamishwa'),
     ]) {
       api.refuse = ApiException(409, {'error': code});
@@ -576,7 +608,6 @@ void main() {
       for (final e in [
         'alreadyMember',
         'alreadyInvited',
-        'emailTaken',
         'suspended',
         'inProgress',
       ])

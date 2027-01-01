@@ -210,7 +210,6 @@ class _CashEntryFormState extends State<_CashEntryForm> {
       'plan_not_offered' => 'passGone',
       'already_a_member' => 'error.alreadyMember',
       'already_invited' => 'error.alreadyInvited',
-      'email_already_registered' => 'error.emailTaken',
       'member_suspended' => 'error.suspended',
       'sale_in_progress' => 'error.inProgress',
       _ => null,
@@ -220,14 +219,51 @@ class _CashEntryFormState extends State<_CashEntryForm> {
         : errorMessage(FFLocaleScope.of(context), e);
   }
 
-  Future<void> _run(Future<void> Function(ApiClient api) act) async {
+  /// Record the entry. Someone new to the gym can be on FitFlex already: the
+  /// owner says whether it is them, and the pass goes to the account they have.
+  /// Null when it is not them.
+  Future<Map<String, dynamic>?> _add(
+    ApiClient api,
+    Map<String, dynamic> entry,
+  ) async {
+    try {
+      return await api.ownerCashBookAdd(widget.gymId, entry);
+    } on ApiException catch (e) {
+      if (e.code != 'on_fitflex' || !mounted) rethrow;
+      final name = (e.body as Map)['maskedName']?.toString();
+      setState(() => _busy = false);
+      final same = await showFFConfirmDialog(
+        context,
+        title: name == null
+            ? cashText(context, 'onFitflex.title')
+            : cashText(context, 'onFitflex.who', {'name': name}),
+        message: cashText(context, 'onFitflex.body', {
+          'contact': _buyer.contact.text.trim(),
+        }),
+        confirmLabel: cashText(context, 'onFitflex.yes'),
+        cancelLabel: cashText(context, 'onFitflex.no'),
+        confirmKey: const Key('cash-on-fitflex-yes'),
+        cancelKey: const Key('cash-on-fitflex-no'),
+      );
+      if (!same || !mounted) return null;
+      setState(() => _busy = true);
+      return api.ownerCashBookAdd(widget.gymId, {
+        ...entry,
+        'member': {..._buyer.body, 'existing': true},
+      });
+    }
+  }
+
+  Future<void> _run(Future<bool> Function(ApiClient api) act) async {
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      await act(AppScope.of(context).api);
-      if (mounted) Navigator.of(context).pop((true, _invited));
+      final done = await act(AppScope.of(context).api);
+      if (!mounted) return;
+      if (done) return Navigator.of(context).pop((true, _invited));
+      setState(() => _busy = false);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -247,12 +283,10 @@ class _CashEntryFormState extends State<_CashEntryForm> {
     await _run((api) async {
       if (_prior case final prior?) {
         await api.ownerCashBookCorrect(widget.gymId, prior.id, body);
-        return;
+        return true;
       }
-      final res = await api.ownerCashBookAdd(widget.gymId, {
-        ...body,
-        'clientRef': _ref,
-      });
+      final res = await _add(api, {...body, 'clientRef': _ref});
+      if (res == null) return false;
       // An earlier try did reach the server, maybe with other values: keep
       // what the owner sees now.
       final id = (res['entry'] as Map?)?['id'];
@@ -262,6 +296,7 @@ class _CashEntryFormState extends State<_CashEntryForm> {
       if ((res['invitation'] as Map?)?['token'] case final String token) {
         _invited = (token: token, name: _buyer.name.text.trim());
       }
+      return true;
     });
   }
 
@@ -282,6 +317,7 @@ class _CashEntryFormState extends State<_CashEntryForm> {
     await _run((api) async {
       final left = await api.ownerCashBookRemove(widget.gymId, _prior!.id);
       if (left == 'kept') snack.success(kept);
+      return true;
     });
   }
 
@@ -395,10 +431,7 @@ class _CashEntryFormState extends State<_CashEntryForm> {
               style: theme.textTheme.titleMedium,
             ),
             Text(
-              [
-                ?cashSoldTo(context, _prior!),
-                cashDayShort(_day),
-              ].join(', '),
+              [?cashSoldTo(context, _prior!), cashDayShort(_day)].join(', '),
               style: theme.textTheme.bodyMedium,
             ),
             const SizedBox(height: FFTokens.spacingSm),

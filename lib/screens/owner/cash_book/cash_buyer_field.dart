@@ -15,7 +15,7 @@ import 'cash_book_text.dart';
 /// How many members show at once; the rest are found by searching.
 const _shown = 5;
 
-/// Who a pass is sold to: a member of the gym, or someone new. Kept outside
+/// Who a pass is sold to: a member of the gym, or someone new to it. Kept outside
 /// the field so that the form can read it when it saves.
 class CashBuyer extends ChangeNotifier {
   OwnerMember? _member;
