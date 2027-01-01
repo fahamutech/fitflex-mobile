@@ -392,6 +392,36 @@ void main() {
       );
     }
 
+    apiTest('Subscribe goes up to the passes, not to empty plans', (
+      tester,
+      api,
+    ) async {
+      api.on('GET /gyms/g1/pass-plans', {
+        'plans': [_plan('p1', '3 months', months: 3, price: 1100000)],
+      });
+      await pumpPage(
+        tester,
+        api,
+        MemberDataScope(
+          data: MemberData()..gyms = [gym(own: true)],
+          child: const MemberGymDetailPage(gymId: 'g1'),
+        ),
+        user: const {'id': 'm1', 'userType': 'member'},
+        // Short, so the passes and the button never fit together.
+        size: const Size(360, 420),
+      );
+      final button = find.byKey(const Key('gym-subscribe-button'));
+      // Down to the very end, where the button is.
+      for (var i = 0; i < 12; i++) {
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('3 months').hitTestable(), findsNothing);
+      await tapVisible(tester, button);
+      expect(find.text('3 months').hitTestable(), findsWidgets);
+      expect(find.byType(BottomSheet), findsNothing);
+    });
+
     test('it is in no price band', () {
       final own = gym(own: true);
       expect(own.ownPassesOnly, isTrue);
