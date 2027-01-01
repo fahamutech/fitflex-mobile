@@ -4,6 +4,7 @@ import '../../../shared/components/components.dart';
 import '../../../shared/design_tokens.dart';
 import '../../../shared/events/event_summary.dart';
 import '../../../shared/events/event_time.dart';
+import '../../../shared/events/event_types.dart';
 import '../../../shared/formatters.dart';
 import '../../../shared/i18n.dart';
 import '../../../shared/tone_theme.dart';
@@ -45,6 +46,8 @@ class EventCard extends StatelessWidget {
     final price = _priceLine(context);
     final status = availabilityLabel(context, e);
     final distances = e.distancesM.map(distanceLabel).toList();
+    // A running event reads as before; an added type says what it is.
+    final added = isMoreEventType(e.type);
     final shown = distances.take(4).toList();
     final more = distances.length - shown.length;
 
@@ -124,12 +127,17 @@ class EventCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                  if (shown.isNotEmpty) ...[
+                  if (shown.isNotEmpty || added) ...[
                     const SizedBox(height: FFTokens.spacingSm),
                     Wrap(
                       spacing: FFTokens.spacingXs + 2,
                       runSpacing: FFTokens.spacingXs,
                       children: [
+                        if (added)
+                          FFPill(
+                            key: const Key('event-card-type'),
+                            label: eventTypeLabel(context, e.type),
+                          ),
                         for (final d in shown) FFPill(label: d),
                         if (more > 0) FFPill(label: '+$more'),
                       ],
@@ -180,6 +188,7 @@ class EventCard extends StatelessWidget {
 
     final label = [
       e.title,
+      if (added) eventTypeLabel(context, e.type),
       if (dateChip.isNotEmpty) dateChip,
       if (e.venue.city.isNotEmpty) e.venue.city,
       price,
@@ -223,7 +232,7 @@ class EventCard extends StatelessWidget {
 }
 
 /// The 16:9 thumbnail, or the placeholder when there is none or it fails:
-/// slate ground, a runner icon and the type label (§11.2).
+/// slate ground, an icon and the type label (§11.2).
 class _EventThumb extends StatelessWidget {
   const _EventThumb({required this.event});
 
@@ -244,7 +253,7 @@ class _EventThumb extends StatelessWidget {
   }
 }
 
-/// Slate ground with a runner icon and the type label. Used by the card and
+/// Slate ground with the type's icon and label. Used by the card and
 /// by the detail when the event has no cover (hero flag off).
 class EventImagePlaceholder extends StatelessWidget {
   const EventImagePlaceholder({super.key, required this.type});
@@ -259,7 +268,7 @@ class EventImagePlaceholder extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.directions_run, size: 40, color: Colors.white),
+          Icon(eventTypeIcon(type), size: 40, color: Colors.white),
           if (type.isNotEmpty) ...[
             const SizedBox(height: FFTokens.spacingXs),
             Text(

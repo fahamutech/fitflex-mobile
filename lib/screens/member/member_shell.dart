@@ -776,7 +776,9 @@ class MemberShellState extends State<MemberShell> with WidgetsBindingObserver {
     if (options.discovery) {
       try {
         final page = await api.listEvents(
-          const EventFilter(openOnly: true).toQuery(),
+          const EventFilter(
+            openOnly: true,
+          ).toQuery(moreTypes: options.moreTypes),
           limit: 2,
         );
         upcoming = [

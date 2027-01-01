@@ -11,10 +11,12 @@ import '../../../../shared/components/components.dart';
 import '../../../../shared/design_tokens.dart';
 import '../../../../shared/events/event_ticket.dart';
 import '../../../../shared/events/event_time.dart';
+import '../../../../shared/events/event_types.dart';
 import '../../../../shared/events/events_analytics.dart';
 import '../../../../shared/events/events_options.dart';
 import '../../../../shared/formatters.dart';
 import '../../../../shared/i18n.dart';
+import '../event_status.dart';
 import '../events_registration_gate.dart';
 import '../results/event_result_entry.dart';
 
@@ -474,6 +476,10 @@ class _MemberEventTicketPageState extends State<MemberEventTicketPage>
     final off = e?.utcOffsetMinutes ?? 0;
     final abbr = e?.timezoneAbbr ?? '';
     final bib = t.bibNumber;
+    // The words of this kind of event: a class or a meet-up is checked in at
+    // the door, a race hands out a kit.
+    final door = t.doorCheckIn;
+    String words(String key) => context.eventTr(key, e?.type, door: door);
     final out = <Widget>[const SizedBox(height: FFTokens.spacingMd)];
     if (bib != null) {
       out.add(
@@ -491,7 +497,7 @@ class _MemberEventTicketPageState extends State<MemberEventTicketPage>
           ),
         ),
       );
-    } else if (scanning) {
+    } else if (scanning && !isMoreEventType(e?.type)) {
       out.add(
         Text(
           context.tr('events.ticket.bib.none'),
@@ -503,7 +509,10 @@ class _MemberEventTicketPageState extends State<MemberEventTicketPage>
     if (kit == null) return out;
 
     final (chipKey, tone) = switch (kit.state) {
-      'ready' => ('events.ticket.kit.ready', FFBadgeTone.success),
+      'ready' => (
+        'events.ticket.kit.ready',
+        door ? FFBadgeTone.gray : FFBadgeTone.success,
+      ),
       'collected' => ('events.ticket.kit.collected', FFBadgeTone.success),
       // An exception is internal to the organizer: the member sees "not
       // ready" and is told to ask.
@@ -517,7 +526,7 @@ class _MemberEventTicketPageState extends State<MemberEventTicketPage>
         Semantics(
           header: true,
           child: Text(
-            context.tr('events.ticket.kit.title'),
+            words('events.ticket.kit.title'),
             style: tt.titleMedium,
           ),
         ),
@@ -528,7 +537,7 @@ class _MemberEventTicketPageState extends State<MemberEventTicketPage>
           alignment: Alignment.centerLeft,
           child: FFBadge(
             key: const Key('ticket-kit-state'),
-            label: context.tr(chipKey),
+            label: words(chipKey),
             tone: tone,
             wrap: true,
           ),
@@ -539,7 +548,7 @@ class _MemberEventTicketPageState extends State<MemberEventTicketPage>
         Padding(
           padding: const EdgeInsets.only(top: FFTokens.spacingXs),
           child: Text(
-            context.tr('events.ticket.kit.exception'),
+            words('events.ticket.kit.exception'),
             key: const Key('ticket-kit-exception'),
             style: tt.bodyMedium,
           ),
@@ -553,11 +562,8 @@ class _MemberEventTicketPageState extends State<MemberEventTicketPage>
       final line = date.isEmpty
           ? ''
           : (point == null || point.isEmpty)
-          ? context
-                .tr('events.ticket.kit.collectedOn')
-                .replaceFirst('{date}', date)
-          : context
-                .tr('events.ticket.kit.collectedAt')
+          ? words('events.ticket.kit.collectedOn').replaceFirst('{date}', date)
+          : words('events.ticket.kit.collectedAt')
                 .replaceFirst('{date}', date)
                 .replaceFirst('{point}', point);
       out.add(
@@ -596,7 +602,7 @@ class _MemberEventTicketPageState extends State<MemberEventTicketPage>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    context.tr('events.ticket.kit.where'),
+                    words('events.ticket.kit.where'),
                     style: tt.labelMedium?.copyWith(color: cs.onSurfaceVariant),
                   ),
                   Text(p.name, style: tt.titleSmall),
@@ -648,7 +654,7 @@ class _MemberEventTicketPageState extends State<MemberEventTicketPage>
         Padding(
           padding: const EdgeInsets.only(top: FFTokens.spacingSm),
           child: Text(
-            context.tr('events.ticket.kit.staleHint'),
+            words('events.ticket.kit.staleHint'),
             key: const Key('ticket-kit-stale'),
             style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
           ),
@@ -800,8 +806,10 @@ class _MemberEventTicketPageState extends State<MemberEventTicketPage>
       FFAlert(
         key: const Key('ticket-scan-note'),
         tone: FFAlertTone.info,
-        message: context.tr(
+        message: context.eventTr(
           scanning ? 'events.ticket.scan.live' : 'events.ticket.scan.soon',
+          t.event?.type,
+          door: t.doorCheckIn,
         ),
       ),
       ..._bibAndKit(context, t, scanning),

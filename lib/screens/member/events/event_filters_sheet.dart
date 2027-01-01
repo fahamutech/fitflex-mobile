@@ -174,7 +174,10 @@ class _EventFiltersSheetBodyState extends State<EventFiltersSheetBody> {
                 Wrap(
                   spacing: FFTokens.spacingXs + 2,
                   children: [
-                    for (final t in EventFilter.typeCodes)
+                    for (final t in [
+                      ...EventFilter.typeCodes,
+                      ...widget.options.moreTypes,
+                    ])
                       FFFilterChip(
                         key: Key('events-type-$t'),
                         label: eventTypeLabel(context, t),

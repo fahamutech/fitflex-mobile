@@ -6,6 +6,7 @@ import '../../../../router.dart';
 import '../../../../shared/components/components.dart';
 import '../../../../shared/design_tokens.dart';
 import '../../../../shared/events/event_summary.dart';
+import '../../../../shared/events/event_types.dart';
 import '../../../../shared/events/events_options.dart';
 import '../../../../shared/events/run_eligibility.dart';
 import '../../../../shared/i18n.dart';
@@ -49,12 +50,14 @@ class EventResultEntry extends StatelessWidget {
         e.status == 'cancelled') {
       return const SizedBox.shrink();
     }
+    // A class or a meet-up has no results, and only running events take runs.
+    final profile = eventTypeProfile(e.type);
     final at = (now ?? DateTime.now()).toUtc();
     final starts = e.startsAt;
     final ends = e.endsAt;
     final started = starts != null && !at.isBefore(starts);
     var inRunWindow = false;
-    if (results.runs && starts != null && ends != null) {
+    if (results.runs && profile.runLink && starts != null && ends != null) {
       final w = runWindow(
         isVirtual: e.type == 'virtual',
         startsAt: starts,
@@ -64,7 +67,7 @@ class EventResultEntry extends StatelessWidget {
           !at.isBefore(w.from) &&
           !at.isAfter(ends.add(Duration(days: options.runs.maxDaysAfter)));
     }
-    final showResult = results.enabled && started;
+    final showResult = results.enabled && profile.results && started;
     if (!showResult && !inRunWindow) return const SizedBox.shrink();
     final recorder = AppScope.of(context).runRecorder;
     final canRecord = recorder != null && recorder.supported;

@@ -11,6 +11,7 @@ import '../../../shared/events/event_detail.dart';
 import '../../../shared/events/event_order.dart';
 import '../../../shared/events/events_checkout.dart';
 import '../../../shared/i18n.dart';
+import 'event_status.dart';
 import 'register/participant_form.dart';
 
 /// Place handover (owner decisions D86–D89, 16 Dec 2026): the purchaser of
@@ -94,9 +95,10 @@ class _MemberEventChangeRunnerPageState
       setState(() => _problems = local);
       return;
     }
+    final type = reg.event?.type;
     final yes = await showFFConfirmDialog(
       context,
-      title: context.tr('events.handover.confirm.title'),
+      title: context.eventTr('events.handover.confirm.title', type),
       message: context
           .tr('events.handover.confirm.body')
           .replaceFirst('{old}', reg.fullName)
@@ -104,15 +106,15 @@ class _MemberEventChangeRunnerPageState
             '{new}',
             '${input.firstName.trim()} ${input.lastName.trim()}',
           ),
-      confirmLabel: context.tr('events.handover.confirm.go'),
+      confirmLabel: context.eventTr('events.handover.confirm.go', type),
       cancelLabel: context.tr('common.cancel'),
       confirmKey: const Key('handover-confirm'),
     );
     if (!yes || !mounted) return;
     final snack = FFSnack.of(context);
     final locale = FFLocaleScope.of(context);
-    final done = context.tr('events.handover.done');
-    final notSent = context.tr('events.handover.notSent');
+    final done = context.eventTr('events.handover.done', type);
+    final notSent = context.eventTr('events.handover.notSent', type);
     setState(() => _busy = true);
     try {
       final res = await _api.changeEventParticipant(reg.id, {
@@ -159,6 +161,7 @@ class _MemberEventChangeRunnerPageState
   Widget build(BuildContext context) {
     final reg = _reg;
     final h = reg?.handover;
+    final type = reg?.event?.type;
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     final lang = FFLocaleScope.of(context).locale.languageCode;
@@ -173,7 +176,7 @@ class _MemberEventChangeRunnerPageState
                 ),
           icon: const Icon(Icons.arrow_back),
         ),
-        title: Text(context.tr('events.handover.title')),
+        title: Text(context.eventTr('events.handover.title', type)),
       ),
       body: _loading
           ? const Center(child: FFSpinner())
@@ -205,7 +208,7 @@ class _MemberEventChangeRunnerPageState
                       children: [
                         Text(
                           context
-                              .tr('events.handover.intro')
+                              .eventTr('events.handover.intro', type)
                               .replaceFirst('{name}', reg.fullName),
                           key: const Key('handover-intro'),
                           style: tt.bodyMedium,
@@ -213,7 +216,7 @@ class _MemberEventChangeRunnerPageState
                         const SizedBox(height: FFTokens.spacingXs),
                         Text(
                           context
-                              .tr('events.handover.left')
+                              .eventTr('events.handover.left', type)
                               .replaceFirst('{n}', '${h.changesLeft}')
                               .replaceFirst('{max}', '${h.maxChanges}'),
                           key: const Key('handover-left'),
@@ -251,14 +254,17 @@ class _MemberEventChangeRunnerPageState
                           ),
                         const SizedBox(height: FFTokens.spacingMd),
                         Text(
-                          context.tr('events.handover.effects'),
+                          context.eventTr('events.handover.effects', type),
                           key: const Key('handover-effects'),
                           style: tt.bodySmall,
                         ),
                         const SizedBox(height: FFTokens.spacingMd),
                         FFButton(
                           key: const Key('handover-submit'),
-                          label: context.tr('events.handover.submit'),
+                          label: context.eventTr(
+                            'events.handover.submit',
+                            type,
+                          ),
                           loading: _busy,
                           onPressed: _busy ? null : _submit,
                         ),
