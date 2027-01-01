@@ -12,9 +12,11 @@ import '../../shared/design_tokens.dart';
 import '../../shared/formatters.dart';
 import '../../shared/i18n.dart';
 import '../../shared/light_system_flag.dart';
+import '../../shared/pass_visits.dart';
 import 'member_scan_gym_page.dart';
 import 'member_shell.dart';
 import 'widgets/checkin_list.dart';
+import 'widgets/pass_level_visits.dart';
 import 'widgets/pass_state.dart';
 
 class MemberQrTab extends StatelessWidget {
@@ -97,10 +99,25 @@ class MemberQrTab extends StatelessWidget {
 
 Future<void> _scanGym(BuildContext context, MemberData data) async {
   final api = AppScope.of(context).api;
-  final checkedIn = await Navigator.of(
-    context,
-  ).push<bool>(MaterialPageRoute(builder: (_) => const MemberScanGymPage()));
+  final checkedIn = await Navigator.of(context).push<bool>(
+    MaterialPageRoute(
+      builder: (_) => MemberScanGymPage(warnFirst: data.me?.passVisits != null),
+    ),
+  );
   if (checkedIn != true) return;
+  // What the visit left at each gym level, for the pass above the code.
+  if (data.me?.passVisits != null) {
+    try {
+      final me = await api.me();
+      data.update(
+        (d) => d.me = MemberMeResponse.fromJson(
+          Map<String, dynamic>.from(me as Map),
+        ),
+      );
+    } catch (_) {
+      // It refreshes on the next app resume anyway.
+    }
+  }
   try {
     final res = await api.myCheckins();
     data.update(
@@ -157,8 +174,9 @@ class _QrCard extends StatelessWidget {
     final theme = Theme.of(context);
     final left = visitsLeft(data);
     final cap = data.me?.visitCap;
-    // The visit this scan would be: used so far plus one.
-    final visit = left == null || cap == null
+    // The visit this scan would be: used so far plus one. Left out when the
+    // total depends on which gyms the member goes to.
+    final visit = left == null || cap == null || data.me?.passVisits != null
         ? null
         : context
               .tr('qr.visitOf')
@@ -355,7 +373,8 @@ class _QrPassStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final sub = data.subscription;
-    final left = visitsLeft(data);
+    final levels = data.me?.passVisits?.listed;
+    final left = levels == null ? visitsLeft(data) : null;
     final tier = sub?.tier ?? data.selectedTier;
     final tierKey = 'pass.$tier';
     final tierName = context.tr(tierKey) == tierKey
@@ -374,70 +393,101 @@ class _QrPassStrip extends StatelessWidget {
         color: FFTokens.volt,
         borderRadius: BorderRadius.circular(FFTokens.radiusXl),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
+      child: _withLevels(
+        context,
+        levels,
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: ink,
+                      borderRadius: BorderRadius.circular(FFTokens.radiusFull),
+                    ),
+                    child: Text(
+                      until,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
-                  decoration: BoxDecoration(
-                    color: ink,
-                    borderRadius: BorderRadius.circular(FFTokens.radiusFull),
-                  ),
-                  child: Text(
-                    until,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: Colors.white,
+                  const SizedBox(height: 6),
+                  Text(
+                    '${context.tr('pass.brand')} · $tierName',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: ink,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '${context.tr('pass.brand')} · $tierName',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: ink,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (left != null)
-            Semantics(
-              label: '$left ${context.tr('pass.state.left')}',
-              child: ExcludeSemantics(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      '$left',
-                      style: theme.textTheme.headlineMedium?.copyWith(
-                        color: ink,
-                        fontSize: 36,
-                        fontWeight: FontWeight.w800,
-                        height: 1,
-                      ),
-                    ),
-                    Text(
-                      context.tr('qr.visitsLeft'),
-                      style: theme.textTheme.bodySmall?.copyWith(color: ink),
-                    ),
-                  ],
-                ),
+                ],
               ),
             ),
-        ],
+            if (left != null)
+              Semantics(
+                label: '$left ${context.tr('pass.state.left')}',
+                child: ExcludeSemantics(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        '$left',
+                        style: theme.textTheme.headlineMedium?.copyWith(
+                          color: ink,
+                          fontSize: 36,
+                          fontWeight: FontWeight.w800,
+                          height: 1,
+                        ),
+                      ),
+                      Text(
+                        context.tr('qr.visitsLeft'),
+                        style: theme.textTheme.bodySmall?.copyWith(color: ink),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
+
+  /// An every-gym pass: what is left at each gym level, under the pass name.
+  static Widget _withLevels(
+    BuildContext context,
+    List<PassLevelLeft>? levels,
+    Widget head,
+  ) => levels == null
+      ? head
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            head,
+            const SizedBox(height: 10),
+            Text(
+              context.tr('passLevels.youHaveLeft'),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: FFTokens.ink),
+            ),
+            const SizedBox(height: 2),
+            PassLevelCells(
+              key: const Key('qr-pass-levels'),
+              levels: levels,
+              color: FFTokens.ink,
+            ),
+          ],
+        );
 }
 
 /// DS v1.0 Check in board: a thin lime bar that empties until the next code

@@ -3336,11 +3336,10 @@ class FFLocale extends ChangeNotifier {
       'ownerScan.gym': 'Gym',
       'ownerScan.chooseGym': 'Choose gym',
       'ownerScan.selectGymToVerify': 'Choose a gym to verify check-in',
-      'ownerScan.eligible': 'Pass valid — eligible for check-in',
+      'ownerScan.eligible': 'Allowed in',
       'ownerScan.approve': 'Approve check-in',
       'ownerScan.approved': 'Check-in approved!',
-      'ownerScan.cannotApprove':
-          'Member is not eligible for check-in at this gym.',
+      'ownerScan.cannotApprove': 'Not allowed in',
       'ownerScan.reason_select_gym': 'Choose a gym to verify check-in',
       'ownerScan.reason_no_active_pass': 'No active pass',
       'ownerScan.reason_subscription_inactive': 'Subscription is inactive',
@@ -3471,6 +3470,45 @@ class FFLocale extends ChangeNotifier {
       'passGyms.note':
           'Only active gyms are listed. A higher plan includes the gyms of the plans below it.',
       // The FitFlex Pass under a gym's own prices.
+      // A FitFlex Pass that opens every gym level (server switch PASS_ALL_GYMS).
+      'passLevels.level.standard': 'Standard',
+      'passLevels.level.midtier': 'Mid-tier',
+      'passLevels.level.premium': 'Premium',
+      'passLevels.level.luxury_executive': 'Luxury',
+      'passLevels.any': 'Enter any FitFlex gym.',
+      'passLevels.monthly': 'Visits a month:',
+      'passLevels.upTo': 'up to',
+      'passLevels.mix': 'Choose one level, or mix them.',
+      'passLevels.or': 'or',
+      'passLevels.join': ', or ',
+      'passLevels.times': '{n} times',
+      'passLevels.timesOne': '1 time',
+      'passLevels.daily': 'every day',
+      'passLevels.youHaveLeft': 'Visits you have left:',
+      'passLevels.leftList': 'You have left: {list}.',
+      'passLevels.here': 'With your pass you can come {times} this month.',
+      'passLevels.usedUp': 'Your {level} visits for this month are finished.',
+      'passLevels.usedUpHere':
+          'Your visits to this gym for this month are finished.',
+      'passLevels.still': 'You still have {list}.',
+      'passLevels.drop':
+          'If you check in here, your {level} visits drop from {from} to {to}.',
+      'passLevels.dropNone':
+          'If you check in here, you will have no {level} visits left this month.',
+      'passLevels.offer': '{tier}: come to this gym up to {times} a month',
+      'passLevels.offerDaily': '{tier}: come to this gym every day',
+      'ownerScan.visitsHere': 'Visits left at this gym',
+      'ownerScan.drop':
+          'Tell the member: after this visit, their {level} visits drop from {from} to {to}.',
+      'ownerScan.dropNone':
+          'Tell the member: after this visit they will have no {level} visits left this month.',
+      'ownerScan.usedUp':
+          'Their {level} visits for this month are finished.',
+      'ownerScan.usedUpHere':
+          'Their visits to this gym for this month are finished.',
+      'ownerScan.still': 'They still have {list}.',
+      'passLevels.checkIn': 'Check in',
+      'passLevels.notNow': 'Not now',
       'passOffer.title': 'One pass, many gyms',
       'passOffer.body':
           'Subscribe to FitFlex Pass to train at this gym and {n} other gyms.',
@@ -13535,11 +13573,10 @@ class FFLocale extends ChangeNotifier {
       'ownerScan.gym': 'Gym',
       'ownerScan.chooseGym': 'Chagua gym',
       'ownerScan.selectGymToVerify': 'Chagua gym kuthibitisha kuingia',
-      'ownerScan.eligible': 'Pasi halali — anaruhusiwa kuingia',
+      'ownerScan.eligible': 'Anaruhusiwa',
       'ownerScan.approve': 'Ruhusu kuingia',
       'ownerScan.approved': 'Ameruhusiwa kuingia!',
-      'ownerScan.cannotApprove':
-          'Mwanachama haruhusiwi kuingia kwenye gym hii.',
+      'ownerScan.cannotApprove': 'Haruhusiwi',
       'ownerScan.reason_select_gym': 'Chagua gym kuthibitisha kuingia',
       'ownerScan.reason_no_active_pass': 'Hakuna pasi hai',
       'ownerScan.reason_subscription_inactive': 'Uanachama hauko hai',
@@ -13677,6 +13714,42 @@ class FFLocale extends ChangeNotifier {
       'passGyms.note':
           'Gym zinazofanya kazi tu ndizo zimeorodheshwa. Mpango wa juu unajumuisha gym za mipango iliyo chini yake.',
       // The FitFlex Pass under a gym's own prices.
+      // Pasi inayofungua gym za level zote (switch ya server PASS_ALL_GYMS).
+      'passLevels.level.standard': 'Standard',
+      'passLevels.level.midtier': 'Mid-tier',
+      'passLevels.level.premium': 'Premium',
+      'passLevels.level.luxury_executive': 'Luxury',
+      'passLevels.any': 'Ingia gym yoyote ya FitFlex.',
+      'passLevels.monthly': 'Visits kwa mwezi:',
+      'passLevels.upTo': 'hadi',
+      'passLevels.mix': 'Chagua level moja, au changanya.',
+      'passLevels.or': 'au',
+      'passLevels.join': ', au ',
+      'passLevels.times': 'mara {n}',
+      'passLevels.timesOne': 'mara 1',
+      'passLevels.daily': 'kila siku',
+      'passLevels.youHaveLeft': 'Visits ulizobaki nazo:',
+      'passLevels.leftList': 'Umebaki na {list}.',
+      'passLevels.here': 'Kwa pass yako unaweza kuja {times} mwezi huu.',
+      'passLevels.usedUp': 'Umemaliza visits za {level} mwezi huu.',
+      'passLevels.usedUpHere': 'Umemaliza visits za gym hii mwezi huu.',
+      'passLevels.still': 'Bado una {list}.',
+      'passLevels.drop':
+          'Ukiingia hapa, utabaki na {level} mara {to} badala ya {from}.',
+      'passLevels.dropNone':
+          'Ukiingia hapa, hutabaki na visit ya {level} mwezi huu.',
+      'passLevels.offer': '{tier}: kuja gym hii hadi {times} kwa mwezi',
+      'passLevels.offerDaily': '{tier}: kuja gym hii kila siku',
+      'ownerScan.visitsHere': 'Visits zilizobaki kwenye gym hii',
+      'ownerScan.drop':
+          'Mwambie member: akiingia hapa, atabaki na {level} mara {to} badala ya {from}.',
+      'ownerScan.dropNone':
+          'Mwambie member: akiingia hapa, hatabaki na visit ya {level} mwezi huu.',
+      'ownerScan.usedUp': 'Amemaliza visits za {level} mwezi huu.',
+      'ownerScan.usedUpHere': 'Amemaliza visits za gym hii mwezi huu.',
+      'ownerScan.still': 'Bado ana {list}.',
+      'passLevels.checkIn': 'Ingia',
+      'passLevels.notNow': 'Sio sasa',
       'passOffer.title': 'Pasi moja, gym nyingi',
       'passOffer.body':
           'Subscribe FitFlex Pass ufanye mazoezi kwenye gym hii na gym nyingine {n}.',

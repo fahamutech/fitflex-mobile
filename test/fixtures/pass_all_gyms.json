@@ -1,0 +1,563 @@
+{
+ "passes": [
+  {
+   "id": "basic",
+   "key": "basic",
+   "label": "Basic",
+   "price": 60000,
+   "monthlyPrice": 60000,
+   "visitCap": 16,
+   "visits": 16,
+   "gymAccess": "luxury_executive",
+   "visitsByLevel": [
+    {
+     "level": "standard",
+     "visits": 16
+    },
+    {
+     "level": "midtier",
+     "visits": 8
+    },
+    {
+     "level": "premium",
+     "visits": 4
+    },
+    {
+     "level": "luxury_executive",
+     "visits": 1
+    }
+   ],
+   "trainerDiscountPct": 0
+  },
+  {
+   "id": "pro",
+   "key": "pro",
+   "label": "Pro",
+   "price": 150000,
+   "monthlyPrice": 150000,
+   "visitCap": 30,
+   "visits": 30,
+   "gymAccess": "luxury_executive",
+   "visitsByLevel": [
+    {
+     "level": "standard",
+     "visits": 30
+    },
+    {
+     "level": "midtier",
+     "visits": 20
+    },
+    {
+     "level": "premium",
+     "visits": 10
+    },
+    {
+     "level": "luxury_executive",
+     "visits": 3
+    }
+   ],
+   "trainerDiscountPct": 10
+  },
+  {
+   "id": "premium",
+   "key": "premium",
+   "label": "Premium",
+   "price": 250000,
+   "monthlyPrice": 250000,
+   "visitCap": 30,
+   "visits": 30,
+   "gymAccess": "luxury_executive",
+   "visitsByLevel": [
+    {
+     "level": "standard",
+     "visits": 30
+    },
+    {
+     "level": "midtier",
+     "visits": 30
+    },
+    {
+     "level": "premium",
+     "visits": 24
+    },
+    {
+     "level": "luxury_executive",
+     "visits": 6
+    }
+   ],
+   "trainerDiscountPct": 20
+  },
+  {
+   "id": "executive",
+   "key": "executive",
+   "label": "Executive",
+   "price": 400000,
+   "monthlyPrice": 400000,
+   "visitCap": 30,
+   "visits": 30,
+   "gymAccess": "luxury_executive",
+   "visitsByLevel": [
+    {
+     "level": "standard",
+     "visits": 30
+    },
+    {
+     "level": "midtier",
+     "visits": 30
+    },
+    {
+     "level": "premium",
+     "visits": 30
+    },
+    {
+     "level": "luxury_executive",
+     "visits": 28
+    }
+   ],
+   "trainerDiscountPct": 20
+  }
+ ],
+ "upgradeOptions": {
+  "status": 200,
+  "current": {
+   "subscriptionId": "sub_1",
+   "tier": "basic",
+   "priceTzs": 60000,
+   "expiresAt": "2027-01-21T18:36:43.791Z"
+  },
+  "options": [
+   {
+    "tier": "pro",
+    "label": "Pro",
+    "monthlyPrice": 150000,
+    "visits": 30,
+    "gymAccess": "luxury_executive",
+    "visitsByLevel": [
+     {
+      "level": "standard",
+      "visits": 30
+     },
+     {
+      "level": "midtier",
+      "visits": 20
+     },
+     {
+      "level": "premium",
+      "visits": 10
+     },
+     {
+      "level": "luxury_executive",
+      "visits": 3
+     }
+    ],
+    "differenceTzs": 90000
+   },
+   {
+    "tier": "premium",
+    "label": "Premium",
+    "monthlyPrice": 250000,
+    "visits": 30,
+    "gymAccess": "luxury_executive",
+    "visitsByLevel": [
+     {
+      "level": "standard",
+      "visits": 30
+     },
+     {
+      "level": "midtier",
+      "visits": 30
+     },
+     {
+      "level": "premium",
+      "visits": 24
+     },
+     {
+      "level": "luxury_executive",
+      "visits": 6
+     }
+    ],
+    "differenceTzs": 190000
+   },
+   {
+    "tier": "executive",
+    "label": "Executive",
+    "monthlyPrice": 400000,
+    "visits": 30,
+    "gymAccess": "luxury_executive",
+    "visitsByLevel": [
+     {
+      "level": "standard",
+      "visits": 30
+     },
+     {
+      "level": "midtier",
+      "visits": 30
+     },
+     {
+      "level": "premium",
+      "visits": 30
+     },
+     {
+      "level": "luxury_executive",
+      "visits": 28
+     }
+    ],
+    "differenceTzs": 340000
+   }
+  ]
+ },
+ "fresh": {
+  "visitsMade": 0,
+  "levels": [
+   {
+    "level": "standard",
+    "listed": true,
+    "left": 16,
+    "max": 16,
+    "after": {
+     "standard": 15,
+     "midtier": 7,
+     "premium": 3,
+     "luxury_executive": 1,
+     "above_luxury": 0
+    }
+   },
+   {
+    "level": "midtier",
+    "listed": true,
+    "left": 8,
+    "max": 8,
+    "after": {
+     "standard": 14,
+     "midtier": 7,
+     "premium": 3,
+     "luxury_executive": 1,
+     "above_luxury": 0
+    }
+   },
+   {
+    "level": "premium",
+    "listed": true,
+    "left": 4,
+    "max": 4,
+    "after": {
+     "standard": 12,
+     "midtier": 6,
+     "premium": 3,
+     "luxury_executive": 1,
+     "above_luxury": 0
+    }
+   },
+   {
+    "level": "luxury_executive",
+    "listed": true,
+    "left": 1,
+    "max": 1,
+    "after": {
+     "standard": 8,
+     "midtier": 4,
+     "premium": 2,
+     "luxury_executive": 0,
+     "above_luxury": 0
+    }
+   },
+   {
+    "level": "above_luxury",
+    "listed": false,
+    "left": 1,
+    "max": 1,
+    "after": {
+     "standard": 0,
+     "midtier": 0,
+     "premium": 0,
+     "luxury_executive": 0,
+     "above_luxury": 0
+    }
+   }
+  ]
+ },
+ "doorStandard": {
+  "ok": true,
+  "member": {
+   "id": "m1",
+   "publicId": "FF-1024",
+   "userCode": "FF-1024"
+  },
+  "subscription": {
+   "tier": "basic",
+   "status": "active"
+  },
+  "gym": {
+   "id": "std",
+   "name": "Test Gym Kinondoni",
+   "tier": "standard"
+  },
+  "requiresGymSelection": false,
+  "eligible": true,
+  "reason": "pass_valid",
+  "visitsUsed": 0,
+  "visitCap": 16,
+  "passVisits": {
+   "visitsMade": 0,
+   "levels": [
+    {
+     "level": "standard",
+     "listed": true,
+     "left": 16,
+     "max": 16,
+     "after": {
+      "standard": 15,
+      "midtier": 7,
+      "premium": 3,
+      "luxury_executive": 1,
+      "above_luxury": 0
+     }
+    },
+    {
+     "level": "midtier",
+     "listed": true,
+     "left": 8,
+     "max": 8,
+     "after": {
+      "standard": 14,
+      "midtier": 7,
+      "premium": 3,
+      "luxury_executive": 1,
+      "above_luxury": 0
+     }
+    },
+    {
+     "level": "premium",
+     "listed": true,
+     "left": 4,
+     "max": 4,
+     "after": {
+      "standard": 12,
+      "midtier": 6,
+      "premium": 3,
+      "luxury_executive": 1,
+      "above_luxury": 0
+     }
+    },
+    {
+     "level": "luxury_executive",
+     "listed": true,
+     "left": 1,
+     "max": 1,
+     "after": {
+      "standard": 8,
+      "midtier": 4,
+      "premium": 2,
+      "luxury_executive": 0,
+      "above_luxury": 0
+     }
+    },
+    {
+     "level": "above_luxury",
+     "listed": false,
+     "left": 1,
+     "max": 1,
+     "after": {
+      "standard": 0,
+      "midtier": 0,
+      "premium": 0,
+      "luxury_executive": 0,
+      "above_luxury": 0
+     }
+    }
+   ]
+  },
+  "passLevel": "standard",
+  "drops": [
+   {
+    "level": "midtier",
+    "from": 8,
+    "to": 7
+   },
+   {
+    "level": "premium",
+    "from": 4,
+    "to": 3
+   }
+  ]
+ },
+ "afterLuxury": {
+  "visitsMade": 1,
+  "levels": [
+   {
+    "level": "standard",
+    "listed": true,
+    "left": 8,
+    "max": 16,
+    "after": {
+     "standard": 7,
+     "midtier": 3,
+     "premium": 1,
+     "luxury_executive": 0,
+     "above_luxury": 0
+    }
+   },
+   {
+    "level": "midtier",
+    "listed": true,
+    "left": 4,
+    "max": 8,
+    "after": {
+     "standard": 6,
+     "midtier": 3,
+     "premium": 1,
+     "luxury_executive": 0,
+     "above_luxury": 0
+    }
+   },
+   {
+    "level": "premium",
+    "listed": true,
+    "left": 2,
+    "max": 4,
+    "after": {
+     "standard": 4,
+     "midtier": 2,
+     "premium": 1,
+     "luxury_executive": 0,
+     "above_luxury": 0
+    }
+   },
+   {
+    "level": "luxury_executive",
+    "listed": true,
+    "left": 0,
+    "max": 1,
+    "after": null
+   },
+   {
+    "level": "above_luxury",
+    "listed": false,
+    "left": 0,
+    "max": 1,
+    "after": null
+   }
+  ]
+ },
+ "afterBoth": {
+  "visitsMade": 2,
+  "levels": [
+   {
+    "level": "standard",
+    "listed": true,
+    "left": 7,
+    "max": 16,
+    "after": {
+     "standard": 6,
+     "midtier": 3,
+     "premium": 1,
+     "luxury_executive": 0,
+     "above_luxury": 0
+    }
+   },
+   {
+    "level": "midtier",
+    "listed": true,
+    "left": 3,
+    "max": 8,
+    "after": {
+     "standard": 5,
+     "midtier": 2,
+     "premium": 1,
+     "luxury_executive": 0,
+     "above_luxury": 0
+    }
+   },
+   {
+    "level": "premium",
+    "listed": true,
+    "left": 1,
+    "max": 4,
+    "after": {
+     "standard": 3,
+     "midtier": 1,
+     "premium": 0,
+     "luxury_executive": 0,
+     "above_luxury": 0
+    }
+   },
+   {
+    "level": "luxury_executive",
+    "listed": true,
+    "left": 0,
+    "max": 1,
+    "after": null
+   },
+   {
+    "level": "above_luxury",
+    "listed": false,
+    "left": 0,
+    "max": 1,
+    "after": null
+   }
+  ]
+ },
+ "refusedLuxury": {
+  "ok": false,
+  "failure": "visits_exhausted",
+  "passVisits": {
+   "visitsMade": 2,
+   "levels": [
+    {
+     "level": "standard",
+     "listed": true,
+     "left": 7,
+     "max": 16,
+     "after": {
+      "standard": 6,
+      "midtier": 3,
+      "premium": 1,
+      "luxury_executive": 0,
+      "above_luxury": 0
+     }
+    },
+    {
+     "level": "midtier",
+     "listed": true,
+     "left": 3,
+     "max": 8,
+     "after": {
+      "standard": 5,
+      "midtier": 2,
+      "premium": 1,
+      "luxury_executive": 0,
+      "above_luxury": 0
+     }
+    },
+    {
+     "level": "premium",
+     "listed": true,
+     "left": 1,
+     "max": 4,
+     "after": {
+      "standard": 3,
+      "midtier": 1,
+      "premium": 0,
+      "luxury_executive": 0,
+      "above_luxury": 0
+     }
+    },
+    {
+     "level": "luxury_executive",
+     "listed": true,
+     "left": 0,
+     "max": 1,
+     "after": null
+    },
+    {
+     "level": "above_luxury",
+     "listed": false,
+     "left": 0,
+     "max": 1,
+     "after": null
+    }
+   ]
+  },
+  "passLevel": "luxury_executive"
+ }
+}
