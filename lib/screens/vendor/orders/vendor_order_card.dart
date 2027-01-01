@@ -144,6 +144,13 @@ class VendorOrderCard extends StatelessWidget {
             Text('${context.tr('vendor.deliveryAddress')}: $address')
           else if (!delivered)
             Text('${context.tr('vendor.deliveryAddress')}: -'),
+          // GYM_PARCELS: "ready" and "delivered" are the gym's to say.
+          if (order['gymConfirms'] == true && !closed && !delivered)
+            Text(
+              context.tr('parcels.vendor.confirms'),
+              key: Key('vendor-order-gym-confirms-$_id'),
+              style: muted,
+            ),
           if (phone.isNotEmpty) ...[
             const SizedBox(height: FFTokens.spacingXs),
             FFButton(
