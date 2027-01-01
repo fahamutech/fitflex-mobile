@@ -16,6 +16,7 @@ import '../../../shared/events/events_options.dart';
 import '../../../shared/formatters.dart';
 import '../../../shared/i18n.dart';
 import 'event_cancel_reason_dialog.dart';
+import 'event_status.dart';
 import 'events_registration_gate.dart';
 import 'results/event_result_entry.dart';
 import 'pay/event_payment_cards.dart';
@@ -451,7 +452,7 @@ class _MemberEventRegistrationPageState
           alignment: Alignment.centerLeft,
           child: FFButton(
             key: const Key('reg-change-runner'),
-            label: context.tr('events.handover.action'),
+            label: context.eventTr('events.handover.action', r.event?.type),
             variant: FFButtonVariant.secondary,
             size: FFButtonSize.sm,
             onPressed: _busy

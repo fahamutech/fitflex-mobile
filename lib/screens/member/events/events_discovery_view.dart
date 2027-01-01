@@ -73,7 +73,7 @@ class _EventsDiscoveryViewState extends State<EventsDiscoveryView> {
   late final EventsLoader<EventFilter, Map<String, dynamic>> _loader =
       EventsLoader(
         fetch: (f) => _api.listEvents(
-          f.toQuery(now: widget.now),
+          f.toQuery(now: widget.now, moreTypes: _options.moreTypes),
           limit: EventsDiscoveryView.pageSize,
         ),
         onResult: _onFirstPage,
@@ -210,7 +210,7 @@ class _EventsDiscoveryViewState extends State<EventsDiscoveryView> {
     final f = _filter;
     try {
       final page = await _api.listEvents(
-        f.toQuery(now: widget.now),
+        f.toQuery(now: widget.now, moreTypes: _options.moreTypes),
         cursor: cursor,
         limit: EventsDiscoveryView.pageSize,
       );
@@ -565,7 +565,11 @@ class _EventsDiscoveryViewState extends State<EventsDiscoveryView> {
           key: const Key('events-empty'),
           icon: Icons.event_outlined,
           title: context.tr('events.empty.title'),
-          body: context.tr('events.empty.body'),
+          body: context.tr(
+            _options.moreTypes.isEmpty
+                ? 'events.empty.body'
+                : 'events.empty.body.more',
+          ),
         ),
       ];
     }

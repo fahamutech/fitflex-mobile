@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'events/event_types_strings.dart';
 import 'ff_datetime.dart';
 import 'rewards/partner_campaign_strings.dart';
 import 'rewards/partner_campaign_strings_mobile.dart';
@@ -99,6 +100,8 @@ class FFLocale extends ChangeNotifier {
       // FitFlex Rewards M7-5: partner campaigns (generated from the portal).
       ...kCampaignStringsEn,
       ...kCampaignStringsMobileEn,
+      // Events beyond running races (event_types_strings.dart).
+      ...kEventTypesStringsEn,
       // Programmes P1: summary after a programme ends.
       'programmes.seeSummary': "See your summary",
       'programmes.finished': "You finished {title}!",
@@ -10268,6 +10271,7 @@ class FFLocale extends ChangeNotifier {
     'sw': {
       ...kCampaignStringsSw,
       ...kCampaignStringsMobileSw,
+      ...kEventTypesStringsSw,
       // TODO(sw-review): Programmes P1 summary. Swahili drafts (28 Dec 2026), pending native review.
       'programmes.seeSummary': "Angalia muhtasari wako", // TODO(sw-review)
       'programmes.finished': "Umemaliza {title}!", // TODO(sw-review)

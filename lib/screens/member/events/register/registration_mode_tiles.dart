@@ -8,6 +8,7 @@ import '../../../../shared/design_tokens.dart';
 import '../../../../shared/events/event_order.dart';
 import '../../../../shared/events/events_checkout.dart';
 import '../../../../shared/i18n.dart';
+import '../event_status.dart';
 
 /// `self` | `selfOthers` | `others` (events S3 spec §5.4).
 const registrationModes = ['self', 'selfOthers', 'others'];
@@ -84,6 +85,7 @@ class RegistrationModeTiles extends StatefulWidget {
     required this.onChanged,
     this.teamsEnabled = false,
     this.corporateEnabled = false,
+    this.eventType,
   });
 
   final String eventId;
@@ -92,6 +94,9 @@ class RegistrationModeTiles extends StatefulWidget {
   final ValueChanged<RegistrationWho> onChanged;
   final bool teamsEnabled;
   final bool corporateEnabled;
+
+  /// Picks the words ("not running" is only for running events).
+  final String? eventType;
 
   @override
   State<RegistrationModeTiles> createState() => _RegistrationModeTilesState();
@@ -159,7 +164,10 @@ class _RegistrationModeTilesState extends State<RegistrationModeTiles> {
       child: FFChoiceTile(
         key: Key('mode-$key'),
         title: context.tr('events.register.mode.$key'),
-        subtitle: context.tr('events.register.mode.$key.hint'),
+        subtitle: context.eventTr(
+          'events.register.mode.$key.hint',
+          widget.eventType,
+        ),
         selected: v.mode == mode,
         minHeight: 56,
         onSelected: () => widget.onChanged(v.copyWith(mode: mode)),

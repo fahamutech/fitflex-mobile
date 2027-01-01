@@ -13,6 +13,7 @@ import '../../../shared/design_tokens.dart';
 import '../../../shared/events/event_detail.dart';
 import '../../../shared/events/event_summary.dart';
 import '../../../shared/events/event_time.dart';
+import '../../../shared/events/event_types.dart';
 import '../../../shared/events/events_analytics.dart';
 import '../../../shared/events/events_cache.dart';
 import '../../../shared/events/events_options.dart';
@@ -614,7 +615,7 @@ class _MemberEventDetailPageState extends State<MemberEventDetailPage> {
           (s.venue.address ?? '').isNotEmpty ||
           d.routeUrl != null ||
           d.routeImageUrl != null) ...[
-        FFSectionTitle(context.tr('events.detail.venue')),
+        FFSectionTitle(context.eventTr('events.detail.venue', s.type)),
         if (s.venue.name.isNotEmpty) Text(s.venue.name, style: tt.titleSmall),
         if ((s.venue.address ?? '').isNotEmpty)
           Text(s.venue.address!, style: tt.bodyMedium),
@@ -685,7 +686,7 @@ class _MemberEventDetailPageState extends State<MemberEventDetailPage> {
           ),
       ],
       // ── Categories & prices ───────────────────────────────────────────
-      FFSectionTitle(context.tr('events.detail.categories')),
+      FFSectionTitle(context.eventTr('events.detail.categories', s.type)),
       for (final c in d.categories) _category(context, d, c),
       // ── What's included ───────────────────────────────────────────────
       if (d.inclusions.isNotEmpty) ...[
@@ -725,7 +726,7 @@ class _MemberEventDetailPageState extends State<MemberEventDetailPage> {
       ],
       // ── Kit collection ────────────────────────────────────────────────
       if (d.collectionPoints.isNotEmpty) ...[
-        FFSectionTitle(context.tr('events.detail.kit')),
+        FFSectionTitle(context.eventTr('events.detail.kit', s.type)),
         for (final p in d.collectionPoints)
           FFCard(
             key: Key('event-kit-${p.id}'),
@@ -1055,18 +1056,27 @@ class _MemberEventDetailPageState extends State<MemberEventDetailPage> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            fact(
-              context.tr('events.detail.distances'),
-              Wrap(
-                spacing: FFTokens.spacingXs,
-                runSpacing: FFTokens.spacingXs,
-                children: [
-                  for (final m in s.distancesM) FFPill(label: distanceLabel(m)),
-                  if (s.distancesM.isEmpty) text('—'),
-                ],
+            // A meet-up or a class has no distance: its kind is the fact.
+            if (isMoreEventType(s.type) && s.distancesM.isEmpty)
+              fact(
+                context.tr('events.detail.type'),
+                text(eventTypeLabel(context, s.type)),
+                key: const Key('event-fact-type'),
+              )
+            else
+              fact(
+                context.tr('events.detail.distances'),
+                Wrap(
+                  spacing: FFTokens.spacingXs,
+                  runSpacing: FFTokens.spacingXs,
+                  children: [
+                    for (final m in s.distancesM)
+                      FFPill(label: distanceLabel(m)),
+                    if (s.distancesM.isEmpty) text('—'),
+                  ],
+                ),
+                key: const Key('event-fact-distances'),
               ),
-              key: const Key('event-fact-distances'),
-            ),
             const SizedBox(width: FFTokens.spacingSm),
             fact(
               context.tr('events.detail.fromPrice'),
