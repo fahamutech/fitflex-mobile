@@ -299,9 +299,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(_in('parcel-p2', 'On the way'), findsOneWidget);
     await _tap(tester, 'parcel-receive-p2');
-    expect(api.sent, [
-      ('receive', {'parcelId': 'p2'}),
-    ]);
+    expect(api.sent.single.$1, 'receive');
+    expect(api.sent.single.$2, {'parcelId': 'p2'});
     expect(_in('parcels-notice', 'sent their code'), findsOneWidget);
     await tester.tap(find.text('Collected'));
     await tester.pumpAndSettle();
@@ -319,9 +318,8 @@ void main() {
     await _desk(tester, api);
     expect(find.byKey(const Key('parcels-check')), findsNothing);
     await _tap(tester, 'parcels-accept');
-    expect(api.sent, [
-      ('accept', {'accepts': true}),
-    ]);
+    expect(api.sent.single.$1, 'accept');
+    expect(api.sent.single.$2, {'accepts': true});
     expect(find.byKey(const Key('parcels-none-here')), findsOneWidget);
     api
       ..accepts = false
