@@ -21,10 +21,7 @@ class OrderPickupInfo extends StatelessWidget {
     }
     final theme = Theme.of(context);
     final id = order['id'];
-    final others = {
-      for (final p in pickup.parcels)
-        if (p.collectorName case final name?) name,
-    };
+    final others = {for (final p in pickup.parcels) ?p.collectorName};
     final code = pickup.code;
     final tone = FFToneTheme.of(context).success;
     return Column(
