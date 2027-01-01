@@ -3,7 +3,6 @@
 // transaction ID. Nothing here ever says "paid": staff approve.
 // Contract: fitflex-functions docs/lipa-namba-payments.md. All made up.
 
-import 'package:fitflexmobile/screens/member/member_payment_page.dart';
 import 'package:fitflexmobile/screens/member/member_shell.dart';
 import 'package:fitflexmobile/screens/member/widgets/lipa_namba_pay.dart';
 import 'package:fitflexmobile/screens/member/widgets/mobile_money_pay.dart';
