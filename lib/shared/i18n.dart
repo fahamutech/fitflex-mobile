@@ -8624,6 +8624,59 @@ class FFLocale extends ChangeNotifier {
       'kyc.country.GB': 'United Kingdom',
       'kyc.country.US': 'United States',
       'kyc.country.IN': 'India',
+      // Own passes on the owner's rate card.
+      'ownPass.rateCard': "Rate card",
+      'ownPass.mode.standard': "Day, week and month",
+      'ownPass.mode.standardHint':
+          "The usual prices. You can add custom passes too.",
+      'ownPass.mode.own': "Custom passes only",
+      'ownPass.mode.ownHint':
+          "Members see only the custom passes you set here.",
+      'ownPass.dayForPass': "Day price for FitFlex Pass (TSh)",
+      'ownPass.dayForPassHint':
+          "Nobody can buy it. It's used to work out your pay when a FitFlex Pass member visits.",
+      'ownPass.listTitle': "Your custom passes",
+      'ownPass.empty': "For example 3 months, 1 year or 1 month for a couple.",
+      'ownPass.add': "Add a pass",
+      'ownPass.addTitle': "Add a pass",
+      'ownPass.editTitle': "Change this pass",
+      'ownPass.length': "How long",
+      'ownPass.otherLength': "Other",
+      'ownPass.howMany': "How many",
+      'ownPass.unit.days': "Days",
+      'ownPass.unit.weeks': "Weeks",
+      'ownPass.unit.months': "Months",
+      'ownPass.year': "1 year",
+      'ownPass.who': "Who it covers",
+      'ownPass.who.individual': "1 person",
+      'ownPass.who.couples': "Couple",
+      'ownPass.who.group': "Group",
+      'ownPass.nameCouple': "couple",
+      'ownPass.nameGroup': "group",
+      'ownPass.groupSize': "Most people in the group",
+      'ownPass.price': "Price (TSh)",
+      'ownPass.priceForAll': "The full price for everyone on it, paid once.",
+      'ownPass.name': "Pass name",
+      'ownPass.includes': "What it includes (optional)",
+      'ownPass.includesHint': "Gym, sauna, steam room",
+      'ownPass.terms': "Your rules (optional)",
+      'ownPass.termsHint': "From 16 years. No pausing, transfer or refund.",
+      'ownPass.termsHelp': "Members must accept them before they pay.",
+      'ownPass.onSale': "On sale",
+      'ownPass.offSale': "Not on sale",
+      'ownPass.boughtNote':
+          "People who already bought it keep what they bought.",
+      'ownPass.save': "Save pass",
+      'ownPass.remove': "Remove this pass",
+      'ownPass.loadFailed':
+          "Your custom passes could not be loaded. Close this page and open it again.",
+      'ownPass.notAllSaved':
+          "Your gym is saved, but some passes are not. Add them again under Edit gym.",
+      'ownPass.error.range': "Enter a number from {min} to {max}.",
+      'ownPass.error.price': "Enter a price in whole shillings.",
+      'ownPass.error.needOne': "Add at least one custom pass that is on sale.",
+      'gymPass.sectionNoteOwnOnly':
+          "This gym's own passes. They are separate from FitFlex Pass.",
       // Custom Gym Passes (phase 4).
       'gymPass.sectionTitle': "Gym Membership Plans",
       'gymPass.sectionNote':
@@ -13084,8 +13137,7 @@ class FFLocale extends ChangeNotifier {
       'ownerScan.tier': 'Kiwango',
       'ownerScan.visits': 'Ziara zilizotumika',
       'ownerScan.noPass': 'Hakuna pasi hai',
-      'ownerScan.passUntil':
-          "[SW pending review] Valid until {date}", // TODO(sw-review)
+      'ownerScan.passUntil': "Inatumika hadi {date}", // TODO(sw-review)
       'ownerScan.gym': 'Gym',
       'ownerScan.chooseGym': 'Chagua gym',
       'ownerScan.selectGymToVerify': 'Chagua gym kuthibitisha kuingia',
@@ -18619,205 +18671,216 @@ class FFLocale extends ChangeNotifier {
       'kyc.country.GB': 'Uingereza',
       'kyc.country.US': 'Marekani',
       'kyc.country.IN': 'India',
-      // Custom Gym Passes (phase 4) [SW pending review: placeholders, native review needed].
-      'gymPass.sectionTitle':
-          "[SW pending review] Gym Membership Plans", // TODO(sw-review)
+      // Own passes on the owner's rate card.
+      'ownPass.rateCard': "Bei za gym", // TODO(sw-review)
+      'ownPass.mode.standard': "Siku, wiki na mwezi", // TODO(sw-review)
+      'ownPass.mode.standardHint':
+          "Bei za kawaida. Unaweza kuongeza custom passes pia.", // TODO(sw-review)
+      'ownPass.mode.own': "Custom passes tu", // TODO(sw-review)
+      'ownPass.mode.ownHint':
+          "Wateja wanaona custom passes unazoweka hapa tu.", // TODO(sw-review)
+      'ownPass.dayForPass':
+          "Bei ya siku kwa FitFlex Pass (TSh)", // TODO(sw-review)
+      'ownPass.dayForPassHint':
+          "Haiuzwi kwa wateja. Inatumika kuhesabu malipo yako mteja wa FitFlex Pass akija.", // TODO(sw-review)
+      'ownPass.listTitle': "Custom passes zako", // TODO(sw-review)
+      'ownPass.empty':
+          "Mfano: miezi 3, mwaka 1, au mwezi 1 kwa couple.", // TODO(sw-review)
+      'ownPass.add': "Ongeza pasi", // TODO(sw-review)
+      'ownPass.addTitle': "Ongeza pasi", // TODO(sw-review)
+      'ownPass.editTitle': "Badilisha pasi hii", // TODO(sw-review)
+      'ownPass.length': "Muda wa pasi", // TODO(sw-review)
+      'ownPass.otherLength': "Nyingine", // TODO(sw-review)
+      'ownPass.howMany': "Idadi", // TODO(sw-review)
+      'ownPass.unit.days': "Siku", // TODO(sw-review)
+      'ownPass.unit.weeks': "Wiki", // TODO(sw-review)
+      'ownPass.unit.months': "Miezi", // TODO(sw-review)
+      'ownPass.year': "Mwaka 1", // TODO(sw-review)
+      'ownPass.who': "Ni ya nani", // TODO(sw-review)
+      'ownPass.who.individual': "Mtu 1", // TODO(sw-review)
+      'ownPass.who.couples': "Couple", // TODO(sw-review)
+      'ownPass.who.group': "Kikundi", // TODO(sw-review)
+      'ownPass.nameCouple': "kwa couple", // TODO(sw-review)
+      'ownPass.nameGroup': "kwa kikundi", // TODO(sw-review)
+      'ownPass.groupSize':
+          "Idadi ya juu ya watu kwenye kikundi", // TODO(sw-review)
+      'ownPass.price': "Bei (TSh)", // TODO(sw-review)
+      'ownPass.priceForAll':
+          "Bei yote ya watu wote, inalipwa mara moja.", // TODO(sw-review)
+      'ownPass.name': "Jina la pasi", // TODO(sw-review)
+      'ownPass.includes': "Inajumuisha nini (si lazima)", // TODO(sw-review)
+      'ownPass.includesHint': "Gym, sauna, steam", // TODO(sw-review)
+      'ownPass.terms': "Masharti yako (si lazima)", // TODO(sw-review)
+      'ownPass.termsHint':
+          "Kuanzia miaka 16. Haisimamishwi, haihamishwi na hela hairudishwi.", // TODO(sw-review)
+      'ownPass.termsHelp':
+          "Mteja lazima ayakubali kabla ya kulipa.", // TODO(sw-review)
+      'ownPass.onSale': "Inauzwa", // TODO(sw-review)
+      'ownPass.offSale': "Haiuzwi", // TODO(sw-review)
+      'ownPass.boughtNote':
+          "Waliokwisha nunua wanabaki na walichonunua.", // TODO(sw-review)
+      'ownPass.save': "Hifadhi pasi", // TODO(sw-review)
+      'ownPass.remove': "Ondoa pasi hii", // TODO(sw-review)
+      'ownPass.loadFailed':
+          "Custom passes zako hazijafunguka. Funga page hii kisha uifungue tena.", // TODO(sw-review)
+      'ownPass.notAllSaved':
+          "Gym yako imehifadhiwa, ila baadhi ya pasi bado. Ziongeze tena kwenye Hariri gym.", // TODO(sw-review)
+      'ownPass.error.range':
+          "Weka namba kuanzia {min} hadi {max}.", // TODO(sw-review)
+      'ownPass.error.price': "Weka bei kwa shilingi kamili.", // TODO(sw-review)
+      'ownPass.error.needOne':
+          "Ongeza angalau custom pass moja inayouzwa.", // TODO(sw-review)
+      'gymPass.sectionNoteOwnOnly':
+          "Pasi za gym hii. Ni tofauti na FitFlex Pass.", // TODO(sw-review)
+      // Custom Gym Passes (phase 4). Swahili drafts (28 Dec 2026), pending native review.
+      'gymPass.sectionTitle': "Mipango ya Uanachama wa Gym", // TODO(sw-review)
       'gymPass.sectionNote':
-          "[SW pending review] Passes set by this gym. They are separate from FitFlex Pass and the daily, weekly and monthly plans.", // TODO(sw-review)
-      'gymPass.category.individual':
-          "[SW pending review] Individual (1 person)", // TODO(sw-review)
-      'gymPass.category.couples':
-          "[SW pending review] Couples (2 people)", // TODO(sw-review)
-      'gymPass.category.group':
-          "[SW pending review] Group (up to {n} people)", // TODO(sw-review)
-      'gymPass.duration.day': "[SW pending review] {n} day", // TODO(sw-review)
-      'gymPass.duration.days':
-          "[SW pending review] {n} days", // TODO(sw-review)
-      'gymPass.duration.week':
-          "[SW pending review] {n} week", // TODO(sw-review)
-      'gymPass.duration.weeks':
-          "[SW pending review] {n} weeks", // TODO(sw-review)
-      'gymPass.duration.month':
-          "[SW pending review] {n} month", // TODO(sw-review)
-      'gymPass.duration.months':
-          "[SW pending review] {n} months", // TODO(sw-review)
-      'gymPass.genericLabel': "[SW pending review] Gym pass", // TODO(sw-review)
-      'gymPass.buyTitle':
-          "[SW pending review] Buy a gym pass", // TODO(sw-review)
-      'gymPass.buyAction': "[SW pending review] Buy pass", // TODO(sw-review)
-      'gymPass.price': "[SW pending review] Price", // TODO(sw-review)
+          "Pasi zilizowekwa na gym hii. Ni tofauti na FitFlex Pass na mipango ya siku, wiki na mwezi.", // TODO(sw-review)
+      'gymPass.category.individual': "Binafsi (mtu 1)", // TODO(sw-review)
+      'gymPass.category.couples': "Wawili (watu 2)", // TODO(sw-review)
+      'gymPass.category.group': "Kikundi (hadi watu {n})", // TODO(sw-review)
+      'gymPass.duration.day': "Siku {n}", // TODO(sw-review)
+      'gymPass.duration.days': "Siku {n}", // TODO(sw-review)
+      'gymPass.duration.week': "Wiki {n}", // TODO(sw-review)
+      'gymPass.duration.weeks': "Wiki {n}", // TODO(sw-review)
+      'gymPass.duration.month': "Mwezi {n}", // TODO(sw-review)
+      'gymPass.duration.months': "Miezi {n}", // TODO(sw-review)
+      'gymPass.genericLabel': "Pasi ya gym", // TODO(sw-review)
+      'gymPass.buyTitle': "Nunua pasi ya gym", // TODO(sw-review)
+      'gymPass.buyAction': "Nunua pasi", // TODO(sw-review)
+      'gymPass.price': "Bei", // TODO(sw-review)
       'gymPass.priceNote':
-          "[SW pending review] The gym set this price. You pay once for everyone on the pass.", // TODO(sw-review)
-      'gymPass.coversYou':
-          "[SW pending review] This pass covers you.", // TODO(sw-review)
+          "Bei hii imewekwa na gym. Unalipa mara moja kwa ajili ya watu wote walio kwenye pasi.", // TODO(sw-review)
+      'gymPass.coversYou': "Pasi hii inakujumuisha wewe.", // TODO(sw-review)
       'gymPass.othersHint':
-          "[SW pending review] Who else is on this pass? Enter a phone number or email for each person (up to {max} besides you).", // TODO(sw-review)
+          "Nani mwingine yumo kwenye pasi hii? Weka namba ya simu au barua pepe ya kila mtu (hadi watu {max} mbali na wewe).", // TODO(sw-review)
       'gymPass.notifyNote':
-          "[SW pending review] People you add are told, not asked to approve. Anyone without a FitFlex account gets an invite link and joins the pass when they sign up and verify that contact.", // TODO(sw-review)
-      'gymPass.personLabel':
-          "[SW pending review] Person {n}", // TODO(sw-review)
-      'gymPass.personHint':
-          "[SW pending review] Phone number or email", // TODO(sw-review)
+          "Watu unaowaongeza wanajulishwa tu, hawaombwi kukubali. Asiye na akaunti ya FitFlex atapata kiungo cha mwaliko, na atajiunga na pasi akishajisajili na kuthibitisha namba au barua pepe hiyo.", // TODO(sw-review)
+      'gymPass.personLabel': "Mtu {n}", // TODO(sw-review)
+      'gymPass.personHint': "Namba ya simu au barua pepe", // TODO(sw-review)
       'gymPass.personLabelAdd':
-          "[SW pending review] Phone number or email", // TODO(sw-review)
-      'gymPass.removeField':
-          "[SW pending review] Remove this person", // TODO(sw-review)
-      'gymPass.addAnother':
-          "[SW pending review] Add another person", // TODO(sw-review)
-      'gymPass.terms': "[SW pending review] Terms", // TODO(sw-review)
-      'gymPass.acceptTerms':
-          "[SW pending review] I accept these terms", // TODO(sw-review)
+          "Namba ya simu au barua pepe", // TODO(sw-review)
+      'gymPass.removeField': "Mwondoe mtu huyu", // TODO(sw-review)
+      'gymPass.addAnother': "Ongeza mtu mwingine", // TODO(sw-review)
+      'gymPass.terms': "Masharti", // TODO(sw-review)
+      'gymPass.acceptTerms': "Nakubali masharti haya", // TODO(sw-review)
       'gymPass.buyFailed':
-          "[SW pending review] Could not start this purchase. Try again.", // TODO(sw-review)
+          "Imeshindikana kuanza ununuzi huu. Jaribu tena.", // TODO(sw-review)
       'gymPass.bought':
-          "[SW pending review] Pass requested. It starts once the payment is approved.", // TODO(sw-review)
+          "Ombi la pasi limetumwa. Itaanza malipo yakikubaliwa.", // TODO(sw-review)
       'gymPass.error.termsNeeded':
-          "[SW pending review] Accept the terms to continue.", // TODO(sw-review)
+          "Kubali masharti ili uendelee.", // TODO(sw-review)
       'gymPass.error.invalidBeneficiaries':
-          "[SW pending review] One of the people you entered can't be added to this pass. Check the contacts or choose someone else.", // TODO(sw-review)
+          "Mmoja wa watu uliowaweka hawezi kuongezwa kwenye pasi hii. Hakikisha namba au barua pepe, au chagua mtu mwingine.", // TODO(sw-review)
       'gymPass.error.cannotAddPerson':
-          "[SW pending review] This person can't be added to this pass.", // TODO(sw-review)
+          "Mtu huyu hawezi kuongezwa kwenye pasi hii.", // TODO(sw-review)
       'gymPass.error.rateLimited':
-          "[SW pending review] Too many attempts. Try again later.", // TODO(sw-review)
+          "Umejaribu mara nyingi mno. Jaribu tena baadaye.", // TODO(sw-review)
       'gymPass.error.rateLimitedSeconds':
-          "[SW pending review] Too many attempts. Try again in {time}.", // TODO(sw-review)
+          "Umejaribu mara nyingi mno. Jaribu tena baada ya {time}.", // TODO(sw-review)
       'gymPass.error.tooSoon':
-          "[SW pending review] An invite was sent a moment ago. Try again later.", // TODO(sw-review)
+          "Mwaliko umetumwa muda mfupi uliopita. Jaribu tena baadaye.", // TODO(sw-review)
       'gymPass.error.removedByOwner':
-          "[SW pending review] The gym removed this person from this pass, so you can't add them again.", // TODO(sw-review)
+          "Gym imemwondoa mtu huyu kwenye pasi hii, kwa hiyo huwezi kumwongeza tena.", // TODO(sw-review)
       'gymPass.error.suspendedByOther':
-          "[SW pending review] Only the gym can let this person back in.", // TODO(sw-review)
+          "Ni gym pekee inayoweza kumruhusu mtu huyu kuingia tena.", // TODO(sw-review)
       'gymPass.error.replacementLimit':
-          "[SW pending review] You can't replace any more people on this pass.", // TODO(sw-review)
+          "Huwezi kubadilisha watu wengine zaidi kwenye pasi hii.", // TODO(sw-review)
       'gymPass.error.limitExceeded':
-          "[SW pending review] This pass has no free place.", // TODO(sw-review)
+          "Pasi hii haina nafasi iliyo wazi.", // TODO(sw-review)
       'gymPass.error.contactProblem':
-          "[SW pending review] Check the phone number or email. Each person needs a different, valid contact.", // TODO(sw-review)
+          "Hakikisha namba ya simu au barua pepe. Kila mtu anahitaji namba au barua pepe sahihi na tofauti.", // TODO(sw-review)
       'gymPass.error.headcount':
-          "[SW pending review] This pass needs a different number of people.", // TODO(sw-review)
+          "Pasi hii inahitaji idadi tofauti ya watu.", // TODO(sw-review)
       'gymPass.error.planUnavailable':
-          "[SW pending review] This pass isn't available any more.", // TODO(sw-review)
+          "Pasi hii haipatikani tena.", // TODO(sw-review)
       'gymPass.error.termsChanged':
-          "[SW pending review] The terms changed. Close this and open the pass again.", // TODO(sw-review)
+          "Masharti yamebadilika. Funga hapa kisha ufungue pasi tena.", // TODO(sw-review)
       'gymPass.error.paymentPending':
-          "[SW pending review] You already have a payment waiting for this gym. Finish or cancel it first.", // TODO(sw-review)
+          "Tayari una malipo yanayosubiri kwa gym hii. Yamalize au yaghairi kwanza.", // TODO(sw-review)
       'gymPass.error.passNotActive':
-          "[SW pending review] This pass isn't running yet.", // TODO(sw-review)
+          "Pasi hii bado haijaanza kutumika.", // TODO(sw-review)
       'gymPass.error.invalidTransition':
-          "[SW pending review] That can't be done right now.", // TODO(sw-review)
+          "Hilo haliwezi kufanyika kwa sasa.", // TODO(sw-review)
       'gymPass.error.cannotRemoveBuyer':
-          "[SW pending review] The person who bought the pass can't be removed.", // TODO(sw-review)
+          "Aliyenunua pasi hawezi kuondolewa.", // TODO(sw-review)
       'gymPass.error.unavailable':
-          "[SW pending review] Gym passes aren't available right now.", // TODO(sw-review)
-      'gymPass.wait.seconds':
-          "[SW pending review] {n} seconds", // TODO(sw-review)
-      'gymPass.wait.minutes':
-          "[SW pending review] {n} minutes", // TODO(sw-review)
-      'gymPass.mineTitle':
-          "[SW pending review] My gym passes", // TODO(sw-review)
-      'gymPass.mineTile':
-          "[SW pending review] Passes you bought or share", // TODO(sw-review)
-      'gymPass.mineEmpty':
-          "[SW pending review] No gym passes yet", // TODO(sw-review)
+          "Pasi za gym hazipatikani kwa sasa.", // TODO(sw-review)
+      'gymPass.wait.seconds': "sekunde {n}", // TODO(sw-review)
+      'gymPass.wait.minutes': "dakika {n}", // TODO(sw-review)
+      'gymPass.mineTitle': "Pasi zangu za gym", // TODO(sw-review)
+      'gymPass.mineTile': "Pasi ulizonunua au unazoshiriki", // TODO(sw-review)
+      'gymPass.mineEmpty': "Bado huna pasi za gym", // TODO(sw-review)
       'gymPass.mineEmptyBody':
-          "[SW pending review] When you buy a pass, or someone adds you to one, it shows here.", // TODO(sw-review)
+          "Ukinunua pasi, au mtu akikuongeza kwenye pasi yake, itaonekana hapa.", // TODO(sw-review)
       'gymPass.unavailable':
-          "[SW pending review] Gym passes aren't available right now.", // TODO(sw-review)
-      'gymPass.bought.title':
-          "[SW pending review] Passes I bought", // TODO(sw-review)
-      'gymPass.covered.title':
-          "[SW pending review] Passes I'm covered by", // TODO(sw-review)
-      'gymPass.status.pending_payment':
-          "[SW pending review] Waiting for payment", // TODO(sw-review)
-      'gymPass.status.active': "[SW pending review] Active", // TODO(sw-review)
-      'gymPass.status.expired':
-          "[SW pending review] Expired", // TODO(sw-review)
-      'gymPass.status.cancelled':
-          "[SW pending review] Cancelled", // TODO(sw-review)
-      'gymPass.person.awaiting_payment':
-          "[SW pending review] Waiting for payment", // TODO(sw-review)
-      'gymPass.person.invited':
-          "[SW pending review] Invited", // TODO(sw-review)
-      'gymPass.person.pending_registration':
-          "[SW pending review] Invited", // TODO(sw-review)
-      'gymPass.person.active': "[SW pending review] Active", // TODO(sw-review)
-      'gymPass.person.suspended':
-          "[SW pending review] Suspended", // TODO(sw-review)
-      'gymPass.person.removed':
-          "[SW pending review] Removed", // TODO(sw-review)
-      'gymPass.person.you': "[SW pending review] You", // TODO(sw-review)
-      'gymPass.person.buyer':
-          "[SW pending review] Bought the pass", // TODO(sw-review)
-      'gymPass.person.slot':
-          "[SW pending review] Person {n}", // TODO(sw-review)
-      'gymPass.person.added':
-          "[SW pending review] Person added. They are being told.", // TODO(sw-review)
+          "Pasi za gym hazipatikani kwa sasa.", // TODO(sw-review)
+      'gymPass.bought.title': "Pasi nilizonunua", // TODO(sw-review)
+      'gymPass.covered.title': "Pasi zinazonijumuisha", // TODO(sw-review)
+      'gymPass.status.pending_payment': "Inasubiri malipo", // TODO(sw-review)
+      'gymPass.status.active': "Hai", // TODO(sw-review)
+      'gymPass.status.expired': "Imeisha muda", // TODO(sw-review)
+      'gymPass.status.cancelled': "Imeghairiwa", // TODO(sw-review)
+      'gymPass.person.awaiting_payment': "Inasubiri malipo", // TODO(sw-review)
+      'gymPass.person.invited': "Amealikwa", // TODO(sw-review)
+      'gymPass.person.pending_registration': "Amealikwa", // TODO(sw-review)
+      'gymPass.person.active': "Hai", // TODO(sw-review)
+      'gymPass.person.suspended': "Amesimamishwa", // TODO(sw-review)
+      'gymPass.person.removed': "Ameondolewa", // TODO(sw-review)
+      'gymPass.person.you': "Wewe", // TODO(sw-review)
+      'gymPass.person.buyer': "Mnunuzi wa pasi", // TODO(sw-review)
+      'gymPass.person.slot': "Mtu {n}", // TODO(sw-review)
+      'gymPass.person.added': "Mtu ameongezwa. Anajulishwa.", // TODO(sw-review)
       'gymPass.awaitingPayment':
-          "[SW pending review] Starts once the payment is approved.", // TODO(sw-review)
+          "Itaanza malipo yakikubaliwa.", // TODO(sw-review)
       'gymPass.sharedExpiry':
-          "[SW pending review] Everyone on this pass: valid until {date}", // TODO(sw-review)
+          "Wote walio kwenye pasi hii: inatumika hadi {date}", // TODO(sw-review)
       'gymPass.slots':
-          "[SW pending review] {used} of {limit} places used", // TODO(sw-review)
-      'gymPass.addPerson':
-          "[SW pending review] Add a person", // TODO(sw-review)
-      'gymPass.addPersonConfirm': "[SW pending review] Add", // TODO(sw-review)
-      'gymPass.personMenu':
-          "[SW pending review] Person options", // TODO(sw-review)
-      'gymPass.action.suspend':
-          "[SW pending review] Pause entry", // TODO(sw-review)
-      'gymPass.action.resume':
-          "[SW pending review] Let back in", // TODO(sw-review)
-      'gymPass.action.remove':
-          "[SW pending review] Remove from pass", // TODO(sw-review)
-      'gymPass.action.invite':
-          "[SW pending review] Share invite link", // TODO(sw-review)
+          "Nafasi {used} kati ya {limit} zimetumika", // TODO(sw-review)
+      'gymPass.addPerson': "Ongeza mtu", // TODO(sw-review)
+      'gymPass.addPersonConfirm': "Ongeza", // TODO(sw-review)
+      'gymPass.personMenu': "Chaguo za mtu huyu", // TODO(sw-review)
+      'gymPass.action.suspend': "Sitisha kuingia", // TODO(sw-review)
+      'gymPass.action.resume': "Ruhusu kuingia tena", // TODO(sw-review)
+      'gymPass.action.remove': "Ondoa kwenye pasi", // TODO(sw-review)
+      'gymPass.action.invite': "Shiriki kiungo cha mwaliko", // TODO(sw-review)
       'gymPass.invite.none':
-          "[SW pending review] No invite link to share for this person right now.", // TODO(sw-review)
-      'gymPass.removeTitle':
-          "[SW pending review] Remove this person?", // TODO(sw-review)
+          "Hakuna kiungo cha mwaliko cha kushiriki kwa mtu huyu kwa sasa.", // TODO(sw-review)
+      'gymPass.removeTitle': "Umwondoe mtu huyu?", // TODO(sw-review)
       'gymPass.removeBody':
-          "[SW pending review] They lose access to this pass. Nothing is refunded and the pass keeps running. You can add someone else in their place.", // TODO(sw-review)
-      'gymPass.removeConfirm': "[SW pending review] Remove", // TODO(sw-review)
-      'gymPass.cancelTitle':
-          "[SW pending review] Cancel this purchase?", // TODO(sw-review)
+          "Atapoteza ruhusa ya kutumia pasi hii. Hakuna pesa itakayorejeshwa na pasi itaendelea kutumika. Unaweza kumwongeza mtu mwingine mahali pake.", // TODO(sw-review)
+      'gymPass.removeConfirm': "Ondoa", // TODO(sw-review)
+      'gymPass.cancelTitle': "Ughairi ununuzi huu?", // TODO(sw-review)
       'gymPass.cancelBody':
-          "[SW pending review] The pass has not been paid for yet. Its payment request is cancelled with it.", // TODO(sw-review)
-      'gymPass.cancelConfirm':
-          "[SW pending review] Cancel purchase", // TODO(sw-review)
-      'gymPass.cancelAction':
-          "[SW pending review] Cancel purchase", // TODO(sw-review)
-      'gymPass.leaveAction':
-          "[SW pending review] Leave this pass", // TODO(sw-review)
-      'gymPass.leaveTitle':
-          "[SW pending review] Leave this pass?", // TODO(sw-review)
+          "Pasi bado haijalipiwa. Ombi lake la malipo litaghairiwa pamoja nayo.", // TODO(sw-review)
+      'gymPass.cancelConfirm': "Ghairi ununuzi", // TODO(sw-review)
+      'gymPass.cancelAction': "Ghairi ununuzi", // TODO(sw-review)
+      'gymPass.leaveAction': "Jitoe kwenye pasi hii", // TODO(sw-review)
+      'gymPass.leaveTitle': "Ujitoe kwenye pasi hii?", // TODO(sw-review)
       'gymPass.leaveBody':
-          "[SW pending review] This is permanent. You lose access, nothing is refunded, and neither the buyer nor the gym can add you again to this pass or to any other pass this buyer buys.", // TODO(sw-review)
-      'gymPass.leaveConfirm':
-          "[SW pending review] Leave pass", // TODO(sw-review)
-      'gymPass.showQr': "[SW pending review] Show my QR", // TODO(sw-review)
+          "Hatua hii ni ya kudumu. Utapoteza ruhusa ya kuitumia, hakuna pesa itakayorejeshwa, na mnunuzi wala gym hawataweza kukuongeza tena kwenye pasi hii au kwenye pasi nyingine yoyote atakayonunua mnunuzi huyu.", // TODO(sw-review)
+      'gymPass.leaveConfirm': "Jitoe kwenye pasi", // TODO(sw-review)
+      'gymPass.showQr': "Onyesha QR yangu", // TODO(sw-review)
       'gymPass.error.referenceDuplicate':
-          "[SW pending review] This transaction ID was already used. Check it and try again.", // TODO(sw-review)
+          "Namba hii ya muamala ilishatumika. Ihakikishe kisha ujaribu tena.", // TODO(sw-review)
       'gymPass.error.alreadyBeneficiary':
-          "[SW pending review] This person is already on this pass.", // TODO(sw-review)
+          "Mtu huyu tayari yumo kwenye pasi hii.", // TODO(sw-review)
       'gymPass.error.tooManyAttempts':
-          "[SW pending review] Too many attempts. Wait a while and try again.", // TODO(sw-review)
+          "Umejaribu mara nyingi mno. Subiri kidogo kisha ujaribu tena.", // TODO(sw-review)
       'gymPass.error.cannotModifyBuyer':
-          "[SW pending review] The person who bought the pass can't be changed.", // TODO(sw-review)
-      'gymPass.error.notAllowed':
-          "[SW pending review] You can't do this.", // TODO(sw-review)
-      'gymPass.status.unknown':
-          "[SW pending review] Unknown", // TODO(sw-review)
-      'gymPass.person.unknown':
-          "[SW pending review] Unknown", // TODO(sw-review)
+          "Aliyenunua pasi hawezi kubadilishwa.", // TODO(sw-review)
+      'gymPass.error.notAllowed': "Huwezi kufanya hivi.", // TODO(sw-review)
+      'gymPass.status.unknown': "Haijulikani", // TODO(sw-review)
+      'gymPass.person.unknown': "Haijulikani", // TODO(sw-review)
       'gymPass.payLater':
-          "[SW pending review] Your pass was requested, but the payment did not finish. Finish the payment from My gym passes.", // TODO(sw-review)
-      'gymPass.closeSheet': "[SW pending review] Close", // TODO(sw-review)
+          "Ombi la pasi yako limetumwa, lakini malipo hayakukamilika. Kamilisha malipo kutoka Pasi zangu za gym.", // TODO(sw-review)
+      'gymPass.closeSheet': "Funga", // TODO(sw-review)
       'gymPass.error.priceChanged':
-          "[SW pending review] The price changed to {amount}. Check it and tap Buy again to confirm.", // TODO(sw-review)
+          "Bei imebadilika kuwa {amount}. Ihakikishe kisha uguse Nunua pasi tena ili kuthibitisha.", // TODO(sw-review)
       'gymPass.error.priceChangedGeneric':
-          "[SW pending review] The price changed. Check the new price and tap Buy again to confirm.", // TODO(sw-review)
+          "Bei imebadilika. Hakikisha bei mpya kisha uguse Nunua pasi tena ili kuthibitisha.", // TODO(sw-review)
       'gymPass.invite.sentByMessage':
-          "[SW pending review] The invitation was sent by message.", // TODO(sw-review)
+          "Mwaliko umetumwa kwa ujumbe.", // TODO(sw-review)
       // FitFlex Rewards (M5). Swahili review list: docs/design/rewards-m5-swahili-review.md.
       'rewards.title': "Zawadi Zangu", // TODO(sw-review)
       'rewards.tile':

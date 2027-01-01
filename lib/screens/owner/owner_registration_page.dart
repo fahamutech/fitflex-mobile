@@ -8,6 +8,8 @@ import '../../shared/api_client.dart';
 import '../../shared/date_of_birth.dart';
 import '../../shared/components/components.dart';
 import '../../shared/design_tokens.dart';
+import '../../shared/gym_passes/gym_rate_card_section.dart';
+import '../../shared/gym_passes/own_passes_controller.dart';
 import '../../shared/i18n.dart';
 import '../../shared/media/media_src.dart';
 import '../../shared/media/picked_photo.dart';
@@ -131,7 +133,7 @@ class _OwnerRegistrationPageState extends State<OwnerRegistrationPage> {
         }
         gymPayloads.add(json);
       }
-      await api.gymOwnerRegister({
+      final registered = await api.gymOwnerRegister({
         'displayName': _nameCtrl.text.trim(),
         'phone': _phoneCtrl.text.trim().isNotEmpty
             ? _phoneCtrl.text.trim()
@@ -140,7 +142,22 @@ class _OwnerRegistrationPageState extends State<OwnerRegistrationPage> {
         if (_askDob) 'dateOfBirth': _dobCtrl.text.trim(),
         if (_askDob && _gender != null) 'gender': partnerGenderToSend(_gender!),
       });
+      // The gyms exist now, in the order they were sent: save their passes.
+      final saved = registered['gyms'];
+      var unsaved = 0;
+      for (final (i, g) in _gyms.indexed) {
+        if (g.passes.plans.isEmpty) continue;
+        final gym = saved is List && i < saved.length ? saved[i] : null;
+        unsaved += await OwnPassesController.createAll(
+          api,
+          (gym is Map ? gym['id'] : null)?.toString() ?? '',
+          g.passes.plans,
+        );
+      }
       if (!mounted) return;
+      if (unsaved > 0) {
+        FFSnack.error(context, context.tr('ownPass.notAllSaved'));
+      }
       // Re-hydrate auth
       final meRes = await api.me();
       if (!mounted) return;
@@ -434,6 +451,10 @@ class _GymCardWidgetState extends State<_GymCardWidget> {
     context.tr('photos.max').replaceAll('{n}', '$kGymMaxPhotos'),
   );
 
+  String? _required(String? v) => (v == null || v.trim().isEmpty)
+      ? context.tr('onboarding.required')
+      : null;
+
   @override
   Widget build(BuildContext context) {
     final gym = widget.gym;
@@ -483,34 +504,22 @@ class _GymCardWidgetState extends State<_GymCardWidget> {
             ),
             const SizedBox(height: FFTokens.spacingSm),
 
-            // Rates
-            FFTextField(
-              controller: gym.rateDayCtrl,
-              keyboardType: TextInputType.number,
-              label: context.tr('ownerReg.ratePerDay'),
-              validator: (v) => (v == null || v.trim().isEmpty)
+            // Rates, and the gym's own passes
+            GymRateCardSection(
+              day: gym.rateDayCtrl,
+              week: gym.rateWeekCtrl,
+              month: gym.rateMonthCtrl,
+              passes: gym.passes,
+              ownPassesOnly: gym.ownPassesOnly,
+              onOwnPassesOnly: (v) => setState(() => gym.ownPassesOnly = v),
+              // Nobody can buy it then, but it still values a visit.
+              dayValidator: (v) =>
+                  gym.ownPassesOnly && (num.tryParse(v ?? '') ?? 0) <= 0
                   ? context.tr('onboarding.required')
-                  : null,
+                  : _required(v),
+              weekMonthValidator: _required,
             ),
-            const SizedBox(height: FFTokens.spacingSm),
-            FFTextField(
-              controller: gym.rateWeekCtrl,
-              keyboardType: TextInputType.number,
-              label: context.tr('ownerReg.ratePerWeek'),
-              validator: (v) => (v == null || v.trim().isEmpty)
-                  ? context.tr('onboarding.required')
-                  : null,
-            ),
-            const SizedBox(height: FFTokens.spacingSm),
-            FFTextField(
-              controller: gym.rateMonthCtrl,
-              keyboardType: TextInputType.number,
-              label: context.tr('ownerReg.ratePerMonth'),
-              validator: (v) => (v == null || v.trim().isEmpty)
-                  ? context.tr('onboarding.required')
-                  : null,
-            ),
-            const SizedBox(height: FFTokens.spacingSm),
+            const SizedBox(height: FFTokens.spacingMd),
 
             // Trainers join through their own join request, which the owner
             // approves once the gym exists; a new gym has no one to pick yet.
@@ -611,6 +620,8 @@ class _GymDraft {
   final rateDayCtrl = TextEditingController();
   final rateWeekCtrl = TextEditingController();
   final rateMonthCtrl = TextEditingController();
+  final passes = OwnPassesController();
+  bool ownPassesOnly = false;
   String tier = 'standard';
   double? lat;
   double? lng;
@@ -624,6 +635,7 @@ class _GymDraft {
     'ratePerWeek': num.tryParse(rateWeekCtrl.text) ?? 0,
     'ratePerMonth': num.tryParse(rateMonthCtrl.text) ?? 0,
     'perVisitRate': num.tryParse(rateDayCtrl.text) ?? 0,
+    if (ownPassesOnly) 'ownPassesOnly': true,
     'venueType': 'physical',
     'status': 'active',
     'accessMode': 'paid_visit',
@@ -637,5 +649,6 @@ class _GymDraft {
     rateDayCtrl.dispose();
     rateWeekCtrl.dispose();
     rateMonthCtrl.dispose();
+    passes.dispose();
   }
 }

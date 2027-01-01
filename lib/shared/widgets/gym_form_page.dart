@@ -4,6 +4,9 @@ import 'package:image_picker/image_picker.dart';
 import '../../app_scope.dart';
 import '../components/components.dart';
 import '../design_tokens.dart';
+import '../gym_passes/gym_pass.dart';
+import '../gym_passes/gym_rate_card_section.dart';
+import '../gym_passes/own_passes_controller.dart';
 import '../i18n.dart';
 import '../media/media_src.dart';
 import '../media/picked_photo.dart';
@@ -13,7 +16,8 @@ import '../api_error_message.dart';
 /// Fullscreen form for creating/editing a gym. Mirrors the fields used during
 /// gym-owner onboarding (registration page) so all gym-creation paths produce
 /// the same data shape. Returns the full payload `Map<String, dynamic>` on
-/// save, or `null` if cancelled.
+/// save, or `null` if cancelled. For a gym being added, the passes its owner
+/// prepared come along under [kNewGymPasses]: see [takeNewGymPasses].
 class GymFormPage extends StatefulWidget {
   /// Existing gym data when editing; `null` for create.
   final Map<String, dynamic>? initial;
@@ -86,10 +90,18 @@ class _GymFormPageState extends State<GymFormPage> {
 
   bool _busy = false;
 
+  /// The gym's own passes, and whether it sells only those. Null while
+  /// editing on a server that does not know the choice.
+  late final OwnPassesController _passes = OwnPassesController(gymId: _gymId);
+  bool? _ownPassesOnly;
+
   @override
   void initState() {
     super.initState();
     final g = widget.initial ?? const {};
+    _ownPassesOnly = widget.initial == null
+        ? false
+        : g['ownPassesOnly'] as bool?;
     _nameCtrl = TextEditingController(text: g['name']?.toString() ?? '');
     _locationCtrl = TextEditingController(
       text: g['location']?.toString() ?? '',
@@ -160,6 +172,7 @@ class _GymFormPageState extends State<GymFormPage> {
     _rateDayCtrl.dispose();
     _rateWeekCtrl.dispose();
     _rateMonthCtrl.dispose();
+    _passes.dispose();
     for (final c in _trainerPassFees.values) {
       c.dispose();
     }
@@ -284,6 +297,9 @@ class _GymFormPageState extends State<GymFormPage> {
         'ratePerWeek': num.tryParse(_rateWeekCtrl.text) ?? 0,
         'ratePerMonth': num.tryParse(_rateMonthCtrl.text) ?? 0,
         'perVisitRate': num.tryParse(_rateDayCtrl.text) ?? 0,
+        if (!_passes.unavailable) 'ownPassesOnly': ?_ownPassesOnly,
+        if (_gymId == null && _passes.plans.isNotEmpty)
+          kNewGymPasses: _passes.plans,
         'venueType': 'physical',
         'accessMode': 'paid_visit',
         if (_lat != null && _lng != null)
@@ -333,6 +349,12 @@ class _GymFormPageState extends State<GymFormPage> {
     if (n == null || n < 0) return context.tr('onboarding.required');
     return null;
   }
+
+  /// A day price nobody can buy still has to be one: it is what a FitFlex
+  /// Pass visit is valued at.
+  String? _requiredPrice(String? v) => (num.tryParse(v?.trim() ?? '') ?? 0) > 0
+      ? null
+      : context.tr('onboarding.required');
 
   String? _optionalNonNegativeNumber(String? v) {
     if (v == null || v.trim().isEmpty) return null;
@@ -535,25 +557,17 @@ class _GymFormPageState extends State<GymFormPage> {
                 validator: _required,
               ),
               const SizedBox(height: FFTokens.spacingSm),
-              FFTextField(
-                controller: _rateDayCtrl,
-                keyboardType: TextInputType.number,
-                label: context.tr('ownerReg.ratePerDay'),
-                validator: _requiredNumber,
-              ),
-              const SizedBox(height: FFTokens.spacingSm),
-              FFTextField(
-                controller: _rateWeekCtrl,
-                keyboardType: TextInputType.number,
-                label: context.tr('ownerReg.ratePerWeek'),
-                validator: _optionalNonNegativeNumber,
-              ),
-              const SizedBox(height: FFTokens.spacingSm),
-              FFTextField(
-                controller: _rateMonthCtrl,
-                keyboardType: TextInputType.number,
-                label: context.tr('ownerReg.ratePerMonth'),
-                validator: _optionalNonNegativeNumber,
+              GymRateCardSection(
+                day: _rateDayCtrl,
+                week: _rateWeekCtrl,
+                month: _rateMonthCtrl,
+                passes: _passes,
+                ownPassesOnly: _ownPassesOnly,
+                onOwnPassesOnly: (v) => setState(() => _ownPassesOnly = v),
+                dayValidator: (v) => _ownPassesOnly == true
+                    ? _requiredPrice(v)
+                    : _requiredNumber(v),
+                weekMonthValidator: _optionalNonNegativeNumber,
               ),
               const SizedBox(height: FFTokens.spacingMd),
               FFFieldLabel(context.tr('ownerReg.trainersLabel')),
@@ -728,6 +742,15 @@ class _GymFormPageState extends State<GymFormPage> {
     );
   }
 }
+
+/// Where [GymFormPage] puts the passes of a gym that has no id yet. Never
+/// sent to the server with the gym.
+const kNewGymPasses = 'newGymPasses';
+
+/// Takes the prepared passes out of a new gym's [payload], which is then what
+/// the server expects.
+List<GymPassPlan> takeNewGymPasses(Map<String, dynamic> payload) =>
+    (payload.remove(kNewGymPasses) as List<GymPassPlan>?) ?? const [];
 
 /// Helper to push the form as a fullscreen dialog.
 Future<Map<String, dynamic>?> openGymForm(

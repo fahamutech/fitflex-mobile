@@ -36,8 +36,10 @@ class GymPassPlan {
     this.description,
     this.terms,
     this.termsVersion = 1,
+    this.status = 'active',
   });
 
+  /// Empty for a pass an owner is still preparing.
   final String id;
   final String gymId;
   final String name;
@@ -53,6 +55,10 @@ class GymPassPlan {
   final num priceTzs;
   final String? terms;
   final int termsVersion;
+
+  /// `active` (on sale) | `inactive`. Members only ever receive active ones.
+  final String status;
+  bool get onSale => status == 'active';
 
   /// The shape is the server's; a row the app cannot read is left out.
   static GymPassPlan? fromJson(Object? json) {
@@ -88,8 +94,45 @@ class GymPassPlan {
       priceTzs: price,
       terms: text(json['terms']),
       termsVersion: (json['termsVersion'] as num?)?.toInt() ?? 1,
+      status: json['status']?.toString() ?? 'active',
     );
   }
+
+  /// What the owner routes take (POST / PUT …/pass-plans).
+  Map<String, dynamic> toInput() => {
+    'name': name,
+    'description': description,
+    'category': category.name,
+    'durationValue': durationValue,
+    'durationUnit': durationUnit,
+    'beneficiaryLimit': beneficiaryLimit,
+    'priceTzs': priceTzs,
+    'terms': terms,
+  };
+
+  GymPassPlan withStatus(String status) => GymPassPlan(
+    id: id,
+    gymId: gymId,
+    name: name,
+    category: category,
+    durationValue: durationValue,
+    durationUnit: durationUnit,
+    beneficiaryLimit: beneficiaryLimit,
+    priceTzs: priceTzs,
+    description: description,
+    terms: terms,
+    termsVersion: termsVersion,
+    status: status,
+  );
+
+  /// Roughly how many days it lasts: to put passes in order, never to show.
+  int get _approxDays =>
+      durationValue *
+      switch (durationUnit) {
+        'months' => 30,
+        'weeks' => 7,
+        _ => 1,
+      };
 
   /// The same plan at the price the server just named (409 price_changed).
   GymPassPlan withPrice(num price) => GymPassPlan(
@@ -104,6 +147,7 @@ class GymPassPlan {
     description: description,
     terms: terms,
     termsVersion: termsVersion,
+    status: status,
   );
 
   /// Other people the buyer can name at checkout (the buyer holds slot 1).
@@ -119,6 +163,14 @@ class GymPassPlan {
 
   /// Whether the checkout asks for other people at all.
   bool get takesOthers => maxOthers > 0;
+}
+
+/// Shortest first; for the same length, fewest people first, then cheapest.
+int compareGymPassPlans(GymPassPlan a, GymPassPlan b) {
+  final days = a._approxDays.compareTo(b._approxDays);
+  if (days != 0) return days;
+  final people = a.beneficiaryLimit.compareTo(b.beneficiaryLimit);
+  return people != 0 ? people : a.priceTzs.compareTo(b.priceTzs);
 }
 
 /// One person on a pass as the buyer (or the person) sees it.
@@ -486,16 +538,18 @@ String gymPassWaitLabel(FFLocale locale, int seconds) {
 }
 
 /// "30 days", "1 week", "3 months" (plural keys per unit).
-String gymPassDurationLabel(FFLocale locale, GymPassPlan plan) {
-  final unit = plan.durationUnit;
-  final one = plan.durationValue == 1;
+String gymPassDurationLabel(FFLocale locale, GymPassPlan plan) =>
+    gymPassDurationText(locale, plan.durationValue, plan.durationUnit);
+
+String gymPassDurationText(FFLocale locale, int value, String unit) {
+  final one = value == 1;
   final key = switch (unit) {
     'days' => one ? 'gymPass.duration.day' : 'gymPass.duration.days',
     'weeks' => one ? 'gymPass.duration.week' : 'gymPass.duration.weeks',
     'months' => one ? 'gymPass.duration.month' : 'gymPass.duration.months',
     _ => 'gymPass.duration.days',
   };
-  return locale.t(key).replaceFirst('{n}', '${plan.durationValue}');
+  return locale.t(key).replaceFirst('{n}', '$value');
 }
 
 /// "Individual", "Couples" or "Group of up to {n}".

@@ -59,6 +59,24 @@ GymPassPlan _p(String category, {int limit = 1}) =>
 FFLocale _en() => FFLocale();
 FFLocale _sw() => FFLocale()..set(const Locale('sw'));
 
+/// The Swahili for [key] is a written draft: present in the Swahili map
+/// itself (not the English fallback), not empty, without a `[SW` marker,
+/// different from the English and with the same {placeholders}. Drafted
+/// 28 Dec 2026 and tagged TODO(sw-review) in i18n.dart; a native speaker has
+/// not reviewed these yet.
+void _expectSwDraft(String key) {
+  final slot = RegExp(r'\{[A-Za-z]+\}');
+  Set<String?> slots(String s) => slot.allMatches(s).map((m) => m[0]).toSet();
+  final en = FFLocale.textOf('en', key);
+  final sw = FFLocale.textOf('sw', key);
+  expect(en, isNotNull, reason: key);
+  expect(sw, isNotNull, reason: key);
+  expect(sw!.trim(), isNotEmpty, reason: key);
+  expect(sw, isNot(contains('[SW')), reason: key);
+  expect(sw, isNot(en), reason: key);
+  expect(slots(sw), slots(en!), reason: key);
+}
+
 ApiException _err(int status, Map<String, dynamic> body) =>
     ApiException(status, body);
 
@@ -953,10 +971,7 @@ void main() {
           reason: code,
         );
         expect(en.t('gymPass.error.$key'), isNot('gymPass.error.$key'));
-        expect(
-          _sw().t('gymPass.error.$key'),
-          startsWith('[SW pending review]'),
-        );
+        _expectSwDraft('gymPass.error.$key');
       }
     });
 
@@ -964,7 +979,8 @@ void main() {
       expect(GymPassPerson.fromJson({'id': 'x'})!.status, 'unknown');
       expect(_en().t('gymPass.status.unknown'), 'Unknown');
       expect(_en().t('gymPass.person.unknown'), 'Unknown');
-      expect(_sw().t('gymPass.person.unknown'), startsWith('[SW pending'));
+      _expectSwDraft('gymPass.status.unknown');
+      _expectSwDraft('gymPass.person.unknown');
     });
 
     apiTest('6: an unknown status never shows raw server text', (
@@ -1088,21 +1104,21 @@ void main() {
       expect(find.text('The invitation was sent by message.'), findsOneWidget);
     });
 
-    test('new strings exist in en and as sw placeholders', () {
+    test('new strings exist in en and as written sw drafts', () {
       for (final k in [
         'gymPass.error.priceChanged',
         'gymPass.error.priceChangedGeneric',
         'gymPass.invite.sentByMessage',
       ]) {
         expect(_en().t(k), isNot(k));
-        expect(_sw().t(k), startsWith('[SW pending review]'));
+        _expectSwDraft(k);
       }
     });
   });
 
   group('long text', () {
-    // Swahili placeholders are the longest strings; a narrow phone at a large
-    // text size must not overflow (a Flutter overflow fails the test).
+    // The Swahili drafts are often longer than the English; a narrow phone at
+    // a large text size must not overflow (a Flutter overflow fails the test).
     for (final lang in ['en', 'sw']) {
       apiTest('my passes and the buy sheet fit a narrow phone ($lang)', (
         tester,
@@ -1167,11 +1183,19 @@ void main() {
       }
     });
 
-    test('Swahili is a marked placeholder, not new translation', () {
+    test('Swahili is a written draft for every gym-pass string', () {
+      final keys = FFLocale.keysOf(
+        'en',
+      ).where((k) => k.startsWith('gymPass.'));
+      expect(keys, isNotEmpty);
       expect(
-        _sw().t('gymPass.sectionTitle'),
-        startsWith('[SW pending review]'),
+        FFLocale.keysOf('sw').where((k) => k.startsWith('gymPass.')).toSet(),
+        keys.toSet(),
       );
+      for (final k in keys) {
+        _expectSwDraft(k);
+      }
+      _expectSwDraft('ownerScan.passUntil');
     });
   });
 }
