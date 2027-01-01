@@ -202,6 +202,17 @@ class FFLocale extends ChangeNotifier {
       'programmes.loadFailed': "Programmes couldn't be loaded.",
       'programmes.retry': "Try again",
       'app.title': 'FitFlex',
+      'update.title': 'A new version is ready',
+      'update.body': 'There is a newer FitFlex than the one on your phone.',
+      'update.bodyVersion': 'FitFlex {new} is out. You have {old}.',
+      'update.hint.testers':
+          'Firebase will open. Tap Download there, then install.',
+      'update.hint.play':
+          'Google Play will update the app and open it again for you.',
+      'update.hint.appStore': 'The App Store will open. Tap Update there.',
+      'update.now': 'Update now',
+      'update.later': 'Later',
+      'update.failed': "The update page didn't open. Please try again.",
       'tour.welcome': 'Welcome to FitFlex',
       'tour.return': 'Welcome back',
       'tour.update': 'Explore your updated app',
@@ -3502,8 +3513,7 @@ class FFLocale extends ChangeNotifier {
           'Tell the member: after this visit, their {level} visits drop from {from} to {to}.',
       'ownerScan.dropNone':
           'Tell the member: after this visit they will have no {level} visits left this month.',
-      'ownerScan.usedUp':
-          'Their {level} visits for this month are finished.',
+      'ownerScan.usedUp': 'Their {level} visits for this month are finished.',
       'ownerScan.usedUpHere':
           'Their visits to this gym for this month are finished.',
       'ownerScan.still': 'They still have {list}.',
@@ -10369,6 +10379,17 @@ class FFLocale extends ChangeNotifier {
           "Imeshindikana kupakia programu.", // TODO(sw-review)
       'programmes.retry': "Jaribu tena", // TODO(sw-review)
       'app.title': 'FitFlex',
+      // TODO(sw-review): the update notice (1 Jan 2027).
+      'update.title': 'Kuna update mpya',
+      'update.body': 'Kuna FitFlex mpya kuliko iliyo kwenye simu yako.',
+      'update.bodyVersion': 'FitFlex {new} imetoka. Wewe una {old}.',
+      'update.hint.testers':
+          'Firebase itafunguka. Gusa Download, kisha install.',
+      'update.hint.play': 'Google Play ita-update app, kisha itaifungua tena.',
+      'update.hint.appStore': 'App Store itafunguka. Gusa Update.',
+      'update.now': 'Update sasa',
+      'update.later': 'Baadaye',
+      'update.failed': 'Page ya update haijafunguka. Tafadhali jaribu tena.',
       'tour.welcome': 'Karibu FitFlex',
       'tour.return': 'Karibu tena',
       'tour.update': 'Fahamu toleo jipya',

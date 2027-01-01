@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 
 import 'shared/auth_state.dart';
 import 'shared/acquisition_source_prompt.dart';
+import 'shared/app_update/app_update.dart';
+import 'shared/app_update/app_update_notice.dart';
 import 'shared/feature_tour.dart';
 import 'shared/held_nav_extras.dart';
 import 'shared/inbox/inbox_controller.dart'
@@ -695,7 +697,7 @@ class _BackToSignInState extends State<_BackToSignIn> {
 }
 
 GoRouter buildRouter(AuthState auth) {
-  Widget home(GoRouterState state, Widget child) {
+  Widget touredHome(GoRouterState state, Widget child) {
     // FEATURE_TOUR: off by default; deep links (a query or fragment) never
     // open the tour.
     if (!featureTourEnabled || state.uri.hasQuery || state.uri.hasFragment) {
@@ -706,6 +708,16 @@ GoRouter buildRouter(AuthState auth) {
       auth: auth,
       child: child,
     );
+  }
+
+  // APP_UPDATES: off unless the release workflow names where this build's
+  // updates come from.
+  Widget home(GoRouterState state, Widget child) {
+    final updates = AppUpdates.instance;
+    final page = touredHome(state, child);
+    return updates == null
+        ? page
+        : AppUpdateArrival(updates: updates, child: page);
   }
 
   // PARTNER_MEDIA_UI: lets partner homes know when a page over them closes
