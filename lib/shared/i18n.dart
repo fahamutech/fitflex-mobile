@@ -3288,6 +3288,8 @@ class FFLocale extends ChangeNotifier {
       'owner.gymDeleted': 'Gym deleted',
       'owner.gymAdded': 'Gym added',
       'owner.gymUpdated': 'Gym updated',
+      'owner.gymUpdatedPartly':
+          'Photos and prices are saved. Only FitFlex can change the name and place until your gym’s set-up starts.',
       'owner.removeTrainer': 'Remove trainer',
       'owner.confirmRemoveTrainer':
           'Are you sure you want to remove this trainer from your gym?',
@@ -7145,6 +7147,8 @@ class FFLocale extends ChangeNotifier {
           'Too many requests. Wait a moment and try again.',
       'error.reason.notYourOrganizer':
           'This event belongs to another organizer.',
+      'error.reason.gymNotActiveYet':
+          'FitFlex has not finished confirming this gym yet',
       'error.reason.organizerNotActive': 'The organizer is not verified yet.',
       'error.reason.organizerSuspended': 'The organizer account is suspended.',
       'error.reason.invalidTransition':
@@ -11208,6 +11212,8 @@ class FFLocale extends ChangeNotifier {
       'owner.gymDeleted': 'Gym imefutwa',
       'owner.gymAdded': 'Gym imeongezwa',
       'owner.gymUpdated': 'Gym imesasishwa',
+      'owner.gymUpdatedPartly':
+          'Picha na bei zimehifadhiwa. Jina na mahali pa gym zinabadilishwa na FitFlex tu hadi gym yako ianze kuandaliwa.',
       'owner.removeTrainer': 'Ondoa trainer',
       'owner.confirmRemoveTrainer':
           'Una uhakika unataka kumwondoa trainer huyu kwenye gym yako?',
@@ -17697,6 +17703,8 @@ class FFLocale extends ChangeNotifier {
       'error.reason.rateLimited':
           'Maombi mengi mno. Subiri kidogo kisha ujaribu tena.',
       'error.reason.notYourOrganizer': 'Tukio hili ni la mwandaaji mwingine.',
+      'error.reason.gymNotActiveYet':
+          'FitFlex bado haijamaliza kuthibitisha gym hii',
       'error.reason.organizerNotActive': 'Mwandaaji bado hajathibitishwa.',
       'error.reason.organizerSuspended': 'Akaunti ya mwandaaji imesimamishwa.',
       'error.reason.invalidTransition':

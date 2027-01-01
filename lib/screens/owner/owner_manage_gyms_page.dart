@@ -167,16 +167,15 @@ class OwnerManageGymsPage extends StatelessWidget {
     if (payload == null) return;
     if (!context.mounted) return;
     final api = AppScope.of(context).api;
-    final message = context.tr('owner.gymUpdated');
     try {
-      await api.ownerUpdateGym(gym['id'].toString(), payload);
+      final saved = await api.ownerUpdateGym(gym['id'].toString(), payload);
       if (!context.mounted) return;
       final shell = context.findAncestorStateOfType<OwnerShellState>();
       await shell?.refreshAll();
       if (!context.mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.tr(gymSavedMessageKey(saved)))),
+      );
     } on ApiException catch (e) {
       if (!context.mounted) return;
       FFSnack.error(context, apiErrorMessage(FFLocaleScope.of(context), e));
@@ -385,6 +384,16 @@ class _OwnerGymGridCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// What to say after an owner's edit. `notSaved` comes for a gym whose claim is
+/// approved but whose set-up has not started: photos and prices are kept, while
+/// its name and place stay as FitFlex listed them.
+String gymSavedMessageKey(Map<String, dynamic> saved) {
+  final notSaved = saved['notSaved'];
+  return notSaved is List && notSaved.isNotEmpty
+      ? 'owner.gymUpdatedPartly'
+      : 'owner.gymUpdated';
 }
 
 /// What the entrance QR holds: the web link when the server sends one (a phone

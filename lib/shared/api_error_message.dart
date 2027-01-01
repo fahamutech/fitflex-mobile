@@ -415,6 +415,7 @@ String? _knownReason(FFLocale locale, String reason) {
     'feature_disabled': 'error.reason.featureDisabled',
     'rate_limited': 'error.reason.rateLimited',
     'not_your_organizer': 'error.reason.notYourOrganizer',
+    'gym_not_active_yet': 'error.reason.gymNotActiveYet',
     'organizer_not_active': 'error.reason.organizerNotActive',
     'organizer_suspended': 'error.reason.organizerSuspended',
     'forbidden_role': 'error.reason.noPermission',
