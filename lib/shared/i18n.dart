@@ -7644,6 +7644,21 @@ class FFLocale extends ChangeNotifier {
       'ownerScan.eventTicket.title': 'This is an event ticket',
       'ownerScan.eventTicket.body':
           'Event tickets are scanned at Kit collection in the organizer portal, not here.',
+      // Check-in with the gym's own payment QR (shared/check_in).
+      'payQr.kind.fitflex': 'FitFlex QR',
+      'payQr.kind.payment': 'Payment QR',
+      'payQr.hint':
+          "Point your camera at the gym's payment QR. You are only checking in, not paying.",
+      'payQr.confirm.title': 'Are you at {gym}?',
+      'payQr.confirm.body': 'You will check in here. Nothing is paid.',
+      'payQr.confirm.far':
+          'Your phone looks about {km} km away from this gym. Check in only if you are there.',
+      'payQr.confirm.yes': 'Yes, check in',
+      'payQr.confirm.no': 'No',
+      'payQr.unknown.title': "We don't recognise this QR",
+      'payQr.unknown.body':
+          "The gym may have changed its payment QR. Scan the gym's FitFlex QR instead. If there is none, show your own QR at reception.",
+      'payQr.unknown.scanFitflex': 'Scan FitFlex QR',
       // Member gym scan: why the camera could not start.
       'memberScan.camera.denied':
           'Camera access is off. Allow the camera for FitFlex in your settings, then try again.',
@@ -17990,6 +18005,21 @@ class FFLocale extends ChangeNotifier {
       'ownerScan.eventTicket.title': 'Hii ni tiketi ya tukio',
       'ownerScan.eventTicket.body':
           'Tiketi za matukio huskaniwa kwenye Uchukuaji wa vifaa kwenye portal ya mwandaaji, si hapa.',
+      // Check-in with the gym's own payment QR (shared/check_in).
+      'payQr.kind.fitflex': 'QR ya FitFlex',
+      'payQr.kind.payment': 'QR ya malipo',
+      'payQr.hint':
+          'Elekeza kamera kwenye QR ya malipo ya gym. Unaingia tu, hulipi chochote.',
+      'payQr.confirm.title': 'Uko {gym}?',
+      'payQr.confirm.body': 'Utaingia kwenye gym hii. Hakuna malipo.',
+      'payQr.confirm.far':
+          'Simu yako inaonekana iko kama km {km} kutoka gym hii. Ingia tu kama upo hapo.',
+      'payQr.confirm.yes': 'Ndiyo, ingia',
+      'payQr.confirm.no': 'Hapana',
+      'payQr.unknown.title': 'QR hii hatuitambui',
+      'payQr.unknown.body':
+          'Huenda gym imebadilisha QR yake ya malipo. Skani QR ya FitFlex ya gym badala yake. Kama haipo, onyesha QR yako reception.',
+      'payQr.unknown.scanFitflex': 'Skani QR ya FitFlex',
       // Member gym scan camera errors. TODO(sw-review): no new translation;
       // these reuse the wording of the matching ownerScan.camera.* strings.
       'memberScan.camera.denied':

@@ -306,6 +306,7 @@ String? _knownReason(FFLocale locale, String reason) {
     'basic_daily_limit': 'error.reason.basicDailyLimit',
     'invalid_or_expired_qr': 'error.reason.qrExpired',
     'invalid_gym_qr': 'error.reason.invalidGymQr',
+    'payment_qr_unknown': 'payQr.unknown.title',
     'not_your_gym': 'error.reason.notYourGym',
     'gym_required': 'error.reason.gymRequired',
     'wrong_gym': 'error.reason.wrongGym',
