@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 
 import 'app_scope.dart';
 import 'shared/activity/activity_config.dart';
+import 'shared/activity/health_sync.dart';
 import 'shared/activity/phone_steps.dart';
 import 'shared/activity/run_recorder.dart';
 import 'router.dart';
@@ -180,6 +181,7 @@ class _FitFlexAppState extends State<FitFlexApp> with WidgetsBindingObserver {
   late final InboxController _inbox;
   final _messengerKey = GlobalKey<ScaffoldMessengerState>();
   PhoneSteps? _phoneSteps;
+  HealthSync? _healthSync;
   RunRecorder? _runs;
   String? _lastToken;
   String? _syncedLocale;
@@ -195,6 +197,9 @@ class _FitFlexAppState extends State<FitFlexApp> with WidgetsBindingObserver {
     // activity data (not sample mode).
     if (!sample && phoneStepsSupported()) {
       _phoneSteps = createPhoneSteps()..load();
+    }
+    if (!sample && healthSyncSupported()) {
+      _healthSync = createHealthSync()..load();
     }
     // Runs are saved to the server, so recording needs real activity data.
     if (!sample && runRecordingSupported()) {
@@ -289,6 +294,7 @@ class _FitFlexAppState extends State<FitFlexApp> with WidgetsBindingObserver {
     // Signed out: this phone's steps aren't the next person's.
     if (_lastToken != null && token == null) {
       _phoneSteps?.forget();
+      _healthSync?.forget();
       _runs?.discard();
       // A partner's saved home photo and logo are not the next person's.
       _partnerMedia?.clearAll();
@@ -381,6 +387,7 @@ class _FitFlexAppState extends State<FitFlexApp> with WidgetsBindingObserver {
       programmeRepository: _activity.programmes,
       manualActivityLog: _activity.manualLog,
       phoneSteps: _phoneSteps,
+      healthSync: _healthSync,
       runRecorder: _runs,
       inbox: _inbox,
       child: ThemeScope(

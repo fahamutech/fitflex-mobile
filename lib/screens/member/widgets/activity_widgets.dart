@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../shared/activity/activity.dart';
+import '../../../shared/activity/activity_config.dart' show healthSyncSupported;
 import '../../../shared/activity/run_metrics.dart' show formatPace;
 import 'share_picker.dart' show showActivityActions;
 import '../../../shared/components/components.dart';
@@ -294,10 +295,12 @@ Future<void> showDataOriginsSheet(BuildContext context) =>
                   context.tr('origin.manual'),
                   context.tr('origin.manualBody'),
                 ),
-                Text(
-                  context.tr(deviceCopyKey('origin.noDevicesYet')),
-                  style: theme.textTheme.bodySmall,
-                ),
+                // Once Health Connect is in the app, it isn't "coming".
+                if (!healthSyncSupported())
+                  Text(
+                    context.tr(deviceCopyKey('origin.noDevicesYet')),
+                    style: theme.textTheme.bodySmall,
+                  ),
               ],
             ),
           ),

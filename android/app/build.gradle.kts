@@ -1,3 +1,4 @@
+import java.util.Base64
 import java.util.Properties
 import java.io.FileInputStream
 
@@ -30,6 +31,19 @@ if (fitflexUat) {
         if (allTasks.any { it.project.path == ":app" && forbidden.matches(it.name) }) {
             throw GradleException("fitflexUat=true is for debug APKs only; it must never be used for a release, profile or store bundle.")
         }
+    }
+}
+
+// Health Connect (docs/device-integration.md): one switch for the whole app, the HEALTH_CONNECT dart-define. Flutter
+// hands the dart-defines to Gradle, so the library, the health permissions and the native code are packaged only into a
+// build that has it on. Without it none of src/healthConnect is used and the app is exactly as before.
+val healthConnect = ((project.findProperty("dart-defines") as String?) ?: "")
+    .split(",")
+    .filter { it.isNotEmpty() }
+    .any { String(Base64.getDecoder().decode(it)) == "HEALTH_CONNECT=true" }
+if (healthConnect) {
+    androidComponents {
+        onVariants { it.sources.manifests.addStaticManifestFile("src/healthConnect/AndroidManifest.xml") }
     }
 }
 
@@ -70,6 +84,8 @@ android {
     sourceSets {
         getByName("main") {
             if (fitflexUat) res.srcDir("src/uat/res")
+            java.srcDir(if (healthConnect) "src/healthConnect/kotlin" else "src/healthConnectOff/kotlin")
+            if (healthConnect) res.srcDir("src/healthConnect/res")
         }
         getByName("debug") {
             if (fitflexUat) manifest.srcFile("src/uat/AndroidManifest.xml")
@@ -116,6 +132,11 @@ dependencies {
     // Google's Play In-App Updates library, used by PlayUpdates (the update
     // notice in builds from Google Play). Android only.
     implementation("com.google.android.play:app-update:2.1.0")
+    // Google's Health Connect library (HEALTH_CONNECT builds only).
+    if (healthConnect) {
+        implementation("androidx.health.connect:connect-client:1.1.0")
+        implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    }
     // Test tooling only: keep it out of the release bundle so the shipped
     // manifest carries no test services or extra permissions.
     debugImplementation(project(":integration_test"))
