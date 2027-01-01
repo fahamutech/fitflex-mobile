@@ -304,6 +304,7 @@ class _OwnPassFormState extends State<_OwnPassForm> {
           SwitchListTile(
             key: const Key('own-pass-on-sale'),
             contentPadding: EdgeInsets.zero,
+            tileColor: Colors.transparent,
             title: Text(context.tr('ownPass.onSale')),
             value: _onSale,
             onChanged: (v) => setState(() => _onSale = v),
