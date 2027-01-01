@@ -2840,6 +2840,31 @@ class FFLocale extends ChangeNotifier {
       'healthConnect.switchTitle': 'Steps and workouts from your watch',
       'healthConnect.switchBody':
           'Reads your steps, distance and workouts from Health Connect and adds them to your activity. Workouts stay private. Turning it off stops reading; what was added stays.',
+      'strava.connect': 'Connect Strava',
+      'strava.connectBody': 'Then you can send this run to your Strava.',
+      'strava.send': 'Send to Strava',
+      'strava.sendBody': 'This run, with its route and name.',
+      'strava.confirmTitle': 'Send this run to Strava?',
+      'strava.confirmBody':
+          'Your route, times and the run\'s name go to your Strava account. Who can see them there is set in Strava.',
+      'strava.confirm': 'Send',
+      'strava.cancel': 'Not now',
+      'strava.processing': 'Strava is reading your run',
+      'strava.processingBody': 'Tap to check again.',
+      'strava.sent': 'On your Strava',
+      'strava.sentBody': 'This run was sent to Strava.',
+      'strava.view': 'Open it in Strava',
+      'strava.sentToast': 'Your run is on Strava.',
+      'strava.reconnect':
+          'Strava is no longer connected. Connect it again, then send.',
+      'strava.rejected': 'Strava couldn\'t use this run. Please try again.',
+      'strava.later':
+          'Strava isn\'t answering right now. Please try again in a few minutes.',
+      'strava.openFailed': 'Couldn\'t open Strava. Please try again.',
+      'strava.stopped': 'Strava disconnected. Runs already there stay there.',
+      'strava.switchTitle': 'Send runs to Strava',
+      'strava.switchBody':
+          'You choose each run yourself. Turning it off disconnects Strava; runs already there stay there.',
       'reward.yours': 'Your rewards',
       'reward.why.finished': 'Challenge completed',
       'reward.why.top': 'You placed #{n}',
@@ -13381,6 +13406,49 @@ class FFLocale extends ChangeNotifier {
           'Hatua na mazoezi kutoka kwenye watch yako',
       'healthConnect.switchBody': // TODO(sw-review)
           'Inasoma hatua, umbali na mazoezi yako kutoka Health Connect na kuyaongeza kwenye shughuli zako. Mazoezi yanabaki kuwa siri yako. Ukizima, kusoma kunasimama; vilivyoongezwa vinabaki.',
+      // Swahili draft: needs native review.
+      'strava.connect': // TODO(sw-review)
+          'Unganisha Strava',
+      'strava.connectBody': // TODO(sw-review)
+          'Kisha unaweza kutuma run hii kwenye Strava yako.',
+      'strava.send': // TODO(sw-review)
+          'Tuma kwenye Strava',
+      'strava.sendBody': // TODO(sw-review)
+          'Run hii, pamoja na njia na jina lake.',
+      'strava.confirmTitle': // TODO(sw-review)
+          'Tuma run hii kwenye Strava?',
+      'strava.confirmBody': // TODO(sw-review)
+          'Njia yako, muda na jina la run vitaenda kwenye account yako ya Strava. Nani anaziona huko unachagua ndani ya Strava.',
+      'strava.confirm': // TODO(sw-review)
+          'Tuma',
+      'strava.cancel': // TODO(sw-review)
+          'Si sasa',
+      'strava.processing': // TODO(sw-review)
+          'Strava inasoma run yako',
+      'strava.processingBody': // TODO(sw-review)
+          'Gusa kuangalia tena.',
+      'strava.sent': // TODO(sw-review)
+          'Iko kwenye Strava yako',
+      'strava.sentBody': // TODO(sw-review)
+          'Run hii imetumwa kwenye Strava.',
+      'strava.view': // TODO(sw-review)
+          'Ifungue kwenye Strava',
+      'strava.sentToast': // TODO(sw-review)
+          'Run yako iko kwenye Strava.',
+      'strava.reconnect': // TODO(sw-review)
+          'Strava haijaunganishwa tena. Iunganishe, kisha tuma.',
+      'strava.rejected': // TODO(sw-review)
+          'Strava imeshindwa kusoma run hii. Jaribu tena.',
+      'strava.later': // TODO(sw-review)
+          'Strava haijibu kwa sasa. Jaribu tena baada ya dakika chache.',
+      'strava.openFailed': // TODO(sw-review)
+          'Imeshindwa kufungua Strava. Jaribu tena.',
+      'strava.stopped': // TODO(sw-review)
+          'Strava imetenganishwa. Run zilizopo huko zinabaki.',
+      'strava.switchTitle': // TODO(sw-review)
+          'Tuma run kwenye Strava',
+      'strava.switchBody': // TODO(sw-review)
+          'Unachagua kila run mwenyewe. Ukizima, Strava inatenganishwa; run zilizopo huko zinabaki.',
       'reward.yours': 'Zawadi zako',
       'reward.why.finished': 'Challenge imekamilika',
       'reward.why.top': 'Umeshika nafasi ya {n}',
