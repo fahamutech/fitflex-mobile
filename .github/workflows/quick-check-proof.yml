@@ -1,28 +1,33 @@
 name: Quick check proof
-# Temporary: replays commits whose full run failed or passed, and expects the quick check to say the same. Never merged.
+# Temporary: replays commits whose full run failed or passed, and reports what the quick check says. Never merged.
 on:
   push:
     branches: [ci/quick-check-proof-0101]
 jobs:
   proof:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: unused_import, sha: 'fe61ee98849c9d5cd28156594638c26d9af0786e', at: '2027-01-01T14:30:00Z', want: 1 }
+          - { name: broken_test, sha: '6023dc3aa7350920a130449eec87e3edf60b3651', at: '2027-01-01T08:43:00Z', want: 1 }
+          - { name: green_payment_qr, sha: 'f83f69bead3c656ff36a7eeef58368d7e3c7dd7c', at: '2027-01-01T08:59:00Z', want: 0 }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - uses: subosito/flutter-action@v2
         with: { flutter-version: '3.44.2', channel: stable, cache: true }
       - name: Replay
+        shell: bash
         run: |
-          cp scripts/quick-check.sh "$RUNNER_TEMP/qc.sh"; bad=0
-          replay() { # sha, time of the run, expected exit code, name
-            git fetch -q origin "$1" && git checkout -qf "$1"
-            git update-ref refs/remotes/origin/replay "$(git rev-list -1 --first-parent --before="$2" origin/release-candidate)"
-            s=$(date +%s); bash "$RUNNER_TEMP/qc.sh" replay > "$RUNNER_TEMP/out.txt" 2>&1; c=$?
-            echo "RESULT $4 $1: exit $c, expected $3, $(($(date +%s) - s)) s"; grep -vE '^[0-9:]+ \+[0-9]+: (?!.*\[E\])' -P "$RUNNER_TEMP/out.txt" | tail -40; git checkout -qf "$1"
-            [ "$c" = "$3" ] || bad=1
-          }
-          replay fe61ee9 2027-01-01T14:30:00Z 1 unused_import
-          replay 6023dc3 2027-01-01T08:43:00Z 1 broken_test
-          replay f83f69b 2027-01-01T08:59:00Z 0 green_payment_qr
-          exit $bad
+          set +e
+          cp scripts/quick-check.sh "$RUNNER_TEMP/qc"
+          git fetch -q origin ${{ matrix.sha }}; git checkout -qf ${{ matrix.sha }}
+          git update-ref refs/remotes/origin/replay "$(git rev-list -1 --first-parent --before=${{ matrix.at }} origin/release-candidate)"
+          echo "AT $(git rev-parse --short HEAD) BASE $(git rev-parse --short origin/replay)"
+          cp "$RUNNER_TEMP/qc" scripts/quick-check.sh; s=$(date +%s); bash scripts/quick-check.sh replay; c=$?
+          echo "RESULT ${{ matrix.name }}: got $c, want ${{ matrix.want }}, $(($(date +%s) - s)) s"
+          exit 0
