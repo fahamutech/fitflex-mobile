@@ -44,6 +44,13 @@ Map<String, dynamic> _month([Map<String, dynamic> over = const {}]) => {
     {'kind': 'weekly', 'planId': null, 'name': null, 'priceTzs': 50000},
     {'kind': 'monthly', 'planId': null, 'name': null, 'priceTzs': 150000},
     {'kind': 'custom', 'planId': 'p1', 'name': 'Siku 10', 'priceTzs': 90000},
+    {
+      'kind': 'custom',
+      'planId': 'p2',
+      'name': 'Couple',
+      'priceTzs': 240000,
+      'people': 2,
+    },
   ],
   'entries': [
     {
@@ -59,8 +66,8 @@ Map<String, dynamic> _month([Map<String, dynamic> over = const {}]) => {
         'planId': null,
         'name': null,
         'unitPriceTzs': 15000,
-        'quantity': 3,
       },
+      'member': {'id': 'm1', 'name': 'Asha Mfano', 'state': 'member'},
     },
     {
       'id': 'e2',
@@ -84,6 +91,35 @@ class _Api extends ApiClient {
   final sent = <(String, Map<String, dynamic>)>[];
   ApiException? refuse;
   bool already = false;
+  String? inviteToken;
+  String? membership;
+  final searched = <String?>[];
+
+  @override
+  Future<Map<String, dynamic>> ownerMembers({
+    String? gymId,
+    String? memberType,
+    String? status,
+    String? search,
+  }) async {
+    searched.add(search);
+    final found = [
+      for (var i = 1; i <= 7; i++)
+        {
+          'id': 'm$i',
+          'displayName': i == 1 ? 'Asha Mfano' : 'Member wa $i',
+          'phone': '+25571234567$i',
+          'memberType': i == 2 ? 'fitflex' : 'direct',
+          'status': i == 3 ? 'expired' : 'active',
+          'expiresAt': i == 2
+              ? null
+              : i == 3
+              ? '2020-01-05T00:00:00.000Z'
+              : '2099-01-22T00:00:00.000Z',
+        },
+    ].where((m) => '${m['displayName']}'.contains(search?.trim() ?? ''));
+    return {'members': found.toList(), 'stats': const <String, dynamic>{}};
+  }
 
   @override
   Future<CashBookMonth> ownerCashBook(String gymId, {String? month}) async {
@@ -102,6 +138,7 @@ class _Api extends ApiClient {
     return {
       'entry': {'id': 'e9'},
       'already': already,
+      if (inviteToken != null) 'invitation': {'id': 'i1', 'token': inviteToken},
     };
   }
 
@@ -113,8 +150,10 @@ class _Api extends ApiClient {
   ) async => sent.add(('correct $id', body));
 
   @override
-  Future<void> ownerCashBookRemove(String gymId, String id) async =>
-      sent.add(('remove $id', const {}));
+  Future<String?> ownerCashBookRemove(String gymId, String id) async {
+    sent.add(('remove $id', const {}));
+    return membership;
+  }
 
   @override
   Future<List<CashEntryChange>> ownerCashBookHistory(
@@ -206,32 +245,33 @@ void main() {
     expect(find.text('Plans bought in the app (2)'), findsOneWidget);
     expect(find.text('November 2026: TSh 3,985,000'), findsOneWidget);
     expect(find.text('2 days have no income recorded'), findsOneWidget);
-    expect(find.text('Day pass x 3'), findsOneWidget);
+    expect(find.text('Day pass'), findsOneWidget);
+    expect(find.textContaining('Asha Mfano'), findsOneWidget);
     expect(find.textContaining('LUKU'), findsOneWidget);
     expect(find.textContaining('This is not your profit'), findsOneWidget);
   });
 
-  testWidgets('every pass the gym sells can be recorded, at its own price', (
+  testWidgets('every pass the gym sells, at its own price, to a member', (
     tester,
   ) async {
     final api = _Api();
     for (final (key, price, pass) in [
-      ('daily', 15000, {'kind': 'daily', 'quantity': 3}),
-      ('weekly', 50000, {'kind': 'weekly', 'quantity': 3}),
-      ('monthly', 150000, {'kind': 'monthly', 'quantity': 3}),
-      ('p1', 90000, {'kind': 'custom', 'planId': 'p1', 'quantity': 3}),
+      ('daily', 15000, {'kind': 'daily'}),
+      ('weekly', 50000, {'kind': 'weekly'}),
+      ('monthly', 150000, {'kind': 'monthly'}),
+      ('p1', 90000, {'kind': 'custom', 'planId': 'p1'}),
     ]) {
       await _pump(tester, api);
       await _tap(tester, 'cash-add-in');
       await _tap(tester, 'cash-pass-$key');
       expect(_value(tester, 'cash-amount'), '$price');
-      await _type(tester, 'cash-quantity', '3');
-      expect(_value(tester, 'cash-amount'), '${price * 3}');
+      await _tap(tester, 'cash-member-m1');
       await _tap(tester, 'cash-save');
       final (what, body) = api.sent.last;
       expect(what, 'add');
       expect(body['pass'], pass);
-      expect(body['amountTzs'], price * 3);
+      expect(body['member'], {'id': 'm1'});
+      expect(body['amountTzs'], price);
       expect(
         (body['direction'], body['category'], body['onDate'], body['method']),
         ('in', 'pass', '2026-12-28', 'cash'),
@@ -241,27 +281,101 @@ void main() {
     expect(api.sent, hasLength(4));
   });
 
-  testWidgets('a discount stays, and a pass on no list is written by name', (
+  testWidgets('a pass is never sold to nobody', (tester) async {
+    final api = _Api();
+    await _pump(tester, api);
+    await _tap(tester, 'cash-add-in');
+    await _tap(tester, 'cash-save');
+    expect(api.sent, isEmpty);
+    expect(find.text('Chagua member aliyenunua pass hii.'), findsOneWidget);
+    // Other income belongs to nobody.
+    await _tap(tester, 'cash-category-drinks');
+    expect(find.byKey(const Key('cash-member-search')), findsNothing);
+    await _type(tester, 'cash-amount', '2000');
+    await _tap(tester, 'cash-save');
+    expect(api.sent.single.$2.containsKey('member'), isFalse);
+  });
+
+  testWidgets('find a member by name, and change your mind', (tester) async {
+    final api = _Api();
+    await _pump(tester, api);
+    await _tap(tester, 'cash-add-in');
+    expect(find.byKey(const Key('cash-member-m5')), findsOneWidget);
+    expect(find.byKey(const Key('cash-member-m6')), findsNothing);
+    expect(find.text('Wengine 2. Tafuta ili uwaone.'), findsOneWidget);
+    expect(find.textContaining('hadi 22 Jan'), findsWidgets);
+    expect(find.textContaining('iliisha 5 Jan'), findsOneWidget);
+    await _type(tester, 'cash-member-search', 'wa 7');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(api.searched.last, 'wa 7');
+    await _tap(tester, 'cash-member-m7');
+    expect(find.byKey(const Key('cash-member-search')), findsNothing);
+    await _tap(tester, 'cash-member-chosen');
+    await _type(tester, 'cash-member-search', 'hayupo');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Hatujampata'), findsOneWidget);
+  });
+
+  testWidgets('someone new: their name and contact, then a link to send', (
+    tester,
+  ) async {
+    final api = _Api()..inviteToken = 'tok1';
+    await _pump(tester, api);
+    await _tap(tester, 'cash-add-in');
+    await _tap(tester, 'cash-member-new');
+    await _tap(tester, 'cash-save');
+    expect(api.sent, isEmpty, reason: 'no name and no contact yet');
+    await _type(tester, 'cash-member-name', 'Juma Mpya');
+    await _type(tester, 'cash-member-contact', '0712 345 678');
+    await _tap(tester, 'cash-save');
+    expect(api.sent.single.$2['member'], {
+      'name': 'Juma Mpya',
+      'phone': '0712 345 678',
+    });
+    expect(find.byKey(const Key('cash-invite-copy')), findsOneWidget);
+    expect(find.textContaining('Juma Mpya afungue link'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('ff-sheet-close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('cash-save')), findsNothing);
+    expect(api.asked, hasLength(2), reason: 'the month is read again');
+  });
+
+  testWidgets('a discount, a pass on no list, and a pass for two', (
     tester,
   ) async {
     final api = _Api();
     await _pump(tester, api);
     await _tap(tester, 'cash-add-in');
+    await _tap(tester, 'cash-pass-p2');
+    expect(find.textContaining('ya mtu zaidi ya mmoja'), findsOneWidget);
     await _tap(tester, 'cash-pass-monthly');
     await _type(tester, 'cash-amount', '140000');
-    await _type(tester, 'cash-quantity', '2');
-    expect(_value(tester, 'cash-amount'), '140000');
     await _tap(tester, 'cash-pass-other');
     expect(_value(tester, 'cash-amount'), '');
+    await _tap(tester, 'cash-member-new');
+    await _type(tester, 'cash-member-name', 'Neema');
+    await _type(tester, 'cash-member-contact', 'neema@example.com');
     await _tap(tester, 'cash-save');
     expect(api.sent, isEmpty, reason: 'no name and no price yet');
     await _type(tester, 'cash-pass-name', 'Pass ya wanafunzi');
     await _type(tester, 'cash-amount', '60000');
+    await tester.tap(find.text('Wiki'));
+    await _type(tester, 'cash-length', '105');
+    await _tap(tester, 'cash-save');
+    expect(api.sent, isEmpty, reason: 'at most 104 weeks');
+    await _type(tester, 'cash-length', '3');
     await _tap(tester, 'cash-save');
     expect(api.sent.single.$2['pass'], {
       'kind': 'other',
       'name': 'Pass ya wanafunzi',
-      'quantity': 2,
+      'durationValue': 3,
+      'durationUnit': 'weeks',
+    });
+    expect(api.sent.single.$2['member'], {
+      'name': 'Neema',
+      'email': 'neema@example.com',
     });
   });
 
@@ -281,7 +395,7 @@ void main() {
     final api = _Api();
     await _pump(tester, api);
     await _tap(tester, 'cash-add-out');
-    expect(find.byKey(const Key('cash-quantity')), findsNothing);
+    expect(find.byKey(const Key('cash-member-search')), findsNothing);
     await _tap(tester, 'cash-category-salaries');
     expect(find.text('Andika jumla tu, bila majina.'), findsOneWidget);
     await _tap(tester, 'cash-save');
@@ -309,7 +423,7 @@ void main() {
     expect(_value(tester, 'cash-amount'), '15000');
     await _tap(tester, 'cash-category-drinks');
     expect(_value(tester, 'cash-amount'), '');
-    expect(find.byKey(const Key('cash-quantity')), findsNothing);
+    expect(find.byKey(const Key('cash-member-search')), findsNothing);
   });
 
   testWidgets('a retry that had reached the server keeps the newest values', (
@@ -324,23 +438,43 @@ void main() {
     expect(api.sent.last.$2['amountTzs'], 5000);
   });
 
-  testWidgets('correct an entry at the price of that day, see what it was, '
-      'remove it', (tester) async {
-    final api = _Api()
-      ..month = _month({
-        'passes': [
-          {'kind': 'daily', 'planId': null, 'name': null, 'priceTzs': 20000},
-        ],
-      });
+  testWidgets('a sold pass keeps its pass, person and day; only what was paid '
+      'changes, and removing it says what happens', (tester) async {
+    final api = _Api()..membership = 'kept';
     await _pump(tester, api);
     await _tap(tester, 'cash-entry-e1');
-    await _type(tester, 'cash-quantity', '2');
-    expect(_value(tester, 'cash-amount'), '30000');
+    for (final key in [
+      'cash-pass-daily',
+      'cash-category-drinks',
+      'cash-member-search',
+      'cash-day',
+    ]) {
+      expect(find.byKey(Key(key)), findsNothing, reason: key);
+    }
+    expect(find.text('Asha Mfano, 25 Des'), findsOneWidget);
+    expect(_value(tester, 'cash-amount'), '45000');
+    await _type(tester, 'cash-amount', '30000');
     await _tap(tester, 'cash-history');
     expect(find.textContaining('ilikuwa TSh 60,000'), findsOneWidget);
     await _tap(tester, 'cash-save');
     expect(api.sent.single.$1, 'correct e1');
     expect(api.sent.single.$2['amountTzs'], 30000);
+    expect(api.sent.single.$2.containsKey('member'), isFalse);
+    await _tap(tester, 'cash-entry-e1');
+    await _tap(tester, 'cash-remove');
+    expect(find.textContaining('membership yake itarudi'), findsOneWidget);
+    await _tap(tester, 'cash-remove-confirm');
+    expect(api.sent.last.$1, 'remove e1');
+    expect(find.textContaining('iangalie kwenye Members'), findsOneWidget);
+  });
+
+  testWidgets('another entry can become anything but a pass', (tester) async {
+    final api = _Api();
+    await _pump(tester, api);
+    await _tap(tester, 'cash-entry-e2');
+    await _tap(tester, 'cash-category-water');
+    await _tap(tester, 'cash-save');
+    expect(api.sent.single.$2['category'], 'water');
     await _tap(tester, 'cash-entry-e2');
     await _tap(tester, 'cash-remove');
     expect(api.sent, hasLength(1), reason: 'asks first');
@@ -356,6 +490,7 @@ void main() {
     expect(api.sent.single.$1, 'none 2026-12-26');
     expect(find.byKey(const Key('cash-none-2026-12-26')), findsNothing);
     await _tap(tester, 'cash-fill-2026-12-27');
+    await _tap(tester, 'cash-member-m1');
     await _tap(tester, 'cash-save');
     expect(api.sent.last.$2['onDate'], '2026-12-27');
   });
@@ -375,9 +510,18 @@ void main() {
     final api = _Api();
     await _pump(tester, api);
     await _tap(tester, 'cash-add-in');
-    api.refuse = ApiException(409, {'error': 'plan_not_offered'});
-    await _tap(tester, 'cash-save');
-    expect(find.textContaining('haiuzi tena pass hii'), findsOneWidget);
+    await _tap(tester, 'cash-member-m1');
+    for (final (code, text) in [
+      ('plan_not_offered', 'haiuzi tena pass hii'),
+      ('already_a_member', 'Mchague kwenye list'),
+      ('already_invited', 'ana mwaliko wa gym yako'),
+      ('email_already_registered', 'Tumia namba yake'),
+      ('member_suspended', 'imesimamishwa'),
+    ]) {
+      api.refuse = ApiException(409, {'error': code});
+      await _tap(tester, 'cash-save');
+      expect(find.textContaining(text), findsOneWidget, reason: code);
+    }
     expect(_value(tester, 'cash-amount'), '15000');
   });
 
@@ -428,6 +572,19 @@ void main() {
       for (final a in ['added', 'corrected', 'removed']) 'history.$a',
       for (final k in ['record', 'correct'])
         for (final d in ['in', 'out']) '$k.$d',
+      for (final u in cashMaxDuration.keys) 'unit.$u',
+      for (final e in [
+        'alreadyMember',
+        'alreadyInvited',
+        'emailTaken',
+        'suspended',
+        'inProgress',
+      ])
+        'error.$e',
+      for (final m in ['unknown', 'invited', 'lapsed']) 'member.$m',
+      'passGone',
+      'groupNote',
+      'remove.saleBody',
     };
     for (final f in Directory('lib/screens/owner/cash_book').listSync()) {
       for (final m in RegExp(

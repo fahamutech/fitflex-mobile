@@ -3606,15 +3606,53 @@ class FFLocale extends ChangeNotifier {
       'cashBook.pass.custom': 'Gym pass',
       'cashBook.pass.other': 'Another pass',
       'cashBook.passName': 'Name of the pass',
-      'cashBook.howMany': 'How many did you sell?',
-      'cashBook.howManyError': 'Enter a number from 1 to {max}',
+      'cashBook.length': 'How long does it run?',
+      'cashBook.lengthError': 'Enter a number from 1 to {max}',
+      'cashBook.unit.days': 'Days',
+      'cashBook.unit.weeks': 'Weeks',
+      'cashBook.unit.months': 'Months',
       'cashBook.passNote':
-          'For buyers who are not your members in the app. When you add or renew a member, the payment records itself.',
+          'They can scan at the door and get a reminder before it ends. If they still have days left, this pass is added at the end.',
+      'cashBook.groupNote':
+          'This pass is for more than one person. Choose who paid here, then add the others under Members with no amount.',
+      'cashBook.saleFixed':
+          'You can change the amount, how it was paid and the note. To change the pass, the person or the day, remove it and record it again.',
+      'cashBook.member': 'Who did you sell it to?',
+      'cashBook.member.search': 'Search by name or phone',
+      'cashBook.member.none': 'No member found. Add them as new.',
+      'cashBook.member.more': '{n} more. Search to find them.',
+      'cashBook.member.new': 'Add a new member',
+      'cashBook.member.list': 'Choose from my members',
+      'cashBook.member.change': 'Change',
+      'cashBook.member.until': 'until {day}',
+      'cashBook.member.ended': 'ended {day}',
+      'cashBook.member.name': 'Full name',
+      'cashBook.member.contact': 'Phone number or email',
+      'cashBook.member.contactHelp':
+          'They will sign in to the app with this one.',
+      'cashBook.member.contactError': 'Enter a phone number or an email',
+      'cashBook.member.required': 'Choose the member who bought this pass.',
+      'cashBook.member.unknown': 'Member',
+      'cashBook.member.invited': 'invited, not accepted yet',
+      'cashBook.member.lapsed': 'did not accept',
+      'cashBook.invited.title': 'Send them this link',
+      'cashBook.invited.body':
+          'The sale is recorded. {name} opens the link and accepts, and then the pass works at the door.',
+      'cashBook.error.alreadyMember':
+          'This person is already your member. Choose them from the list.',
+      'cashBook.error.alreadyInvited':
+          'This person already has an invitation from your gym that they have not accepted.',
+      'cashBook.error.emailTaken':
+          'This email already has a FitFlex account. Use their phone number.',
+      'cashBook.error.suspended':
+          'This member’s FitFlex account is suspended, so the pass would not work.',
+      'cashBook.error.inProgress':
+          'They are accepting the invitation right now. Try again in a few minutes.',
       'cashBook.passGone':
           'Your gym no longer sells this pass. Close this and open it again to see the current ones.',
       'cashBook.amount': 'Amount (TSh)',
       'cashBook.amountHelp':
-          '{n} x {price}. Change it if they paid a different amount.',
+          'The price is {price}. Change it if they paid a different amount.',
       'cashBook.amountError': 'Enter an amount from TSh 1 to TSh 1,000,000,000',
       'cashBook.salariesHelp': 'Write the total only, with no names.',
       'cashBook.day': 'Day',
@@ -3629,6 +3667,10 @@ class FFLocale extends ChangeNotifier {
       'cashBook.remove.title': 'Remove this?',
       'cashBook.remove.body':
           'It leaves the totals. You can still see it under "Removed".',
+      'cashBook.remove.saleBody':
+          'It leaves the totals, and the membership goes back to how it was before this sale.',
+      'cashBook.remove.kept':
+          'Removed. The membership was changed after this sale, so check it under Members.',
       'cashBook.history': 'History',
       'cashBook.history.added': 'Recorded',
       'cashBook.history.corrected': 'Corrected',
@@ -14019,15 +14061,52 @@ class FFLocale extends ChangeNotifier {
       'cashBook.pass.custom': 'Pass ya gym',
       'cashBook.pass.other': 'Pass nyingine',
       'cashBook.passName': 'Jina la pass',
-      'cashBook.howMany': 'Umeuza ngapi?',
-      'cashBook.howManyError': 'Andika namba kuanzia 1 hadi {max}',
+      'cashBook.length': 'Inadumu muda gani?',
+      'cashBook.lengthError': 'Andika namba kuanzia 1 hadi {max}',
+      'cashBook.unit.days': 'Siku',
+      'cashBook.unit.weeks': 'Wiki',
+      'cashBook.unit.months': 'Miezi',
       'cashBook.passNote':
-          'Ni kwa wateja ambao si members wako kwenye app. Ukimuongeza au ukim-renew member, malipo yanajirekodi yenyewe.',
+          'Ataweza ku-scan mlangoni, na atapata reminder kabla haijaisha. Kama bado ana siku zilizobaki, pass hii inaongezwa mwishoni.',
+      'cashBook.groupNote':
+          'Pass hii ni ya mtu zaidi ya mmoja. Chagua aliyelipa hapa, kisha waongeze wengine kwenye Members bila kiasi.',
+      'cashBook.saleFixed':
+          'Unaweza kubadilisha kiasi, njia ya malipo na maelezo. Kubadilisha pass, mtu au tarehe, ondoa kisha rekodi upya.',
+      'cashBook.member': 'Umemuuzia nani?',
+      'cashBook.member.search': 'Tafuta kwa jina au simu',
+      'cashBook.member.none': 'Hatujampata. Muandikishe kama member mpya.',
+      'cashBook.member.more': 'Wengine {n}. Tafuta ili uwaone.',
+      'cashBook.member.new': 'Andikisha member mpya',
+      'cashBook.member.list': 'Chagua kwenye members wangu',
+      'cashBook.member.change': 'Badilisha',
+      'cashBook.member.until': 'hadi {day}',
+      'cashBook.member.ended': 'iliisha {day}',
+      'cashBook.member.name': 'Jina kamili',
+      'cashBook.member.contact': 'Namba ya simu au email',
+      'cashBook.member.contactHelp': 'Ataingia kwenye app kwa kutumia hii.',
+      'cashBook.member.contactError': 'Andika namba ya simu au email',
+      'cashBook.member.required': 'Chagua member aliyenunua pass hii.',
+      'cashBook.member.unknown': 'Member',
+      'cashBook.member.invited': 'amealikwa, bado hajakubali',
+      'cashBook.member.lapsed': 'hakukubali',
+      'cashBook.invited.title': 'Mtumie link hii',
+      'cashBook.invited.body':
+          'Mauzo yamerekodiwa. {name} afungue link na akubali, kisha pass itafanya kazi mlangoni.',
+      'cashBook.error.alreadyMember':
+          'Mtu huyu tayari ni member wako. Mchague kwenye list.',
+      'cashBook.error.alreadyInvited':
+          'Mtu huyu tayari ana mwaliko wa gym yako ambao hajaukubali.',
+      'cashBook.error.emailTaken':
+          'Email hii tayari ina account ya FitFlex. Tumia namba yake ya simu.',
+      'cashBook.error.suspended':
+          'Account ya FitFlex ya member huyu imesimamishwa, kwa hiyo pass haitafanya kazi.',
+      'cashBook.error.inProgress':
+          'Anakubali mwaliko sasa hivi. Jaribu tena baada ya dakika chache.',
       'cashBook.passGone':
           'Gym yako haiuzi tena pass hii. Funga kisha fungua tena uone zilizopo sasa.',
       'cashBook.amount': 'Kiasi (TSh)',
       'cashBook.amountHelp':
-          '{n} x {price}. Badilisha kama wamelipa kiasi kingine.',
+          'Bei ni {price}. Badilisha kama amelipa kiasi kingine.',
       'cashBook.amountError':
           'Andika kiasi kuanzia TSh 1 hadi TSh 1,000,000,000',
       'cashBook.salariesHelp': 'Andika jumla tu, bila majina.',
@@ -14043,6 +14122,10 @@ class FFLocale extends ChangeNotifier {
       'cashBook.remove.title': 'Ondoa hii?',
       'cashBook.remove.body':
           'Itatoka kwenye jumla. Bado utaiona kwenye "Zilizoondolewa".',
+      'cashBook.remove.saleBody':
+          'Itatoka kwenye jumla, na membership yake itarudi kama ilivyokuwa kabla ya mauzo haya.',
+      'cashBook.remove.kept':
+          'Imeondolewa. Membership yake ilibadilika baada ya mauzo haya, kwa hiyo iangalie kwenye Members.',
       'cashBook.history': 'Historia',
       'cashBook.history.added': 'Imerekodiwa',
       'cashBook.history.corrected': 'Imesahihishwa',

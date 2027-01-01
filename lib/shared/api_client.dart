@@ -4083,7 +4083,8 @@ class ApiClient {
             .cast(),
       );
 
-  /// `{ entry, already }`: already when this clientRef was saved before.
+  /// `{ entry, already, membershipEndsAt?, invitation? { id, token } }`:
+  /// already when this clientRef was saved before.
   Future<Map<String, dynamic>> ownerCashBookAdd(
     String gymId,
     Map<String, dynamic> body,
@@ -4095,8 +4096,11 @@ class ApiClient {
     Map<String, dynamic> body,
   ) async => await _request('PUT', _cashEntry(gymId, id), body: body);
 
-  Future<void> ownerCashBookRemove(String gymId, String id) async =>
-      await _request('DELETE', _cashEntry(gymId, id));
+  /// What happened to the membership a sold pass had made: ended, restored,
+  /// kept or not_started; null for anything else.
+  Future<String?> ownerCashBookRemove(String gymId, String id) async =>
+      (await _request('DELETE', _cashEntry(gymId, id)) as Map)['membership']
+          as String?;
 
   /// Everything changed on an entry, newest first.
   Future<List<CashEntryChange>> ownerCashBookHistory(

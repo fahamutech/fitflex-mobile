@@ -10,7 +10,12 @@ import '../../../shared/components/components.dart';
 import '../../../shared/design_tokens.dart';
 import '../../../shared/formatters.dart';
 import '../../../shared/i18n.dart';
+import '../../../shared/widgets/invitations.dart';
 import 'cash_book_text.dart';
+import 'cash_buyer_field.dart';
+
+/// Someone new was invited by this sale: their link, and the name typed.
+typedef _Invited = ({String token, String name});
 
 /// Write down money in ([isIn]) or out, or correct [prior]. True when
 /// something was saved or removed.
@@ -21,25 +26,62 @@ Future<bool> showCashEntrySheet(
   required bool isIn,
   String? onDate,
   CashEntry? prior,
-}) async =>
-    await showFFSheet<bool>(
+}) async {
+  final saved = await showFFSheet<(bool, _Invited?)>(
+    context,
+    title: cashText(
       context,
-      title: cashText(
-        context,
-        '${prior == null ? 'record' : 'correct'}.${isIn ? 'in' : 'out'}',
-      ),
-      isDismissible: false,
-      child: _CashEntryForm(
-        gymId: gymId,
-        book: book,
-        isIn: isIn,
-        onDate: onDate,
-        prior: prior,
-      ),
-    ) ??
-    false;
+      '${prior == null ? 'record' : 'correct'}.${isIn ? 'in' : 'out'}',
+    ),
+    isDismissible: false,
+    child: _CashEntryForm(
+      gymId: gymId,
+      book: book,
+      isIn: isIn,
+      onDate: onDate,
+      prior: prior,
+    ),
+  );
+  if (saved?.$2 case final invited? when context.mounted) {
+    await showFFSheet<void>(
+      context,
+      title: cashText(context, 'invited.title'),
+      child: _InviteLink(invited),
+    );
+  }
+  return saved?.$1 ?? false;
+}
 
-/// A pass that is on no list: its name and price are typed.
+/// Someone new joins through a link: the owner sends it to them.
+class _InviteLink extends StatelessWidget {
+  const _InviteLink(this.invited);
+
+  final _Invited invited;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(cashText(context, 'invited.body', {'name': invited.name})),
+      const SizedBox(height: FFTokens.spacingMd),
+      FFButton(
+        key: const Key('cash-invite-copy'),
+        label: context.tr('invite.copyLink'),
+        icon: Icons.link,
+        onPressed: () async {
+          final snack = FFSnack.of(context);
+          final copied = context.tr('invite.linkCopied');
+          await Clipboard.setData(
+            ClipboardData(text: inviteLink(invited.token)),
+          );
+          snack.success(copied);
+        },
+      ),
+    ],
+  );
+}
+
+/// A pass that is on no list: its name, price and length are typed.
 const _otherPass = CashPassOption(kind: 'other');
 
 class _CashEntryForm extends StatefulWidget {
@@ -66,87 +108,64 @@ class _CashEntryFormState extends State<_CashEntryForm> {
   final _amount = TextEditingController();
   final _note = TextEditingController();
   final _passName = TextEditingController();
-  final _quantity = TextEditingController(text: '1');
+  final _length = TextEditingController(text: '1');
+  final _buyer = CashBuyer();
   final _ref = newCashEntryRef();
 
   late String _category;
   late String _day;
   String _method = 'cash';
-  late final List<CashPassOption> _passes;
-  CashPassOption? _pass;
+  late CashPassOption _pass;
+  String _unit = 'months';
 
-  /// The amount follows the pass and the number sold until the owner types
-  /// what was really paid.
+  /// The amount follows the price of the pass until the owner types what was
+  /// really paid.
   bool _ownAmount = false;
   bool _busy = false;
   String? _error;
+  _Invited? _invited;
   List<CashEntryChange>? _history;
 
   CashEntry? get _prior => widget.prior;
-  bool get _isPass => widget.isIn && _category == 'pass';
-  int? get _sold => int.tryParse(_quantity.text.trim());
-  int? get _listPrice => switch ((_pass?.priceTzs, _sold)) {
-    (final int price, final int n) when n >= 1 => price * n,
-    _ => null,
-  };
+
+  /// A pass being sold now. One already sold keeps its pass and its member.
+  bool get _selling => widget.isIn && _category == 'pass' && _prior == null;
+  bool get _wasSale => _prior?.pass != null;
 
   @override
   void initState() {
     super.initState();
     final p = _prior;
-    final pass = p?.pass;
-    _passes = [...widget.book.passes];
-    if (pass != null && pass.kind != 'other') {
-      // The pass as it was sold: the price of that day, also when the gym has
-      // changed it or no longer sells it.
-      final sold = CashPassOption(
-        kind: pass.kind,
-        planId: pass.planId,
-        name: pass.name,
-        priceTzs: pass.unitPriceTzs,
-      );
-      final at = _passes.indexWhere((o) => o.id == sold.id);
-      at < 0 ? _passes.add(sold) : _passes[at] = sold;
-      _pass = sold;
-    } else if (pass != null) {
-      _pass = _otherPass;
-      _passName.text = pass.name ?? '';
-    } else {
-      _pass = _passes.firstOrNull ?? _otherPass;
-    }
+    _pass = widget.book.passes.firstOrNull ?? _otherPass;
     _category =
         p?.category ??
         (widget.isIn ? cashInCategories : cashOutCategories).first;
     _day = p?.onDate ?? widget.onDate ?? widget.book.today;
     _method = p?.method ?? 'cash';
     _note.text = p?.note ?? '';
-    _quantity.text = '${pass?.quantity ?? 1}';
-    if (p != null) {
-      _amount.text = '${p.amountTzs}';
-      _ownAmount = !_isPass || _listPrice != p.amountTzs;
-    } else {
-      _followPrice();
-    }
+    if (p != null) _amount.text = '${p.amountTzs}';
+    _followPrice();
   }
 
   @override
   void dispose() {
-    for (final c in [_amount, _note, _passName, _quantity]) {
+    for (final c in [_amount, _note, _passName, _length]) {
       c.dispose();
     }
+    _buyer.dispose();
     super.dispose();
   }
 
   void _followPrice() {
-    if (_ownAmount || !_isPass) return;
-    _amount.text = _listPrice == null ? '' : '$_listPrice';
+    if (_ownAmount || !_selling) return;
+    _amount.text = '${_pass.priceTzs ?? ''}';
   }
 
   void _choose(String category) => setState(() {
     if (category == _category) return;
-    final wasPass = _isPass;
+    final wasPass = _selling;
     _category = category;
-    if (_isPass) {
+    if (_selling) {
       _ownAmount = false;
       _followPrice();
     } else if (wasPass && !_ownAmount) {
@@ -171,14 +190,35 @@ class _CashEntryFormState extends State<_CashEntryForm> {
     'onDate': _day,
     'method': _method,
     'note': _note.text.trim().isEmpty ? null : _note.text.trim(),
-    if (_isPass)
+    if (_selling) ...{
       'pass': {
-        'kind': _pass!.kind,
-        if (_pass!.planId != null) 'planId': _pass!.planId,
-        if (_pass!.kind == 'other') 'name': _passName.text.trim(),
-        'quantity': _sold,
+        'kind': _pass.kind,
+        'planId': ?_pass.planId,
+        if (_pass.kind == 'other') ...{
+          'name': _passName.text.trim(),
+          'durationValue': int.parse(_length.text.trim()),
+          'durationUnit': _unit,
+        },
       },
+      'member': _buyer.body,
+    },
   };
+
+  /// What went wrong, in the book's own words where it has them.
+  String _reason(Object e) {
+    final key = switch (e is ApiException ? e.code : null) {
+      'plan_not_offered' => 'passGone',
+      'already_a_member' => 'error.alreadyMember',
+      'already_invited' => 'error.alreadyInvited',
+      'email_already_registered' => 'error.emailTaken',
+      'member_suspended' => 'error.suspended',
+      'sale_in_progress' => 'error.inProgress',
+      _ => null,
+    };
+    return key != null
+        ? context.tr('cashBook.$key')
+        : errorMessage(FFLocaleScope.of(context), e);
+  }
 
   Future<void> _run(Future<void> Function(ApiClient api) act) async {
     setState(() {
@@ -187,20 +227,22 @@ class _CashEntryFormState extends State<_CashEntryForm> {
     });
     try {
       await act(AppScope.of(context).api);
-      if (mounted) Navigator.of(context).pop(true);
+      if (mounted) Navigator.of(context).pop((true, _invited));
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = e is ApiException && e.code == 'plan_not_offered'
-            ? cashText(context, 'passGone')
-            : errorMessage(FFLocaleScope.of(context), e);
+        _error = _reason(e);
       });
     }
   }
 
   Future<void> _save() async {
     if (_busy || !_form.currentState!.validate()) return;
+    if (_selling && !_buyer.chosen) {
+      setState(() => _error = cashText(context, 'member.required'));
+      return;
+    }
     final body = _body;
     await _run((api) async {
       if (_prior case final prior?) {
@@ -217,6 +259,9 @@ class _CashEntryFormState extends State<_CashEntryForm> {
       if (res['already'] == true && id is String) {
         await api.ownerCashBookCorrect(widget.gymId, id, body);
       }
+      if ((res['invitation'] as Map?)?['token'] case final String token) {
+        _invited = (token: token, name: _buyer.name.text.trim());
+      }
     });
   }
 
@@ -224,13 +269,20 @@ class _CashEntryFormState extends State<_CashEntryForm> {
     final yes = await showFFConfirmDialog(
       context,
       title: cashText(context, 'remove.title'),
-      message: cashText(context, 'remove.body'),
+      message: _wasSale
+          ? cashText(context, 'remove.saleBody')
+          : cashText(context, 'remove.body'),
       confirmLabel: cashText(context, 'remove'),
       destructive: true,
       confirmKey: const Key('cash-remove-confirm'),
     );
     if (!yes || !mounted) return;
-    await _run((api) => api.ownerCashBookRemove(widget.gymId, _prior!.id));
+    final snack = FFSnack.of(context);
+    final kept = cashText(context, 'remove.kept');
+    await _run((api) async {
+      final left = await api.ownerCashBookRemove(widget.gymId, _prior!.id);
+      if (left == 'kept') snack.success(kept);
+    });
   }
 
   Future<void> _loadHistory() async {
@@ -268,19 +320,19 @@ class _CashEntryFormState extends State<_CashEntryForm> {
   List<Widget> _passFields(BuildContext context) => [
     FFFieldLabel(cashText(context, 'whichPass')),
     _chips<CashPassOption>(
-      [..._passes, _otherPass],
+      [...widget.book.passes, _otherPass],
       id: (p) => 'cash-pass-${p.id}',
       label: (p) => p.priceTzs == null
           ? cashPassName(context, p.kind, p.name)
           : '${cashPassName(context, p.kind, p.name)}, ${formatCurrency(p.priceTzs!)}',
-      selected: (p) => _pass?.id == p.id,
+      selected: (p) => _pass.id == p.id,
       onSelected: (p) => setState(() {
         _pass = p;
         _ownAmount = false;
         _followPrice();
       }),
     ),
-    if (_pass?.kind == 'other') ...[
+    if (_pass.kind == 'other') ...[
       const SizedBox(height: FFTokens.spacingSm),
       FFTextField(
         key: const Key('cash-pass-name'),
@@ -291,24 +343,37 @@ class _CashEntryFormState extends State<_CashEntryForm> {
             ? context.tr('onboarding.required')
             : null,
       ),
+      const SizedBox(height: FFTokens.spacingMd),
+      FFTextField(
+        key: const Key('cash-length'),
+        controller: _length,
+        label: cashText(context, 'length'),
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        validator: (v) {
+          final n = int.tryParse(v?.trim() ?? '') ?? 0;
+          final max = cashMaxDuration[_unit]!;
+          return n < 1 || n > max
+              ? cashText(context, 'lengthError', {'max': max})
+              : null;
+        },
+      ),
+      const SizedBox(height: FFTokens.spacingSm),
+      FFSegmented(
+        value: _unit,
+        options: [
+          for (final u in cashMaxDuration.keys)
+            (u, context.tr('cashBook.unit.$u')),
+        ],
+        onChanged: (u) => setState(() => _unit = u),
+      ),
     ],
     const SizedBox(height: FFTokens.spacingMd),
-    FFTextField(
-      key: const Key('cash-quantity'),
-      controller: _quantity,
-      label: cashText(context, 'howMany'),
-      keyboardType: TextInputType.number,
-      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-      onChanged: (_) => setState(_followPrice),
-      validator: (v) {
-        final n = int.tryParse(v?.trim() ?? '') ?? 0;
-        return n < 1 || n > cashMaxQuantity
-            ? cashText(context, 'howManyError', {'max': cashMaxQuantity})
-            : null;
-      },
+    CashBuyerField(gymId: widget.gymId, buyer: _buyer),
+    const SizedBox(height: FFTokens.spacingSm),
+    FFAlert(
+      message: cashText(context, _pass.people > 1 ? 'groupNote' : 'passNote'),
     ),
-    const SizedBox(height: FFTokens.spacingMd),
-    FFAlert(message: cashText(context, 'passNote')),
     const SizedBox(height: FFTokens.spacingMd),
   ];
 
@@ -316,7 +381,7 @@ class _CashEntryFormState extends State<_CashEntryForm> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     const gap = SizedBox(height: FFTokens.spacingMd);
-    final price = _isPass ? _pass?.priceTzs : null;
+    final price = _selling ? _pass.priceTzs : null;
     // Said back with its commas, so that a zero too many is seen.
     final typed = int.tryParse(_amount.text.trim()) ?? 0;
     return Form(
@@ -324,16 +389,37 @@ class _CashEntryFormState extends State<_CashEntryForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          FFFieldLabel(cashText(context, widget.isIn ? 'whatIn' : 'whatOut')),
-          _chips<String>(
-            widget.isIn ? cashInCategories : cashOutCategories,
-            id: (c) => 'cash-category-$c',
-            label: (c) => cashCategoryName(context, widget.isIn, c),
-            selected: (c) => c == _category,
-            onSelected: _choose,
-          ),
+          if (_wasSale) ...[
+            Text(
+              cashEntryTitle(context, _prior!),
+              style: theme.textTheme.titleMedium,
+            ),
+            Text(
+              [
+                ?cashSoldTo(context, _prior!),
+                cashDayShort(_day),
+              ].join(', '),
+              style: theme.textTheme.bodyMedium,
+            ),
+            const SizedBox(height: FFTokens.spacingSm),
+            FFAlert(message: cashText(context, 'saleFixed')),
+          ] else ...[
+            FFFieldLabel(cashText(context, widget.isIn ? 'whatIn' : 'whatOut')),
+            _chips<String>(
+              [
+                for (final c
+                    in widget.isIn ? cashInCategories : cashOutCategories)
+                  // A pass is sold to somebody, so it is always a new record.
+                  if (c != 'pass' || _prior == null) c,
+              ],
+              id: (c) => 'cash-category-$c',
+              label: (c) => cashCategoryName(context, widget.isIn, c),
+              selected: (c) => c == _category,
+              onSelected: _choose,
+            ),
+          ],
           gap,
-          if (_isPass) ..._passFields(context),
+          if (_selling) ..._passFields(context),
           FFTextField(
             key: const Key('cash-amount'),
             autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -344,9 +430,8 @@ class _CashEntryFormState extends State<_CashEntryForm> {
               FilteringTextInputFormatter.digitsOnly,
               LengthLimitingTextInputFormatter(10),
             ],
-            helperText: price != null && _sold != null
+            helperText: price != null
                 ? cashText(context, 'amountHelp', {
-                    'n': _sold!,
                     'price': formatCurrency(price),
                   })
                 : _category == 'salaries'
@@ -364,17 +449,19 @@ class _CashEntryFormState extends State<_CashEntryForm> {
             },
           ),
           gap,
-          FFFieldLabel(cashText(context, 'day')),
-          FFButton(
-            key: const Key('cash-day'),
-            label: _day == widget.book.today
-                ? '${context.tr('owner.filterToday')}, ${cashDayShort(_day)}'
-                : DateFormat('EEE, d MMM y').format(cashDay(_day)),
-            icon: Icons.calendar_today_outlined,
-            variant: FFButtonVariant.secondary,
-            onPressed: _pickDay,
-          ),
-          gap,
+          if (!_wasSale) ...[
+            FFFieldLabel(cashText(context, 'day')),
+            FFButton(
+              key: const Key('cash-day'),
+              label: _day == widget.book.today
+                  ? '${context.tr('owner.filterToday')}, ${cashDayShort(_day)}'
+                  : DateFormat('EEE, d MMM y').format(cashDay(_day)),
+              icon: Icons.calendar_today_outlined,
+              variant: FFButtonVariant.secondary,
+              onPressed: _pickDay,
+            ),
+            gap,
+          ],
           FFFieldLabel(cashText(context, 'method')),
           FFSegmented(
             value: _method,

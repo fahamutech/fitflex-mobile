@@ -26,7 +26,9 @@ const cashOutCategories = [
 ];
 const cashMethods = ['cash', 'mobile_money', 'bank', 'other'];
 const cashMaxAmountTzs = 1000000000;
-const cashMaxQuantity = 1000;
+
+/// How long a pass that is on no list may run.
+const cashMaxDuration = {'days': 730, 'weeks': 104, 'months': 24};
 const cashMaxNote = 200;
 
 Map<String, dynamic> _map(Object? v) =>
@@ -62,6 +64,7 @@ class CashPassOption {
     this.planId,
     this.name,
     this.priceTzs,
+    this.people = 1,
   });
 
   factory CashPassOption.fromJson(Map<String, dynamic> j) => CashPassOption(
@@ -69,6 +72,7 @@ class CashPassOption {
     planId: j['planId'] as String?,
     name: j['name'] as String?,
     priceTzs: j['priceTzs'] is num ? _int(j['priceTzs']) : null,
+    people: max(1, _int(j['people'])),
   );
 
   /// daily | weekly | monthly | custom | other (on no list).
@@ -77,39 +81,41 @@ class CashPassOption {
   final String? name;
   final int? priceTzs;
 
+  /// How many people it covers.
+  final int people;
+
   String get id => planId ?? kind;
 }
 
 /// The pass in an entry, as it was on the day it was sold.
 class CashSoldPass {
-  const CashSoldPass({
-    required this.kind,
-    this.planId,
-    this.name,
-    this.unitPriceTzs,
-    this.quantity = 1,
-  });
+  const CashSoldPass({required this.kind, this.name});
 
   static CashSoldPass? fromJson(Object? v) {
     final j = _map(v);
     return j['kind'] == null
         ? null
-        : CashSoldPass(
-            kind: '${j['kind']}',
-            planId: j['planId'] as String?,
-            name: j['name'] as String?,
-            unitPriceTzs: j['unitPriceTzs'] is num
-                ? _int(j['unitPriceTzs'])
-                : null,
-            quantity: max(1, _int(j['quantity'])),
-          );
+        : CashSoldPass(kind: '${j['kind']}', name: j['name'] as String?);
   }
 
   final String kind;
-  final String? planId;
   final String? name;
-  final int? unitPriceTzs;
-  final int quantity;
+}
+
+/// Who bought the pass in an entry.
+class CashSoldTo {
+  const CashSoldTo({required this.state, this.name});
+
+  static CashSoldTo? fromJson(Object? v) {
+    final j = _map(v);
+    return j['state'] == null
+        ? null
+        : CashSoldTo(state: '${j['state']}', name: j['name'] as String?);
+  }
+
+  /// member | invited (has not accepted yet) | lapsed (never accepted)
+  final String state;
+  final String? name;
 }
 
 /// Something the owner wrote down.
@@ -123,6 +129,7 @@ class CashEntry {
     required this.method,
     this.note,
     this.pass,
+    this.soldTo,
   });
 
   factory CashEntry.fromJson(Map<String, dynamic> j) => CashEntry(
@@ -134,6 +141,7 @@ class CashEntry {
     method: '${j['method']}',
     note: j['note'] as String?,
     pass: CashSoldPass.fromJson(j['pass']),
+    soldTo: CashSoldTo.fromJson(j['member']),
   );
 
   final String id;
@@ -144,6 +152,7 @@ class CashEntry {
   final String method;
   final String? note;
   final CashSoldPass? pass;
+  final CashSoldTo? soldTo;
 }
 
 /// One change kept on an entry.
