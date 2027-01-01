@@ -308,10 +308,10 @@ class MemberShellState extends State<MemberShell> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _refreshAll();
     // Phone step counting: read while the app is open.
-    _stepsTimer = Timer.periodic(
-      const Duration(minutes: 1),
-      (_) => syncPhoneSteps(),
-    );
+    _stepsTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+      syncPhoneSteps();
+      syncHealth();
+    });
     _qrTimer = Timer.periodic(const Duration(seconds: 30), (_) {
       if (_data.canCheckIn) _refreshQr();
     });
@@ -342,6 +342,7 @@ class MemberShellState extends State<MemberShell> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       syncPhoneSteps();
+      syncHealth();
       unawaited(_claimGymPasses());
       // A gym may have scanned this member while the app was in the back.
       unawaited(refreshRewards());
@@ -358,11 +359,24 @@ class MemberShellState extends State<MemberShell> with WidgetsBindingObserver {
     if (await steps.sync(scope.api) && mounted) await _refreshActivity();
   }
 
+  /// Reads Health Connect (when the member connected their watch) and, if the
+  /// server got something new, reloads activity. Paced by [HealthSync].
+  Future<void> syncHealth({bool force = false}) async {
+    if (!mounted) return;
+    final scope = AppScope.of(context);
+    final health = scope.healthSync;
+    if (health == null || !health.enabled || _auth?.token == null) return;
+    if (await health.sync(scope.api, force: force) && mounted) {
+      await _refreshActivity();
+    }
+  }
+
   Future<void> _refreshAll() async {
     _data.update((d) => d.loading = true);
     try {
       // Doesn't hold up the rest: it reloads activity itself if it sent steps.
       unawaited(syncPhoneSteps());
+      unawaited(syncHealth());
       await Future.wait([
         _refreshMe(),
         _refreshGyms(),

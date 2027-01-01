@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'shared/activity/activity_config.dart';
 import 'shared/activity/activity_provider.dart';
 import 'shared/activity/goal_repository.dart';
+import 'shared/activity/health_sync.dart';
 import 'shared/activity/manual_activity_log.dart';
 import 'shared/activity/phone_steps.dart';
 import 'shared/activity/run_recorder.dart';
@@ -25,6 +26,7 @@ class AppScope extends InheritedWidget {
     this.programmeRepository,
     this.manualActivityLog,
     this.phoneSteps,
+    this.healthSync,
     this.runRecorder,
     this.inbox,
     required super.child,
@@ -45,6 +47,11 @@ class AppScope extends InheritedWidget {
   /// Counting steps with this phone. Null where it isn't offered (sample
   /// data, web, widget tests), which hides the feature.
   final PhoneSteps? phoneSteps;
+
+  /// Watch data through Health Connect. Null where it isn't offered (the
+  /// HEALTH_CONNECT switch off, sample data, iPhone, web, widget tests),
+  /// which hides the feature.
+  final HealthSync? healthSync;
 
   /// Recording runs with GPS. Null where it isn't offered (sample data,
   /// web, widget tests), which hides "Record a run".
@@ -81,6 +88,7 @@ class AppScope extends InheritedWidget {
       programmeRepository != oldWidget.programmeRepository ||
       manualActivityLog != oldWidget.manualActivityLog ||
       phoneSteps != oldWidget.phoneSteps ||
+      healthSync != oldWidget.healthSync ||
       runRecorder != oldWidget.runRecorder ||
       inbox != oldWidget.inbox;
 }

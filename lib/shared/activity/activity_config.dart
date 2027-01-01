@@ -8,10 +8,12 @@ import '../api_client.dart';
 import 'activity_provider.dart';
 import 'api_activity_provider.dart';
 import 'goal_repository.dart';
+import 'health_sync.dart';
 import 'manual_activity_log.dart';
 import 'mock/mock_activity_provider.dart';
 import 'phone_steps.dart';
 import 'providers/geolocator_gps_source.dart';
+import 'providers/health_connect_source.dart';
 import 'providers/phone_step_counter.dart';
 import 'run_recorder.dart';
 import 'sample_activity_log.dart';
@@ -95,6 +97,15 @@ bool runRecordingSupported() => const GeolocatorGpsSource().isSupported;
 
 RunRecorder createRunRecorder() =>
     RunRecorder(gps: const GeolocatorGpsSource(), store: PrefsStepStore());
+
+// ── Watch data through Health Connect ───────────────────────────────────────
+
+/// Whether this build and platform can read Health Connect (Android, with
+/// HEALTH_CONNECT on).
+bool healthSyncSupported() => const HealthConnectSource().isSupported;
+
+HealthSync createHealthSync() =>
+    HealthSync(source: const HealthConnectSource());
 
 // ── Counting steps with this phone ─────────────────────────────────────────
 

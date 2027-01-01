@@ -21,12 +21,17 @@ class PhoneStepsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final steps = context.getInheritedWidgetOfExactType<AppScope>()?.phoneSteps;
+    final health = context
+        .getInheritedWidgetOfExactType<AppScope>()
+        ?.healthSync;
     if (steps == null || !steps.supported) return const SizedBox.shrink();
     return ListenableBuilder(
-      listenable: steps,
+      listenable: Listenable.merge([steps, health]),
       builder: (context, _) {
         if (!steps.loaded) return const SizedBox.shrink();
         if (steps.enabled) return _Counting(steps: steps);
+        // A connected watch already counts the day's steps.
+        if (health != null && health.enabled) return const SizedBox.shrink();
         if (dismissible && steps.promptDismissed) {
           return const SizedBox.shrink();
         }

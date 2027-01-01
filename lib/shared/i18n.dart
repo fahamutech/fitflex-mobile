@@ -2821,6 +2821,25 @@ class FFLocale extends ChangeNotifier {
       'phoneSteps.switchBody':
           'Reads this phone\'s step counter and adds each day\'s steps to your activity. Turning it off stops counting; days already added stay.',
       'origin.platform.phone_sensor': 'This phone',
+      'healthConnect.title': 'Connect your watch',
+      'healthConnect.body':
+          'See the steps and workouts from your watch in FitFlex, and count them toward your goals and challenges. It works with Samsung, Garmin, Amazfit, Xiaomi and Fitbit, through Health Connect on your phone. FitFlex only reads, starting from today.',
+      'healthConnect.enable': 'Connect',
+      'healthConnect.needsUpdate':
+          'Your phone needs the latest Health Connect from Google Play first. Then come back here to connect your watch.',
+      'healthConnect.update': 'Get Health Connect',
+      'healthConnect.refused':
+          'FitFlex can\'t see your watch\'s steps and workouts yet. Allow them in Health Connect, under App permissions, then tap Connect.',
+      'healthConnect.open': 'Open Health Connect',
+      'healthConnect.onToast':
+          'Connected. If nothing shows, turn on Health Connect sharing in your watch\'s own app.',
+      'healthConnect.deniedToast':
+          'Not connected. FitFlex needs your permission in Health Connect.',
+      'healthConnect.connected':
+          'Watch connected through Health Connect. Nothing showing? Turn on Health Connect sharing in your watch\'s app.',
+      'healthConnect.switchTitle': 'Steps and workouts from your watch',
+      'healthConnect.switchBody':
+          'Reads your steps, distance and workouts from Health Connect and adds them to your activity. Workouts stay private. Turning it off stops reading; what was added stays.',
       'reward.yours': 'Your rewards',
       'reward.why.finished': 'Challenge completed',
       'reward.why.top': 'You placed #{n}',
@@ -13336,6 +13355,27 @@ class FFLocale extends ChangeNotifier {
       'phoneSteps.switchBody':
           'Inasoma kihesabu hatua cha simu hii na kuongeza hatua za kila siku kwenye shughuli zako. Ukizima, kuhesabu kunasimama; siku zilizokwisha ongezwa zinabaki.',
       'origin.platform.phone_sensor': 'Simu hii',
+      // Swahili draft: needs native review.
+      'healthConnect.title': 'Unganisha watch yako', // TODO(sw-review)
+      'healthConnect.body': // TODO(sw-review)
+          'Ona hatua na mazoezi ya watch yako ndani ya FitFlex, na yahesabiwe kwenye malengo na challenge zako. Inafanya kazi na Samsung, Garmin, Amazfit, Xiaomi na Fitbit, kupitia Health Connect kwenye simu yako. FitFlex inasoma tu, kuanzia leo.',
+      'healthConnect.enable': 'Unganisha', // TODO(sw-review)
+      'healthConnect.needsUpdate': // TODO(sw-review)
+          'Simu yako inahitaji Health Connect mpya kutoka Google Play kwanza. Kisha rudi hapa kuunganisha watch yako.',
+      'healthConnect.update': 'Pata Health Connect', // TODO(sw-review)
+      'healthConnect.refused': // TODO(sw-review)
+          'FitFlex bado haioni hatua na mazoezi ya watch yako. Ruhusu kwenye Health Connect, sehemu ya ruhusa za app, kisha gusa Unganisha.',
+      'healthConnect.open': 'Fungua Health Connect', // TODO(sw-review)
+      'healthConnect.onToast': // TODO(sw-review)
+          'Imeunganishwa. Kama huoni kitu, washa Health Connect kwenye app ya watch yako.',
+      'healthConnect.deniedToast': // TODO(sw-review)
+          'Haijaunganishwa. FitFlex inahitaji ruhusa yako kwenye Health Connect.',
+      'healthConnect.connected': // TODO(sw-review)
+          'Watch imeunganishwa kupitia Health Connect. Huoni kitu? Washa Health Connect kwenye app ya watch yako.',
+      'healthConnect.switchTitle': // TODO(sw-review)
+          'Hatua na mazoezi kutoka kwenye watch yako',
+      'healthConnect.switchBody': // TODO(sw-review)
+          'Inasoma hatua, umbali na mazoezi yako kutoka Health Connect na kuyaongeza kwenye shughuli zako. Mazoezi yanabaki kuwa siri yako. Ukizima, kusoma kunasimama; vilivyoongezwa vinabaki.',
       'reward.yours': 'Zawadi zako',
       'reward.why.finished': 'Challenge imekamilika',
       'reward.why.top': 'Umeshika nafasi ya {n}',

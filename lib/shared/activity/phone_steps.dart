@@ -283,7 +283,8 @@ class WorkmanagerStepBackground implements StepBackground {
 /// record — the same record the server keeps once it's uploaded — so Home
 /// and the Activity tab show the steps straight away, even offline or
 /// before the upload lands. A day uses whichever is higher, the phone's
-/// count or the server's. Distance is estimated from steps (see
+/// count or the server's, which may have come from a watch: one record a
+/// day, never both. Distance is estimated from steps (see
 /// [estimateWalkKm]); the phone sensor measures nothing else.
 List<Activity> withPhoneSteps(
   List<Activity> activities,
@@ -293,8 +294,7 @@ List<Activity> withPhoneSteps(
 }) {
   final out = [...activities];
   bool isPhoneDay(Activity a, String key) =>
-      a.source == ActivitySource.device &&
-      a.devicePlatform == DevicePlatform.phoneSensor &&
+      a.isDailyStepTotal &&
       (a.externalId == 'steps:$key' || dayKey(a.startedAt) == key);
 
   Activity dayRecord(Activity? base, String key, int steps) => Activity(
