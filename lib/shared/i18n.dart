@@ -2891,6 +2891,50 @@ class FFLocale extends ChangeNotifier {
       'phoneSteps.switchBody':
           'Reads this phone\'s step counter and adds each day\'s steps to your activity. Turning it off stops counting; days already added stay.',
       'origin.platform.phone_sensor': 'This phone',
+      'healthConnect.title': 'Connect your watch',
+      'healthConnect.body':
+          'See the steps and workouts from your watch in FitFlex, and count them toward your goals and challenges. It works with Samsung, Garmin, Amazfit, Xiaomi and Fitbit, through Health Connect on your phone. FitFlex only reads, starting from today.',
+      'healthConnect.enable': 'Connect',
+      'healthConnect.needsUpdate':
+          'Your phone needs the latest Health Connect from Google Play first. Then come back here to connect your watch.',
+      'healthConnect.update': 'Get Health Connect',
+      'healthConnect.refused':
+          'FitFlex can\'t see your watch\'s steps and workouts yet. Allow them in Health Connect, under App permissions, then tap Connect.',
+      'healthConnect.open': 'Open Health Connect',
+      'healthConnect.onToast':
+          'Connected. If nothing shows, turn on Health Connect sharing in your watch\'s own app.',
+      'healthConnect.deniedToast':
+          'Not connected. FitFlex needs your permission in Health Connect.',
+      'healthConnect.connected':
+          'Watch connected through Health Connect. Nothing showing? Turn on Health Connect sharing in your watch\'s app.',
+      'healthConnect.switchTitle': 'Steps and workouts from your watch',
+      'healthConnect.switchBody':
+          'Reads your steps, distance and workouts from Health Connect and adds them to your activity. Workouts stay private. Turning it off stops reading; what was added stays.',
+      'strava.connect': 'Connect Strava',
+      'strava.connectBody': 'Then you can send this run to your Strava.',
+      'strava.send': 'Send to Strava',
+      'strava.sendBody': 'This run, with its route and name.',
+      'strava.confirmTitle': 'Send this run to Strava?',
+      'strava.confirmBody':
+          'Your route, times and the run\'s name go to your Strava account. Who can see them there is set in Strava.',
+      'strava.confirm': 'Send',
+      'strava.cancel': 'Not now',
+      'strava.processing': 'Strava is reading your run',
+      'strava.processingBody': 'Tap to check again.',
+      'strava.sent': 'On your Strava',
+      'strava.sentBody': 'This run was sent to Strava.',
+      'strava.view': 'Open it in Strava',
+      'strava.sentToast': 'Your run is on Strava.',
+      'strava.reconnect':
+          'Strava is no longer connected. Connect it again, then send.',
+      'strava.rejected': 'Strava couldn\'t use this run. Please try again.',
+      'strava.later':
+          'Strava isn\'t answering right now. Please try again in a few minutes.',
+      'strava.openFailed': 'Couldn\'t open Strava. Please try again.',
+      'strava.stopped': 'Strava disconnected. Runs already there stay there.',
+      'strava.switchTitle': 'Send runs to Strava',
+      'strava.switchBody':
+          'You choose each run yourself. Turning it off disconnects Strava; runs already there stay there.',
       'reward.yours': 'Your rewards',
       'reward.why.finished': 'Challenge completed',
       'reward.why.top': 'You placed #{n}',
@@ -3629,6 +3673,145 @@ class FFLocale extends ChangeNotifier {
       'owner.noInvoices': 'No invoices yet.',
       'owner.invoicePaid': 'Paid',
       'owner.invoiceUnpaid': 'Unpaid',
+      // The gym owner's book of money in and out (GYM_CASH_BOOK).
+      'cashBook.title': 'Money in and out',
+      'cashBook.tile': 'Expenses',
+      'cashBook.left': 'Left over in {month}',
+      'cashBook.notProfit':
+          'Money in minus money out. This is not your profit.',
+      'cashBook.in': 'Money in',
+      'cashBook.out': 'Money out',
+      'cashBook.fitflexPaid': 'Already paid to you by FitFlex',
+      'cashBook.desk': 'Memberships at reception',
+      'cashBook.deskSub': 'Recorded when you add or renew a member',
+      'cashBook.byYou': 'Recorded here',
+      'cashBook.notCounted': 'Not counted in money in',
+      'cashBook.waiting': 'FitFlex has not paid this yet',
+      'cashBook.appSales': 'Plans bought in the app ({n})',
+      'cashBook.appSalesSub': 'Members paid FitFlex',
+      'cashBook.noneOut': 'No expense recorded this month.',
+      'cashBook.entries': 'What you recorded',
+      'cashBook.seeAll': 'See all ({n})',
+      'cashBook.moreEntries':
+          'Only the newest 1,000 are listed. The totals count all of them.',
+      'cashBook.removed': 'Removed ({n})',
+      'cashBook.private':
+          "Your staff can't see this page. FitFlex does not pay these bills.",
+      'cashBook.monthBefore': 'Month before',
+      'cashBook.monthAfter': 'Month after',
+      'cashBook.missing.one': '1 day has no income recorded',
+      'cashBook.missing.many': '{n} days have no income recorded',
+      'cashBook.missing.fix': 'Complete',
+      'cashBook.missing.title': 'Days with no income',
+      'cashBook.missing.none': 'No income',
+      'cashBook.missing.record': 'Record',
+      'cashBook.addIn': 'Income',
+      'cashBook.addOut': 'Expense',
+      'cashBook.record.in': 'Record income',
+      'cashBook.record.out': 'Record an expense',
+      'cashBook.correct.in': 'Correct income',
+      'cashBook.correct.out': 'Correct an expense',
+      'cashBook.whatIn': 'What was it for?',
+      'cashBook.whatOut': 'Type of expense',
+      'cashBook.whichPass': 'Which pass?',
+      'cashBook.pass.daily': 'Day pass',
+      'cashBook.pass.weekly': 'Weekly pass',
+      'cashBook.pass.monthly': 'Monthly pass',
+      'cashBook.pass.custom': 'Gym pass',
+      'cashBook.pass.other': 'Another pass',
+      'cashBook.passName': 'Name of the pass',
+      'cashBook.length': 'How long does it run?',
+      'cashBook.lengthError': 'Enter a number from 1 to {max}',
+      'cashBook.unit.days': 'Days',
+      'cashBook.unit.weeks': 'Weeks',
+      'cashBook.unit.months': 'Months',
+      'cashBook.passNote':
+          'They can scan at the door and get a reminder before it ends. If they still have days left, this pass is added at the end.',
+      'cashBook.groupNote':
+          'This pass is for more than one person. Choose who paid here, then add the others under Members with no amount.',
+      'cashBook.saleFixed':
+          'You can change the amount, how it was paid and the note. To change the pass, the person or the day, remove it and record it again.',
+      'cashBook.member': 'Who did you sell it to?',
+      'cashBook.member.search': 'Search by name or phone',
+      'cashBook.member.none': 'No member found. Add them as new.',
+      'cashBook.member.more': '{n} more. Search to find them.',
+      'cashBook.member.new': 'Add a new member',
+      'cashBook.member.list': 'Choose from my members',
+      'cashBook.member.change': 'Change',
+      'cashBook.member.until': 'until {day}',
+      'cashBook.member.ended': 'ended {day}',
+      'cashBook.member.name': 'Full name',
+      'cashBook.member.contact': 'Phone number or email',
+      'cashBook.member.contactHelp':
+          'If they already use FitFlex, enter the one they signed up with. They keep the same account.',
+      'cashBook.member.contactError': 'Enter a phone number or an email',
+      'cashBook.member.required': 'Choose the member who bought this pass.',
+      'cashBook.member.unknown': 'Member',
+      'cashBook.member.invited': 'invited, not accepted yet',
+      'cashBook.member.lapsed': 'did not accept',
+      'cashBook.invited.title': 'Send them this link',
+      'cashBook.invited.body':
+          'The sale is recorded. {name} opens the link and accepts, and then the pass works at the door.',
+      'cashBook.error.alreadyMember':
+          'This person is already your member. Choose them from the list.',
+      'cashBook.error.alreadyInvited':
+          'This person already has an invitation from your gym that they have not accepted.',
+      'cashBook.onFitflex.title': 'They are already on FitFlex',
+      'cashBook.onFitflex.body':
+          '{contact} already has a FitFlex account. Ask them their name. If it is them, the pass goes to the account they have.',
+      'cashBook.onFitflex.who': 'Is this {name}?',
+      'cashBook.onFitflex.yes': 'Yes, it’s them',
+      'cashBook.onFitflex.no': 'No',
+      'cashBook.error.suspended':
+          'This member’s FitFlex account is suspended, so the pass would not work.',
+      'cashBook.error.inProgress':
+          'They are accepting the invitation right now. Try again in a few minutes.',
+      'cashBook.passGone':
+          'Your gym no longer sells this pass. Close this and open it again to see the current ones.',
+      'cashBook.amount': 'Amount (TSh)',
+      'cashBook.amountHelp':
+          'The price is {price}. Change it if they paid a different amount.',
+      'cashBook.amountError': 'Enter an amount from TSh 1 to TSh 1,000,000,000',
+      'cashBook.salariesHelp': 'Write the total only, with no names.',
+      'cashBook.day': 'Day',
+      'cashBook.method': 'How was it paid?',
+      'cashBook.method.cash': 'Cash',
+      'cashBook.method.mobile_money': 'Mobile money',
+      'cashBook.method.bank': 'Bank',
+      'cashBook.method.other': 'Other',
+      'cashBook.note': 'Note (optional)',
+      'cashBook.save': 'Save',
+      'cashBook.remove': 'Remove',
+      'cashBook.remove.title': 'Remove this?',
+      'cashBook.remove.body':
+          'It leaves the totals. You can still see it under "Removed".',
+      'cashBook.remove.saleBody':
+          'It leaves the totals, and the membership goes back to how it was before this sale.',
+      'cashBook.remove.kept':
+          'Removed. The membership was changed after this sale, so check it under Members.',
+      'cashBook.history': 'History',
+      'cashBook.history.added': 'Recorded',
+      'cashBook.history.corrected': 'Corrected',
+      'cashBook.history.removed': 'Removed',
+      'cashBook.history.was': 'it was {amount}',
+      'cashBook.in.pass': 'Passes',
+      'cashBook.in.drinks': 'Drinks',
+      'cashBook.in.products': 'Products',
+      'cashBook.in.studio_rent': 'Studio hire',
+      'cashBook.in.parking': 'Parking',
+      'cashBook.in.other': 'Other',
+      'cashBook.out.electricity': 'Electricity',
+      'cashBook.out.water': 'Water',
+      'cashBook.out.rent': 'Rent',
+      'cashBook.out.salaries': 'Salaries',
+      'cashBook.out.cleaning': 'Cleaning',
+      'cashBook.out.maintenance': 'Maintenance',
+      'cashBook.out.equipment': 'Equipment',
+      'cashBook.out.internet': 'Internet',
+      'cashBook.out.security': 'Security',
+      'cashBook.out.tax_licences': 'Tax and licences',
+      'cashBook.out.marketing': 'Advertising',
+      'cashBook.out.other': 'Other',
       'owner.statements': 'FitFlex statements',
       'owner.statementsHint':
           'What FitFlex owes your gym each month for pass and sponsored visits.',
@@ -8935,13 +9118,14 @@ class FFLocale extends ChangeNotifier {
       'ownPass.rateCard': "Rate card",
       'ownPass.mode.standard': "Day, week and month",
       'ownPass.mode.standardHint':
-          "The usual prices. You can add your own passes too.",
-      'ownPass.mode.own': "Only my own passes",
-      'ownPass.mode.ownHint': "Members see only the passes you set here.",
+          "The usual prices. You can add custom passes too.",
+      'ownPass.mode.own': "Custom passes only",
+      'ownPass.mode.ownHint':
+          "Members see only the custom passes you set here.",
       'ownPass.dayForPass': "Day price for FitFlex Pass (TSh)",
       'ownPass.dayForPassHint':
           "Nobody can buy it. It's used to work out your pay when a FitFlex Pass member visits.",
-      'ownPass.listTitle': "Your own passes",
+      'ownPass.listTitle': "Your custom passes",
       'ownPass.empty': "For example 3 months, 1 year or 1 month for a couple.",
       'ownPass.add': "Add a pass",
       'ownPass.addTitle': "Add a pass",
@@ -8975,12 +9159,12 @@ class FFLocale extends ChangeNotifier {
       'ownPass.save': "Save pass",
       'ownPass.remove': "Remove this pass",
       'ownPass.loadFailed':
-          "Your passes could not be loaded. Close this page and open it again.",
+          "Your custom passes could not be loaded. Close this page and open it again.",
       'ownPass.notAllSaved':
           "Your gym is saved, but some passes are not. Add them again under Edit gym.",
       'ownPass.error.range': "Enter a number from {min} to {max}.",
       'ownPass.error.price': "Enter a price in whole shillings.",
-      'ownPass.error.needOne': "Add at least one pass that is on sale.",
+      'ownPass.error.needOne': "Add at least one custom pass that is on sale.",
       'gymPass.sectionNoteOwnOnly':
           "This gym's own passes. They are separate from FitFlex Pass.",
       // Custom Gym Passes (phase 4).
@@ -13340,6 +13524,70 @@ class FFLocale extends ChangeNotifier {
       'phoneSteps.switchBody':
           'Inasoma kihesabu hatua cha simu hii na kuongeza hatua za kila siku kwenye shughuli zako. Ukizima, kuhesabu kunasimama; siku zilizokwisha ongezwa zinabaki.',
       'origin.platform.phone_sensor': 'Simu hii',
+      // Swahili draft: needs native review.
+      'healthConnect.title': 'Unganisha watch yako', // TODO(sw-review)
+      'healthConnect.body': // TODO(sw-review)
+          'Ona hatua na mazoezi ya watch yako ndani ya FitFlex, na yahesabiwe kwenye malengo na challenge zako. Inafanya kazi na Samsung, Garmin, Amazfit, Xiaomi na Fitbit, kupitia Health Connect kwenye simu yako. FitFlex inasoma tu, kuanzia leo.',
+      'healthConnect.enable': 'Unganisha', // TODO(sw-review)
+      'healthConnect.needsUpdate': // TODO(sw-review)
+          'Simu yako inahitaji Health Connect mpya kutoka Google Play kwanza. Kisha rudi hapa kuunganisha watch yako.',
+      'healthConnect.update': 'Pata Health Connect', // TODO(sw-review)
+      'healthConnect.refused': // TODO(sw-review)
+          'FitFlex bado haioni hatua na mazoezi ya watch yako. Ruhusu kwenye Health Connect, sehemu ya ruhusa za app, kisha gusa Unganisha.',
+      'healthConnect.open': 'Fungua Health Connect', // TODO(sw-review)
+      'healthConnect.onToast': // TODO(sw-review)
+          'Imeunganishwa. Kama huoni kitu, washa Health Connect kwenye app ya watch yako.',
+      'healthConnect.deniedToast': // TODO(sw-review)
+          'Haijaunganishwa. FitFlex inahitaji ruhusa yako kwenye Health Connect.',
+      'healthConnect.connected': // TODO(sw-review)
+          'Watch imeunganishwa kupitia Health Connect. Huoni kitu? Washa Health Connect kwenye app ya watch yako.',
+      'healthConnect.switchTitle': // TODO(sw-review)
+          'Hatua na mazoezi kutoka kwenye watch yako',
+      'healthConnect.switchBody': // TODO(sw-review)
+          'Inasoma hatua, umbali na mazoezi yako kutoka Health Connect na kuyaongeza kwenye shughuli zako. Mazoezi yanabaki kuwa siri yako. Ukizima, kusoma kunasimama; vilivyoongezwa vinabaki.',
+      // Swahili draft: needs native review.
+      'strava.connect': // TODO(sw-review)
+          'Unganisha Strava',
+      'strava.connectBody': // TODO(sw-review)
+          'Kisha unaweza kutuma run hii kwenye Strava yako.',
+      'strava.send': // TODO(sw-review)
+          'Tuma kwenye Strava',
+      'strava.sendBody': // TODO(sw-review)
+          'Run hii, pamoja na njia na jina lake.',
+      'strava.confirmTitle': // TODO(sw-review)
+          'Tuma run hii kwenye Strava?',
+      'strava.confirmBody': // TODO(sw-review)
+          'Njia yako, muda na jina la run vitaenda kwenye account yako ya Strava. Nani anaziona huko unachagua ndani ya Strava.',
+      'strava.confirm': // TODO(sw-review)
+          'Tuma',
+      'strava.cancel': // TODO(sw-review)
+          'Si sasa',
+      'strava.processing': // TODO(sw-review)
+          'Strava inasoma run yako',
+      'strava.processingBody': // TODO(sw-review)
+          'Gusa kuangalia tena.',
+      'strava.sent': // TODO(sw-review)
+          'Iko kwenye Strava yako',
+      'strava.sentBody': // TODO(sw-review)
+          'Run hii imetumwa kwenye Strava.',
+      'strava.view': // TODO(sw-review)
+          'Ifungue kwenye Strava',
+      'strava.sentToast': // TODO(sw-review)
+          'Run yako iko kwenye Strava.',
+      'strava.reconnect': // TODO(sw-review)
+          'Strava haijaunganishwa tena. Iunganishe, kisha tuma.',
+      'strava.rejected': // TODO(sw-review)
+          'Strava imeshindwa kusoma run hii. Jaribu tena.',
+      'strava.later': // TODO(sw-review)
+          'Strava haijibu kwa sasa. Jaribu tena baada ya dakika chache.',
+      'strava.openFailed': // TODO(sw-review)
+          'Imeshindwa kufungua Strava. Jaribu tena.',
+      'strava.stopped': // TODO(sw-review)
+          'Strava imetenganishwa. Run zilizopo huko zinabaki.',
+      'strava.switchTitle': // TODO(sw-review)
+          'Tuma run kwenye Strava',
+      'strava.switchBody': // TODO(sw-review)
+          'Unachagua kila run mwenyewe. Ukizima, Strava inatenganishwa; run zilizopo huko zinabaki.',
       'reward.yours': 'Zawadi zako',
       'reward.why.finished': 'Challenge imekamilika',
       'reward.why.top': 'Umeshika nafasi ya {n}',
@@ -14019,6 +14267,145 @@ class FFLocale extends ChangeNotifier {
       'owner.noInvoices': 'Hakuna ankara bado.',
       'owner.invoicePaid': 'Imelipwa',
       'owner.invoiceUnpaid': 'Haijalipwa',
+      // The gym owner's book of money in and out (GYM_CASH_BOOK).
+      'cashBook.title': 'Mapato na matumizi',
+      'cashBook.tile': 'Matumizi',
+      'cashBook.left': 'Pesa iliyobaki {month}',
+      'cashBook.notProfit': 'Pesa iliyoingia kutoa iliyotoka. Hii si faida.',
+      'cashBook.in': 'Pesa iliyoingia',
+      'cashBook.out': 'Pesa iliyotoka',
+      'cashBook.fitflexPaid': 'FitFlex imeshakulipa',
+      'cashBook.desk': 'Membership za reception',
+      'cashBook.deskSub': 'Zinajirekodi ukimuongeza au ukim-renew member',
+      'cashBook.byYou': 'Imerekodiwa hapa',
+      'cashBook.notCounted': 'Haijahesabiwa kwenye pesa iliyoingia',
+      'cashBook.waiting': 'FitFlex bado haijalipa',
+      'cashBook.appSales': 'Plans zilizonunuliwa kwenye app ({n})',
+      'cashBook.appSalesSub': 'Members wamelipa kwa FitFlex',
+      'cashBook.noneOut': 'Hakuna matumizi yaliyorekodiwa mwezi huu.',
+      'cashBook.entries': 'Ulizorekodi',
+      'cashBook.seeAll': 'Ona zote ({n})',
+      'cashBook.moreEntries':
+          'Zinaonekana 1,000 za mwisho tu. Jumla imehesabu zote.',
+      'cashBook.removed': 'Zilizoondolewa ({n})',
+      'cashBook.private':
+          'Staff wako hawaoni ukurasa huu. FitFlex hailipi bili hizi.',
+      'cashBook.monthBefore': 'Mwezi uliopita',
+      'cashBook.monthAfter': 'Mwezi unaofuata',
+      'cashBook.missing.one': 'Siku 1 haina mapato yaliyorekodiwa',
+      'cashBook.missing.many': 'Siku {n} hazina mapato yaliyorekodiwa',
+      'cashBook.missing.fix': 'Kamilisha',
+      'cashBook.missing.title': 'Siku zisizo na mapato',
+      'cashBook.missing.none': 'Hakukuwa na mapato',
+      'cashBook.missing.record': 'Rekodi',
+      'cashBook.addIn': 'Mapato',
+      'cashBook.addOut': 'Matumizi',
+      'cashBook.record.in': 'Rekodi mapato',
+      'cashBook.record.out': 'Rekodi matumizi',
+      'cashBook.correct.in': 'Sahihisha mapato',
+      'cashBook.correct.out': 'Sahihisha matumizi',
+      'cashBook.whatIn': 'Mapato ya nini?',
+      'cashBook.whatOut': 'Aina ya matumizi',
+      'cashBook.whichPass': 'Pass gani?',
+      'cashBook.pass.daily': 'Pass ya siku',
+      'cashBook.pass.weekly': 'Pass ya wiki',
+      'cashBook.pass.monthly': 'Pass ya mwezi',
+      'cashBook.pass.custom': 'Pass ya gym',
+      'cashBook.pass.other': 'Pass nyingine',
+      'cashBook.passName': 'Jina la pass',
+      'cashBook.length': 'Inadumu muda gani?',
+      'cashBook.lengthError': 'Andika namba kuanzia 1 hadi {max}',
+      'cashBook.unit.days': 'Siku',
+      'cashBook.unit.weeks': 'Wiki',
+      'cashBook.unit.months': 'Miezi',
+      'cashBook.passNote':
+          'Ataweza ku-scan mlangoni, na atapata reminder kabla haijaisha. Kama bado ana siku zilizobaki, pass hii inaongezwa mwishoni.',
+      'cashBook.groupNote':
+          'Pass hii ni ya mtu zaidi ya mmoja. Chagua aliyelipa hapa, kisha waongeze wengine kwenye Members bila kiasi.',
+      'cashBook.saleFixed':
+          'Unaweza kubadilisha kiasi, njia ya malipo na maelezo. Kubadilisha pass, mtu au tarehe, ondoa kisha rekodi upya.',
+      'cashBook.member': 'Umemuuzia nani?',
+      'cashBook.member.search': 'Tafuta kwa jina au simu',
+      'cashBook.member.none': 'Hatujampata. Muandikishe kama member mpya.',
+      'cashBook.member.more': 'Wengine {n}. Tafuta ili uwaone.',
+      'cashBook.member.new': 'Andikisha member mpya',
+      'cashBook.member.list': 'Chagua kwenye members wangu',
+      'cashBook.member.change': 'Badilisha',
+      'cashBook.member.until': 'hadi {day}',
+      'cashBook.member.ended': 'iliisha {day}',
+      'cashBook.member.name': 'Jina kamili',
+      'cashBook.member.contact': 'Namba ya simu au email',
+      'cashBook.member.contactHelp':
+          'Kama tayari yuko FitFlex, andika aliyojisajili nayo. Ataendelea na account ile ile.',
+      'cashBook.member.contactError': 'Andika namba ya simu au email',
+      'cashBook.member.required': 'Chagua member aliyenunua pass hii.',
+      'cashBook.member.unknown': 'Member',
+      'cashBook.member.invited': 'amealikwa, bado hajakubali',
+      'cashBook.member.lapsed': 'hakukubali',
+      'cashBook.invited.title': 'Mtumie link hii',
+      'cashBook.invited.body':
+          'Mauzo yamerekodiwa. {name} afungue link na akubali, kisha pass itafanya kazi mlangoni.',
+      'cashBook.error.alreadyMember':
+          'Mtu huyu tayari ni member wako. Mchague kwenye list.',
+      'cashBook.error.alreadyInvited':
+          'Mtu huyu tayari ana mwaliko wa gym yako ambao hajaukubali.',
+      'cashBook.onFitflex.title': 'Tayari yuko FitFlex',
+      'cashBook.onFitflex.body':
+          '{contact} tayari ina account ya FitFlex. Muulize jina lake. Kama ni yeye, pass itaenda kwenye account aliyonayo.',
+      'cashBook.onFitflex.who': 'Je, huyu ni {name}?',
+      'cashBook.onFitflex.yes': 'Ndiyo, ni yeye',
+      'cashBook.onFitflex.no': 'Hapana',
+      'cashBook.error.suspended':
+          'Account ya FitFlex ya member huyu imesimamishwa, kwa hiyo pass haitafanya kazi.',
+      'cashBook.error.inProgress':
+          'Anakubali mwaliko sasa hivi. Jaribu tena baada ya dakika chache.',
+      'cashBook.passGone':
+          'Gym yako haiuzi tena pass hii. Funga kisha fungua tena uone zilizopo sasa.',
+      'cashBook.amount': 'Kiasi (TSh)',
+      'cashBook.amountHelp':
+          'Bei ni {price}. Badilisha kama amelipa kiasi kingine.',
+      'cashBook.amountError':
+          'Andika kiasi kuanzia TSh 1 hadi TSh 1,000,000,000',
+      'cashBook.salariesHelp': 'Andika jumla tu, bila majina.',
+      'cashBook.day': 'Tarehe',
+      'cashBook.method': 'Imelipwa kwa',
+      'cashBook.method.cash': 'Cash',
+      'cashBook.method.mobile_money': 'Mobile money',
+      'cashBook.method.bank': 'Benki',
+      'cashBook.method.other': 'Nyingine',
+      'cashBook.note': 'Maelezo (si lazima)',
+      'cashBook.save': 'Save',
+      'cashBook.remove': 'Ondoa',
+      'cashBook.remove.title': 'Ondoa hii?',
+      'cashBook.remove.body':
+          'Itatoka kwenye jumla. Bado utaiona kwenye "Zilizoondolewa".',
+      'cashBook.remove.saleBody':
+          'Itatoka kwenye jumla, na membership yake itarudi kama ilivyokuwa kabla ya mauzo haya.',
+      'cashBook.remove.kept':
+          'Imeondolewa. Membership yake ilibadilika baada ya mauzo haya, kwa hiyo iangalie kwenye Members.',
+      'cashBook.history': 'Historia',
+      'cashBook.history.added': 'Imerekodiwa',
+      'cashBook.history.corrected': 'Imesahihishwa',
+      'cashBook.history.removed': 'Imeondolewa',
+      'cashBook.history.was': 'ilikuwa {amount}',
+      'cashBook.in.pass': 'Pass',
+      'cashBook.in.drinks': 'Vinywaji',
+      'cashBook.in.products': 'Bidhaa',
+      'cashBook.in.studio_rent': 'Kukodisha studio',
+      'cashBook.in.parking': 'Parking',
+      'cashBook.in.other': 'Nyingine',
+      'cashBook.out.electricity': 'Umeme',
+      'cashBook.out.water': 'Maji',
+      'cashBook.out.rent': 'Pango',
+      'cashBook.out.salaries': 'Mishahara',
+      'cashBook.out.cleaning': 'Usafi',
+      'cashBook.out.maintenance': 'Maintenance',
+      'cashBook.out.equipment': 'Vifaa',
+      'cashBook.out.internet': 'Internet',
+      'cashBook.out.security': 'Ulinzi',
+      'cashBook.out.tax_licences': 'Kodi na leseni',
+      'cashBook.out.marketing': 'Matangazo',
+      'cashBook.out.other': 'Nyingine',
       'owner.statements': 'Taarifa za FitFlex',
       'owner.statementsHint':
           'Kiasi ambacho FitFlex inadaiwa na gym yako kila mwezi kwa ziara za pasi na za wadhamini.',
@@ -19452,15 +19839,15 @@ class FFLocale extends ChangeNotifier {
       'ownPass.rateCard': "Bei za gym", // TODO(sw-review)
       'ownPass.mode.standard': "Siku, wiki na mwezi", // TODO(sw-review)
       'ownPass.mode.standardHint':
-          "Bei za kawaida. Unaweza kuongeza pasi zako pia.", // TODO(sw-review)
-      'ownPass.mode.own': "Pasi zangu tu", // TODO(sw-review)
+          "Bei za kawaida. Unaweza kuongeza custom passes pia.", // TODO(sw-review)
+      'ownPass.mode.own': "Custom passes tu", // TODO(sw-review)
       'ownPass.mode.ownHint':
-          "Wateja wanaona pasi unazoweka hapa tu.", // TODO(sw-review)
+          "Wateja wanaona custom passes unazoweka hapa tu.", // TODO(sw-review)
       'ownPass.dayForPass':
           "Bei ya siku kwa FitFlex Pass (TSh)", // TODO(sw-review)
       'ownPass.dayForPassHint':
           "Haiuzwi kwa wateja. Inatumika kuhesabu malipo yako mteja wa FitFlex Pass akija.", // TODO(sw-review)
-      'ownPass.listTitle': "Pasi zako", // TODO(sw-review)
+      'ownPass.listTitle': "Custom passes zako", // TODO(sw-review)
       'ownPass.empty':
           "Mfano: miezi 3, mwaka 1, au mwezi 1 kwa couple.", // TODO(sw-review)
       'ownPass.add': "Ongeza pasi", // TODO(sw-review)
@@ -19499,14 +19886,14 @@ class FFLocale extends ChangeNotifier {
       'ownPass.save': "Hifadhi pasi", // TODO(sw-review)
       'ownPass.remove': "Ondoa pasi hii", // TODO(sw-review)
       'ownPass.loadFailed':
-          "Pasi zako hazijafunguka. Funga page hii kisha uifungue tena.", // TODO(sw-review)
+          "Custom passes zako hazijafunguka. Funga page hii kisha uifungue tena.", // TODO(sw-review)
       'ownPass.notAllSaved':
           "Gym yako imehifadhiwa, ila baadhi ya pasi bado. Ziongeze tena kwenye Hariri gym.", // TODO(sw-review)
       'ownPass.error.range':
           "Weka namba kuanzia {min} hadi {max}.", // TODO(sw-review)
       'ownPass.error.price': "Weka bei kwa shilingi kamili.", // TODO(sw-review)
       'ownPass.error.needOne':
-          "Ongeza angalau pasi moja inayouzwa.", // TODO(sw-review)
+          "Ongeza angalau custom pass moja inayouzwa.", // TODO(sw-review)
       'gymPass.sectionNoteOwnOnly':
           "Pasi za gym hii. Ni tofauti na FitFlex Pass.", // TODO(sw-review)
       // Custom Gym Passes (phase 4). Swahili drafts (28 Dec 2026), pending native review.

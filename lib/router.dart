@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'shared/cash_book/cash_book_flag.dart';
 import 'shared/auth_state.dart';
 import 'shared/acquisition_source_prompt.dart';
 import 'shared/app_update/app_update.dart';
@@ -83,6 +84,7 @@ import 'shared/gym_directory/gym_directory_flag.dart';
 import 'shared/events_flag.dart';
 import 'screens/trainer/trainer_registration_page.dart';
 import 'screens/trainer/trainer_home_page.dart';
+import 'screens/owner/cash_book/owner_cash_book_page.dart';
 import 'screens/owner/owner_registration_page.dart';
 import 'screens/owner/owner_qr_scanner_page.dart';
 import 'screens/owner/owner_shop_page.dart';
@@ -295,6 +297,11 @@ abstract class AppRoutes {
   static String partnerCampaignEdit(String gymId, String id, {String? field}) =>
       '${partnerCampaign(gymId, id)}/edit${field == null ? '' : '?f=${Uri.encodeQueryComponent(field)}'}';
   static const ownerEarnings = '/owner/earnings';
+
+  /// A gym's money in and out (GYM_CASH_BOOK).
+  static const ownerCashBook = '/owner/gyms/:gymId/cash-book';
+  static String ownerCashBookFor(String gymId) =>
+      '/owner/gyms/${Uri.encodeComponent(gymId)}/cash-book';
   static const ownerShop = '/owner/shop';
   static const ownerStaff = '/owner/staff';
 
@@ -1556,6 +1563,13 @@ GoRouter buildRouter(AuthState auth) {
         name: 'ownerEarnings',
         builder: (context, state) => const OwnerEarningsPage(),
       ),
+      if (gymCashBookEnabled)
+        GoRoute(
+          path: AppRoutes.ownerCashBook,
+          name: 'ownerCashBook',
+          builder: (context, state) =>
+              OwnerCashBookPage(gymId: state.pathParameters['gymId']!),
+        ),
       GoRoute(
         path: AppRoutes.ownerStaff,
         name: 'ownerStaff',

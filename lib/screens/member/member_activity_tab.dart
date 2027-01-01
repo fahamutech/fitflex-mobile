@@ -20,6 +20,7 @@ import 'events/events_discovery_view.dart';
 import 'widgets/programme_widgets.dart';
 import 'widgets/activity_progress_section.dart';
 import 'widgets/home_hero.dart';
+import 'widgets/health_connect_card.dart';
 import 'widgets/phone_steps_card.dart';
 import 'widgets/run_widgets.dart';
 import 'widgets/activity_widgets.dart';
@@ -387,6 +388,7 @@ class _MemberActivityTabState extends State<MemberActivityTab> {
       if (todaysWorkouts(data.workouts, today).isNotEmpty)
         TodayWorkoutCard(data: data, now: today),
       FFSectionTitle(context.tr('activity.today')),
+      const HealthConnectCard(),
       const PhoneStepsCard(),
       const RecordRunButton(),
       if (activities.isEmpty)

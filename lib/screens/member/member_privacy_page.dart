@@ -10,8 +10,10 @@ import '../../shared/design_tokens.dart';
 import '../../shared/i18n.dart';
 import '../../shared/widgets/shop_home/shop_personalisation.dart';
 import 'member_shell.dart';
+import 'widgets/health_connect_card.dart';
 import 'widgets/phone_steps_card.dart';
 import 'widgets/share_picker.dart' show SocialPrivacySection;
+import 'widgets/strava_send.dart';
 
 /// Settings → Privacy & data.
 class MemberPrivacyPage extends StatelessWidget {
@@ -76,6 +78,8 @@ class MemberPrivacyPage extends StatelessWidget {
           onTap: () => context.go(AppRoutes.memberActivitySharing),
         ),
         const PhoneStepsSwitch(),
+        const HealthConnectSwitch(),
+        const StravaPrivacyTile(),
         const SocialPrivacySection(),
       ],
     );

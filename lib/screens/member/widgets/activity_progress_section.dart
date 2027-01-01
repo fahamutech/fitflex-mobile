@@ -17,6 +17,7 @@ import 'activity_widgets.dart';
 import 'challenge_widgets.dart';
 import 'goal_widgets.dart';
 import 'gym_visit_tile.dart';
+import 'health_connect_card.dart';
 import 'phone_steps_card.dart';
 import 'progress_section.dart';
 import 'run_widgets.dart';
@@ -48,6 +49,7 @@ List<Widget> buildActivityProgressSection(
       _TodayCard(data: data, now: now, stepGoal: stepGoal)
     else
       const ActivityGetStartedCard(),
+    const HealthConnectCard(),
     const PhoneStepsCard(),
     const RecordRunButton(),
     // A new member gets ways to start, not a card of zeros.

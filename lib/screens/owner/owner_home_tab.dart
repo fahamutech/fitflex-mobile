@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../shared/cash_book/cash_book_flag.dart';
 import '../../shared/components/components.dart';
 import '../../shared/design_tokens.dart';
 import '../../shared/tone_theme.dart';
@@ -614,6 +615,15 @@ class _OwnerHomeTabState extends State<OwnerHomeTab> {
         title: context.tr('owner.earnings'),
         onTap: () => context.push('/owner/earnings'),
       ),
+      // Owners only: staff have no access to the gym's money in and out.
+      if (gymCashBookEnabled && !data.isStaff && gymId != null)
+        OwnerAction(
+          key: const Key('owner-cash-book'),
+          icon: Icons.receipt_long_outlined,
+          title: context.tr('cashBook.tile'),
+          semanticLabel: context.tr('cashBook.title'),
+          onTap: () => context.push(AppRoutes.ownerCashBookFor(gymId)),
+        ),
       if (data.canAccess('trainers'))
         OwnerAction(
           key: const Key('owner-trainers'),
