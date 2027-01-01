@@ -8,6 +8,7 @@ import '../../../shared/design_tokens.dart';
 import '../../../shared/formatters.dart';
 import '../../../shared/i18n.dart';
 import '../../../shared/tone_theme.dart';
+import '../widgets/owner_month_picker.dart';
 import 'cash_book_text.dart';
 import 'cash_entry_sheet.dart';
 
@@ -161,9 +162,10 @@ class _OwnerCashBookPageState extends State<OwnerCashBookPage> {
     final theme = Theme.of(context);
     final shown = _all ? book.entries : book.entries.take(_firstEntries);
     return [
-      _MonthPicker(
-        book: book,
-        loading: _loading,
+      OwnerMonthPicker(
+        month: book.month,
+        hasBefore: !_loading && book.month.compareTo('2020-01') > 0,
+        hasAfter: !_loading && !book.isCurrent,
         onMonth: (m) => _load(month: m),
       ),
       if (_error case final error?) ...[
@@ -259,56 +261,6 @@ class _OwnerCashBookPageState extends State<OwnerCashBookPage> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _MonthPicker extends StatelessWidget {
-  const _MonthPicker({
-    required this.book,
-    required this.loading,
-    required this.onMonth,
-  });
-
-  final CashBookMonth book;
-  final bool loading;
-  final ValueChanged<String> onMonth;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget step(Key key, IconData icon, String label, int by, bool can) =>
-        IconButton(
-          key: key,
-          tooltip: cashText(context, label),
-          icon: Icon(icon),
-          onPressed: can && !loading
-              ? () => onMonth(cashMonthPlus(book.month, by))
-              : null,
-        );
-    return Row(
-      children: [
-        step(
-          const Key('cash-month-before'),
-          Icons.chevron_left,
-          'monthBefore',
-          -1,
-          book.month.compareTo('2020-01') > 0,
-        ),
-        Expanded(
-          child: Text(
-            cashMonthName(book.month),
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-        ),
-        step(
-          const Key('cash-month-after'),
-          Icons.chevron_right,
-          'monthAfter',
-          1,
-          !book.isCurrent,
-        ),
-      ],
     );
   }
 }

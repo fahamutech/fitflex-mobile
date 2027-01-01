@@ -5,6 +5,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 
 import 'cash_book/cash_book_models.dart';
+import 'plan_sales/plan_sales_models.dart';
 import 'gym_parcels/gym_parcels.dart';
 import 'models.dart';
 import 'promotion.dart';
@@ -4227,6 +4228,20 @@ class ApiClient {
   /// There was no income to write down on [day].
   Future<void> ownerCashBookNoneDay(String gymId, String day) async =>
       await _request('PUT', _cashBook(gymId, '/none-days/$day'));
+
+  /// The gym's own plans sold in the app, one month ("2027-01"; this month
+  /// when left out). GYM_PLAN_SALES.
+  Future<PlanSalesMonth> ownerPlanSales(
+    String gymId, {
+    String? month,
+  }) async => PlanSalesMonth.fromJson(
+    (await _request(
+              'GET',
+              '/owner/gyms/${Uri.encodeComponent(gymId)}/plan-sales${month == null ? '' : '?month=$month'}',
+            )
+            as Map)
+        .cast(),
+  );
 
   Future<List<dynamic>> ownerGymCheckins(String gymId) async =>
       await _request('GET', '/owner/gyms/$gymId/checkins');
