@@ -967,8 +967,7 @@ class FFLocale extends ChangeNotifier {
       'lipa.err.nothingToPaste':
           'There is nothing to paste. Copy the payment SMS first.',
       'lipa.err.smsRequired': 'Paste the payment SMS.',
-      'lipa.err.smsTooLong':
-          'This is too long. Paste only the payment SMS.',
+      'lipa.err.smsTooLong': 'This is too long. Paste only the payment SMS.',
       'lipa.err.smsUnknown':
           'This does not look like a payment SMS. Copy the whole message and paste it again, or send the receipt.',
       'lipa.err.idRequired': 'Write the transaction ID.',
@@ -3800,6 +3799,44 @@ class FFLocale extends ChangeNotifier {
       'planSales.note':
           'This page shows sales. It does not show whether FitFlex has paid you yet.',
       'planSales.from': 'Sales count from {day}.',
+      'planSales.noteWeekly':
+          'FitFlex pays your share every week. See it under Weekly payments.',
+      'planPay.title': 'Weekly payments',
+      'planPay.open': 'What FitFlex owes you and has paid you',
+      'planPay.none': 'No weekly payment yet',
+      'planPay.noneSub':
+          'The first one comes after a week in which your plans were bought in the app.',
+      'planPay.newSales': '{n} new sales',
+      'planPay.sales': 'What is in it',
+      'planPay.youGet': 'You will get',
+      'planPay.youGot': 'You were paid',
+      'planPay.status.submitted': 'Being checked',
+      'planPay.status.approved': 'Approved',
+      'planPay.status.payable': 'Ready to be paid',
+      'planPay.status.paid': 'Paid',
+      'planPay.onHold': 'On hold',
+      'planPay.onHoldHint':
+          'FitFlex has paused this payment while something is checked.',
+      'planPay.paidOn': 'Paid on',
+      'planPay.paidTo': 'Paid to',
+      'planPay.reference': 'Reference',
+      'planPay.month': 'Month {n} of {of}',
+      'planPay.line.refund': 'Refund after you were paid',
+      'planPay.line.cancelled': 'Payment cancelled',
+      'planPay.line.correction': 'Correction of an earlier week',
+      'planPay.sale.paid': 'Paid to you',
+      'planPay.sale.part': '{amount} paid so far',
+      'planPay.sale.inStatement': 'In a weekly payment',
+      'planPay.sale.waiting': 'Waiting',
+      'planPay.sale.months': 'You are paid for it over {n} months',
+      'planPay.blocked.verify':
+          'FitFlex can’t pay you until your verification is approved. Finish it in the Verification centre.',
+      'planPay.blocked.account':
+          'FitFlex can’t pay you until you have a verified payout account. Add it in the Verification centre.',
+      'planPay.blocked.wait':
+          'Your payout account was changed recently. Payments start again after the waiting period.',
+      'planPay.blocked.other':
+          'Your gym is not ready to be paid yet. Ask FitFlex support.',
       'cashBook.title': 'Money in and out',
       'cashBook.tile': 'Expenses',
       'cashBook.left': 'Left over in {month}',
@@ -11665,8 +11702,7 @@ class FFLocale extends ChangeNotifier {
       'lipa.idHelp': 'Ipo kwenye SMS ya muamala, mfano QGH7XK2L9P.',
       'lipa.send': 'Tuma',
       'lipa.sentTitle': 'Tumepokea',
-      'lipa.sentBody':
-          'Tunahakiki malipo yako. Tutakujulisha yakikubaliwa.',
+      'lipa.sentBody': 'Tunahakiki malipo yako. Tutakujulisha yakikubaliwa.',
       'lipa.amount': 'Kiasi',
       'lipa.youSent': 'Umetuma',
       'lipa.amountDiffers':
@@ -14518,6 +14554,44 @@ class FFLocale extends ChangeNotifier {
       'planSales.note':
           'Ukurasa huu unaonyesha mauzo. Hauonyeshi kama FitFlex imeshakulipa.',
       'planSales.from': 'Mauzo yanahesabiwa kuanzia {day}.',
+      'planSales.noteWeekly':
+          'FitFlex inakulipa sehemu yako kila wiki. Angalia kwenye Malipo ya kila wiki.',
+      'planPay.title': 'Malipo ya kila wiki',
+      'planPay.open': 'Unachoidai FitFlex na ulichoshalipwa',
+      'planPay.none': 'Bado hakuna malipo ya wiki',
+      'planPay.noneSub':
+          'Ya kwanza yanakuja baada ya wiki ambayo plans zako zimenunuliwa kwenye app.',
+      'planPay.newSales': 'Mauzo mapya {n}',
+      'planPay.sales': 'Yaliyomo',
+      'planPay.youGet': 'Utalipwa',
+      'planPay.youGot': 'Umelipwa',
+      'planPay.status.submitted': 'Inakaguliwa',
+      'planPay.status.approved': 'Imekubaliwa',
+      'planPay.status.payable': 'Tayari kulipwa',
+      'planPay.status.paid': 'Imelipwa',
+      'planPay.onHold': 'Imesimama',
+      'planPay.onHoldHint':
+          'FitFlex imesimamisha malipo haya wakati kuna kitu kinaangaliwa.',
+      'planPay.paidOn': 'Ulilipwa',
+      'planPay.paidTo': 'Kwenye akaunti',
+      'planPay.reference': 'Reference',
+      'planPay.month': 'Mwezi wa {n} kati ya {of}',
+      'planPay.line.refund': 'Refund baada ya kulipwa',
+      'planPay.line.cancelled': 'Malipo yamefutwa',
+      'planPay.line.correction': 'Marekebisho ya wiki ya nyuma',
+      'planPay.sale.paid': 'Umelipwa',
+      'planPay.sale.part': 'Umelipwa {amount} hadi sasa',
+      'planPay.sale.inStatement': 'Ipo kwenye malipo ya wiki',
+      'planPay.sale.waiting': 'Inasubiri',
+      'planPay.sale.months': 'Unalipwa kidogo kidogo kwa miezi {n}',
+      'planPay.blocked.verify':
+          'FitFlex haiwezi kukulipa mpaka uthibitisho wako ukubaliwe. Umalizie kwenye Verification centre.',
+      'planPay.blocked.account':
+          'FitFlex haiwezi kukulipa mpaka uwe na akaunti ya malipo iliyothibitishwa. Iweke kwenye Verification centre.',
+      'planPay.blocked.wait':
+          'Akaunti yako ya malipo ilibadilishwa karibuni. Malipo yataendelea muda wa kusubiri ukiisha.',
+      'planPay.blocked.other':
+          'Gym yako bado haiko tayari kulipwa. Wasiliana na support ya FitFlex.',
       'cashBook.title': 'Mapato na matumizi',
       'cashBook.tile': 'Matumizi',
       'cashBook.left': 'Pesa iliyobaki {month}',

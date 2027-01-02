@@ -88,6 +88,7 @@ import 'screens/trainer/trainer_registration_page.dart';
 import 'screens/trainer/trainer_home_page.dart';
 import 'screens/owner/cash_book/owner_cash_book_page.dart';
 import 'screens/owner/plan_sales/owner_plan_sales_page.dart';
+import 'screens/owner/plan_sales/owner_plan_statements_page.dart';
 import 'screens/owner/owner_registration_page.dart';
 import 'screens/owner/owner_qr_scanner_page.dart';
 import 'screens/owner/owner_shop_page.dart';
@@ -316,6 +317,14 @@ abstract class AppRoutes {
   static const ownerPlanSales = '/owner/gyms/:gymId/plan-sales';
   static String ownerPlanSalesFor(String gymId) =>
       '/owner/gyms/${Uri.encodeComponent(gymId)}/plan-sales';
+
+  /// What FitFlex owes the gym for them, week by week, and one week.
+  static const ownerPlanStatements = '/owner/gyms/:gymId/plan-statements';
+  static String ownerPlanStatementsFor(String gymId) =>
+      '/owner/gyms/${Uri.encodeComponent(gymId)}/plan-statements';
+  static const ownerPlanStatement = '$ownerPlanStatements/:id';
+  static String ownerPlanStatementFor(String gymId, String id) =>
+      '${ownerPlanStatementsFor(gymId)}/${Uri.encodeComponent(id)}';
   static const ownerShop = '/owner/shop';
   static const ownerStaff = '/owner/staff';
 
@@ -1593,13 +1602,28 @@ GoRouter buildRouter(AuthState auth) {
           builder: (context, state) =>
               OwnerCashBookPage(gymId: state.pathParameters['gymId']!),
         ),
-      if (gymPlanSalesEnabled)
+      if (gymPlanSalesEnabled) ...[
         GoRoute(
           path: AppRoutes.ownerPlanSales,
           name: 'ownerPlanSales',
           builder: (context, state) =>
               OwnerPlanSalesPage(gymId: state.pathParameters['gymId']!),
         ),
+        GoRoute(
+          path: AppRoutes.ownerPlanStatements,
+          name: 'ownerPlanStatements',
+          builder: (context, state) =>
+              OwnerPlanStatementsPage(gymId: state.pathParameters['gymId']!),
+        ),
+        GoRoute(
+          path: AppRoutes.ownerPlanStatement,
+          name: 'ownerPlanStatement',
+          builder: (context, state) => OwnerPlanStatementPage(
+            gymId: state.pathParameters['gymId']!,
+            statementId: state.pathParameters['id']!,
+          ),
+        ),
+      ],
       GoRoute(
         path: AppRoutes.ownerStaff,
         name: 'ownerStaff',

@@ -18,6 +18,9 @@ class PlanSale {
     required this.commissionTzs,
     required this.gymTzs,
     required this.state,
+    this.payout,
+    this.paidTzs = 0,
+    this.parts = 1,
   });
 
   factory PlanSale.fromJson(Map<String, dynamic> j) {
@@ -35,6 +38,9 @@ class PlanSale {
       commissionTzs: _int(j['commissionTzs']),
       gymTzs: _int(j['gymTzs']),
       state: '${j['state']}',
+      payout: j['payout'] as String?,
+      paidTzs: _int(j['paidTzs']),
+      parts: (j['parts'] as num?)?.toInt() ?? 1,
     );
   }
 
@@ -56,6 +62,14 @@ class PlanSale {
 
   /// waiting | part_refunded | refunded.
   final String state;
+
+  /// Where the gym's share is: waiting | in_statement | part_paid | paid. Null
+  /// while the server makes no weekly statements.
+  final String? payout;
+  final int paidTzs;
+
+  /// In how many months the gym is paid for a long pass; 1 for the others.
+  final int parts;
 }
 
 /// One month of a gym's own plans sold in the app
@@ -73,6 +87,7 @@ class PlanSalesMonth {
     required this.gymTzs,
     required this.sales,
     required this.moreSales,
+    required this.hasStatements,
   });
 
   factory PlanSalesMonth.fromJson(Map<String, dynamic> j) {
@@ -93,6 +108,7 @@ class PlanSalesMonth {
           for (final s in sales.whereType<Map>()) PlanSale.fromJson(s.cast()),
       ],
       moreSales: j['moreSales'] == true,
+      hasStatements: totals['paidTzs'] is num,
     );
   }
 
@@ -111,6 +127,9 @@ class PlanSalesMonth {
   final int gymTzs;
   final List<PlanSale> sales;
   final bool moreSales;
+
+  /// The server makes weekly statements (GYM_PLAN_STATEMENTS there).
+  final bool hasStatements;
 
   bool get isCurrent => today.startsWith(month);
   bool get isFirst => startsOn.startsWith(month);
