@@ -309,7 +309,7 @@ class _Paid extends StatelessWidget {
         children: [
           Expanded(child: Text(context.tr(key), style: text.bodyMedium)),
           const SizedBox(width: FFTokens.spacingSm),
-          Flexible(
+          Expanded(
             child: Text(
               value,
               textAlign: TextAlign.end,
