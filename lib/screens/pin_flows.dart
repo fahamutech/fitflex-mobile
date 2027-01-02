@@ -158,9 +158,13 @@ class CodeStep extends StatefulWidget {
     this.resendAfterSeconds = 60,
     this.error,
     this.busy = false,
+    this.footer,
   });
 
   final String sentTo;
+
+  /// Under the buttons: what else to try when no code shows up.
+  final Widget? footer;
   final ValueChanged<String> onSubmit;
   final Future<int?> Function()? onResend;
   final int resendAfterSeconds;
@@ -252,6 +256,10 @@ class _CodeStepState extends State<CodeStep> {
             variant: FFButtonVariant.ghost,
             size: FFButtonSize.sm,
           ),
+        if (widget.footer != null) ...[
+          const SizedBox(height: FFTokens.spacingSm),
+          widget.footer!,
+        ],
       ],
     );
   }
@@ -536,6 +544,8 @@ class _RegisterFlowScreenState extends State<RegisterFlowScreen> {
   String? _token;
   bool _alreadyRegistered = false;
 
+  bool get _isEmail => widget.contact.contains('@');
+
   @override
   void initState() {
     super.initState();
@@ -611,6 +621,28 @@ class _RegisterFlowScreenState extends State<RegisterFlowScreen> {
     }
   }
 
+  /// An email can land in spam. And the server never says that an email already
+  /// has an account (the owner reads that in the email instead), so the way to
+  /// sign-in is offered here to everyone.
+  Widget _emailHelp(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        context.tr('register.emailHint'),
+        key: const Key('register-email-hint'),
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+      FFButton(
+        key: const Key('register-have-account'),
+        label: context.tr('register.haveAccount'),
+        onPressed: _busy ? null : () => context.go(AppRoutes.auth),
+        variant: FFButtonVariant.ghost,
+        size: FFButtonSize.sm,
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final Widget step;
@@ -624,6 +656,7 @@ class _RegisterFlowScreenState extends State<RegisterFlowScreen> {
         resendAfterSeconds: _resendAfter,
         error: _error,
         busy: _busy,
+        footer: _isEmail ? _emailHelp(context) : null,
       );
     } else {
       step = Column(
@@ -661,7 +694,7 @@ class _RegisterFlowScreenState extends State<RegisterFlowScreen> {
       headline: _token != null
           ? 'hero.pin.create'
           : _sentTo != null
-          ? 'hero.pin.code'
+          ? (_isEmail ? 'hero.pin.emailCode' : 'hero.pin.code')
           : null,
       keypad: _token != null,
       child: step,

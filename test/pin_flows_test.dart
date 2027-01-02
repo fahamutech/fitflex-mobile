@@ -288,6 +288,36 @@ void main() {
     expect(find.text('sign-in screen'), findsOneWidget);
   });
 
+  testWidgets('register by email: says to look in spam, and offers sign-in', (
+    tester,
+  ) async {
+    _tall(tester);
+    final api = _FakeApi();
+    final auth = await _auth(api);
+    await tester.pumpWidget(
+      _app(auth, const RegisterFlowScreen(contact: 'amina@example.com')),
+    );
+    await tester.pumpAndSettle();
+    expect(api.bodies.last, {'email': 'amina@example.com', 'locale': 'en'});
+    expect(find.byKey(const Key('pin-flow-code')), findsOneWidget);
+    expect(find.byKey(const Key('register-email-hint')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('register-have-account')));
+    await tester.pumpAndSettle();
+    expect(find.text('sign-in screen'), findsOneWidget);
+  });
+
+  testWidgets('register by mobile number: no email help', (tester) async {
+    _tall(tester);
+    final auth = await _auth(_FakeApi());
+    await tester.pumpWidget(
+      _app(auth, const RegisterFlowScreen(contact: '0712345678')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('pin-flow-code')), findsOneWidget);
+    expect(find.byKey(const Key('register-email-hint')), findsNothing);
+    expect(find.byKey(const Key('register-have-account')), findsNothing);
+  });
+
   testWidgets('register: a network sign-up limit is not called wrong tries', (
     tester,
   ) async {
