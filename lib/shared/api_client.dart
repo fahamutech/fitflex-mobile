@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import 'cash_book/cash_book_models.dart';
 import 'plan_sales/plan_sales_models.dart';
+import 'plan_sales/plan_statement_models.dart';
 import 'gym_parcels/gym_parcels.dart';
 import 'models.dart';
 import 'promotion.dart';
@@ -4238,6 +4239,30 @@ class ApiClient {
     (await _request(
               'GET',
               '/owner/gyms/${Uri.encodeComponent(gymId)}/plan-sales${month == null ? '' : '?month=$month'}',
+            )
+            as Map)
+        .cast(),
+  );
+
+  /// What FitFlex owes the gym for those sales, week by week.
+  Future<PlanStatements> ownerPlanStatements(String gymId) async =>
+      PlanStatements.fromJson(
+        (await _request(
+                  'GET',
+                  '/owner/gyms/${Uri.encodeComponent(gymId)}/plan-statements',
+                )
+                as Map)
+            .cast(),
+      );
+
+  /// One of those weeks, with its sales.
+  Future<PlanStatementDetail> ownerPlanStatement(
+    String gymId,
+    String id,
+  ) async => PlanStatementDetail.fromJson(
+    (await _request(
+              'GET',
+              '/owner/gyms/${Uri.encodeComponent(gymId)}/plan-statements/${Uri.encodeComponent(id)}',
             )
             as Map)
         .cast(),

@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app_scope.dart';
+import '../../../router.dart';
 import '../../../shared/api_error_message.dart';
 import '../../../shared/components/components.dart';
 import '../../../shared/design_tokens.dart';
 import '../../../shared/formatters.dart';
 import '../../../shared/i18n.dart';
 import '../../../shared/plan_sales/plan_sales_models.dart';
-import '../cash_book/cash_book_text.dart';
+import '../cash_book/cash_book_text.dart' show cashDayShort;
 import '../widgets/owner_month_picker.dart';
+import 'plan_sales_widgets.dart';
 
 /// The gym's own plans and passes that were bought in the app, with FitFlex's
 /// commission and what is left for the gym (fitflex-functions
@@ -113,7 +116,15 @@ class _OwnerPlanSalesPageState extends State<OwnerPlanSalesPage> {
         FFAlert(message: error, tone: FFAlertTone.error),
         const SizedBox(height: FFTokens.spacingSm),
       ],
-      _Totals(month: m),
+      PlanTotals(
+        label: context.tr('planSales.yours'),
+        amountKey: const Key('plan-sales-yours'),
+        amountTzs: m.gymTzs,
+        soldTzs: m.soldTzs,
+        refundedTzs: m.refundedTzs,
+        commissionTzs: m.commissionTzs,
+      ),
+      if (m.hasStatements) _StatementsRow(gymId: widget.gymId),
       if (m.sales.isEmpty)
         FFEmptyState(
           icon: Icons.confirmation_number_outlined,
@@ -121,7 +132,7 @@ class _OwnerPlanSalesPageState extends State<OwnerPlanSalesPage> {
           body: context.tr('planSales.noneSub'),
         )
       else ...[
-        FFSectionTitle(_fill(context, 'planSales.sold', {'n': m.count})),
+        FFSectionTitle(planText(context, 'planSales.sold', {'n': m.count})),
         FFCard(
           child: Column(
             children: [
@@ -135,11 +146,16 @@ class _OwnerPlanSalesPageState extends State<OwnerPlanSalesPage> {
         if (m.moreSales) Text(context.tr('planSales.more'), style: small),
       ],
       const SizedBox(height: FFTokens.spacingSm),
-      Text(context.tr('planSales.note'), style: small),
+      Text(
+        context.tr(m.hasStatements ? 'planSales.noteWeekly' : 'planSales.note'),
+        style: small,
+      ),
       if (m.isFirst) ...[
         const SizedBox(height: FFTokens.spacingXs),
         Text(
-          _fill(context, 'planSales.from', {'day': cashDayShort(m.startsOn)}),
+          planText(context, 'planSales.from', {
+            'day': cashDayShort(m.startsOn),
+          }),
           style: small,
         ),
       ],
@@ -147,69 +163,35 @@ class _OwnerPlanSalesPageState extends State<OwnerPlanSalesPage> {
   }
 }
 
-String _fill(BuildContext context, String key, Map<String, Object> parts) {
-  var text = context.tr(key);
-  parts.forEach((k, v) => text = text.replaceAll('{$k}', '$v'));
-  return text;
-}
+/// The way to the weekly statements.
+class _StatementsRow extends StatelessWidget {
+  const _StatementsRow({required this.gymId});
 
-/// 17 for 17.0, and 12.5 as it is.
-String _pct(num v) => v == v.roundToDouble() ? '${v.round()}%' : '$v%';
-
-/// The gym's share in large, then how it was reached.
-class _Totals extends StatelessWidget {
-  const _Totals({required this.month});
-
-  final PlanSalesMonth month;
+  final String gymId;
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme.apply(
-      displayColor: FFTokens.onVolt,
-      bodyColor: FFTokens.onVolt,
-    );
-    Widget line(String key, int amount) => Padding(
-      padding: const EdgeInsets.only(top: FFTokens.spacingXs),
-      child: Row(
-        children: [
-          Expanded(child: Text(context.tr(key), style: text.bodyMedium)),
-          const SizedBox(width: FFTokens.spacingSm),
-          Text(
-            formatMoney(amount),
-            textAlign: TextAlign.end,
-            style: text.titleSmall,
-          ),
-        ],
-      ),
-    );
+    final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.only(
-        top: FFTokens.spacingXs,
-        bottom: FFTokens.spacingSm,
-      ),
-      child: FFSurface(
-        color: FFTokens.volt,
-        child: Padding(
-          padding: const EdgeInsets.all(FFTokens.spacingMd),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.only(bottom: FFTokens.spacingSm),
+      child: FFCard(
+        child: InkWell(
+          key: const Key('plan-statements-open'),
+          onTap: () => context.push(AppRoutes.ownerPlanStatementsFor(gymId)),
+          child: Row(
             children: [
-              Text(context.tr('planSales.yours'), style: text.labelLarge),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  formatCurrency(month.gymTzs),
-                  key: const Key('plan-sales-yours'),
-                  style: text.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+              const Icon(Icons.receipt_long_outlined),
+              const SizedBox(width: FFTokens.spacingMd),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(context.tr('planPay.title'), style: text.titleSmall),
+                    Text(context.tr('planPay.open'), style: text.bodySmall),
+                  ],
                 ),
               ),
-              const SizedBox(height: FFTokens.spacingXs),
-              line('planSales.paid', month.soldTzs),
-              if (month.refundedTzs > 0)
-                line('planSales.refunds', -month.refundedTzs),
-              line('planSales.commission', -month.commissionTzs),
+              const Icon(Icons.chevron_right),
             ],
           ),
         ),
@@ -225,72 +207,53 @@ class _SaleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final plan = cashPassName(context, sale.kind, sale.planName);
     final refund = sale.state == 'refunded' || sale.state == 'part_refunded';
-    return MergeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: FFTokens.spacingXs),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: Text(
-                    sale.buyer ?? context.tr('cashBook.member.unknown'),
-                    style: text.labelLarge,
-                  ),
-                ),
-                const SizedBox(width: FFTokens.spacingSm),
-                Expanded(
-                  flex: 2,
-                  child: Text(
-                    formatCurrency(sale.gymTzs),
-                    textAlign: TextAlign.end,
-                    style: text.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            Text(
-              [
-                sale.forTrainer
-                    ? _fill(context, 'planSales.trainer', {'plan': plan})
-                    : plan,
-                cashDayShort(sale.onDate),
-              ].join(' · '),
-              style: text.bodySmall,
-            ),
-            Text(
-              _fill(context, 'planSales.split', {
-                'price': formatMoney(sale.priceTzs),
-                'pct': _pct(sale.commissionPct),
-                'commission': formatMoney(sale.commissionTzs),
-              }),
-              style: text.bodySmall,
-            ),
-            if (refund)
-              Padding(
-                padding: const EdgeInsets.only(top: FFTokens.spacingXs),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: FFBadge(
-                    label: _fill(context, 'planSales.refunded', {
-                      'amount': formatCurrency(sale.refundedTzs),
-                    }),
-                    tone: FFBadgeTone.warning,
-                    wrap: true,
-                  ),
-                ),
-              ),
-          ],
+    final payout = switch (sale.payout) {
+      // Nothing was left for the gym and nothing was paid: nothing to say.
+      _ when sale.gymTzs == 0 && sale.paidTzs == 0 => null,
+      'paid' => ('planPay.sale.paid', FFBadgeTone.success),
+      'part_paid' => ('planPay.sale.part', FFBadgeTone.brand),
+      'in_statement' => ('planPay.sale.inStatement', FFBadgeTone.brand),
+      'waiting' => ('planPay.sale.waiting', FFBadgeTone.gray),
+      _ => null,
+    };
+    return PlanRow(
+      who: sale.buyer,
+      amount: formatCurrency(sale.gymTzs),
+      details: [
+        planAndDay(
+          context,
+          kind: sale.kind,
+          name: sale.planName,
+          forTrainer: sale.forTrainer,
+          day: sale.onDate,
         ),
-      ),
+        planText(context, 'planSales.split', {
+          'price': formatMoney(sale.priceTzs),
+          'pct': planPct(sale.commissionPct),
+          'commission': formatMoney(sale.commissionTzs),
+        }),
+        if (sale.parts > 1)
+          planText(context, 'planPay.sale.months', {'n': sale.parts}),
+      ],
+      badges: [
+        if (refund)
+          FFBadge(
+            label: planText(context, 'planSales.refunded', {
+              'amount': formatCurrency(sale.refundedTzs),
+            }),
+            tone: FFBadgeTone.warning,
+            wrap: true,
+          ),
+        if (payout case (final key, final tone))
+          FFBadge(
+            label: planText(context, key, {
+              'amount': formatCurrency(sale.paidTzs),
+            }),
+            tone: tone,
+            wrap: true,
+          ),
+      ],
     );
   }
 }
